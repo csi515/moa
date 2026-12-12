@@ -1,8 +1,8 @@
 # 2. Moa-v2 데이터 및 보안 규칙 (Data & Security Rules)
 
 > **문서 버전:** 2.0.0  
-> **상위 헌법:** [AGENTS.md](file:///c:/Users/USER/OneDrive/문서/GitHub/Moa-v2/AGENTS.md)  
-> **상세 참조:** [docs/MOA_DATA_CACHE_BOUNDARY.md](file:///c:/Users/USER/OneDrive/문서/GitHub/Moa-v2/docs/MOA_DATA_CACHE_BOUNDARY.md), [docs/MOA_REFINE_RUNTIME.md](file:///c:/Users/USER/OneDrive/문서/GitHub/Moa-v2/docs/MOA_REFINE_RUNTIME.md)
+> **상위 헌법:** [AGENTS.md](../../AGENTS.md)  
+> **상세 참조:** [CACHE_OFFLINE_SPEC.md](../core/CACHE_OFFLINE_SPEC.md), [REFINE_RUNTIME.md](../operations/REFINE_RUNTIME.md)
 
 ---
 
@@ -21,7 +21,7 @@
 1. **Refine CRUD 훅 우선 사용 원칙**:
    - Capability의 표준 관리 UI는 데이터 조회/수정 시 Refine 프레임워크 훅(`useList`, `useOne`, `useCreate`, `useUpdate`, `useDelete`)을 우선 사용한다.
 2. **복합 도메인 서비스 및 캐시 무효화 브릿지**:
-   - 원자적 RPC나 복합 로직으로 인해 도메인 Service 함수를 직접 호출한 경우, 작업 완료 즉시 [`crossCacheBridge`](file:///c:/Users/USER/OneDrive/문서/GitHub/Moa-v2/src/core/query/crossCacheBridge.ts) 또는 Refine 캐시 무효화(`invalidate({ resource })`)를 호출하여 UI 캐시 불일치를 방지한다.
+   - 원자적 RPC나 복합 로직으로 인해 도메인 Service 함수를 직접 호출한 경우, 작업 완료 즉시 [`crossCacheBridge`](../../src/core/query/crossCacheBridge.ts) 또는 Refine 캐시 무효화(`invalidate({ resource })`)를 호출하여 UI 캐시 불일치를 방지한다.
 3. **StorageService 테넌트 키 격리**:
    - 브라우저 스토리지(LocalStorage) 사용 시 반드시 `moa_${organizationId}_${key}` 형태로 테넌트 접두사를 격리하여 계정 전환 시 캐시 오염을 차단한다.
 
@@ -62,7 +62,7 @@
 비즈니스 위험도가 높은 핵심 기능 변경 시 전사 장애 전파를 방지하기 위해 기능 플래그를 통한 점진적 배포를 준수한다.
 
 1. **파괴적 신기능의 기본값 OFF 원칙**:
-   - 신규 정산 엔진, 시간표 자동 배치, 대규모 결제 플로우 등 비즈니스 민감도가 높은 신기능은 [`FeatureGate`](file:///c:/Users/USER/OneDrive/문서/GitHub/Moa-v2/src/core/flags/FeatureGate.tsx) 컴포넌트 또는 [`useFeatureFlag`](file:///c:/Users/USER/OneDrive/문서/GitHub/Moa-v2/src/core/flags/useFeatureFlag.ts)로 감싸 기본값 `false`로 배포한다.
+   - 신규 정산 엔진, 시간표 자동 배치, 대규모 결제 플로우 등 비즈니스 민감도가 높은 신기능은 [`FeatureGate`](../../src/core/flags/FeatureGate.tsx) 컴포넌트 또는 [`useFeatureFlag`](../../src/core/flags/useFeatureFlag.ts)로 감싸 기본값 `false`로 배포한다.
 2. **소프트 런칭 테넌트 선검증 (Canary Pilot)**:
    - 전사 오픈 전에 파일럿 테넌트(소프트 런칭 학원 등)에서 1~2주간 실운영 데이터를 모니터링한 뒤, 이상이 없을 때 전체 테넌트를 대상으로 점진 활성화한다.
 

@@ -1,8 +1,8 @@
 # 4. Moa-v2 디자인 및 인터랙션 모션 규칙 (Design & Motion Rules)
 
 > **문서 버전:** 2.0.0  
-> **상위 헌법:** [AGENTS.md](file:///c:/Users/USER/OneDrive/문서/GitHub/Moa-v2/AGENTS.md)  
-> **상세 가이드:** [docs/MOA_COMMERCIAL_QUALITY_GUIDELINES.md](file:///c:/Users/USER/OneDrive/문서/GitHub/Moa-v2/docs/MOA_COMMERCIAL_QUALITY_GUIDELINES.md)
+> **상위 헌법:** [AGENTS.md](../../AGENTS.md)  
+> **상세 가이드:** [3_COMMERCIAL_UX.md](./3_COMMERCIAL_UX.md)
 
 ---
 

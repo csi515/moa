@@ -1,6 +1,9 @@
-# MOA v2 Data & Cache Boundary Architecture
+# 캐시·오프라인·데이터 경계 스펙 (`CACHE_OFFLINE_SPEC`)
 
-이 문서는 **Project Moa v2**에서 **Refine v5 / TanStack Query v5**와 **기존 StorageService (오프라인 회복성 계층)** 간의 데이터 및 캐시 책임을 명확히 정의하고, 두 계층 간의 상호작용 및 정합성 보장 정책을 규정합니다.
+- **관할 모듈**: `src/core/query/` (`tenantQueryKeys.ts`, `crossCacheBridge.ts`), `src/core/storage/` (`moaDexieDb.ts`, `persistencePolicy.ts`, `genericEntityStorage.ts`), `src/core/platform/`, `src/core/attendance/offlineAttendanceQueue.ts`
+- **상위 규칙**: [`docs/rules/2_DATA_AND_SECURITY.md`](../rules/2_DATA_AND_SECURITY.md), [`docs/operations/REFINE_RUNTIME.md`](../operations/REFINE_RUNTIME.md)
+
+이 문서는 **Project Moa v2**에서 **Refine v5 / TanStack Query v5**와 **StorageService / Dexie(`moaDexieDb`) (오프라인 회복성 계층)** 간의 데이터 및 캐시 책임을 명확히 정의하고, 두 계층 간의 상호작용 및 정합성 보장 정책을 규정합니다.
 
 ---
 

@@ -1,14 +1,14 @@
 # 6. Moa-v2 프리셋 라이프사이클 및 온보딩 규칙 (Preset Lifecycle Rules)
 
-> **문서 버전:** 1.0.0  
-> **상위 헌법:** [AGENTS.md](file:///c:/Users/USER/OneDrive/문서/GitHub/Moa-v2/AGENTS.md)  
-> **관련 문서:** [docs/rules/1_ARCHITECTURE_BOUNDARIES.md](file:///c:/Users/USER/OneDrive/문서/GitHub/Moa-v2/docs/rules/1_ARCHITECTURE_BOUNDARIES.md), [7_AGNOSTIC_CONFIGURATION.md](./7_AGNOSTIC_CONFIGURATION.md), [MOA_AGNOSTIC_ERP_ROADMAP.md](../MOA_AGNOSTIC_ERP_ROADMAP.md)
+> **문서 버전:** 1.1.0  
+> **상위 헌법:** [AGENTS.md](../../AGENTS.md)  
+> **관련 문서:** [1_ARCHITECTURE_BOUNDARIES.md](./1_ARCHITECTURE_BOUNDARIES.md), [7_AGNOSTIC_CONFIGURATION.md](./7_AGNOSTIC_CONFIGURATION.md), [INDUSTRY_CATALOG.md](../industries/INDUSTRY_CATALOG.md)
 
 ---
 
 ## 1. 비파괴 프리셋 변경 원칙 (Non-Destructive Invariant)
 
-Moa-v2는 44개 업종 프리셋 간의 전환과 개별 Capability의 동적 활성화/비활성화(스위치보드)를 지원합니다.
+Moa-v2는 다업종 프리셋(현행 54개 등록) 간의 전환과 개별 Capability의 동적 활성화/비활성화(스위치보드)를 지원합니다.
 
 1. **데이터 보존 절대 의무화**:
    - 프리셋을 변경하거나(예: 피아노 학원 $\rightarrow$ 종합 실용음악 학원), 스위치보드에서 특정 Capability(예: `locker`, `vehicle_shuttle`)를 끄더라도 **기존 데이터베이스 레코드를 삭제(DELETE/TRUNCATE)하는 것을 엄격히 금지**한다.

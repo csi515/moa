@@ -1,8 +1,8 @@
 # 5. Moa-v2 외부 서비스 연동 규칙 (External Integration Rules)
 
 > **문서 버전:** 1.0.0  
-> **상위 헌법:** [AGENTS.md](file:///c:/Users/USER/OneDrive/문서/GitHub/Moa-v2/AGENTS.md)  
-> **관련 문서:** [docs/rules/3_COMMERCIAL_UX.md](file:///c:/Users/USER/OneDrive/문서/GitHub/Moa-v2/docs/rules/3_COMMERCIAL_UX.md)
+> **상위 헌법:** [AGENTS.md](../../AGENTS.md)  
+> **관련 문서:** [3_COMMERCIAL_UX.md](./3_COMMERCIAL_UX.md)
 
 ---
 

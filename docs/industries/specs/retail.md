@@ -1,7 +1,14 @@
-# 소매 고객 모듈 — Phase 0 스펙 (정책·스키마·UI 계약)
+# 업종 스펙: 소매·매장 (`retail`) 및 공유 프리셋 고객 모듈
 
-> 상태: Plan 기본값([가정]) 채택. 앱 반영은 Phase 1+.  
-> 관련 Plan: 소매 고객모듈 설계
+- **Preset ID**: `retail` (`verified`, `src/industries/retail/` 83파일)
+- **공유 프리셋**: `apparel_store` (`isolated`), `convenience_store` (`isolated`), `pet_supplies` (`basic_ui`)
+- **확장 체크리스트**: [`docs/testing/RETAIL_CUSTOMER_PRESET_EXTENSION_CHECKLIST.md`](../../testing/RETAIL_CUSTOMER_PRESET_EXTENSION_CHECKLIST.md)
+- **연계 Capability**: `commerce` (`VERIFIED`), `credit_wallet` (`PERSISTED`), `loyalty_stamp` (`PERSISTED`), `pickup_orders` (`UI_ONLY`), `ledger_simple` (`PARTIAL`)
+- *(참고: `src/industries/retail/components/RetailPlaceholderView.tsx` 미구현 플레이스홀더 잔존)*
+
+---
+
+## 소매 고객 모듈 스펙 (정책·스키마·UI 계약)
 
 ## 1. 정책 표 (확정)
 

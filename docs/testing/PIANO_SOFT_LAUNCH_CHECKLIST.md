@@ -17,7 +17,7 @@
 
 ## Roles & empty
 
-- [ ] 직원 초대 시 직급(tenant_roles) 선택 UI 노출, 초대 토큰에 `role_id` 포함
+- [ ] 직원 초대 시 직급(`organization_roles`) 선택 UI 노출, 초대 토큰에 `role_id` 포함
 - [ ] 시간표·출결 empty에 「학생 등록 / 시간표 이동」 CTA
 - [ ] 진도 화면에 「기기 로컬 베타」 배지
 

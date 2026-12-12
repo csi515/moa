@@ -1,9 +1,9 @@
 # 3. Moa-v2 상용 프로덕션 UX 및 품질 규칙 (Commercial UX Rules)
 
 > **문서 버전:** 2.1.0  
-> **상위 헌법:** [AGENTS.md](file:///c:/Users/USER/OneDrive/문서/GitHub/Moa-v2/AGENTS.md)  
-> **상세 가이드:** [docs/MOA_COMMERCIAL_QUALITY_GUIDELINES.md](file:///c:/Users/USER/OneDrive/문서/GitHub/Moa-v2/docs/MOA_COMMERCIAL_QUALITY_GUIDELINES.md)  
-> **뷰포트 SSOT:** [`src/shared/styles/density.ts`](file:///c:/Users/USER/OneDrive/문서/GitHub/Moa-v2/src/shared/styles/density.ts) `VIEWPORT_BREAKPOINTS`
+> **상위 헌법:** [AGENTS.md](../../AGENTS.md)  
+> **관련 문서:** [4_DESIGN_AND_MOTION.md](./4_DESIGN_AND_MOTION.md)  
+> **뷰포트 SSOT:** [`src/shared/styles/density.ts`](../../src/shared/styles/density.ts) `VIEWPORT_BREAKPOINTS`
 
 ---
 
@@ -12,7 +12,7 @@
 모든 뷰(목록, 상세, 대시보드 위젯, 모달)는 아래 4대 상태를 완전하게 구현해야 한다:
 
 1. **Loading State**: 레이아웃 흔들림(CLS)을 방지하는 **Skeleton UI** 제공 (`return null`·빈 화면 금지).
-   - 목록/표의 가시 텍스트 `"불러오는 중..."`, `"로딩 중..."` 퇴출. **[`PageListSkeleton`](file:///c:/Users/USER/OneDrive/문서/GitHub/Moa-v2/src/shared/components/ui/Skeleton.tsx)** / `ListLoadingSkeleton` / `StandardListView.isLoading` 사용.
+   - 목록/표의 가시 텍스트 `"불러오는 중..."`, `"로딩 중..."` 퇴출. **[`PageListSkeleton`](../../src/shared/components/ui/Skeleton.tsx)** / `ListLoadingSkeleton` / `StandardListView.isLoading` 사용.
    - 레거시는 `LEGACY_TEXT_LOADING_BASELINE`에서 제거하며 이주한다.
 2. **Empty State**: 단순 무미건조한 텍스트("내역 없음") 표시 금지. 신규 사용자가 즉시 행동을 취할 수 있는 **Actionable CTA**(예: "첫 회원 등록하기", "시간표 생성하기")와 가이드 안내 필수 제공.
 3. **Error State**: 사용자 친화적 메시지와 함께 앱 크래시 없이 복구 가능한 **[다시 시도(Retry)]** 액션 제공.
@@ -36,26 +36,26 @@
 1. **이중 제출 락 (Double-Submit Lock)**:
    - 모든 CUD(생성/수정/삭제), 결제 승인, 출결 체크 버튼은 **클릭 즉시 `disabled` 처리 및 로딩 스피너**를 띄워 중복 요청을 원천 차단한다.
 2. **파괴적 작업 이중 확인 (Destructive Confirmation)**:
-   - 데이터 삭제, 퇴원 처리, 환불/취소, 권한 회수 등 되돌릴 수 없는 작업은 브라우저 기본 `alert/confirm` 대신 **[`useConfirmDialog`](file:///c:/Users/USER/OneDrive/문서/GitHub/Moa-v2/src/shared/feedback/useConfirmDialog.ts)** / `openConfirmDialog` + **[`ConfirmDialog`](file:///c:/Users/USER/OneDrive/문서/GitHub/Moa-v2/src/shared/components/ConfirmDialog.tsx)** 를 사용한다.
+   - 데이터 삭제, 퇴원 처리, 환불/취소, 권한 회수 등 되돌릴 수 없는 작업은 브라우저 기본 `alert/confirm` 대신 **[`useConfirmDialog`](../../src/shared/feedback/useConfirmDialog.ts)** / `openConfirmDialog` + **[`ConfirmDialog`](../../src/shared/components/ConfirmDialog.tsx)** 를 사용한다.
 3. **멱등성(Idempotency) 보장**:
    - 네트워크 재전송 시 중복 결제, 중복 출결, 중복 차감이 발생하지 않도록 멱등 키 또는 원자적 RPC 트랜잭션을 적용한다.
 4. **인라인 오버레이 금지 (`fixed inset-0`)**:
-   - 화면에서 `fixed inset-0` 다이얼로그/시트를 직접 작성하지 않는다. **[`Modal`](file:///c:/Users/USER/OneDrive/문서/GitHub/Moa-v2/src/shared/components/ui/Modal.tsx)** / **[`FormModal`](file:///c:/Users/USER/OneDrive/문서/GitHub/Moa-v2/src/shared/components/ui/FormModal.tsx)** 만 사용한다.
+   - 화면에서 `fixed inset-0` 다이얼로그/시트를 직접 작성하지 않는다. **[`Modal`](../../src/shared/components/ui/Modal.tsx)** / **[`FormModal`](../../src/shared/components/ui/FormModal.tsx)** 만 사용한다.
    - `role="dialog"` 유무와 무관하게 `scripts/check-ui-consistency.mjs`가 차단한다. 레거시는 `LEGACY_OVERLAY_BASELINE`에서 제거하며 이주한다.
 5. **Capability 목록 표준**:
-   - 신규/이주 capability `*ListPage`는 **[`StandardListView`](file:///c:/Users/USER/OneDrive/문서/GitHub/Moa-v2/src/shared/components/ui/StandardListView.tsx)** + `PageHeader` + `FormModal` + `Button` + `StatusBadge` 조합을 기본으로 한다.
+   - 신규/이주 capability `*ListPage`는 **[`StandardListView`](../../src/shared/components/ui/StandardListView.tsx)** + `PageHeader` + `FormModal` + `Button` + `StatusBadge` 조합을 기본으로 한다.
 6. **Capability raw control 금지**:
-   - `src/capabilities/**`에서 raw `<button>` / `<input>`을 신규 작성하지 않는다. **[`Button`](file:///c:/Users/USER/OneDrive/문서/GitHub/Moa-v2/src/shared/components/ui/Button.tsx)** · **[`Input`](file:///c:/Users/USER/OneDrive/문서/GitHub/Moa-v2/src/shared/components/ui/Input.tsx)** + `FormField`를 사용한다.
+   - `src/capabilities/**`에서 raw `<button>` / `<input>`을 신규 작성하지 않는다. **[`Button`](../../src/shared/components/ui/Button.tsx)** · **[`Input`](../../src/shared/components/ui/Input.tsx)** + `FormField`를 사용한다.
    - `type="hidden"|"checkbox"|"radio"` 입력만 예외. 레거시는 `LEGACY_RAW_BUTTON_BASELINE` / `LEGACY_RAW_INPUT_BASELINE`에서 제거하며 이주한다.
 7. **StatusBadge SSOT**:
-   - 로컬 `getStatusBadge` 헬퍼와 `px-2 py-0.5` + 파스텔 `bg-*-50/100` 인라인 상태 칩을 새로 만들지 않는다. **[`StatusBadge`](file:///c:/Users/USER/OneDrive/문서/GitHub/Moa-v2/src/shared/components/ui/StatusBadge.tsx)** (`status` tone 또는 `semantic`)만 사용한다.
+   - 로컬 `getStatusBadge` 헬퍼와 `px-2 py-0.5` + 파스텔 `bg-*-50/100` 인라인 상태 칩을 새로 만들지 않는다. **[`StatusBadge`](../../src/shared/components/ui/StatusBadge.tsx)** (`status` tone 또는 `semantic`)만 사용한다.
    - 레거시 칩은 `LEGACY_STATUS_CHIP_BASELINE`에서 제거하며 이주한다.
 8. **목록 로딩 Skeleton 의무**:
    - Refine/`useState` `isLoading` 분기에서 스피너+`"불러오는 중..."` 문장만 보여 주지 않는다. `PageListSkeleton` 또는 `StandardListView`의 내장 스켈레톤을 사용한다.
 9. **Hub / Settings 셸 표준**:
-   - **목록+상세** 허브(고객 명부·상담 등): **[`MasterDetailLayout`](file:///c:/Users/USER/OneDrive/문서/GitHub/Moa-v2/src/shared/components/layout/MasterDetailLayout.tsx)** 의무. 커스텀 `lg:grid` 스플릿 금지.
+   - **목록+상세** 허브(고객 명부·상담 등): **[`MasterDetailLayout`](../../src/shared/components/layout/MasterDetailLayout.tsx)** 의무. 커스텀 `lg:grid` 스플릿 금지.
    - **세그먼트 허브**(수납/보육/수업 탭): `PageHeader` 1개 + `SegmentedControl` + 자식 `embedded`. MasterDetail을 억지로 끼우지 않는다. 신규 세그먼트 허브는 `scripts/check-ui-consistency.mjs`의 `ALLOWED_TAB_SHELL_HUBS`에 등록한다.
-   - **설정 바로가기 메뉴**: **[`SettingsNavTile`](file:///c:/Users/USER/OneDrive/문서/GitHub/Moa-v2/src/shared/components/ui/SettingsNavTile.tsx)** + `RESPONSIVE_GRIDS.settings` / `settingsTools`. ChevronRight 커스텀 타일 재작성 금지.
+   - **설정 바로가기 메뉴**: **[`SettingsNavTile`](../../src/shared/components/ui/SettingsNavTile.tsx)** + `RESPONSIVE_GRIDS.settings` / `settingsTools`. ChevronRight 커스텀 타일 재작성 금지.
 
 ---
 
@@ -159,9 +159,9 @@
 ## 7. 회복 탄력적 에러 핸들링 및 가시성 (Resilient Observability)
 
 1. **기술 용어 숨김 및 한국어 번역 필수**:
-   - Supabase RLS 오류(`42501`, `row-level security`), DB 제약조건명, 영문 시스템 에러를 사용자에게 그대로 노출하지 않고 반드시 **[`userFacingErrorMessage`](file:///c:/Users/USER/OneDrive/문서/GitHub/Moa-v2/src/shared/errors/userFacingError.ts)**를 거쳐 친절한 한국어 해결 가이드로 변환한다.
+   - Supabase RLS 오류(`42501`, `row-level security`), DB 제약조건명, 영문 시스템 에러를 사용자에게 그대로 노출하지 않고 반드시 **[`userFacingErrorMessage`](../../src/shared/errors/userFacingError.ts)**를 거쳐 친절한 한국어 해결 가이드로 변환한다.
 2. **위젯 단위 에러 격리 (Fault Isolation)**:
-   - 대시보드나 복합 페이지의 특정 위젯에 에러가 발생해도 전체 화면이 흰 화면으로 죽지 않도록 **[`PluginErrorBoundary`](file:///c:/Users/USER/OneDrive/문서/GitHub/Moa-v2/src/shared/components/PluginErrorBoundary.tsx)**로 위젯을 격리한다.
+   - 대시보드나 복합 페이지의 특정 위젯에 에러가 발생해도 전체 화면이 흰 화면으로 죽지 않도록 **[`PluginErrorBoundary`](../../src/shared/components/PluginErrorBoundary.tsx)**로 위젯을 격리한다.
 3. **배포 후 청크 오류 자동 복구**:
    - 새 버전 배포 직후 캐시 불일치(`Failed to fetch dynamically imported module`) 감지 시 안전하게 1회 자동 재로딩(`vitePreloadErrorRecovery`)하여 세션을 복원한다.
 
@@ -190,7 +190,7 @@
 ## 10. 오프라인 우선 큐 및 현장 네트워크 복원력 (Offline-First Resilience)
 
 1. **현장 필수 기능의 오프라인 큐화**:
-   - 로비 키오스크 출결 체크, 셔틀버스 승하차 확인 등 순간적인 통신 두절이 잦은 현장 기능은 [`attendanceOfflineQueue`](file:///c:/Users/USER/OneDrive/문서/GitHub/Moa-v2/src/capabilities/attendance/offline/attendanceOfflineQueue.test.ts) 패턴을 적용한다.
+   - 로비 키오스크 출결 체크, 셔틀버스 승하차 확인 등 순간적인 통신 두절이 잦은 현장 기능은 [`attendanceOfflineQueue`](../../src/capabilities/attendance/offline/attendanceOfflineQueue.test.ts) 패턴을 적용한다.
 2. **로컬 선저장 및 백그라운드 자동 동기화**:
    - 네트워크 단절 시에도 조작을 실패시키지 않고 로컬에 타임스탬프와 함께 선저장한 뒤, 네트워크 재연결 시 백그라운드에서 순차 전송(Auto-sync)하고 동기화 완료 토스트를 제공한다.
 
@@ -216,7 +216,7 @@
 
 ## 12. 표준 데이터 뷰 자동 바인딩 규격 (The Auto-Wired DataView Contract)
 
-목록(List) 화면 개발 시 날것의 `<table>` 태그나 분절된 UI를 수동 조립하는 것을 금지하며, 공통 컨테이너인 [`StandardListView`](file:///c:/Users/USER/OneDrive/문서/GitHub/Moa-v2/src/shared/components/ui/StandardListView.tsx)를 통해 아래 6대 기본 운영 기능을 **선언적(Auto-wired)**으로 세팅한다:
+목록(List) 화면 개발 시 날것의 `<table>` 태그나 분절된 UI를 수동 조립하는 것을 금지하며, 공통 컨테이너인 [`StandardListView`](../../src/shared/components/ui/StandardListView.tsx)를 통해 아래 6대 기본 운영 기능을 **선언적(Auto-wired)**으로 세팅한다:
 
 1. **스마트 자동 페이지네이션 (Smart Pagination)**:
    - 15/30/50개 보기 조절, 페이지 이동, 총 건수 카운트를 기본 제공하며, 데이터가 15건 미만일 때는 페이지네이션 바를 알아서 숨긴다(Smart Auto-Hide).
@@ -238,7 +238,7 @@
 다수의 대상을 한 번에 처리하는 일괄 작업 시 조작 실수와 침묵의 실패를 방지한다.
 
 1. **영향도 사전 명시 (Impact Scope Confirmation)**:
-   - 5건 이상 일괄 처리(일괄 출결, 일괄 청구, 일괄 삭제) 시 [`BulkActionToolbar`](file:///c:/Users/USER/OneDrive/문서/GitHub/Moa-v2/src/shared/components/ui/BulkActionToolbar.tsx) 및 `ConfirmDialog`에 작업 대상 건수("총 38명에게 청구서가 발행됩니다")를 명확히 고지한다.
+   - 5건 이상 일괄 처리(일괄 출결, 일괄 청구, 일괄 삭제) 시 [`BulkActionToolbar`](../../src/shared/components/ui/BulkActionToolbar.tsx) 및 `ConfirmDialog`에 작업 대상 건수("총 38명에게 청구서가 발행됩니다")를 명확히 고지한다.
 2. **부분 성공/실패 투명 리포트 (Transparent Execution Report)**:
    - 다건 비동기 작업 후 단순 완료 토스트 대신 **"총 38건 중 36건 성공, 2건 실패 [실패 명단 보기]"** 형태의 결과를 명확히 제공하여, 운영자가 실패 대상을 즉각 인지하고 재처리할 수 있도록 지원한다.
 
@@ -275,7 +275,7 @@ catch (err) {
 ```
 
 ### 2) 금액/수치 렌더링 표준: `<Money />` 컴포넌트
-금액 표기는 화면마다 서식이 달라지지 않도록 [`Money`](file:///c:/Users/USER/OneDrive/문서/GitHub/Moa-v2/src/shared/components/ui/Money.tsx) 컴포넌트로 통일하며, 고정폭 숫자(`tabular-nums font-mono`)를 자동 보장한다.
+금액 표기는 화면마다 서식이 달라지지 않도록 [`Money`](../../src/shared/components/ui/Money.tsx) 컴포넌트로 통일하며, 고정폭 숫자(`tabular-nums font-mono`)를 자동 보장한다.
 
 ```tsx
 // ❌ 지양: 화면마다 ₩ / 원 표기 및 폰트 폭 불일치
@@ -289,7 +289,7 @@ import { Money } from '@/shared/components/ui';
 ```
 
 ### 3) 모달/드로어 키보드 조작 표준: `useEscapeKey(onClose)`
-수동 `addEventListener('keydown')` 작성을 금지하고 선언적 훅 [`useEscapeKey`](file:///c:/Users/USER/OneDrive/문서/GitHub/Moa-v2/src/shared/hooks/useMoaHotkeys.ts)로 일원화한다.
+수동 `addEventListener('keydown')` 작성을 금지하고 선언적 훅 [`useEscapeKey`](../../src/shared/hooks/useMoaHotkeys.ts)로 일원화한다.
 
 ```tsx
 // ❌ 금지: 수동 이벤트 리스너 (누수 및 모바일 편차)
@@ -327,7 +327,7 @@ useEscapeKey(onClose, isOpen);
 ```
 
 ### 5) 파괴적 확인 표준: `useConfirmDialog` / `openConfirmDialog`
-브라우저 `window.confirm` / `alert` 금지. Promise 기반 [`useConfirmDialog`](file:///c:/Users/USER/OneDrive/문서/GitHub/Moa-v2/src/shared/feedback/useConfirmDialog.ts) 또는 `openConfirmDialog`만 사용한다.
+브라우저 `window.confirm` / `alert` 금지. Promise 기반 [`useConfirmDialog`](../../src/shared/feedback/useConfirmDialog.ts) 또는 `openConfirmDialog`만 사용한다.
 
 ```tsx
 import { useConfirmDialog } from '@/shared/feedback/useConfirmDialog';
