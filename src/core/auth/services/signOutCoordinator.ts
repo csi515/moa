@@ -102,6 +102,13 @@ export async function completeSignOut(options?: { discardUnsynced?: boolean }): 
   } catch (err) {
     logger.warn('orgService clearStoredOrganizationId warning:', err);
   }
+  if (typeof window !== 'undefined') {
+    try {
+      window.sessionStorage.removeItem('moa.prevStaffOrgId');
+    } catch {
+      /* ignore */
+    }
+  }
 
   // 3. Business Caches 정리 (단, device-only 설정은 유지)
   try {

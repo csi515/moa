@@ -147,7 +147,8 @@ export const PianoFamilyManagementView: React.FC = () => {
     }
 
     const delta = isCharge ? creditChangeAmount : -creditChangeAmount;
-    updateFamilyCreditBalance(creditChangeGroup.groupId, delta);
+    const nextBalance = Math.max(0, creditChangeGroup.sharedCreditBalance + delta);
+    updateFamilyCreditBalance(creditChangeGroup.groupId, nextBalance);
     showToast(
       `${creditChangeGroup.familyName} 크레딧이 ${delta > 0 ? '+' : ''}${formatCurrency(delta)} 변동되었습니다.`,
       'success'

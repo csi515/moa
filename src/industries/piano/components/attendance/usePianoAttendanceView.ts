@@ -155,13 +155,14 @@ export function usePianoAttendanceView() {
     return true;
   };
 
-  const handleSetStatus = async (student: Student, status: Exclude<DayStatus, 'unchecked'>) => {
+  const handleSetStatus = async (student: Student, status: Exclude<DayStatus, 'unchecked'>): Promise<boolean> => {
     if (status === 'absent') {
       setAbsentTarget(student);
-      return;
+      return true;
     }
-    if (!(await persistStatus(student, status))) return;
+    if (!(await persistStatus(student, status))) return false;
     showToast(`${student.name} 학생 ${STATUS_META[status].label} 처리되었습니다.`, 'success');
+    return true;
   };
 
   const handleAbsentConfirm = async (reason: string) => {

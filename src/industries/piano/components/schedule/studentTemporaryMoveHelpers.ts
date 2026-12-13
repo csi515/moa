@@ -150,13 +150,9 @@ export function saveTemporaryMove(
       };
     }
 
-    // 기존 레코드 제거 후 신규 추가
+    // 기존 동일 날짜 레코드 제거 후 신규 추가 (같은 주 다른 요일 이동은 보존)
     const filtered = list.filter(
-      (r) =>
-        !(
-          r.studentId === record.studentId &&
-          (r.targetDate === record.targetDate || r.weekStartDate === record.weekStartDate)
-        )
+      (r) => !(r.studentId === record.studentId && r.targetDate === record.targetDate)
     );
     filtered.push(recordToSave);
     window.localStorage.setItem(storageKey, JSON.stringify(filtered));

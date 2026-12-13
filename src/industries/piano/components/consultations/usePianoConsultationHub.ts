@@ -103,7 +103,10 @@ export interface UnifiedConsultationRow {
 export function isSameDayAsToday(dateStr?: string): boolean {
   if (!dateStr) return false;
   const todayStr = todayIsoLocal();
-  return dateStr.startsWith(todayStr);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return dateStr === todayStr;
+  const parsed = new Date(dateStr);
+  if (isNaN(parsed.getTime())) return dateStr.startsWith(todayStr);
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(parsed) === todayStr;
 }
 
 export function formatConsultationSchedule(dateStr?: string): { display: string; isToday: boolean } {
@@ -438,6 +441,7 @@ export function usePianoConsultationHub() {
 
       const student = studentMap.get(c.studentId);
       const isRegistered = Boolean(student || studentNameSet.has(c.studentName));
+      if (isScoped && !isRegistered) return;
 
       const typeLabel =
         c.type === 'parent'

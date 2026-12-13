@@ -149,11 +149,21 @@ export const PianoAttendanceView: FC = () => {
     if (isBatchCheckingIn || students.length === 0) return;
     setIsBatchCheckingIn(true);
     try {
+      let successCount = 0;
+      let failCount = 0;
       for (const st of students) {
-        await handleSetStatus(st, 'present');
+        const ok = await handleSetStatus(st, 'present');
+        if (ok) successCount += 1;
+        else failCount += 1;
       }
-      showToast(`${students.length}명의 ${customerWord} 등원 처리가 완료되었습니다.`, 'success');
-    } catch (err) {
+      if (failCount === 0) {
+        showToast(`${successCount}명의 ${customerWord} 등원 처리가 완료되었습니다.`, 'success');
+      } else if (successCount > 0) {
+        showToast(`${successCount}명 등원 완료, ${failCount}명은 처리에 실패했습니다.`, 'warning');
+      } else {
+        showToast('등원 처리에 실패했습니다.', 'error');
+      }
+    } catch {
       showToast('일괄 등원 처리 중 오류가 발생했습니다.', 'error');
     } finally {
       setIsBatchCheckingIn(false);

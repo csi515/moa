@@ -49,6 +49,7 @@ export const NewSaleModal: React.FC<NewSaleModalProps> = ({
   const [memo, setMemo] = useState('');
   const [studentSearch, setStudentSearch] = useState('');
   const [textbookSearch, setTextbookSearch] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const selectedStudent = students.find((s) => s.id === selectedStudentId);
   const selectedTextbook = textbooks.find((t) => t.id === selectedTextbookId);
@@ -82,6 +83,7 @@ export const NewSaleModal: React.FC<NewSaleModalProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
 
     if (!selectedStudentId) {
       showToast('학생을 선택해주세요.', 'warning');
@@ -96,6 +98,7 @@ export const NewSaleModal: React.FC<NewSaleModalProps> = ({
       return;
     }
 
+    setIsSubmitting(true);
     try {
       const res = await StorageService.createSale({
         studentId: selectedStudentId,
@@ -113,6 +116,8 @@ export const NewSaleModal: React.FC<NewSaleModalProps> = ({
       onSuccess(res.sale.id);
     } catch (err: any) {
       showToast.error(err, '교재 지급 등록 중 오류가 발생했습니다.');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -432,7 +437,7 @@ export const NewSaleModal: React.FC<NewSaleModalProps> = ({
             </button>
             <button
               type="submit"
-              disabled={textbooks.length === 0}
+              disabled={isSubmitting || textbooks.length === 0}
               className="inline-flex items-center gap-1.5 px-5 py-2.5 min-h-[44px] text-xs font-semibold rounded-xl bg-slate-900 text-white hover:bg-slate-800 transition-colors shadow-xs disabled:opacity-50 disabled:pointer-events-none"
             >
               <ShoppingBag className="w-4 h-4" />

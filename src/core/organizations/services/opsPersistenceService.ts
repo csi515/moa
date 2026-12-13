@@ -69,18 +69,31 @@ export async function updateOpsRow(
   table: OpsTableName,
   id: string,
   patch: Record<string, unknown>,
+  organizationId?: string,
 ): Promise<void> {
   const client = getCoreClient();
-  const { error } = await client
+  let query = client
     .from(table as never)
     .update({ ...patch, updated_at: new Date().toISOString() } as never)
     .eq('id', id);
+  if (organizationId) {
+    query = query.eq('organization_id', organizationId);
+  }
+  const { error } = await query;
   if (error) throw new Error(error.message);
 }
 
-export async function deleteOpsRow(table: OpsTableName, id: string): Promise<void> {
+export async function deleteOpsRow(
+  table: OpsTableName,
+  id: string,
+  organizationId?: string,
+): Promise<void> {
   const client = getCoreClient();
-  const { error } = await client.from(table as never).delete().eq('id', id);
+  let query = client.from(table as never).delete().eq('id', id);
+  if (organizationId) {
+    query = query.eq('organization_id', organizationId);
+  }
+  const { error } = await query;
   if (error) throw new Error(error.message);
 }
 

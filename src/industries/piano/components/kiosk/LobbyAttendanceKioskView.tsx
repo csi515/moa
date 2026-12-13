@@ -65,7 +65,15 @@ export const LobbyAttendanceKioskView: React.FC<LobbyAttendanceKioskViewProps> =
             setPin('');
             // 4번: 실제 출결 DB/스토리지 원자적 동기화
             if (res.studentId) {
-              void syncDayAttendanceFromPinCheckIn(res.studentId);
+              void syncDayAttendanceFromPinCheckIn(res.studentId)
+                .then((syncRes) => {
+                  if (syncRes?.warning) {
+                    setErrorMessage(syncRes.warning);
+                  }
+                })
+                .catch(() => {
+                  setErrorMessage('출결 서버 동기화에 실패했습니다. 원장님께 확인해 주세요.');
+                });
             }
             // 3.5초 후 결과 창 자동 해제
             setTimeout(() => {

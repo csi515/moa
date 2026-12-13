@@ -25,12 +25,14 @@ export const TextbookPaymentModal: React.FC<TextbookPaymentModalProps> = ({
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('card');
   const [paymentDate, setPaymentDate] = useState(todayIsoLocal);
   const [memo, setMemo] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const validAmount = Math.min(sale.unpaidAmount, Math.max(0, payAmount));
   const remainingAfterPayment = Math.max(0, sale.unpaidAmount - validAmount);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
 
     if (validAmount <= 0) {
       showToast('납부 금액은 0원보다 커야 합니다.', 'warning');
@@ -41,6 +43,7 @@ export const TextbookPaymentModal: React.FC<TextbookPaymentModalProps> = ({
       return;
     }
 
+    setIsSubmitting(true);
     try {
       const res = await StorageService.recordTextbookPayment(
         sale.id,
@@ -57,6 +60,8 @@ export const TextbookPaymentModal: React.FC<TextbookPaymentModalProps> = ({
       onSuccess(res.payment.id);
     } catch (err: any) {
       showToast.error(err, '교재비 결제 처리 중 오류가 발생했습니다.');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -182,7 +187,8 @@ export const TextbookPaymentModal: React.FC<TextbookPaymentModalProps> = ({
             </button>
             <button
               type="submit"
-              className="inline-flex items-center gap-1.5 px-5 py-2 text-xs font-semibold rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 transition-colors shadow-xs tabular-nums"
+              disabled={isSubmitting}
+              className="inline-flex items-center gap-1.5 px-5 py-2 text-xs font-semibold rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 transition-colors shadow-xs tabular-nums disabled:opacity-50"
             >
               <CheckCircle2 className="w-4 h-4" />
               {formatCurrency(validAmount)} 수납 처리

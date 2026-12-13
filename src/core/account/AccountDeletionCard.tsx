@@ -29,7 +29,7 @@ export const AccountDeletionCard: React.FC<AccountDeletionCardProps> = ({
         setDeleting(true);
         try {
           await deleteMyAccount();
-          await signOut();
+          await signOut({ force: true });
           showToast('계정이 삭제되었습니다.', 'info');
         } catch (err) {
           const message =

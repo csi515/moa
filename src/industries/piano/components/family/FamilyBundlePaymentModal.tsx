@@ -20,7 +20,7 @@ export interface FamilyBundlePaymentModalProps {
     amount: number,
     method: 'card' | 'transfer' | 'cash',
     notes?: string
-  ) => void;
+  ) => Promise<boolean> | boolean | void;
 }
 
 export const FamilyBundlePaymentModal: React.FC<FamilyBundlePaymentModalProps> = ({
@@ -76,6 +76,7 @@ export const FamilyBundlePaymentModal: React.FC<FamilyBundlePaymentModalProps> =
   };
 
   const handleExecutePayment = async () => {
+    if (isSubmitting) return;
     if (selectedInvoices.length === 0) {
       showToast('결제할 수강료 청구서를 1건 이상 선택해 주세요.', 'warning');
       return;
@@ -106,7 +107,10 @@ export const FamilyBundlePaymentModal: React.FC<FamilyBundlePaymentModalProps> =
             remainingNetPayable = Math.max(0, remainingNetPayable - invoicePayAmount);
           }
 
-          recordPaymentFn(inv.id, invoicePayAmount, paymentMethod, paymentNotes);
+          const ok = await recordPaymentFn(inv.id, invoicePayAmount, paymentMethod, paymentNotes);
+          if (ok === false) {
+            throw new Error('수납 처리에 실패했습니다.');
+          }
         }
       }
 

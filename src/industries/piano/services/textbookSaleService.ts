@@ -147,9 +147,8 @@ export function createTextbookSaleService(api: StorageApi) {
       const unpaidAmount = Math.max(0, totalAmount - initialPaid);
       const status = paymentStatus(totalAmount, initialPaid);
 
-      const now = new Date();
-      const nowIso = now.toISOString();
-      const saleDate = data.saleDate || nowIso.slice(0, 10);
+      const nowIso = new Date().toISOString();
+      const saleDate = data.saleDate || todayIsoLocal();
 
       if (isTextbookSaleDbAvailable() && textbookCoreStock.isAvailable()) {
         const orgId = requireTextbookOrgId();

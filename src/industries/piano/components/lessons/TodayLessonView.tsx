@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type FC, type MouseEvent } from 'react';
 import { Clock, CreditCard, Piano, Lock, Ticket } from 'lucide-react';
 import { LobbyAttendanceKioskView } from '../kiosk/LobbyAttendanceKioskView';
 import { useApp } from '@/context/AppContext';
+import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { usePermissions } from '@/core/auth/usePermissions';
 import { useStaffScope, useStorageRefresh } from '@/hooks';
 import { StorageService } from '@/services/storage';
@@ -76,7 +77,9 @@ export const TodayLessonView: FC<{ compactHeader?: boolean; embedded?: boolean }
   } | null>(null);
   const [makeupTokensVersion, setMakeupTokensVersion] = useState(0);
   const [isPendingMakeupsOpen, setIsPendingMakeupsOpen] = useState(false);
+  const { currentOrganization } = useOrganization();
   const orgId =
+    currentOrganization?.id ||
     (currentUser as unknown as { organizationId?: string; tenantId?: string })?.organizationId ||
     (currentUser as unknown as { tenantId?: string })?.tenantId ||
     'default-org';

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useTransition } from 'react';
+import { useState, useEffect, useCallback, useRef, useTransition } from 'react';
 import { useOptionalOrganization } from '../organizations/OrganizationProvider';
 import { getCoreClient } from '../../lib/supabase';
 import {
@@ -33,7 +33,15 @@ export function useGenericEntityRecords<T extends object>(
 ): UseGenericEntityRecordsResult<T> {
   const { entityType, defaultRecords = [], recordKeyExtractor, idExtractor } = options;
   const orgContext = useOptionalOrganization();
+  const hasRealOrg = Boolean(orgContext?.currentOrganization?.id);
   const organizationId = orgContext?.currentOrganization?.id || 'default_org';
+
+  const defaultRecordsRef = useRef(defaultRecords);
+  defaultRecordsRef.current = defaultRecords;
+  const idExtractorRef = useRef(idExtractor);
+  idExtractorRef.current = idExtractor;
+  const recordKeyExtractorRef = useRef(recordKeyExtractor);
+  recordKeyExtractorRef.current = recordKeyExtractor;
 
   const [rawRecords, setRawRecords] = useState<GenericEntityRecord<T>[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -42,19 +50,40 @@ export function useGenericEntityRecords<T extends object>(
   const supabaseClient = getCoreClient();
 
   const fetchRecords = useCallback(async () => {
+    const defs = defaultRecordsRef.current;
+    const extractId = idExtractorRef.current;
+    const extractKey = recordKeyExtractorRef.current;
+
+    if (!hasRealOrg) {
+      if (defs.length > 0) {
+        setRawRecords(
+          defs.map((d, idx) => ({
+            id: extractId ? extractId(d) : (d as unknown as { id?: string }).id || `default_${idx}`,
+            organizationId,
+            entityType,
+            recordKey: extractKey ? extractKey(d) : (d as unknown as { menuCode?: string; code?: string }).menuCode || (d as unknown as { code?: string }).code,
+            payload: d,
+          }))
+        );
+      } else {
+        setRawRecords([]);
+      }
+      setIsLoading(false);
+      return;
+    }
+
     setIsLoading(true);
     try {
       const items = await listGenericEntityRecords<T>(organizationId, entityType, {
         supabaseClient,
       });
 
-      if (items.length === 0 && defaultRecords.length > 0) {
-        // 기본 레코드가 제공된 경우 초기 데이터로 변환
-        const convertedDefaults: GenericEntityRecord<T>[] = defaultRecords.map((d, idx) => ({
-          id: idExtractor ? idExtractor(d) : (d as unknown as { id?: string }).id || `default_${idx}`,
+      if (items.length === 0 && defs.length > 0) {
+        const convertedDefaults: GenericEntityRecord<T>[] = defs.map((d, idx) => ({
+          id: extractId ? extractId(d) : (d as unknown as { id?: string }).id || `default_${idx}`,
           organizationId,
           entityType,
-          recordKey: recordKeyExtractor ? recordKeyExtractor(d) : (d as unknown as { menuCode?: string; code?: string }).menuCode || (d as unknown as { code?: string }).code,
+          recordKey: extractKey ? extractKey(d) : (d as unknown as { menuCode?: string; code?: string }).menuCode || (d as unknown as { code?: string }).code,
           payload: d,
         }));
         startTransition(() => {
@@ -66,10 +95,9 @@ export function useGenericEntityRecords<T extends object>(
         });
       }
     } catch {
-      // 에러 시 기본 레코드 유지
-      if (defaultRecords.length > 0) {
-        const fallbackDefaults: GenericEntityRecord<T>[] = defaultRecords.map((d, idx) => ({
-          id: idExtractor ? idExtractor(d) : (d as unknown as { id?: string }).id || `fallback_${idx}`,
+      if (defs.length > 0) {
+        const fallbackDefaults: GenericEntityRecord<T>[] = defs.map((d, idx) => ({
+          id: extractId ? extractId(d) : (d as unknown as { id?: string }).id || `fallback_${idx}`,
           organizationId,
           entityType,
           payload: d,
@@ -79,7 +107,7 @@ export function useGenericEntityRecords<T extends object>(
     } finally {
       setIsLoading(false);
     }
-  }, [organizationId, entityType, supabaseClient, defaultRecords, idExtractor, recordKeyExtractor]);
+  }, [hasRealOrg, organizationId, entityType, supabaseClient]);
 
   useEffect(() => {
     fetchRecords();

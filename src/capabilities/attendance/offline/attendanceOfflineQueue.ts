@@ -48,17 +48,33 @@ export async function enqueueAttendance(
 /**
  * 대기 중인 모든 오프라인 출결 큐 목록 반환
  */
-export async function getPendingAttendanceQueue(): Promise<OfflineAttendanceRecord[]> {
+export async function getPendingAttendanceQueue(
+  organizationId?: string
+): Promise<OfflineAttendanceRecord[]> {
+  const filterByOrg = (items: OfflineAttendanceRecord[]) =>
+    organizationId ? items.filter((item) => item.organizationId === organizationId) : items;
+
   const db = getMoaDexieDb();
   if (!db) {
-    return [...memoryQueue];
+    return filterByOrg([...memoryQueue]);
   }
 
   try {
     const list = await db.attendance_queue.toArray();
-    return list;
+    return filterByOrg(list);
   } catch {
-    return [...memoryQueue];
+    return filterByOrg([...memoryQueue]);
+  }
+}
+
+export async function clearOfflineAttendanceQueue(): Promise<void> {
+  memoryQueue = [];
+  const db = getMoaDexieDb();
+  if (!db) return;
+  try {
+    await db.attendance_queue.clear();
+  } catch {
+    // ignore
   }
 }
 
@@ -82,9 +98,10 @@ export async function removeAttendanceFromQueue(id: string): Promise<void> {
  * 큐의 모든 항목을 서버로 플러시/동기화 (FIFO)
  */
 export async function flushAttendanceQueue(
-  syncHandler: (record: OfflineAttendanceRecord) => Promise<boolean>
+  syncHandler: (record: OfflineAttendanceRecord) => Promise<boolean>,
+  organizationId?: string
 ): Promise<{ successCount: number; failureCount: number }> {
-  const queue = await getPendingAttendanceQueue();
+  const queue = await getPendingAttendanceQueue(organizationId);
   let successCount = 0;
   let failureCount = 0;
 

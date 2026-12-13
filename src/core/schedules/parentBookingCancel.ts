@@ -30,7 +30,10 @@ export async function cancelBookingAsParent(bookingId: string): Promise<Booking 
     return existing;
   }
 
-  const orgId = getOrganizationId();
+  const orgId =
+    getOrganizationId() ||
+    (existing as unknown as { organization_id?: string }).organization_id ||
+    null;
   const useRpc = Boolean(isSupabaseConfigured() && orgId);
 
   if (!useRpc) {

@@ -130,7 +130,7 @@ export function loadAllRoomTuningRecords(storageKey = resolveStorageKey(STORAGE_
 export function getRoomTuningRecord(
   roomId: string,
   roomName: string = '연습실',
-  storageKey = STORAGE_KEY_PIANO_TUNING
+  storageKey = resolveStorageKey(STORAGE_KEY_PIANO_TUNING)
 ): RoomTuningRecord {
   const all = loadAllRoomTuningRecords(storageKey);
   const existing = all[roomId];
@@ -186,7 +186,7 @@ export function saveRoomTuningRecord(
 export function markRoomTunedToday(
   record: RoomTuningRecord,
   todayIso: string = todayIsoLocal(),
-  storageKey = STORAGE_KEY_PIANO_TUNING
+  storageKey = resolveStorageKey(STORAGE_KEY_PIANO_TUNING)
 ): RoomTuningRecord {
   const updated: RoomTuningRecord = {
     ...record,

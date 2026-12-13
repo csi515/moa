@@ -495,14 +495,32 @@ export const PracticeRoomBookingView: FC = () => {
       onConfirm: async () => {
         try {
           await practiceRoomReservationService.cancel(row.id);
-          const reservationId = await practiceRoomReservationService.createStaff({
-            organizationId: orgId,
-            roomId: row.room_id,
-            customerId: row.customer_id,
-            startsAt: row.starts_at,
-            endsAt: toSeoulIso(date, newEnd),
-            memo: row.memo || undefined,
-          });
+          let reservationId: string;
+          try {
+            reservationId = await practiceRoomReservationService.createStaff({
+              organizationId: orgId,
+              roomId: row.room_id,
+              customerId: row.customer_id,
+              startsAt: row.starts_at,
+              endsAt: toSeoulIso(date, newEnd),
+              memo: row.memo || undefined,
+            });
+          } catch (createErr) {
+            // 연장 실패 시 기존 예약 복구 시도
+            try {
+              await practiceRoomReservationService.createStaff({
+                organizationId: orgId,
+                roomId: row.room_id,
+                customerId: row.customer_id,
+                startsAt: row.starts_at,
+                endsAt: row.ends_at,
+                memo: row.memo || undefined,
+              });
+            } catch {
+              // ignore rollback error
+            }
+            throw createErr;
+          }
 
           const updated: RoomReservationRow = {
             ...row,

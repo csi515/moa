@@ -317,6 +317,7 @@ export const OrganizationProvider: React.FC<{ children: ReactNode }> = ({ childr
         portalChildren,
         parentId,
         parentPortalModeActive: isParentPortalModeActive(),
+        customerPortalModeActive: isCustomerPortalModeActive(),
         storedOrganizationId: orgService.getStoredOrganizationId(),
       });
       commitPortalMode(session.portalMode);
@@ -588,8 +589,18 @@ export const OrganizationProvider: React.FC<{ children: ReactNode }> = ({ childr
         // private mode
       }
     }
+    const customerMembership =
+      memberships.find((m) => m.role === 'customer' && m.isCurrentContext) ||
+      memberships.find((m) => m.role === 'customer') ||
+      null;
+    if (customerMembership) {
+      commitMembershipSelection({
+        membership: customerMembership,
+        storage: { action: 'store', organizationId: customerMembership.organizationId },
+      });
+    }
     commitPortalMode('customer');
-  }, [commitPortalMode, selectedMembership, currentOrganization]);
+  }, [commitPortalMode, commitMembershipSelection, memberships, selectedMembership, currentOrganization]);
 
   const exitCustomerPortal = useCallback(() => {
     commitPortalMode('none');

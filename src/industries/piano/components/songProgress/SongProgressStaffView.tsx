@@ -72,11 +72,12 @@ export const SongProgressStaffView: FC = () => {
     }
     try {
       const list = await songProgressService.listPending(orgId);
-      setPendingCount(list.length);
+      const allowedIds = new Set(students.map((s) => s.id));
+      setPendingCount(list.filter((item) => !item.customer_id || allowedIds.has(item.customer_id)).length);
     } catch {
       setPendingCount(0);
     }
-  }, [orgId, supabaseReady]);
+  }, [orgId, supabaseReady, students]);
 
   useEffect(() => {
     void reloadCount();

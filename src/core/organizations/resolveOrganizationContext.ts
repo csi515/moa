@@ -199,6 +199,7 @@ export function resolveOrganizationBootstrap(input: {
   portalChildren: number;
   parentId: string | null;
   parentPortalModeActive: boolean;
+  customerPortalModeActive?: boolean;
   storedOrganizationId: string | null;
 }): {
   flags: PortalAccessFlags;
@@ -232,6 +233,13 @@ export function resolveOrganizationBootstrap(input: {
   // 1. OAuth/딥링크 후 학부모 포털 모드 (이미 portal mode 활성 + parent 프로필)
   if (input.parentPortalModeActive && input.parentId !== null) {
     return { flags, decision: { kind: 'enter_parent' } };
+  }
+
+  // 1b. 고객 포털 모드 유지 (겸직자 새로고침 시 포털 이탈 방지)
+  if (input.customerPortalModeActive && canAccessCustomerPortal && customerMemberships.length > 0) {
+    const preferred =
+      customerMemberships.find((m) => m.isCurrentContext) || customerMemberships[0];
+    return { flags, decision: { kind: 'enter_customer', membershipId: preferred.id } };
   }
 
   // 2. staff 없고 customer만 (부모 접근과 무관 — 기존 순서)

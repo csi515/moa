@@ -21,6 +21,7 @@ export const StockAdjustModal: React.FC<StockAdjustModalProps> = ({
   const [transactionType, setTransactionType] = useState<'inbound' | 'adjust' | 'return'>('inbound');
   const [deltaQuantity, setDeltaQuantity] = useState<number>(10);
   const [memo, setMemo] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const previousStock = textbook.stock;
   const currentCalculatedStock = Math.max(
@@ -30,12 +31,14 @@ export const StockAdjustModal: React.FC<StockAdjustModalProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
 
     if (deltaQuantity === 0) {
       showToast('수량 변동값을 입력해주세요.', 'warning');
       return;
     }
 
+    setIsSubmitting(true);
     try {
       const res = await StorageService.adjustStock(
         textbook.id,
@@ -53,6 +56,8 @@ export const StockAdjustModal: React.FC<StockAdjustModalProps> = ({
       }
     } catch (err: any) {
       showToast.error(err, '재고 조정 처리 중 오류가 발생했습니다.');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -200,7 +205,8 @@ export const StockAdjustModal: React.FC<StockAdjustModalProps> = ({
             </button>
             <button
               type="submit"
-              className="inline-flex items-center gap-1.5 px-5 py-2 text-xs font-semibold rounded-xl bg-slate-900 text-white hover:bg-slate-800 transition-colors shadow-xs"
+              disabled={isSubmitting}
+              className="inline-flex items-center gap-1.5 px-5 py-2 text-xs font-semibold rounded-xl bg-slate-900 text-white hover:bg-slate-800 transition-colors shadow-xs disabled:opacity-50"
             >
               <Save className="w-4 h-4" />
               재고 변동 적용

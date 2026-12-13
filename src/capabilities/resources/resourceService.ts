@@ -84,10 +84,14 @@ export async function upsertBookableResource(params: UpsertBookableResourceInput
   // metadata가 제공된 경우 DB에 JSONB 메타데이터 반영
   if (params.metadata && resourceId) {
     try {
-      await (client()
+      const { error: metaError } = await (client()
         .from('bookable_resources')
         .update({ metadata: params.metadata } as never)
-        .eq('id', resourceId));
+        .eq('id', resourceId)
+        .eq('organization_id', params.organizationId));
+      if (metaError) {
+        console.warn('Failed to update resource metadata in DB:', metaError);
+      }
     } catch (err) {
       console.warn('Failed to update resource metadata in DB:', err);
     }
