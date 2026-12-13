@@ -1,3 +1,4 @@
+import { escapeXml } from '@/shared/utils/escapeXml';
 /**
  * parking_validator 도메인 비즈니스 엔진
  * 고객 무료 주차 등록 & 상가 주차권 정산기
@@ -96,8 +97,8 @@ export function renderParkingPassSvg(reg: ParkingRegistrationItem, allocatedMinu
 
   <line x1="24" y1="135" x2="396" y2="135" stroke="#f1f5f9" stroke-width="1.5"/>
 
-  <text x="24" y="165" fill="#64748b" font-size="12" font-family="sans-serif">방문자: <tspan fill="#334155" font-weight="bold">${safeName} (${reg.visitorRole || '방문객'})</tspan></text>
-  <text x="24" y="190" fill="#64748b" font-size="12" font-family="sans-serif">등록일시: ${safeDate}</text>
+  <text x="24" y="165" fill="#64748b" font-size="12" font-family="sans-serif">방문자: <tspan fill="#334155" font-weight="bold">${safeName} (${escapeXml(reg.visitorRole || '방문객')})</tspan></text>
+  <text x="24" y="190" fill="#64748b" font-size="12" font-family="sans-serif">등록일시: ${escapeXml(safeDate)}</text>
   <text x="220" y="165" fill="#64748b" font-size="12" font-family="sans-serif">방문목적: ${safePurpose}</text>
   <text x="220" y="190" fill="#64748b" font-size="12" font-family="sans-serif">적용 주차권: ${reg.ticketsUsed || 1}매 차감</text>
 

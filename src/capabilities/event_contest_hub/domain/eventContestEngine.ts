@@ -1,3 +1,4 @@
+import { escapeXml } from '@/shared/utils/escapeXml';
 /**
  * 원내 발표회·대회 참가 접수 및 큐시트/심사 도메인 엔진
  *
@@ -137,23 +138,23 @@ export function renderContestSvgAward(contest: EventContest, entry: ContestEntry
     상  장
   </text>
   <text x="300" y="175" text-anchor="middle" font-family="sans-serif" font-size="16" font-weight="bold" fill="#B45309">
-    ${entry.awardTitle ?? '우수상'}
+    ${escapeXml(entry.awardTitle ?? '우수상')}
   </text>
 
   <!-- 본문 인적사항 -->
   <text x="100" y="260" font-family="sans-serif" font-size="16" fill="#4B5563">성 명 :</text>
   <text x="170" y="260" font-family="sans-serif" font-size="20" font-weight="bold" fill="#111827">
-    ${entry.participantName}
+    ${escapeXml(entry.participantName)}
   </text>
 
   <text x="100" y="300" font-family="sans-serif" font-size="16" fill="#4B5563">부 문 :</text>
   <text x="170" y="300" font-family="sans-serif" font-size="16" fill="#111827">
-    ${entry.performancePiece}
+    ${escapeXml(entry.performancePiece)}
   </text>
 
   <!-- 표창 문안 -->
   <text x="300" y="400" text-anchor="middle" font-family="serif" font-size="16" fill="#1F2937" line-height="1.8">
-    위 사람은 [${contest.title}]에 참가하여
+    위 사람은 [${escapeXml(contest.title)}]에 참가하여
   </text>
   <text x="300" y="435" text-anchor="middle" font-family="serif" font-size="16" fill="#1F2937">
     우수한 실력과 열정으로 기량을 발휘하였으므로
@@ -164,11 +165,11 @@ export function renderContestSvgAward(contest: EventContest, entry: ContestEntry
 
   <!-- 하단 일자 및 발급처 -->
   <text x="300" y="580" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#4B5563">
-    ${contest.eventDate}
+    ${escapeXml(contest.eventDate)}
   </text>
 
   <text x="300" y="650" text-anchor="middle" font-family="serif" font-size="22" font-weight="bold" fill="#78350F">
-    ${contest.venueName} 원장
+    ${escapeXml(contest.venueName)} 원장
   </text>
 
   <!-- 인장 심볼 -->

@@ -1,3 +1,4 @@
+import { escapeXml } from '@/shared/utils/escapeXml';
 /**
  * emergency_alert_broadcast 도메인 비즈니스 엔진
  * 긴급 휴원·재난 공지 & 모바일 수신확인 대장
@@ -103,13 +104,13 @@ export function renderEmergencyAlertSvg(broadcast: EmergencyBroadcastItem): stri
   <rect x="0" y="24" width="460" height="24" fill="${style.headerBg}"/>
   <text x="24" y="31" fill="#ffffff" font-size="16" font-weight="bold" font-family="sans-serif">${style.label}</text>
   <rect x="360" y="12" width="76" height="24" rx="12" fill="rgba(255,255,255,0.2)"/>
-  <text x="398" y="28" fill="#ffffff" font-size="11" font-weight="bold" text-anchor="middle" font-family="sans-serif">${(broadcast.severity || 'advisory').toUpperCase()}</text>
+  <text x="398" y="28" fill="#ffffff" font-size="11" font-weight="bold" text-anchor="middle" font-family="sans-serif">${escapeXml((broadcast.severity || 'advisory').toUpperCase())}</text>
 
   <text x="24" y="85" fill="#64748b" font-size="12" font-family="sans-serif">공고명</text>
   <text x="24" y="108" fill="#0f172a" font-size="17" font-weight="bold" font-family="sans-serif">${safeTitle}</text>
   
   <text x="24" y="145" fill="#64748b" font-size="12" font-family="sans-serif">적용 기간</text>
-  <text x="24" y="165" fill="#334155" font-size="13" font-weight="bold" font-family="sans-serif">${safeStartDate} ~ ${safeEndDate}</text>
+  <text x="24" y="165" fill="#334155" font-size="13" font-weight="bold" font-family="sans-serif">${escapeXml(safeStartDate)} ~ ${escapeXml(safeEndDate)}</text>
 
   <text x="24" y="200" fill="#64748b" font-size="12" font-family="sans-serif">휴원/조치 사유</text>
   <text x="24" y="220" fill="#dc2626" font-size="13" font-weight="bold" font-family="sans-serif">${safeReason}</text>

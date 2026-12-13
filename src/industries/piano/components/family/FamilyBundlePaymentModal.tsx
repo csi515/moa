@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   type FamilyGroupDetail,
   calculateFamilyBundlePayment,
@@ -48,6 +48,14 @@ export const FamilyBundlePaymentModal: React.FC<FamilyBundlePaymentModalProps> =
   const [paymentMethod, setPaymentMethod] = useState<'card' | 'transfer' | 'cash'>('card');
   // 처리 중 상태
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (isOpen) {
+      setSelectedInvoiceIds(unpaidInvoices.map((inv) => inv.id));
+      setDiscountRate(detail.discountRatePercent);
+      setUseCredit(false);
+    }
+  }, [isOpen, detail.group.groupId, detail.discountRatePercent, unpaidInvoices]);
 
   if (!isOpen) return null;
 

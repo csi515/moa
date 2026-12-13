@@ -1,3 +1,4 @@
+import { escapeXml } from '@/shared/utils/escapeXml';
 /**
  * facility_incident_report 도메인 비즈니스 엔진
  * 안전사고·기물파손 경위서 & 배상책임보험 청구 대장
@@ -200,23 +201,23 @@ export function renderIncidentReportSvg(report: IncidentReportItem): string {
   <rect x="0" y="30" width="500" height="20" fill="#1e293b"/>
   <text x="24" y="32" fill="#ffffff" font-size="16" font-weight="bold" font-family="sans-serif">🚨 시설 안전사고 및 파손 경위서</text>
   <rect x="400" y="14" width="76" height="24" rx="12" fill="${severityColor}"/>
-  <text x="438" y="30" fill="#ffffff" font-size="11" font-weight="bold" text-anchor="middle" font-family="sans-serif">${report.severity.toUpperCase()}</text>
+  <text x="438" y="30" fill="#ffffff" font-size="11" font-weight="bold" text-anchor="middle" font-family="sans-serif">${escapeXml(report.severity.toUpperCase())}</text>
   
   <text x="24" y="85" fill="#64748b" font-size="12" font-family="sans-serif">사고명</text>
   <text x="24" y="105" fill="#0f172a" font-size="15" font-weight="bold" font-family="sans-serif">${safeTitle}</text>
   
   <text x="24" y="145" fill="#64748b" font-size="12" font-family="sans-serif">발생일시</text>
-  <text x="24" y="165" fill="#334155" font-size="13" font-family="sans-serif">${safeDate}</text>
+  <text x="24" y="165" fill="#334155" font-size="13" font-family="sans-serif">${escapeXml(safeDate)}</text>
   
   <text x="180" y="145" fill="#64748b" font-size="12" font-family="sans-serif">발생장소</text>
   <text x="180" y="165" fill="#334155" font-size="13" font-family="sans-serif">${safeLocation}</text>
 
   <text x="330" y="145" fill="#64748b" font-size="12" font-family="sans-serif">당사자</text>
-  <text x="330" y="165" fill="#334155" font-size="13" font-weight="bold" font-family="sans-serif">${safePerson} (${report.involvedPersonRole})</text>
+  <text x="330" y="165" fill="#334155" font-size="13" font-weight="bold" font-family="sans-serif">${safePerson} (${escapeXml(report.involvedPersonRole)})</text>
   
   <line x1="24" y1="190" x2="476" y2="190" stroke="#f1f5f9" stroke-width="1.5"/>
   
-  <text x="24" y="220" fill="#64748b" font-size="12" font-family="sans-serif">상태: <tspan fill="#0284c7" font-weight="bold">${report.status.toUpperCase()}</tspan></text>
+  <text x="24" y="220" fill="#64748b" font-size="12" font-family="sans-serif">상태: <tspan fill="#0284c7" font-weight="bold">${escapeXml(report.status.toUpperCase())}</tspan></text>
   <text x="180" y="220" fill="#64748b" font-size="12" font-family="sans-serif">병원후송: ${report.hospitalTransported ? '🚑 완료' : '없음'}</text>
   <text x="330" y="220" fill="#64748b" font-size="12" font-family="sans-serif">보험청구: ${report.insuranceClaimed ? '📄 ' + (report.insuranceClaimNumber || '접수됨') : '미청구'}</text>
 

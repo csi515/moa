@@ -1,3 +1,4 @@
+import { sanitizePostgrestLike } from '@/shared/utils/postgrestFilter';
 /**
  * 전사 통합 검색(OmniSearch) 서비스.
  *
@@ -26,7 +27,7 @@ export async function searchOmni(
   query: string,
   supabaseClient?: any
 ): Promise<SearchResultItem[]> {
-  const q = query.trim();
+  const q = sanitizePostgrestLike(query);
   if (!q) return [];
 
   const results: SearchResultItem[] = [];

@@ -1,3 +1,6 @@
+import { fetchRetentionMarketingData, isRetentionRemoteEnabled } from '../services/retentionMarketingService';
+import { useOrganization } from '@/core/organizations/OrganizationProvider';
+import { todayIsoLocal } from '@/shared/utils/localDate';
 import { useTenantStorage } from '@/shared/storage/useTenantStorage';
 import React, { useState, useEffect, useMemo } from 'react';
 import {
@@ -67,30 +70,59 @@ const SAMPLE_TREATMENTS = [
 ];
 
 export function RetentionMarketingView() {
+  const { currentOrganization } = useOrganization();
+  const orgId = currentOrganization?.id ?? null;
   const [activeTab, setActiveTab] = useState<'queue' | 'templates' | 'history'>('queue');
-  const currentDate = '2026-10-15';
-  const workplaceName = '모아 파트너스';
+  const currentDate = todayIsoLocal();
+  const workplaceName = currentOrganization?.name || '모아 파트너스';
 
   const [templates, setTemplates] = useTenantStorage<MessageTemplate[]>(STORAGE_KEY_TEMPLATES, DEFAULT_TEMPLATES);
-  const [history, setHistory] = useTenantStorage<DispatchHistoryItem[]>(STORAGE_KEY_HISTORY, [
-    { customerId: 'c-old', triggerType: 'PASS_EXPIRING', sentAt: '2026-10-10T09:00:00Z' },
-  ]);
+  const [history, setHistory] = useTenantStorage<DispatchHistoryItem[]>(STORAGE_KEY_HISTORY, []);
+  const [livePasses, setLivePasses] = useState<Array<{
+    id: string;
+    customerId: string;
+    customerName: string;
+    customerPhone: string;
+    endDate: string;
+    status: string;
+  }>>([]);
 
-  // 오늘 감지된 후보자 목록 스캔
+  useEffect(() => {
+    if (!orgId || !isRetentionRemoteEnabled()) return;
+    let cancelled = false;
+    void fetchRetentionMarketingData(orgId)
+      .then(({ passes, templates: dbTemplates, history: dbHistory }) => {
+        if (cancelled) return;
+        setLivePasses(passes);
+        if (dbTemplates.length > 0) setTemplates(dbTemplates);
+        setHistory(dbHistory);
+      })
+      .catch((err) => {
+        console.error('[RetentionMarketingView] DB load failed:', err);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [orgId, setTemplates, setHistory]);
+
+  // 오늘 감지된 후보자 목록 스캔 (실DB 수강권 우선, 미연결 시 빈 배열)
   const candidates = useMemo(() => {
+    const sourcePasses = isRetentionRemoteEnabled() ? livePasses : SAMPLE_PASSES;
     const expiringPasses = scanExpiringPasses({
-      passes: SAMPLE_PASSES,
+      passes: sourcePasses,
       currentDate,
       targetDaysWindow: [7, 3, 1, 0],
     });
 
-    const dueTreatments = scanDueTreatments({
-      treatments: SAMPLE_TREATMENTS,
-      currentDate,
-    });
+    const dueTreatments = isRetentionRemoteEnabled()
+      ? []
+      : scanDueTreatments({
+          treatments: SAMPLE_TREATMENTS,
+          currentDate,
+        });
 
     return [...expiringPasses, ...dueTreatments];
-  }, [currentDate]);
+  }, [livePasses, currentDate]);
 
   // 발송 큐 생성 (쿨다운 필터링 적용)
   const initialQueue = useMemo(() => {

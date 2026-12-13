@@ -24,8 +24,8 @@ const OPTIONAL_SETTINGS_BY_CAP: { cap: string; tab: NavTab; label: string }[] = 
   { cap: 'retention_marketing', tab: 'retention', label: '리텐션·만료 알림' },
   { cap: 'vehicle_shuttle', tab: 'shuttle', label: '통학·셔틀' },
   { cap: 'membership_referral_tree', tab: 'family-tree', label: '추천·패밀리' },
-  /** 교재와 분리 — 소모품/자재 재고 addon */
-  { cap: 'inventory', tab: 'supplies', label: '소모품 재고' },
+  /** 교재와 분리 — 소모품/자재 재고 addon (commerce) */
+  { cap: 'commerce', tab: 'supplies', label: '소모품 재고' },
 ];
 
 export function getPianoSettingsExtras(enabledCaps: readonly string[]): {

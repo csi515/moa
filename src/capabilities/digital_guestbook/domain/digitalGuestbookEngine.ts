@@ -1,3 +1,4 @@
+import { escapeXml } from '@/shared/utils/escapeXml';
 /**
  * digital_guestbook 도메인 비즈니스 엔진
  * 오프라인 내방객 전자 방명록 & 마케팅 동의기
@@ -97,7 +98,7 @@ export function renderGuestbookCardSvg(entry: DigitalGuestbookEntryItem): string
   <line x1="24" y1="135" x2="396" y2="135" stroke="#f1f5f9" stroke-width="1.5"/>
 
   <text x="24" y="165" fill="#64748b" font-size="12" font-family="sans-serif">방문 목적: <tspan fill="#334155" font-weight="bold">${safePurpose}</tspan></text>
-  <text x="24" y="190" fill="#64748b" font-size="12" font-family="sans-serif">접수 일시: ${safeDate}</text>
+  <text x="24" y="190" fill="#64748b" font-size="12" font-family="sans-serif">접수 일시: ${escapeXml(safeDate)}</text>
   <text x="220" y="165" fill="#64748b" font-size="12" font-family="sans-serif">마케팅 수신동의: ${entry.marketingAgreed ? '✅ 동의함' : '미동의'}</text>
   <text x="220" y="190" fill="#64748b" font-size="12" font-family="sans-serif">담당 상담사: ${safeStaff}</text>
 

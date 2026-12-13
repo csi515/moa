@@ -6,7 +6,9 @@ import {
   Flag,
   Globe,
   Lock,
+  Pencil,
   Plus,
+  Search,
   Trash2,
 } from 'lucide-react';
 import { useAuth } from '@/core/auth/AuthProvider';
@@ -23,6 +25,7 @@ import {
   PageHeader,
   UnifiedScheduleCalendar,
   type CalendarEventItem,
+  type CalendarSlotTarget,
 } from '@/shared/components';
 import { parseDateIso } from '@/shared/components/calendar';
 import { PageListSkeleton } from '@/shared/components/ui';
@@ -58,6 +61,21 @@ export interface WorkplaceCalendarViewProps {
 }
 
 type VisibilityFilter = 'all' | 'public' | 'private';
+
+interface WorkplaceEventRecord extends AcademyEvent {
+  isAllDay?: boolean;
+  startTime?: string;
+  endTime?: string;
+  rawMetadata?: Record<string, unknown>;
+}
+
+function addOneHourHhmm(hhmm: string): string {
+  const [hStr, mStr] = hhmm.split(':');
+  const total = Math.min(23 * 60 + 59, (Number(hStr) || 0) * 60 + (Number(mStr) || 0) + 60);
+  const hh = String(Math.floor(total / 60)).padStart(2, '0');
+  const mm = String(total % 60).padStart(2, '0');
+  return `${hh}:${mm}`;
+}
 
 const DEFAULT_EVENT_TYPE_OPTIONS: CalendarEventTypeOption[] = [
   { value: 'personal', label: '개인 일정' },
@@ -242,22 +260,29 @@ export const WorkplaceCalendarView: React.FC<WorkplaceCalendarViewProps> = ({
   const rawEvents =
     (eventsList as unknown as { data?: { data?: Record<string, unknown>[] } }).data?.data ?? [];
 
-  const dbEvents = useMemo<AcademyEvent[]>(
+  const dbEvents = useMemo<WorkplaceEventRecord[]>(
     () =>
-      rawEvents.map((r: any) => ({
-        id: r.id,
-        title: r.title,
-        startDate: r.start_date,
-        endDate: r.end_date || undefined,
-        type: (r.event_type || 'other') as AcademyEventType,
-        description: r.description || undefined,
-        color: r.color || '#0f172a',
-        participationFee: r.metadata?.participationFee,
-        studentIds: r.metadata?.studentIds,
-        participantIds: r.metadata?.participantIds,
-        ownerUserId: r.owner_user_id ?? null,
-        visibility: (r.visibility === 'private' ? 'private' : 'public') as EventVisibility,
-      })),
+      rawEvents.map((r: Record<string, unknown>) => {
+        const meta = (r.metadata && typeof r.metadata === 'object' ? r.metadata : {}) as Record<string, unknown>;
+        const isAllDay = meta.isAllDay === false && typeof meta.startTime === 'string' && typeof meta.endTime === 'string' ? false : true;
+        return {
+          id: String(r.id),
+          title: String(r.title ?? ''),
+          startDate: String(r.start_date ?? ''),
+          endDate: r.end_date ? String(r.end_date) : undefined,
+          type: ((r.event_type as string) || 'other') as AcademyEventType,
+          description: r.description ? String(r.description) : undefined,
+          color: r.color ? String(r.color) : '#0f172a',
+          participationFee: typeof meta.participationFee === 'number' ? meta.participationFee : undefined,
+          participantIds: Array.isArray(meta.participantIds) ? (meta.participantIds as string[]) : undefined,
+          ownerUserId: r.owner_user_id ? String(r.owner_user_id) : null,
+          visibility: (r.visibility === 'private' ? 'private' : 'public') as EventVisibility,
+          isAllDay,
+          startTime: typeof meta.startTime === 'string' ? meta.startTime : '09:00',
+          endTime: typeof meta.endTime === 'string' ? meta.endTime : '10:00',
+          rawMetadata: meta,
+        };
+      }),
     [rawEvents]
   );
 
@@ -277,7 +302,10 @@ export const WorkplaceCalendarView: React.FC<WorkplaceCalendarViewProps> = ({
             (ev) => ev.visibility === 'private' && ev.ownerUserId === currentUserId
           );
           const publicOnly = privacyFiltered.filter((ev) => ev.visibility !== 'private');
-          const filteredPublic = filterVisibleEvents(publicOnly, allCustomers, isScoped);
+          const allowedPublicIds = new Set(
+            filterVisibleEvents(publicOnly, allCustomers, isScoped).map((ev) => ev.id)
+          );
+          const filteredPublic = publicOnly.filter((ev) => allowedPublicIds.has(ev.id));
           const seen = new Set<string>();
           return [...ownPrivate, ...filteredPublic].filter((ev) => {
             if (seen.has(ev.id)) return false;
@@ -312,12 +340,27 @@ export const WorkplaceCalendarView: React.FC<WorkplaceCalendarViewProps> = ({
     selectedStaffIds,
   ]);
 
+  const [searchQuery, setSearchQuery] = useState('');
+  const filteredEvents = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return visibleEvents;
+    return visibleEvents.filter(
+      (ev) =>
+        ev.title.toLowerCase().includes(q) ||
+        (ev.description && ev.description.toLowerCase().includes(q))
+    );
+  }, [visibleEvents, searchQuery]);
+
   const publicHolidays = usePublicHolidays(currentYear);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingEvent, setEditingEvent] = useState<WorkplaceEventRecord | null>(null);
   const [newEvent, setNewEvent] = useState<{
     title: string;
     startDate: string;
+    isAllDay: boolean;
+    startTime: string;
+    endTime: string;
     type: AcademyEventType;
     description: string;
     color: string;
@@ -326,6 +369,9 @@ export const WorkplaceCalendarView: React.FC<WorkplaceCalendarViewProps> = ({
   }>({
     title: '',
     startDate: todayIsoLocal(),
+    isAllDay: true,
+    startTime: '09:00',
+    endTime: '10:00',
     type: defaultEventType,
     description: '',
     color: '#0f172a',
@@ -336,8 +382,8 @@ export const WorkplaceCalendarView: React.FC<WorkplaceCalendarViewProps> = ({
   const currentYearMonthStr = `${currentYear}-${String(currentMonth).padStart(2, '0')}`;
 
   const monthEvents = useMemo(
-    () => visibleEvents.filter((e) => e.startDate.startsWith(currentYearMonthStr)),
-    [visibleEvents, currentYearMonthStr]
+    () => filteredEvents.filter((e) => e.startDate.startsWith(currentYearMonthStr)),
+    [filteredEvents, currentYearMonthStr]
   );
 
   const monthHolidays = useMemo(
@@ -355,7 +401,7 @@ export const WorkplaceCalendarView: React.FC<WorkplaceCalendarViewProps> = ({
   }, [customers, currentMonth, hideBirthdays, visibilityFilter]);
 
   type WorkplaceCalendarItem =
-    | { kind: 'event'; event: AcademyEvent }
+    | { kind: 'event'; event: WorkplaceEventRecord }
     | { kind: 'birthday'; student: Student }
     | { kind: 'holiday'; holiday: { date: string; name: string } };
 
@@ -396,8 +442,10 @@ export const WorkplaceCalendarView: React.FC<WorkplaceCalendarViewProps> = ({
       });
     }
 
-    for (const ev of visibleEvents) {
+    for (const ev of filteredEvents) {
       const ownerMember = ev.ownerUserId ? staffById.get(ev.ownerUserId) : undefined;
+      const manageable = canManageEvent(ev);
+      const isAllDay = ev.isAllDay !== false;
       items.push({
         id: ev.id,
         title: ev.title,
@@ -405,20 +453,20 @@ export const WorkplaceCalendarView: React.FC<WorkplaceCalendarViewProps> = ({
         description: ev.description,
         date: ev.startDate,
         endDate: ev.endDate,
-        startTime: '09:00',
-        endTime: '10:00',
-        isAllDay: true,
+        startTime: ev.startTime || '09:00',
+        endTime: ev.endTime || '10:00',
+        isAllDay,
         staffName: ownerMember?.name,
         customHexColor: ownerMember?.color || ev.color || '#0f172a',
         badgeText: ev.visibility === 'private' ? '나만 보기' : '공개',
-        isDraggable: false,
-        isResizable: false,
+        isDraggable: manageable,
+        isResizable: !isAllDay && manageable,
         raw: { kind: 'event', event: ev },
       });
     }
 
     return items;
-  }, [publicHolidays, birthdayCustomers, currentYearMonthStr, visibleEvents, staffById]);
+  }, [publicHolidays, birthdayCustomers, currentYearMonthStr, filteredEvents, staffById, currentUserId, isAdmin]);
 
   const { mutateAsync: createEventAsync } = useCreate() as unknown as {
     mutateAsync: (args: unknown) => Promise<unknown>;
@@ -433,6 +481,10 @@ export const WorkplaceCalendarView: React.FC<WorkplaceCalendarViewProps> = ({
   const handleAddEvent = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newEvent.title.trim() || !currentOrganization?.id) return;
+    if (!newEvent.isAllDay && newEvent.endTime <= newEvent.startTime) {
+      showToast('종료 시간은 시작 시간보다 뒤여야 합니다.', 'warning');
+      return;
+    }
 
     void withLock(async () => {
       try {
@@ -442,32 +494,126 @@ export const WorkplaceCalendarView: React.FC<WorkplaceCalendarViewProps> = ({
             ? Number(newEvent.participationFee) || undefined
             : undefined;
 
-        await createEventAsync({
-          resource: 'events',
-          meta: { schema: 'core' },
-          values: {
-            organization_id: currentOrganization.id,
-            title: newEvent.title.trim(),
-            start_date: newEvent.startDate,
-            event_type: newEvent.type,
-            description: newEvent.description.trim() || null,
-            color: newEvent.color,
-            owner_user_id: currentUserId,
-            visibility: newEvent.visibility,
-            metadata: participationFee ? { participationFee } : {},
-          },
-        });
-        showToast(
-          newEvent.visibility === 'private'
-            ? `'${newEvent.title.trim()}' 개인 일정이 등록되었습니다.`
-            : `'${newEvent.title.trim()}' 공개 일정이 등록되었습니다.`,
-          'success'
-        );
+        const nextMetadata: Record<string, unknown> = {
+          ...(editingEvent?.rawMetadata ?? {}),
+          isAllDay: newEvent.isAllDay,
+          startTime: newEvent.isAllDay ? '09:00' : newEvent.startTime,
+          endTime: newEvent.isAllDay ? '10:00' : newEvent.endTime,
+        };
+        if (participationFee !== undefined) {
+          nextMetadata.participationFee = participationFee;
+        } else {
+          delete nextMetadata.participationFee;
+        }
+
+        if (editingEvent) {
+          await updateEventAsync({
+            resource: 'events',
+            id: editingEvent.id,
+            meta: { schema: 'core' },
+            values: {
+              title: newEvent.title.trim(),
+              start_date: newEvent.startDate,
+              event_type: newEvent.type,
+              description: newEvent.description.trim() || null,
+              color: newEvent.color,
+              visibility: newEvent.visibility,
+              metadata: nextMetadata,
+            },
+          });
+          showToast(`'${newEvent.title.trim()}' 일정이 수정되었습니다.`, 'success');
+        } else {
+          await createEventAsync({
+            resource: 'events',
+            meta: { schema: 'core' },
+            values: {
+              organization_id: currentOrganization.id,
+              title: newEvent.title.trim(),
+              start_date: newEvent.startDate,
+              event_type: newEvent.type,
+              description: newEvent.description.trim() || null,
+              color: newEvent.color,
+              owner_user_id: currentUserId,
+              visibility: newEvent.visibility,
+              metadata: nextMetadata,
+            },
+          });
+          showToast(
+            newEvent.visibility === 'private'
+              ? `'${newEvent.title.trim()}' 개인 일정이 등록되었습니다.`
+              : `'${newEvent.title.trim()}' 공개 일정이 등록되었습니다.`,
+            'success'
+          );
+        }
+        setEditingEvent(null);
         setIsModalOpen(false);
       } catch {
-        showToast('일정 등록에 실패했습니다.', 'error');
+        showToast(editingEvent ? '일정 수정에 실패했습니다.' : '일정 등록에 실패했습니다.', 'error');
       }
     });
+  };
+
+  const handleEventMove = async (
+    calEv: CalendarEventItem<WorkplaceCalendarItem>,
+    target: CalendarSlotTarget
+  ): Promise<boolean> => {
+    if (calEv.raw.kind !== 'event') return false;
+    const ev = calEv.raw.event;
+    if (!canManageEvent(ev)) return false;
+    try {
+      const nextDate = target.date || ev.startDate;
+      const nextStartTime = target.startTime ?? ev.startTime ?? '09:00';
+      const nextEndTime = target.startTime ? addOneHourHhmm(nextStartTime) : (ev.endTime ?? addOneHourHhmm(nextStartTime));
+      const nextIsAllDay = target.startTime ? false : ev.isAllDay !== false;
+      await updateEventAsync({
+        resource: 'events',
+        id: ev.id,
+        meta: { schema: 'core' },
+        values: {
+          start_date: nextDate,
+          metadata: {
+            ...(ev.rawMetadata ?? {}),
+            isAllDay: nextIsAllDay,
+            startTime: nextStartTime,
+            endTime: nextEndTime,
+          },
+        },
+      });
+      showToast('일정이 이동되었습니다.', 'success');
+      return true;
+    } catch {
+      showToast('일정 이동에 실패했습니다.', 'error');
+      return false;
+    }
+  };
+
+  const handleEventResize = async (
+    calEv: CalendarEventItem<WorkplaceCalendarItem>,
+    target: { endTime: string }
+  ): Promise<boolean> => {
+    if (calEv.raw.kind !== 'event') return false;
+    const ev = calEv.raw.event;
+    if (!canManageEvent(ev)) return false;
+    try {
+      await updateEventAsync({
+        resource: 'events',
+        id: ev.id,
+        meta: { schema: 'core' },
+        values: {
+          metadata: {
+            ...(ev.rawMetadata ?? {}),
+            isAllDay: false,
+            startTime: ev.startTime ?? '09:00',
+            endTime: target.endTime,
+          },
+        },
+      });
+      showToast('일정 시간이 변경되었습니다.', 'success');
+      return true;
+    } catch {
+      showToast('일정 시간 변경에 실패했습니다.', 'error');
+      return false;
+    }
   };
 
   const handleToggleVisibility = (ev: AcademyEvent) => {
@@ -518,15 +664,27 @@ export const WorkplaceCalendarView: React.FC<WorkplaceCalendarViewProps> = ({
     return !ev.ownerUserId && isAdmin;
   };
 
-  const openCreateModal = (dateOverride?: string) => {
+  const openCreateModal = (opts?: {
+    date?: string;
+    startTime?: string;
+    endTime?: string;
+    isAllDay?: boolean;
+  }) => {
     const dayStr = String(selectedDay ?? 15).padStart(2, '0');
     const defaultType =
       visibilityFilter === 'private'
         ? 'personal'
         : eventTypeOptions[0]?.value ?? defaultEventType;
+    const hasExplicitTime = Boolean(opts?.startTime);
+    const startTime = opts?.startTime || '09:00';
+    const endTime = opts?.endTime || addOneHourHhmm(startTime);
+    setEditingEvent(null);
     setNewEvent({
       title: '',
-      startDate: dateOverride || `${currentYearMonthStr}-${dayStr}`,
+      startDate: opts?.date || `${currentYearMonthStr}-${dayStr}`,
+      isAllDay: opts?.isAllDay ?? !hasExplicitTime,
+      startTime,
+      endTime,
       type: defaultType,
       description: '',
       color: '#0f172a',
@@ -537,7 +695,24 @@ export const WorkplaceCalendarView: React.FC<WorkplaceCalendarViewProps> = ({
     setIsModalOpen(true);
   };
 
-  const renderEventActions = (ev: AcademyEvent, afterAction?: () => void) => {
+  const openEditModal = (ev: WorkplaceEventRecord) => {
+    setEditingEvent(ev);
+    setNewEvent({
+      title: ev.title,
+      startDate: ev.startDate,
+      isAllDay: ev.isAllDay !== false,
+      startTime: ev.startTime || '09:00',
+      endTime: ev.endTime || '10:00',
+      type: ev.type,
+      description: ev.description || '',
+      color: ev.color || '#0f172a',
+      participationFee: ev.participationFee ?? 0,
+      visibility: ev.visibility === 'private' ? 'private' : 'public',
+    });
+    setIsModalOpen(true);
+  };
+
+  const renderEventActions = (ev: WorkplaceEventRecord, afterAction?: () => void) => {
     const isPrivate = ev.visibility === 'private';
     const manageable = canManageEvent(ev);
     const toggleable = canToggleVisibility(ev);
@@ -564,6 +739,21 @@ export const WorkplaceCalendarView: React.FC<WorkplaceCalendarViewProps> = ({
             }
           >
             {isPrivate ? '사업장에 공개하기' : '비공개(개인)로 전환'}
+          </Button>
+        )}
+        {manageable && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={isMutating}
+            onClick={() => {
+              openEditModal(ev);
+              afterAction?.();
+            }}
+            leftIcon={<Pencil className="w-3.5 h-3.5" />}
+          >
+            수정
           </Button>
         )}
         {manageable && (
@@ -623,11 +813,44 @@ export const WorkplaceCalendarView: React.FC<WorkplaceCalendarViewProps> = ({
           onDateChange={setCurrentDate}
           defaultSidebarOpen={false}
           events={calendarEvents}
-          onQuickCreate={(slot) => openCreateModal(slot?.date)}
+          onQuickCreate={(slot) =>
+            openCreateModal({
+              date: slot?.date,
+              startTime: slot?.startTime,
+              isAllDay: !slot?.startTime,
+            })
+          }
           quickCreateLabel="일정 등록"
-          onSlotClick={(slot) => openCreateModal(slot.date)}
+          onSlotClick={(slot) =>
+            openCreateModal({
+              date: slot.date,
+              startTime: slot.startTime,
+              isAllDay: !slot.startTime,
+            })
+          }
+          onRangeSelect={(range) =>
+            openCreateModal({
+              date: range.startDate,
+              startTime: range.startTime,
+              endTime: range.endTime,
+              isAllDay: false,
+            })
+          }
+          onEventMove={handleEventMove}
+          onEventResize={handleEventResize}
           headerExtra={
             <div className="flex flex-wrap items-center gap-2">
+              <div className="relative w-44 sm:w-52">
+                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Input
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="일정 검색..."
+                  aria-label="일정 검색"
+                  className="pl-8 h-9 min-h-[36px] text-xs"
+                />
+              </div>
               <FilterTabs
                 tabs={filterOptions}
                 active={visibilityFilter}
@@ -724,7 +947,7 @@ export const WorkplaceCalendarView: React.FC<WorkplaceCalendarViewProps> = ({
         />
       )}
 
-      <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title="일정 등록">
+      <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title={editingEvent ? '일정 수정' : '일정 등록'}>
         <form onSubmit={handleAddEvent} className="p-6 space-y-4">
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1.5">
@@ -800,6 +1023,40 @@ export const WorkplaceCalendarView: React.FC<WorkplaceCalendarViewProps> = ({
                 ))}
               </select>
             </div>
+          </div>
+
+          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-2.5">
+            <label className="flex items-center justify-between cursor-pointer">
+              <span className="text-xs font-semibold text-slate-700">종일 일정</span>
+              <input
+                type="checkbox"
+                checked={newEvent.isAllDay}
+                onChange={(e) => setNewEvent({ ...newEvent, isAllDay: e.target.checked })}
+                className="w-4 h-4 accent-teal-600 rounded cursor-pointer"
+              />
+            </label>
+            {!newEvent.isAllDay && (
+              <div className="grid grid-cols-2 gap-3 pt-1">
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-600 mb-1">시작 시간</label>
+                  <Input
+                    type="time"
+                    value={newEvent.startTime}
+                    onChange={(e) => setNewEvent({ ...newEvent, startTime: e.target.value })}
+                    className="bg-white min-h-[40px]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-600 mb-1">종료 시간</label>
+                  <Input
+                    type="time"
+                    value={newEvent.endTime}
+                    onChange={(e) => setNewEvent({ ...newEvent, endTime: e.target.value })}
+                    className="bg-white min-h-[40px]"
+                  />
+                </div>
+              </div>
+            )}
           </div>
 
           <div>

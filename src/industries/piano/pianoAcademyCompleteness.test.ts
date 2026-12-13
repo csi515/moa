@@ -57,9 +57,9 @@ for (const cap of preset.requiredCapabilities ?? []) {
 const capabilityView: Record<string, string> = {
   attendance: 'attendance',
   passes: 'passes',
-  billing_invoicing: 'finance',
+  billing: 'finance',
   seat_room: 'practice-rooms',
-  consultation_crm: 'consultations',
+  trial_funnel: 'consultations',
   curriculum_progress: 'curriculum',
   retention_marketing: 'retention',
   vehicle_shuttle: 'shuttle',
@@ -70,8 +70,8 @@ const softLaunchDefaultCaps = [
   'seat_room',
   'attendance',
   'passes',
-  'billing_invoicing',
-  'consultation_crm',
+  'billing',
+  'trial_funnel',
 ] as const;
 for (const cap of softLaunchDefaultCaps) {
   assert.ok(preset.capabilities.includes(cap as never), `default cap ${cap}`);
@@ -121,7 +121,7 @@ const extras = getPianoSettingsExtras([
   'retention_marketing',
   'vehicle_shuttle',
   'membership_referral_tree',
-  'inventory',
+  'commerce',
 ]);
 const extraTabs = extras.map((row) => row.tab);
 assert.equal(new Set(extraTabs).size, extraTabs.length, 'settings extras must be unique');

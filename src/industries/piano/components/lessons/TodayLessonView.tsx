@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState, type FC, type MouseEvent } from 'react';
-import { Clock, CreditCard, Piano, Lock, Ticket } from 'lucide-react';
-import { LobbyAttendanceKioskView } from '../kiosk/LobbyAttendanceKioskView';
+import { Clock, CreditCard, Piano, Ticket } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { usePermissions } from '@/core/auth/usePermissions';
@@ -70,7 +69,6 @@ export const TodayLessonView: FC<{ compactHeader?: boolean; embedded?: boolean }
     fromClass: ClassItem;
   } | null>(null);
   const [tempMoves, setTempMoves] = useState<TemporaryMoveRecord[]>([]);
-  const [isKioskActive, setIsKioskActive] = useState(false);
   const [issueMakeupTarget, setIssueMakeupTarget] = useState<{
     student: Student;
     originDate: string;
@@ -428,17 +426,6 @@ export const TodayLessonView: FC<{ compactHeader?: boolean; embedded?: boolean }
     showToast('임시 이동이 취소되고 원래 시간표 및 출결 기록이 복구되었습니다.', 'info');
   };
 
-  const kioskButton = (
-    <button
-      type="button"
-      onClick={() => setIsKioskActive(true)}
-      className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl shadow-md transition-all cursor-pointer"
-    >
-      <Lock className="w-4 h-4 text-slate-500" />
-      <span>로비 출결 키오스크 실행</span>
-    </button>
-  );
-
   // embedded: 허브 PageHeader만 유지 — 제목 중복 금지, 날짜·진행만 표시
   const headerBlock = embedded ? (
     <div className="flex items-center justify-between gap-3 px-0.5">
@@ -449,7 +436,6 @@ export const TodayLessonView: FC<{ compactHeader?: boolean; embedded?: boolean }
         <p className="text-xs font-bold text-slate-500 tabular-nums">
           {stats.done}/{stats.total} 완료
         </p>
-        {kioskButton}
       </div>
     </div>
   ) : compactHeader ? (
@@ -469,7 +455,6 @@ export const TodayLessonView: FC<{ compactHeader?: boolean; embedded?: boolean }
       icon={<Piano className="w-6 h-6" />}
       title="오늘 수업"
       description="오늘 예정된 레슨 일정과 담당 강사별 수강생 목록 실시간 확인"
-      actions={kioskButton}
     />
   );
 
@@ -642,15 +627,6 @@ export const TodayLessonView: FC<{ compactHeader?: boolean; embedded?: boolean }
           );
         }}
       />
-
-      {/* 4번: 로비 출결 키오스크 풀스크린 모달 */}
-      {isKioskActive && (
-        <LobbyAttendanceKioskView
-          onExitKiosk={() => setIsKioskActive(false)}
-          students={students}
-          academyName="모아 음악학원"
-        />
-      )}
 
       {/* 대기 중인 보강 신청 확인/승인 모달 */}
       <PendingMakeupRequestsModal

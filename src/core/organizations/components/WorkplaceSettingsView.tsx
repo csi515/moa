@@ -100,15 +100,6 @@ export const WorkplaceSettingsView: FC = () => {
   const allowedKinds = Array.isArray(roomCfg?.allowedKinds) ? roomCfg.allowedKinds : ['classroom', 'practice'];
 
   useEffect(() => {
-    const result = StorageService.backfillAttendanceFeatureFlag();
-    if (result.changed) {
-      setSettings(StorageService.getSettings());
-      triggerRefresh();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  useEffect(() => {
     const orgId = org.currentOrganization?.id;
     if (!orgId) return;
 

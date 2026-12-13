@@ -16,7 +16,9 @@ import {
   Navigation,
 } from 'lucide-react';
 import { showToast } from '@/shared/feedback/uiFeedback';
-import { formatLocalDateTimeInput } from '@/shared/utils/localDate';
+import { fetchShuttleBoardingLogs, upsertShuttleBoardingLog } from '../services/vehicleShuttleService';
+import { useOrganization } from '@/core/organizations/OrganizationProvider';
+import { formatLocalDateTimeInput, todayIsoLocal } from '@/shared/utils/localDate';
 import { Button, StatusBadge } from '@/shared/components/ui';
 import {
   normalizeRouteStops,
@@ -73,11 +75,27 @@ const DEFAULT_ROUTES: ShuttleRoute[] = [
 ];
 
 export function VehicleShuttleManagementView() {
+  const { currentOrganization } = useOrganization();
+  const orgId = currentOrganization?.id ?? null;
+  const today = todayIsoLocal();
   const [selectedRouteId, setSelectedRouteId] = useState<string>('route-1');
   const [routes, setRoutes] = useTenantStorage<ShuttleRoute[]>(STORAGE_KEY_SHUTTLE_ROUTES, DEFAULT_ROUTES);
-  const [boardingLogs, setBoardingLogs] = useTenantStorage<BoardingCheckRecord[]>(STORAGE_KEY_BOARDING_LOGS, [
-    { studentId: 'std-김민수', stopId: 'stop-102', status: 'BOARDED', timestamp: '2026-10-15 14:36' },
-  ]);
+  const [boardingLogs, setBoardingLogs] = useTenantStorage<BoardingCheckRecord[]>(STORAGE_KEY_BOARDING_LOGS, []);
+
+  useEffect(() => {
+    if (!orgId) return;
+    let cancelled = false;
+    void fetchShuttleBoardingLogs(orgId, today)
+      .then((logs) => {
+        if (!cancelled) setBoardingLogs(logs);
+      })
+      .catch((err) => {
+        console.error('[VehicleShuttleManagementView] load boarding logs failed:', err);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [orgId, today, setBoardingLogs]);
 
   const [isDriving, setIsDriving] = useState(false);
   const [dispatchDone, setDispatchDone] = useState(false);
@@ -108,16 +126,29 @@ export function VehicleShuttleManagementView() {
 
   // 탑승자 승하차 상태 토글
   const handleCheckBoarding = (studentId: string, stopId: string, nextStatus: BoardingStatus) => {
+    const loggedAt = formatLocalDateTimeInput(new Date()).replace('T', ' ');
     const updated = [
       ...boardingLogs.filter((l) => !(l.studentId === studentId && l.stopId === stopId)),
       {
         studentId,
         stopId,
         status: nextStatus,
-        timestamp: formatLocalDateTimeInput(new Date()).replace('T', ' '),
+        timestamp: loggedAt,
       },
     ];
     setBoardingLogs(updated);
+
+    if (orgId) {
+      void upsertShuttleBoardingLog({
+        orgId,
+        routeId: currentRoute.id,
+        stopId,
+        studentId,
+        boardingDate: today,
+        status: nextStatus,
+        loggedAt,
+      });
+    }
 
     const statusText = nextStatus === 'BOARDED' ? '탑승 완료' : nextStatus === 'ABSENT' ? '결석(미탑승)' : '하차 완료';
     showToast(`${studentId.replace('std-', '')} 탑승자가 [${statusText}] 처리되었습니다.`, 'success');

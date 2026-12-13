@@ -52,8 +52,11 @@ async function exchangeCodeWithToss(
   clientId: string,
   clientSecret: string
 ): Promise<{ token: TossTokenResponse; profile: TossUserProfile }> {
-  // 토스 Mock/테스트 코드인 경우 시뮬레이션 데이터 제공
-  if (code.startsWith("mock_") || code.startsWith("test_")) {
+  // 토스 Mock/테스트 코드: 명시적 개발 플래그 + 비프로덕션 환경에서만 허용
+  const allowMock =
+    Deno.env.get("ALLOW_MOCK_TOSS_AUTH") === "true" &&
+    Deno.env.get("ENVIRONMENT") !== "production";
+  if (allowMock && (code.startsWith("mock_") || code.startsWith("test_"))) {
     const mockKey = code.replace(/^(mock_|test_)/, "") || "10001";
     return {
       token: {
@@ -139,6 +142,19 @@ Deno.serve(async (req: Request) => {
     // 1. 토스 연결 끊기 (Unlink) 웹훅 라우트 규격
     // =========================================================================
     if (action === "unlink") {
+      const webhookSecret = Deno.env.get("TOSS_WEBHOOK_SECRET");
+      if (!webhookSecret) {
+        return jsonResponse({ success: false, error: "webhook_not_configured" }, 503);
+      }
+      const authHeader = req.headers.get("authorization") || "";
+      const bearer = authHeader.toLowerCase().startsWith("bearer ")
+        ? authHeader.slice(7).trim()
+        : "";
+      const headerSecret = req.headers.get("x-toss-webhook-secret") || bearer;
+      if (headerSecret !== webhookSecret) {
+        return jsonResponse({ success: false, error: "forbidden" }, 403);
+      }
+
       const userKey = body.userKey || body.user_key || url.searchParams.get("userKey");
       if (!userKey) {
         return jsonResponse(
@@ -147,20 +163,13 @@ Deno.serve(async (req: Request) => {
         );
       }
 
-      // 계정 장부 보존 원칙: 고객 결제·출결 내역이 담긴 customers 레코드는 영구 보존하며,
-      // 토스 연동 메타데이터에 연결 해제 일시만 기록
       const { error: unlinkError } = await admin.rpc("handle_toss_unlink", {
         p_toss_user_key: String(userKey),
       });
 
       if (unlinkError) {
-        // RPC가 없는 경우 직접 metadata 업데이트 폴백
-        await admin
-          .from("customers")
-          .update({
-            metadata: { toss_unlinked: true, unlinked_at: new Date().toISOString() },
-          })
-          .filter("metadata->>toss_user_key", "eq", String(userKey));
+        console.error("[auth-toss] handle_toss_unlink failed:", unlinkError.message);
+        return jsonResponse({ success: false, error: "unlink_failed" }, 500);
       }
 
       return jsonResponse({
@@ -181,8 +190,14 @@ Deno.serve(async (req: Request) => {
         );
       }
 
-      const tossClientId = Deno.env.get("TOSS_CLIENT_ID") || "moa_toss_client_id";
-      const tossClientSecret = Deno.env.get("TOSS_CLIENT_SECRET") || "moa_toss_secret";
+      const tossClientId = Deno.env.get("TOSS_CLIENT_ID") || "";
+      const tossClientSecret = Deno.env.get("TOSS_CLIENT_SECRET") || "";
+      const allowMock =
+        Deno.env.get("ALLOW_MOCK_TOSS_AUTH") === "true" &&
+        Deno.env.get("ENVIRONMENT") !== "production";
+      if (!allowMock && (!tossClientId || !tossClientSecret)) {
+        return jsonResponse({ success: false, error: "oauth_not_configured" }, 503);
+      }
 
       // 1) 토스 API 연동
       const { profile } = await exchangeCodeWithToss(
@@ -332,7 +347,7 @@ Deno.serve(async (req: Request) => {
     return jsonResponse(
       {
         success: false,
-        error: err?.message || "서버 내부 오류",
+        error: "internal_error",
         message: "토스 인증 처리 중 오류가 발생했습니다.",
       },
       500

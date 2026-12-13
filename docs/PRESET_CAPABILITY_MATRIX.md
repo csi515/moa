@@ -1,7 +1,7 @@
 # Moa-v2 사업장 종류별 필요 기능 매트릭스 (Preset Capability Matrix SSOT)
 
 > **불변 원칙 (Constitution)**: Core는 업종을 모르고, Capability는 업종 중립적이며, Preset은 업종별 Capability 조합을 선언적으로 정의합니다.
-> 본 문서는 Moa-v2에 등록된 **총 49개 업종별 프리셋**과 **51개 재사용 기능(Capability)**의 연계 구성을 정의하는 단일 진실 공급원(SSOT)입니다.
+> 본 문서는 Moa-v2에 등록된 **총 49개 업종별 프리셋**과 **53개 재사용 기능(Capability)**의 연계 구성을 정의하는 단일 진실 공급원(SSOT)입니다.
 > 
 > *자동 생성 및 검증: `npm run check:preset-parity`*
 
@@ -38,7 +38,7 @@
 
 | 업종 ID | 국문 명칭 | 완성도 | 고객 호칭 | 공간 호칭 | 필수 기능 (Required) | 기본 활성화 기능 (Capabilities) |
 | :--- | :--- | :---: | :---: | :---: | :--- | :--- |
-| `piano` | **피아노·음악학원** | `verified` | 원생 | 연습실 | `attendance`, `passes`, `billing_invoicing` | `seat_room`, **`attendance`**, **`passes`**, **`billing_invoicing`**, `consultation_crm` |
+| `piano` | **피아노·음악학원** | `verified` | 원생 | 연습실 | `attendance`, `passes`, `billing` | `seat_room`, **`attendance`**, **`passes`**, **`billing`**, `trial_funnel` |
 | `general_academy` | **일반 보습학원** | `basic_ui` | 원생 | 강의실 | `attendance`, `billing_invoicing`, `passes` | **`attendance`**, **`billing_invoicing`**, `consultation_crm`, **`passes`**, `curriculum_progress`, `retention_marketing`, `vehicle_shuttle`, `exam_grade_analytics`, `membership_referral_tree` |
 | `language_academy` | **어학원** | `basic_ui` | 수강생 | 실습실/랩실 | `attendance`, `passes`, `billing_invoicing` | **`attendance`**, `booking`, **`passes`**, **`billing_invoicing`**, `consultation_crm`, `curriculum_progress`, `vehicle_shuttle`, `exam_grade_analytics` |
 | `art_academy` | **미술학원** | `basic_ui` | 원생 | 실기실 | `attendance`, `billing_invoicing`, `passes` | **`attendance`**, **`billing_invoicing`**, `inventory`, **`passes`**, `curriculum_progress`, `vehicle_shuttle` |
@@ -141,8 +141,8 @@
 | **예약 / 레슨 배정** (`booking`) | ❌ | ❌ | 🔴 | ❌ | 🔴 | ❌ | ❌ | ❌ |
 | **좌석 / 룸 / 공간** (`seat_room`) | 🟢 | ❌ | 🟢 | ❌ | ❌ | ❌ | 🔴 | ❌ |
 | **락커 보관함** (`locker`) | ❌ | ❌ | 🟢 | 🔴 | ❌ | ❌ | 🟢 | ❌ |
-| **수납 / 청구** (`billing_invoicing`) | 🔴 | 🔴 | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| **상담 / CRM** (`consultation_crm`) | 🟢 | 🟢 | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| **수납 / 청구** (`billing_invoicing`) | ❌ | 🔴 | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| **상담 / CRM** (`consultation_crm`) | ❌ | 🟢 | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | **재고 / 소모품** (`inventory`) | ❌ | ❌ | ❌ | ❌ | 🟢 | 🔴 | ❌ | ❌ |
 | **출입 바코드 / 티켓** (`entry_pass_ticket`) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | **진도 / 커리큘럼** (`curriculum_progress`) | ❌ | 🟢 | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |

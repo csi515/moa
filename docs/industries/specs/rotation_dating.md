@@ -35,7 +35,11 @@
 
 ---
 
-## 3. DB 스키마 (`supabase/migrations/20261213100000_rotation_dating_schema.sql`)
+## 3. DB 스키마 및 하드닝 마이그레이션
+- `supabase/migrations/20261213100000_rotation_dating_schema.sql` — 8개 `core.dating_*` 테이블, RLS, `process_dating_application_atomic`
+- `supabase/migrations/20261213110000_rotation_dating_pwa_rpcs.sql` — 외부 고객 PWA 전용 `SECURITY DEFINER` RPC 6종
+- `supabase/migrations/20261213120000_rotation_dating_hardening.sql` — 상태 전이 가드, `MAX` 좌석코드 충돌 방지, `save_dating_rotations_atomic` RPC
+- `supabase/migrations/20261213130000_rotation_dating_submit_idor_fix.sql` — 동일 회차 중복 신청 시 기존 `access_token` 재반환 및 프로필 덮어쓰기 차단 (`ALREADY_APPLIED`)
 
 | 테이블 (`core.*`) | 핵심 컬럼 | 보안 / 격리 |
 | :--- | :--- | :--- |

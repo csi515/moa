@@ -57,6 +57,438 @@ export type LearningReportStatus = 'draft' | 'published' | 'archived';
 export interface Database {
   core: {
     Tables: {
+      dating_applications: {
+        Row: {
+          id: string;
+          organization_id: string;
+          event_id: string;
+          customer_id: string;
+          status: string;
+          seat_code: string | null;
+          voucher_id: string | null;
+          access_token: string;
+          approved_at: string | null;
+          confirmed_at: string | null;
+          checked_in_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          organization_id: string;
+          event_id: string;
+          customer_id: string;
+          status?: string;
+          seat_code?: string | null;
+          voucher_id?: string | null;
+          access_token?: string;
+          approved_at?: string | null;
+          confirmed_at?: string | null;
+          checked_in_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: Partial<Database['core']['Tables']['dating_applications']['Insert']>;
+        Relationships: [];
+      };
+      dating_customer_contacts: {
+        Row: {
+          id: string;
+          organization_id: string;
+          customer_id: string;
+          contact_id: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          organization_id: string;
+          customer_id: string;
+          contact_id: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: Partial<Database['core']['Tables']['dating_customer_contacts']['Insert']>;
+        Relationships: [];
+      };
+      dating_customers: {
+        Row: {
+          id: string;
+          organization_id: string;
+          auth_user_id: string | null;
+          name: string;
+          gender: string;
+          birth_year: number;
+          phone: string;
+          job_title: string | null;
+          company_name: string | null;
+          blocked_keywords: string[];
+          verify_doc_url: string | null;
+          verify_status: string;
+          noshow_count: number;
+          is_blacklisted: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          organization_id: string;
+          auth_user_id?: string | null;
+          name: string;
+          gender: string;
+          birth_year: number;
+          phone: string;
+          job_title?: string | null;
+          company_name?: string | null;
+          blocked_keywords?: string[];
+          verify_doc_url?: string | null;
+          verify_status?: string;
+          noshow_count?: number;
+          is_blacklisted?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: Partial<Database['core']['Tables']['dating_customers']['Insert']>;
+        Relationships: [];
+      };
+      dating_events: {
+        Row: {
+          id: string;
+          organization_id: string;
+          venue_id: string | null;
+          title: string;
+          theme: string | null;
+          event_date: string;
+          max_male: number;
+          max_female: number;
+          price: number;
+          bank_info: string | null;
+          status: string;
+          current_round: number;
+          round_ends_at: string | null;
+          reveal_at: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          organization_id: string;
+          venue_id?: string | null;
+          title: string;
+          theme?: string | null;
+          event_date: string;
+          max_male?: number;
+          max_female?: number;
+          price?: number;
+          bank_info?: string | null;
+          status?: string;
+          current_round?: number;
+          round_ends_at?: string | null;
+          reveal_at: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: Partial<Database['core']['Tables']['dating_events']['Insert']>;
+        Relationships: [];
+      };
+      dating_memos: {
+        Row: {
+          id: string;
+          organization_id: string;
+          event_id: string;
+          author_app_id: string;
+          target_app_id: string;
+          rating: number | null;
+          note: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          organization_id: string;
+          event_id: string;
+          author_app_id: string;
+          target_app_id: string;
+          rating?: number | null;
+          note?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: Partial<Database['core']['Tables']['dating_memos']['Insert']>;
+        Relationships: [];
+      };
+      dating_rotations: {
+        Row: {
+          id: string;
+          organization_id: string;
+          event_id: string;
+          round_no: number;
+          table_no: number | null;
+          male_app_id: string | null;
+          female_app_id: string | null;
+          is_bye: boolean;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          organization_id: string;
+          event_id: string;
+          round_no: number;
+          table_no?: number | null;
+          male_app_id?: string | null;
+          female_app_id?: string | null;
+          is_bye?: boolean;
+          created_at?: string;
+        };
+        Update: Partial<Database['core']['Tables']['dating_rotations']['Insert']>;
+        Relationships: [];
+      };
+      dating_venues: {
+        Row: {
+          id: string;
+          organization_id: string;
+          name: string;
+          region: string | null;
+          address: string | null;
+          capacity: number;
+          rental_fee: number;
+          snack_cost_per_person: number;
+          contact_info: string | null;
+          is_active: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          organization_id: string;
+          name: string;
+          region?: string | null;
+          address?: string | null;
+          capacity?: number;
+          rental_fee?: number;
+          snack_cost_per_person?: number;
+          contact_info?: string | null;
+          is_active?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: Partial<Database['core']['Tables']['dating_venues']['Insert']>;
+        Relationships: [];
+      };
+      dating_votes: {
+        Row: {
+          id: string;
+          organization_id: string;
+          event_id: string;
+          voter_app_id: string;
+          target_app_id: string;
+          rank: number;
+          message: string | null;
+          is_matched: boolean;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          organization_id: string;
+          event_id: string;
+          voter_app_id: string;
+          target_app_id: string;
+          rank: number;
+          message?: string | null;
+          is_matched?: boolean;
+          created_at?: string;
+        };
+        Update: Partial<Database['core']['Tables']['dating_votes']['Insert']>;
+        Relationships: [];
+      };
+      family_group_members: {
+        Row: {
+          id: string;
+          organization_id: string;
+          group_id: string;
+          customer_id: string;
+          member_name: string;
+          relationship: string;
+          monthly_tuition: number;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          organization_id: string;
+          group_id: string;
+          customer_id: string;
+          member_name: string;
+          relationship?: string;
+          monthly_tuition?: number;
+          created_at?: string;
+        };
+        Update: Partial<Database['core']['Tables']['family_group_members']['Insert']>;
+        Relationships: [];
+      };
+      family_groups: {
+        Row: {
+          id: string;
+          organization_id: string;
+          family_name: string;
+          representative_customer_id: string | null;
+          representative_name: string;
+          shared_credit_balance: number;
+          discount_rate: number;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          organization_id: string;
+          family_name: string;
+          representative_customer_id?: string | null;
+          representative_name?: string;
+          shared_credit_balance?: number;
+          discount_rate?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: Partial<Database['core']['Tables']['family_groups']['Insert']>;
+        Relationships: [];
+      };
+      referral_rewards: {
+        Row: {
+          id: string;
+          organization_id: string;
+          referrer_customer_id: string;
+          referrer_name: string;
+          referred_customer_id: string;
+          referred_name: string;
+          reward_amount: number;
+          status: string;
+          granted_at: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          organization_id: string;
+          referrer_customer_id: string;
+          referrer_name: string;
+          referred_customer_id: string;
+          referred_name: string;
+          reward_amount?: number;
+          status?: string;
+          granted_at?: string | null;
+          created_at?: string;
+        };
+        Update: Partial<Database['core']['Tables']['referral_rewards']['Insert']>;
+        Relationships: [];
+      };
+      retention_dispatch_logs: {
+        Row: {
+          id: string;
+          organization_id: string;
+          customer_id: string;
+          customer_name: string;
+          trigger_type: string;
+          message_body: string;
+          status: string;
+          sent_at: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          organization_id: string;
+          customer_id: string;
+          customer_name: string;
+          trigger_type: string;
+          message_body: string;
+          status?: string;
+          sent_at?: string;
+          created_at?: string;
+        };
+        Update: Partial<Database['core']['Tables']['retention_dispatch_logs']['Insert']>;
+        Relationships: [];
+      };
+      retention_templates: {
+        Row: {
+          id: string;
+          organization_id: string;
+          trigger_type: string;
+          title: string;
+          body: string;
+          is_active: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          organization_id: string;
+          trigger_type: string;
+          title: string;
+          body: string;
+          is_active?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: Partial<Database['core']['Tables']['retention_templates']['Insert']>;
+        Relationships: [];
+      };
+      shuttle_boarding_logs: {
+        Row: {
+          id: string;
+          organization_id: string;
+          route_id: string;
+          stop_id: string;
+          customer_id: string;
+          student_name: string;
+          boarding_date: string;
+          status: string;
+          logged_at: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          organization_id: string;
+          route_id: string;
+          stop_id: string;
+          customer_id: string;
+          student_name?: string;
+          boarding_date?: string;
+          status?: string;
+          logged_at?: string;
+          created_at?: string;
+        };
+        Update: Partial<Database['core']['Tables']['shuttle_boarding_logs']['Insert']>;
+        Relationships: [];
+      };
+      shuttle_ride_requests: {
+        Row: {
+          id: string;
+          organization_id: string;
+          route_id: string | null;
+          customer_id: string | null;
+          student_name: string;
+          stop_name: string;
+          request_type: string;
+          ride_date: string;
+          status: string;
+          note: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          organization_id: string;
+          route_id?: string | null;
+          customer_id?: string | null;
+          student_name: string;
+          stop_name?: string;
+          request_type?: string;
+          ride_date?: string;
+          status?: string;
+          note?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: Partial<Database['core']['Tables']['shuttle_ride_requests']['Insert']>;
+        Relationships: [];
+      };
       academy_data_sharing_consents: {
         Row: {
           id: string;

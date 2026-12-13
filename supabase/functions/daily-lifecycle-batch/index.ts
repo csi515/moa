@@ -3,7 +3,7 @@ Deno.serve(async (req) => {
     return new Response('method not allowed', { status: 405 });
   }
   const expected = Deno.env.get('LIFECYCLE_CRON_SECRET');
-  if (expected && req.headers.get('x-cron-secret') !== expected) {
+  if (!expected || req.headers.get('x-cron-secret') !== expected) {
     return new Response('forbidden', { status: 403 });
   }
   const url = Deno.env.get('SUPABASE_URL');

@@ -89,7 +89,17 @@ const TreatmentPortfolioView = lazy(() =>
   import('@/capabilities/treatment_portfolio').then((m) => ({ default: m.TreatmentPortfolioView }))
 );
 const WorkOrderKanbanView = lazy(() =>
-  import('@/capabilities/work_order_kanban').then((m) => ({ default: m.WorkOrderKanbanView }))
+  import('@/capabilities/task_pipeline').then((m) => ({
+    default: () => (
+      <div className="max-w-7xl mx-auto w-full">
+        <m.TaskPipelineKanbanView
+          defaultOrderType="repair"
+          title="정비·수리 작업 지시서 (Work Order)"
+          subtitle="자동차 정비, 부품 발주 대기, 단계별 정비 공정 및 품질 검수를 실시간 관리합니다."
+        />
+      </div>
+    ),
+  }))
 );
 const WaitlistTurnQueueView = lazy(() =>
   import('@/capabilities/waitlist_turn_queue').then((m) => ({ default: m.WaitlistTurnQueueView }))

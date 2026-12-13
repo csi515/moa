@@ -1,3 +1,4 @@
+import { escapeXml } from '@/shared/utils/escapeXml';
 /**
  * 정기 승급·승품 심사 및 모바일 합격증 발급 순수 도메인 엔진 (Pure Domain Functions)
  * 루브릭 가중치 채점, 합격 판정, W3C SVG 기반 0원 모바일 전자 합격증 생성
@@ -90,10 +91,10 @@ export function generateCertificateSvg(meta: CertificateMetadata): string {
     CERTIFICATE OF ADVANCEMENT
   </text>
   <text x="400" y="230" font-family="'Pretendard', sans-serif" font-size="28" font-weight="800" fill="#2B6CB0" text-anchor="middle">
-    ${meta.studentName}
+    ${escapeXml(meta.studentName)}
   </text>
   <text x="400" y="280" font-family="'Pretendard', sans-serif" font-size="18" font-weight="700" fill="#2D3748" text-anchor="middle">
-    취득 등급: ${meta.targetLevel}
+    취득 등급: ${escapeXml(meta.targetLevel)}
   </text>
   <text x="400" y="340" font-family="'Pretendard', sans-serif" font-size="15" fill="#4A5568" text-anchor="middle" line-height="1.6">
     위 사람은 정기 승급 심사에서 우수한 기량과 성실한 수련 태도로
@@ -102,13 +103,13 @@ export function generateCertificateSvg(meta: CertificateMetadata): string {
     소정의 평가 기준을 당당히 통과하였으므로 본 증서를 수여합니다.
   </text>
   <text x="400" y="450" font-family="'Pretendard', sans-serif" font-size="14" font-weight="600" fill="#718096" text-anchor="middle">
-    발행일자: ${meta.issueDate}
+    발행일자: ${escapeXml(meta.issueDate)}
   </text>
   <text x="400" y="500" font-family="'Pretendard', sans-serif" font-size="20" font-weight="800" fill="#1A202C" text-anchor="middle">
-    ${meta.organizationName}
+    ${escapeXml(meta.organizationName)}
   </text>
   <text x="400" y="535" font-family="monospace" font-size="11" fill="#A0AEC0" text-anchor="middle">
-    증서번호: ${meta.certificateNumber}
+    증서번호: ${escapeXml(meta.certificateNumber)}
   </text>
 </svg>`;
 }

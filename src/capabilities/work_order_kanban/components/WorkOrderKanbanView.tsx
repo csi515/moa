@@ -1,19 +1,16 @@
 import React from 'react';
-import { TaskPipelineKanbanView } from '@/capabilities/task_pipeline';
+import { EmptyState } from '@/shared/components/ui';
 
 /**
- * 정비/수선 작업 지시서 (Work Order) 칸반 뷰
- *
- * 본 컴포넌트는 하위 호환성을 완벽히 유지하면서 전사 작업 공정 파이프라인
- * (task_pipeline)의 Refine DB 영속화 엔진으로 단일화되어 동작합니다.
+ * 정비/수선 작업 지시서 (Work Order) 칸반 뷰 (Public API 하위호환 유지)
+ * 실제 런타임 라우팅은 조합 계층(genericDefaultViewMap)에서 task_pipeline 엔진으로 직접 연결됩니다.
  */
 export const WorkOrderKanbanView: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto w-full">
-      <TaskPipelineKanbanView
-        defaultOrderType="repair"
+      <EmptyState
         title="정비·수리 작업 지시서 (Work Order)"
-        subtitle="자동차 정비, 부품 발주 대기, 단계별 정비 공정 및 품질 검수를 실시간 관리합니다."
+        description="통합 작업 공정 파이프라인(task_pipeline)을 통해 관리됩니다."
       />
     </div>
   );

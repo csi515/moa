@@ -1,3 +1,4 @@
+import { escapeXml } from '@/shared/utils/escapeXml';
 /**
  * achievement_quest_badge 도메인 비즈니스 엔진
  * 원생 성취 퀘스트 & 0원 W3C SVG 디지털 뱃지 수여 엔진
@@ -153,7 +154,7 @@ export function renderAchievementBadgeSvg(
 
   <!-- 리본 티어 라벨 -->
   <rect x="110" y="225" width="140" height="30" rx="15" fill="#1e293b"/>
-  <text x="180" y="245" fill="#ffffff" font-size="12" font-weight="bold" text-anchor="middle" font-family="sans-serif">${quest.badgeTier.toUpperCase()} BADGE</text>
+  <text x="180" y="245" fill="#ffffff" font-size="12" font-weight="bold" text-anchor="middle" font-family="sans-serif">${escapeXml(quest.badgeTier.toUpperCase())} BADGE</text>
 
   <!-- 수여자 및 퀘스트 명칭 -->
   <text x="180" y="295" fill="#0f172a" font-size="20" font-weight="bold" text-anchor="middle" font-family="sans-serif">${safeName} 님</text>
@@ -161,7 +162,7 @@ export function renderAchievementBadgeSvg(
   
   <!-- 달성 정보 -->
   <rect x="50" y="345" width="260" height="32" rx="8" fill="#f1f5f9"/>
-  <text x="180" y="366" fill="#475569" font-size="12" font-weight="bold" text-anchor="middle" font-family="sans-serif">목표 ${quest.targetCount}${quest.unit} 전원 완료 (+${quest.rewardPoints}P)</text>
+  <text x="180" y="366" fill="#475569" font-size="12" font-weight="bold" text-anchor="middle" font-family="sans-serif">목표 ${quest.targetCount}${escapeXml(quest.unit)} 전원 완료 (+${quest.rewardPoints}P)</text>
 
   <!-- 하단 워터마크 -->
   <text x="180" y="402" fill="#94a3b8" font-size="10" text-anchor="middle" font-family="sans-serif">Moa Gamification Quest Network • 디지털 인증</text>
@@ -180,7 +181,7 @@ export function formatAchievementShareText(
 열심히 땀 흘리며 도전한 끝에 공식 [${quest.badgeTier.toUpperCase()}] 뱃지를 획득하였습니다.
 
 - 퀘스트: ${quest.title}
-- 달성 수치: ${quest.targetCount} ${quest.unit}
+- 달성 수치: ${quest.targetCount} ${escapeXml(quest.unit)}
 - 획득 보상: 디지털 뱃지 +${quest.rewardPoints} 포인트 적립
 
 앞으로도 ${member.memberName} 님의 빛나는 성장과 도전을 큰 박수로 응원합니다! 👏`;

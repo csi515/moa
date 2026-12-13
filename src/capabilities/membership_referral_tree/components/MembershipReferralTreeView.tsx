@@ -5,7 +5,16 @@ import { Input } from '@/shared/components/ui/Input';
 import { StandardDataTable } from '@/shared/components/ui/StandardDataTable';
 import { StatusBadge } from '@/shared/components/ui/StatusBadge';
 import { formatCurrency, formatNumberWithCommas } from '@/utils/formatters';
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { useOrganization } from '@/core/organizations/OrganizationProvider';
+import { PageListSkeleton } from '@/shared/components/ui';
+import {
+  addFamilyGroupMemberRecord,
+  createFamilyGroupRecord,
+  fetchMembershipReferralData,
+  markReferralRewardGranted,
+  updateFamilyGroupCreditBalance,
+} from '../services/membershipReferralService';
 import {
   FamilyGroup,
   FamilyMember,
@@ -17,139 +26,150 @@ import {
   grantReferralReward,
 } from '../domain/membershipReferralTreeEngine';
 
-const INITIAL_GROUPS: FamilyGroup[] = [
-  {
-    groupId: 'fam-01',
-    familyName: '김민준 & 김서아 가족',
-    representativeMemberId: 'm-p01',
-    representativeName: '김철수 (부)',
-    members: [
-      {
-        memberId: 'm-c01',
-        name: '김민준 (초등 3)',
-        relationship: 'child',
-        enrolledCoursesCount: 2,
-        monthlyTuition: 220000,
-      },
-      {
-        memberId: 'm-c02',
-        name: '김서아 (유치부 7세)',
-        relationship: 'child',
-        enrolledCoursesCount: 1,
-        monthlyTuition: 160000,
-      },
-    ],
-    sharedCreditBalance: 120000,
-    createdAt: '2026-03-01',
-  },
-  {
-    groupId: 'fam-02',
-    familyName: '박도현 & 박지민 & 박수현 가족',
-    representativeMemberId: 'm-p02',
-    representativeName: '이영희 (모)',
-    members: [
-      {
-        memberId: 'm-c03',
-        name: '박도현 (중등 1)',
-        relationship: 'child',
-        enrolledCoursesCount: 2,
-        monthlyTuition: 280000,
-      },
-      {
-        memberId: 'm-c04',
-        name: '박지민 (초등 5)',
-        relationship: 'child',
-        enrolledCoursesCount: 2,
-        monthlyTuition: 240000,
-      },
-      {
-        memberId: 'm-c05',
-        name: '박수현 (초등 2)',
-        relationship: 'child',
-        enrolledCoursesCount: 1,
-        monthlyTuition: 180000,
-      },
-    ],
-    sharedCreditBalance: 250000,
-    createdAt: '2026-02-15',
-  },
-];
-
-const INITIAL_REFERRALS: ReferralRecord[] = [
-  {
-    referralId: 'ref-1',
-    referrerMemberId: 'm-01',
-    referrerName: '김철수',
-    refereeMemberId: 'm-99',
-    refereeName: '최태양 (신규 등록)',
-    registeredDate: '2026-03-12',
-    rewardType: 'credit_cash',
-    rewardValue: 30000,
-    status: 'pending',
-  },
-  {
-    referralId: 'ref-2',
-    referrerMemberId: 'm-02',
-    referrerName: '이영희',
-    refereeMemberId: 'm-98',
-    refereeName: '정하늘 (신규 등록)',
-    registeredDate: '2026-03-08',
-    rewardType: 'credit_cash',
-    rewardValue: 30000,
-    status: 'rewarded',
-  },
-];
-
 export const MembershipReferralTreeView: React.FC = () => {
-  const [familyGroups, setFamilyGroups] = useState<FamilyGroup[]>(INITIAL_GROUPS);
-  const [referrals, setReferrals] = useState<ReferralRecord[]>(INITIAL_REFERRALS);
+  const { currentOrganization } = useOrganization();
+  const orgId = currentOrganization?.id ?? null;
+
+  const [familyGroups, setFamilyGroups] = useState<FamilyGroup[]>([]);
+  const [referrals, setReferrals] = useState<ReferralRecord[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [activeTab, setActiveTab] = useState<'families' | 'referrals'>('families');
-  const [selectedGroup, setSelectedGroup] = useState<FamilyGroup | null>(INITIAL_GROUPS[0]);
+  const [selectedGroup, setSelectedGroup] = useState<FamilyGroup | null>(null);
   const [creditInput, setCreditInput] = useState<number>(50000);
 
-  // 신규 회원 추가 폼
+  // 신규 가족 그룹 / 구성원 폼
+  const [newFamilyName, setNewFamilyName] = useState('');
+  const [newRepName, setNewRepName] = useState('');
   const [newChildName, setNewChildName] = useState('');
   const [newChildTuition, setNewChildTuition] = useState(150000);
 
-  const handleDepositCredit = (group: FamilyGroup) => {
-    if (creditInput <= 0) return;
-    const updated = depositSharedFamilyCredit(group, creditInput);
-    updateGroupInState(updated);
+  const loadData = useCallback(async () => {
+    if (!orgId) {
+      setFamilyGroups([]);
+      setReferrals([]);
+      return;
+    }
+    setLoading(true);
+    try {
+      const { groups: mappedGroups, referrals: mappedReferrals } = await fetchMembershipReferralData(orgId);
+      setFamilyGroups(mappedGroups);
+      setReferrals(mappedReferrals);
+      setSelectedGroup((prev) =>
+        prev ? mappedGroups.find((g) => g.groupId === prev.groupId) ?? mappedGroups[0] ?? null : mappedGroups[0] ?? null
+      );
+    } catch (err) {
+      console.error('[MembershipReferralTreeView] loadData failed:', err);
+      showToast('가족 그룹 정보를 불러오지 못했습니다.', 'error');
+    } finally {
+      setLoading(false);
+    }
+  }, [orgId]);
+
+  useEffect(() => {
+    void loadData();
+  }, [loadData]);
+
+  const updateGroupInState = (updated: FamilyGroup) => {
+    setFamilyGroups((prev) => prev.map((g) => (g.groupId === updated.groupId ? updated : g)));
+    if (selectedGroup && selectedGroup.groupId === updated.groupId) {
+      setSelectedGroup(updated);
+    }
   };
 
-  const handleDeductCredit = (group: FamilyGroup) => {
-    if (creditInput <= 0) return;
+  const handleCreateGroup = async () => {
+    if (!orgId || !newFamilyName.trim() || isSubmitting) return;
+    setIsSubmitting(true);
+    try {
+      const created = await createFamilyGroupRecord(orgId, newFamilyName.trim(), newRepName.trim() || '보호자');
+      setFamilyGroups((prev) => [created, ...prev]);
+      setSelectedGroup(created);
+      setNewFamilyName('');
+      setNewRepName('');
+      showToast('패밀리 그룹이 등록되었습니다.', 'success');
+    } catch {
+      showToast('패밀리 그룹 등록에 실패했습니다.', 'error');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleDepositCredit = async (group: FamilyGroup) => {
+    if (!orgId || creditInput <= 0 || isSubmitting) return;
+    setIsSubmitting(true);
+    try {
+      const updated = depositSharedFamilyCredit(group, creditInput);
+      await updateFamilyGroupCreditBalance(orgId, group.groupId, updated.sharedCreditBalance);
+      updateGroupInState(updated);
+      showToast('가족 공용 크레딧이 충전되었습니다.', 'success');
+    } catch {
+      showToast('크레딧 충전에 실패했습니다.', 'error');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleDeductCredit = async (group: FamilyGroup) => {
+    if (!orgId || creditInput <= 0 || isSubmitting) return;
     const res = deductSharedFamilyCredit(group, creditInput);
     if (!res.success) {
       showToast('가족 공용 크레딧 잔액이 부족합니다.', 'warning');
       return;
     }
-    updateGroupInState(res.updatedGroup);
+    setIsSubmitting(true);
+    try {
+      await updateFamilyGroupCreditBalance(orgId, group.groupId, res.updatedGroup.sharedCreditBalance);
+      updateGroupInState(res.updatedGroup);
+      showToast('가족 공용 크레딧이 차감되었습니다.', 'success');
+    } catch {
+      showToast('크레딧 차감에 실패했습니다.', 'error');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
-  const handleAddMember = (group: FamilyGroup) => {
-    if (!newChildName.trim()) return;
-    const newMember: FamilyMember = {
-      memberId: `m-child-${Date.now()}`,
-      name: newChildName.trim(),
-      relationship: 'child',
-      enrolledCoursesCount: 1,
-      monthlyTuition: Number(newChildTuition) || 0,
-    };
-    const updated = bindMemberToFamilyGroup(group, newMember);
-    updateGroupInState(updated);
-    setNewChildName('');
+  const handleAddMember = async (group: FamilyGroup) => {
+    if (!orgId || !newChildName.trim() || isSubmitting) return;
+    setIsSubmitting(true);
+    const customerId = `member-${crypto.randomUUID()}`;
+    try {
+      await addFamilyGroupMemberRecord({
+        orgId,
+        groupId: group.groupId,
+        customerId,
+        memberName: newChildName.trim(),
+        monthlyTuition: Math.max(0, Number(newChildTuition) || 0),
+      });
+      const newMember: FamilyMember = {
+        memberId: customerId,
+        name: newChildName.trim(),
+        relationship: 'child',
+        enrolledCoursesCount: 1,
+        monthlyTuition: Math.max(0, Number(newChildTuition) || 0),
+      };
+      const updated = bindMemberToFamilyGroup(group, newMember);
+      updateGroupInState(updated);
+      setNewChildName('');
+      showToast('구성원이 추가되었습니다.', 'success');
+    } catch {
+      showToast('구성원 추가에 실패했습니다.', 'error');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
-  const handleReward = (ref: ReferralRecord) => {
-    const updatedRef = grantReferralReward(ref);
-    setReferrals(prev => prev.map(r => r.referralId === ref.referralId ? updatedRef : r));
-  };
-
-  const updateGroupInState = (updated: FamilyGroup) => {
-    setFamilyGroups(prev => prev.map(g => g.groupId === updated.groupId ? updated : g));
-    if (selectedGroup && selectedGroup.groupId === updated.groupId) {
-      setSelectedGroup(updated);
+  const handleReward = async (ref: ReferralRecord) => {
+    if (!orgId || isSubmitting) return;
+    setIsSubmitting(true);
+    try {
+      await markReferralRewardGranted(orgId, ref.referralId);
+      const updatedRef = grantReferralReward(ref);
+      setReferrals((prev) => prev.map((r) => (r.referralId === ref.referralId ? updatedRef : r)));
+      showToast('추천 리워드가 지급 처리되었습니다.', 'success');
+    } catch {
+      showToast('리워드 지급 처리에 실패했습니다.', 'error');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -239,6 +259,37 @@ export const MembershipReferralTreeView: React.FC = () => {
                 📋 패밀리 그룹 목록
               </h3>
             <div className="flex flex-col gap-3">
+              <div className="bg-white border border-slate-200 rounded-xl p-3 flex flex-col sm:flex-row gap-2">
+                <Input
+                  type="text"
+                  inputSize="sm"
+                  placeholder="새 가족 그룹명 (예: 김철수 가족)"
+                  value={newFamilyName}
+                  onChange={(e) => setNewFamilyName(e.target.value)}
+                  className="flex-1"
+                />
+                <Input
+                  type="text"
+                  inputSize="sm"
+                  placeholder="대표 학부모명"
+                  value={newRepName}
+                  onChange={(e) => setNewRepName(e.target.value)}
+                  className="w-full sm:w-32"
+                />
+                <Button
+                  variant="primary"
+                  size="sm"
+                  disabled={isSubmitting || !newFamilyName.trim()}
+                  onClick={() => void handleCreateGroup()}
+                  className="shrink-0"
+                >
+                  + 그룹 추가
+                </Button>
+              </div>
+              {loading ? <PageListSkeleton rows={3} message="가족 그룹 로딩" /> : null}
+              {!loading && familyGroups.length === 0 ? (
+                <EmptyState title="등록된 패밀리 그룹이 없습니다" description="위 입력란에서 첫 가족 그룹을 등록해 보세요." />
+              ) : null}
               {familyGroups.map(group => {
                 const isSelected = selectedGroup?.groupId === group.groupId;
                 const discountRate = group.members.length >= 3 ? 15 : group.members.length === 2 ? 10 : 0;

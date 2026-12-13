@@ -85,20 +85,6 @@ export const DashboardPage: React.FC = () => {
       });
     }
 
-    // 4. 출결 키오스크 실행
-    if (caps.has("attendance")) {
-      list.push({
-        id: "open_kiosk",
-        label: `${attendanceTerm} 체크 키오스크`,
-        desc: `카운터 키오스크를 띄워 자율 ${attendanceTerm}을 접수합니다.`,
-        onClick: () => navigate("/kiosk"),
-        icon: Clock,
-        badge: "키오스크",
-        color: "border-sky-100 bg-sky-50/50 hover:bg-sky-100/60 text-sky-700",
-        iconColor: "text-sky-600 bg-sky-100",
-      });
-    }
-
     // 5. 시술 차트 / 포트폴리오
     if (caps.has("treatment_chart")) {
       list.push({

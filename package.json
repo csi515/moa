@@ -135,6 +135,7 @@
     "test:book-schedule-slot": "tsx src/core/schedules/bookScheduleSlotAtomic.test.ts",
     "test:access-control": "tsx src/providers/accessControlProvider.test.ts",
     "test:data-provider-tenant-parity": "tsx src/providers/dataProviderTenantParity.test.ts",
+    "test:security-sanitizers": "tsx src/shared/utils/securitySanitizers.test.ts",
     "test:data-provider": "tsx src/providers/dataProvider.test.ts",
     "test:cross-cache-bridge": "tsx src/core/query/crossCacheBridge.test.ts",
     "test:terminology": "tsx src/core/terminology/terminology.test.ts",

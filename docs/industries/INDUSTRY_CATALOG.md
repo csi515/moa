@@ -18,15 +18,16 @@
 
 ---
 
-## 2. UI 구현 형태 및 성숙도 분포 (54개 기준)
+## 2. UI 구현 형태 및 성숙도 분포 (49개 기준)
 
 | 구분 | 수량 | 해당 프리셋 |
 | :--- | :---: | :--- |
-| **전용 UI 모듈 (`src/industries/`)** | **7** | `piano`(183파일, `verified`), `retail`(83파일, `verified`), `sauna_jjimjilbang`(`bath/` 40파일, `persisted`), `daycare`(38파일, `persisted`), `skin_clinic`(`skin/` 29파일, `persisted`), `pilates`(20파일, `verified`), `gym_fitness`(`gym/` 12파일 래퍼, `persisted`) |
+| **전용 UI 모듈 (`src/industries/`)** | **8** | `piano`(`verified`), `retail`(`verified`), `sauna_jjimjilbang`(`bath/`, `persisted`), `daycare`(`persisted`), `skin_clinic`(`skin/`, `persisted`), `pilates`(`verified`), `gym_fitness`(`gym/`, `persisted`), `rotation_dating`(`configured`) |
 | **`retail` 전용 모듈 공유** | **3** | `apparel_store`(`isolated`), `convenience_store`(`isolated`), `pet_supplies`(`basic_ui`) |
 | **순수 `GenericIndustryShell` (Moa 소상공인)** | **37** | `culture_center`(`verified`) + 교육 8, 피트니스 6, 뷰티 5, 공간/숙박 8, 케어 2, 리테일/서비스 8 (`basic_ui`) |
 | **숨김 JSON 검증용** | **1** | `craft_workshop_data` (`hiddenInMoa: true`, `configured`) |
-| **기업형 (`EP_Apps` 이관/숨김 대상)** | **6** | `general_enterprise`, `manufacturing_light`, `procurement_distribution`, `iso_ims_enterprise`, `iso_human_capital`, `rnd_lab_management` (`ModuleAppShell` 크롬, `basic_ui`) |
+
+*(참고: 기업형 6종 `general_enterprise`, `manufacturing_light`, `procurement_distribution`, `iso_ims_enterprise`, `iso_human_capital`, `rnd_lab_management`은 `EP_Apps` 분리 방침에 따라 Moa 코드·DB에서 제거 완료)*
 
 ---
 
@@ -36,5 +37,11 @@
 - **전용/핵심 업종 스펙**:
   - [`specs/piano.md`](specs/piano.md) — 피아노 학원 (`verified`)
   - [`specs/retail.md`](specs/retail.md) — 소매/매장 + 고객·포인트 모듈 (`verified`)
-  - [`specs/specialized_industries.md`](specs/specialized_industries.md) — 필라테스, 어린이집, 피부관리, 사우나, 헬스장, 문화센터
+  - [`specs/rotation_dating.md`](specs/rotation_dating.md) — 오프라인 로테이션 소개팅 (`rotation_dating`)
+  - [`specs/pilates.md`](specs/pilates.md) — 필라테스 스튜디오 (`verified`)
+  - [`specs/daycare.md`](specs/daycare.md) — 어린이집·유치원 (`persisted`)
+  - [`specs/skin_clinic.md`](specs/skin_clinic.md) — 피부관리실·에스테틱 (`persisted`)
+  - [`specs/sauna_jjimjilbang.md`](specs/sauna_jjimjilbang.md) — 사우나·찜질방 (`persisted`)
+  - [`specs/gym_fitness.md`](specs/gym_fitness.md) — 헬스장·피트니스 센터 (`persisted`)
+  - [`specs/culture_center.md`](specs/culture_center.md) — 문화센터·평생교육원 (`verified`)
 - **전체 매트릭스 (자동 생성)**: [`docs/PRESET_CAPABILITY_MATRIX.md`](../PRESET_CAPABILITY_MATRIX.md)

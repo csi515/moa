@@ -26,7 +26,7 @@
 | `space_turnaround` | 공간 회전/정비 상태 전환 | Moa 공간 |
 | `supply_restock` | 비품/소모품 재입고 요청 | Moa 매장 |
 | `trial_funnel` | 체험/상담 리드 퍼널 (`trial_leads`, `consultations`) | Moa 학원/피트니스 |
-| `vehicle_shuttle` | 셔틀 노선·정류장 (`shuttle_ride_requests` 마이그레이션 누락 주의) | Moa 학원/케어 |
+| `vehicle_shuttle` | 셔틀 노선·정류장·탑승 요청·로그 (`shuttle_ride_requests`, `shuttle_boarding_logs` DB 실연동) | Moa 학원/케어 |
 | `waitlist_queue` | 대기열 관리 (`booking_waitlists` DB 실연동) | Moa 예약/매장 |
 | `approval_workflow`, `mbo`, `patent_ip_asset`, `research_project`, `sop_risk_assessment` | 전자결재, MBO, 특허/IP, 연구과제, 작업표준/위험성평가 | **`EP_Apps` 이관/숨김 대상** |
 
@@ -34,7 +34,7 @@
 
 ## 2. `PERSISTED` (26개) — 실 DB 테이블·RLS 존재 (운영 검증 보강 필요)
 
-- **Moa 범위 (23개)**: `achievement_quest_badge`, `credit_wallet`(UI 없음, 서비스/DB 완비), `curriculum_progress`, `daily_care_report`, `digital_guestbook`, `emergency_alert_broadcast`, `entry_pass_ticket`, `event_contest_hub`, `facility_incident_report`, `intake_assessment`, `learning_journal`, `level_assessment`, `loyalty_stamp`, `meal_survey`, `nps_survey_collector`, `parking_validator`, `promotional_deal`, `shuttle_dispatch`, `substitute_dispatch`, `task_pipeline`, `volunteer_activity`, `workplace_policy`
+- **Moa 범위 (25개)**: `achievement_quest_badge`, `credit_wallet`(UI 없음, 서비스/DB 완비), `curriculum_progress`, `daily_care_report`, `digital_guestbook`, `emergency_alert_broadcast`, `entry_pass_ticket`, `event_contest_hub`, `facility_incident_report`, `intake_assessment`, `learning_journal`, `level_assessment`, `loyalty_stamp`, `meal_survey`, `membership_referral_tree`, `nps_survey_collector`, `parking_validator`, `promotional_deal`, `retention_marketing`, `shuttle_dispatch`, `substitute_dispatch`, `task_pipeline`, `volunteer_activity`, `workplace_policy`
 - **`EP_Apps` 이관/숨김 대상 (4개)**: `change_management`, `office_supply_request`, `quality_inspection`, `whistleblower_grievance`
 
 ---
@@ -54,7 +54,7 @@
 ## 4. `UI_ONLY` (26개) · `ISOLATED` (1개) · `DEPRECATED` (4개)
 
 - **`UI_ONLY` (26개 — 인메모리 `useState` 목업, DB 영속화 없음)**:
-  - Moa 성격 (23개): `commission_payroll`, `deposit_escrow`, `diet_body_log`, `enrollment`(테스트 0), `equipment_lifecycle`, `exam_grade_analytics`, `feedbacks`, `hygiene_haccp_log`, `instructor_match`, `kiosk_staff_call`, `lost_found`, `membership_referral_tree`, `package_split_billing`, `pickup_orders`, `rental_equipment`, `retention_marketing`, `seat_room`, `seat_timer_billing`, `treatment_portfolio`, `waitlist_turn_queue`, `work_attendance_payroll`, `work_order_kanban`(19줄 스텁)
+  - Moa 성격 (21개): `commission_payroll`, `deposit_escrow`, `diet_body_log`, `enrollment`(테스트 0), `equipment_lifecycle`, `exam_grade_analytics`, `feedbacks`, `hygiene_haccp_log`, `instructor_match`, `kiosk_staff_call`, `lost_found`, `package_split_billing`, `pickup_orders`, `rental_equipment`, `seat_room`, `seat_timer_billing`, `treatment_portfolio`, `waitlist_turn_queue`, `work_attendance_payroll`, `work_order_kanban`(19줄 스텁)
   - `EP_Apps` 이관/숨김 대상 (3개): `electronic_lab_notebook`, `hazardous_substance_msds`, `vendor_ap_invoice`
 - **`ISOLATED` (1개)**: `baby_food_coop` (`baby_food_coop` 단일 업종 전용 인메모리 UI)
 - **`DEPRECATED` (4개 — 통합/제거 대상)**: `finance`(`billing` 통합), `transport`(`vehicle_shuttle`로 Alias), `consultation_crm`(UI 0 스텁), `billing_invoicing`(`localStorage` 전용)

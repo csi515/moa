@@ -1,3 +1,4 @@
+import { escapeXml } from '@/shared/utils/escapeXml';
 /**
  * 모바일 일일 입장권 & 0원 W3C SVG QR 티켓 검표 도메인 엔진
  *
@@ -182,18 +183,18 @@ export function renderEntryPassSvgTicket(ticket: EntryPassTicket): string {
     모아 일일 입장 패스
   </text>
   <text x="24" y="80" font-family="sans-serif" font-size="14" fill="#BFDBFE">
-    ${typeLabel} | 0원 현장 모바일 검표
+    ${escapeXml(typeLabel)} | 0원 현장 모바일 검표
   </text>
 
   <!-- 티켓 본문 정보 -->
   <text x="24" y="160" font-family="sans-serif" font-size="13" fill="#64748B">방문 고객</text>
   <text x="24" y="185" font-family="sans-serif" font-size="18" font-weight="bold" fill="#0F172A">
-    ${ticket.customerName} 고객님
+    ${escapeXml(ticket.customerName)} 고객님
   </text>
 
   <text x="24" y="225" font-family="sans-serif" font-size="13" fill="#64748B">유효 일자</text>
   <text x="24" y="248" font-family="sans-serif" font-size="15" font-weight="600" fill="#0F172A">
-    ${ticket.validDate} (당일 유효)
+    ${escapeXml(ticket.validDate)} (당일 유효)
   </text>
 
   <!-- 절취선 효과 -->
@@ -213,7 +214,7 @@ export function renderEntryPassSvgTicket(ticket: EntryPassTicket): string {
 
   <!-- 티켓 번호 -->
   <text x="200" y="480" text-anchor="middle" font-family="monospace" font-size="15" font-weight="bold" fill="#334155">
-    ${ticket.ticketNumber}
+    ${escapeXml(ticket.ticketNumber)}
   </text>
   <text x="200" y="502" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#94A3B8">
     입구 리더기에 위 QR 코드를 스캔해 주세요.

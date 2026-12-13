@@ -1,6 +1,5 @@
 import { type ReactNode, lazy, Suspense } from 'react';
 import { financeViewEntries, hubViewAliases } from '@/core/industry/commonViewEntries';
-import { AttendanceManagementView } from '@/capabilities/attendance';
 import { PianoAttendanceView } from './components/attendance/PianoAttendanceView';
 import { CustomerHubView } from '@/core/customer';
 import { SettingsHubView } from '@/core/organizations/components/SettingsHubView';
@@ -112,7 +111,6 @@ const PIANO_VIEW_MAP: Record<string, () => ReactNode> = {
   dashboard: () => <DashboardView />,
   ...hubViewAliases(customerHub, PIANO_CUSTOMER_HUB_TABS),
   ...hubViewAliases(attendanceHub, PIANO_ATTENDANCE_HUB_TABS),
-  'check-in': () => <AttendanceManagementView />,
   ...hubViewAliases(scheduleHub, PIANO_SCHEDULE_HUB_TABS),
   ...financeViewEntries,
   classes: () => <ClassManagementView />,

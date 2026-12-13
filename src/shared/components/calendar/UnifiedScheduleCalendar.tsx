@@ -204,6 +204,68 @@ export function UnifiedScheduleCalendar<T = any>({
 
   const activeDateStr = formatDateIso(currentDate);
 
+  // 구글 캘린더 스타일 키보드 단축키 (입력 필드 포커스 시 비활성)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+
+      if (e.key === 'Escape' && popoverEvent) {
+        setPopoverEvent(null);
+        return;
+      }
+      if (popoverEvent) return;
+
+      const key = e.key.toLowerCase();
+      if (key === 't') {
+        e.preventDefault();
+        handleToday();
+      } else if (key === 'j' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        handlePrev();
+      } else if (key === 'k' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        handleNext();
+      } else if ((key === 'd' || key === '1') && availableViews.includes('day')) {
+        e.preventDefault();
+        handleViewChange('day');
+      } else if ((key === 'w' || key === '2') && availableViews.includes('week')) {
+        e.preventDefault();
+        handleViewChange('week');
+      } else if ((key === 'm' || key === '3') && availableViews.includes('month')) {
+        e.preventDefault();
+        handleViewChange('month');
+      } else if ((key === 'a' || key === '4') && availableViews.includes('agenda')) {
+        e.preventDefault();
+        handleViewChange('agenda');
+      } else if (key === 'c' && !readOnly && onQuickCreate) {
+        e.preventDefault();
+        onQuickCreate({ date: activeDateStr, startTime: '09:00' });
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [
+    popoverEvent,
+    handleToday,
+    handlePrev,
+    handleNext,
+    handleViewChange,
+    availableViews,
+    readOnly,
+    onQuickCreate,
+    activeDateStr,
+  ]);
+
   return (
     <div className={`space-y-3 relative ${className}`}>
       {/* 1. 구글 캘린더 스타일 통합 상단 헤더 */}

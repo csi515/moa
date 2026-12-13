@@ -1,3 +1,4 @@
+import { escapeXml } from '@/shared/utils/escapeXml';
 /**
  * 돌봄/활동 일일 알림장 & 타임라인 피드 도메인 엔진
  *
@@ -96,24 +97,24 @@ export function renderCareReportSvgCard(log: DailyCareLog): string {
   <rect width="480" height="320" rx="16" fill="url(#bgGrad)" stroke="#93C5FD" stroke-width="2" />
   
   <text x="24" y="44" font-family="sans-serif" font-size="20" font-weight="bold" fill="#1E3A8A">
-    🐾 ${log.subjectName} 안심 돌봄 리포트
+    🐾 ${escapeXml(log.subjectName)} 안심 돌봄 리포트
   </text>
   <text x="24" y="68" font-family="sans-serif" font-size="12" fill="#6B7280">
-    일자: ${log.logDate} | 컨디션: ${stars}
+    일자: ${escapeXml(log.logDate)} | 컨디션: ${escapeXml(stars)}
   </text>
 
   <!-- 지표 박스 -->
   <rect x="24" y="88" width="208" height="70" rx="8" fill="#FFFFFF" stroke="#E5E7EB" />
   <text x="36" y="112" font-family="sans-serif" font-size="12" font-weight="bold" fill="#374151">식사 상태</text>
-  <text x="36" y="136" font-family="sans-serif" font-size="13" fill="#1D4ED8">${mealDesc}</text>
+  <text x="36" y="136" font-family="sans-serif" font-size="13" fill="#1D4ED8">${escapeXml(mealDesc)}</text>
 
   <rect x="248" y="88" width="208" height="70" rx="8" fill="#FFFFFF" stroke="#E5E7EB" />
   <text x="260" y="112" font-family="sans-serif" font-size="12" font-weight="bold" fill="#374151">배변 상태</text>
-  <text x="260" y="136" font-family="sans-serif" font-size="13" fill="#047857">${pottyDesc}</text>
+  <text x="260" y="136" font-family="sans-serif" font-size="13" fill="#047857">${escapeXml(pottyDesc)}</text>
 
   <rect x="24" y="170" width="208" height="60" rx="8" fill="#FFFFFF" stroke="#E5E7EB" />
   <text x="36" y="194" font-family="sans-serif" font-size="12" font-weight="bold" fill="#374151">휴식/낮잠</text>
-  <text x="36" y="216" font-family="sans-serif" font-size="13" fill="#4B5563">${log.napMinutes}분 숙면</text>
+  <text x="36" y="216" font-family="sans-serif" font-size="13" fill="#4B5563">${escapeXml(log.napMinutes)}분 숙면</text>
 
   <rect x="248" y="170" width="208" height="60" rx="8" fill="#FFFFFF" stroke="#E5E7EB" />
   <text x="260" y="194" font-family="sans-serif" font-size="12" font-weight="bold" fill="#374151">투약 여부</text>
@@ -122,7 +123,7 @@ export function renderCareReportSvgCard(log: DailyCareLog): string {
   <!-- 하단 메모 -->
   <rect x="24" y="242" width="432" height="58" rx="8" fill="#F8FAFC" stroke="#E2E8F0" />
   <text x="36" y="264" font-family="sans-serif" font-size="11" font-weight="bold" fill="#64748B">선생님 한줄 메모</text>
-  <text x="36" y="284" font-family="sans-serif" font-size="12" fill="#334155">${log.summaryComment || '오늘 하루도 친구들과 즐겁게 잘 보냈습니다.'}</text>
+  <text x="36" y="284" font-family="sans-serif" font-size="12" fill="#334155">${escapeXml(log.summaryComment || '오늘 하루도 친구들과 즐겁게 잘 보냈습니다.')}</text>
 </svg>
   `.trim();
 }

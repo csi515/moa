@@ -61,11 +61,11 @@ AI 개발 도구와 개발자는 새로운 업종이나 기능을 추가할 때 
 
 | 문서 | 관할 영역 |
 | :--- | :--- |
-| [`docs/PRESET_CAPABILITY_MATRIX.md`](PRESET_CAPABILITY_MATRIX.md) | 54개 등록 프리셋 × 번들 매핑 자동 생성 SSOT (`check:preset-parity` 대상) |
-| [`docs/industries/INDUSTRY_CATALOG.md`](industries/INDUSTRY_CATALOG.md) | 54개 프리셋 노출 경로, 전용 7 + 공유 3 + Generic 44 분류, `basic_ui` 43개 현황 |
+| [`docs/PRESET_CAPABILITY_MATRIX.md`](PRESET_CAPABILITY_MATRIX.md) | 등록 프리셋(49개) × 번들 매핑 자동 생성 SSOT (`check:preset-parity` 대상) |
+| [`docs/industries/INDUSTRY_CATALOG.md`](industries/INDUSTRY_CATALOG.md) | 49개 프리셋 노출 경로, 전용 8 + 공유 3 + Generic 37 + 숨김 1 분류 |
 | [`docs/industries/_TEMPLATE_INDUSTRY_SPEC.md`](industries/_TEMPLATE_INDUSTRY_SPEC.md) | 업종 기능정의서 표준 템플릿 (Capability 상세 중복 금지) |
-| `docs/industries/groups/*.md` | 산업군 공통 규칙 (교육/학원, 피트니스, 뷰티/케어, 공간/숙박, 리테일/서비스) |
-| `docs/industries/specs/*.md` | 전용 모듈 및 핵심 업종별 차이점 스펙 (`piano`, `retail`, `pilates`, `daycare`, `skin_clinic`, `sauna_jjimjilbang`, `gym_fitness`, `culture_center`) |
+| `docs/industries/groups/*.md` | 산업군 공통 규칙 (`INDUSTRY_GROUPS_OVERVIEW.md`) |
+| `docs/industries/specs/*.md` | 전용 모듈 및 핵심 업종별 차이점 스펙 (`piano`, `retail`, `rotation_dating`, `pilates`, `daycare`, `skin_clinic`, `sauna_jjimjilbang`, `gym_fitness`, `culture_center`) |
 
 ---
 

@@ -168,6 +168,19 @@ export const PianoFamilyManagementView: React.FC = () => {
       const inv = invoices.find((i) => i.id === invoiceId);
       if (!inv) return false;
 
+      const rawInv = billingStorage.getInvoices().find((i) => i.id === invoiceId);
+      if (!rawInv) return false;
+
+      if (rawInv.unpaidAmount > amount) {
+        const siblingDiscount = rawInv.unpaidAmount - amount;
+        const nextTotal = Math.max(rawInv.paidAmount, rawInv.totalAmount - siblingDiscount);
+        const nextUnpaid = Math.max(0, nextTotal - rawInv.paidAmount);
+        billingStorage.saveInvoice({
+          ...rawInv,
+          totalAmount: nextTotal,
+          unpaidAmount: nextUnpaid,
+        });
+      }
       billingStorage.recordPayment(
         invoiceId,
         amount,

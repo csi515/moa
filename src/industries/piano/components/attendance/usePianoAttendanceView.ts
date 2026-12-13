@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useApp } from '@/context/AppContext';
-import { StorageService } from '@/services/storage';
-import { isAttendanceModuleEnabled, notifyParentAbsence } from '@/capabilities/attendance';
+import { notifyParentAbsence } from '@/capabilities/attendance';
 import type { Student } from '@/types/customer';
 import { usePianoExpectedDay } from './usePianoExpectedDay';
 import {
@@ -37,7 +36,7 @@ export function usePianoAttendanceView() {
     openConfirmDialog,
     triggerRefresh,
   } = useApp();
-  const pinEnabled = isAttendanceModuleEnabled(StorageService.getSettings(), 'piano');
+  const pinEnabled = false;
 
   /** UI 상태 */
   const [selectedDate, setSelectedDate] = useState(todayIsoLocal);
@@ -204,6 +203,5 @@ export function usePianoAttendanceView() {
     handleSetStatus,
     handleAbsentConfirm,
     openStudent,
-    goPinCheckIn: () => setActiveTab('check-in'),
   };
 }

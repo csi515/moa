@@ -1,4 +1,5 @@
 import { getCoreClient } from '@/lib/supabase';
+import { sanitizePostgrestLike } from '@/shared/utils/postgrestFilter';
 
 export type CustomerLinkStatus = 'linked' | 'already_linked';
 
@@ -66,8 +67,10 @@ export const customerLinkService = {
       .limit(limit);
 
     if (q) {
-      const safe = escapeIlike(q);
-      builder = builder.or(`name.ilike.%${safe}%,phone.ilike.%${safe}%`);
+      const safe = sanitizePostgrestLike(q);
+      if (safe) {
+        builder = builder.or(`name.ilike.%${safe}%,phone.ilike.%${safe}%`);
+      }
     }
 
     const { data, error } = await builder;

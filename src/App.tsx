@@ -50,7 +50,6 @@ import { ImpersonationFloatingBanner } from "./components/layout/ImpersonationFl
 // 라우트 단위 코드 스플리팅: 초기 번들에서 부가 화면을 분리한다.
 const VehicleShuttleManagementView = lazy(() => import("@/capabilities/vehicle_shuttle/components/VehicleShuttleManagementView").then((m) => ({ default: m.VehicleShuttleManagementView })));
 const MemberList = lazy(() => import("@/pages/members/MemberList").then((m) => ({ default: m.MemberList })));
-const AttendanceKioskPage = lazy(() => import("@/capabilities/attendance/ui/AttendanceKioskPage").then((m) => ({ default: m.AttendanceKioskPage })));
 const ScheduleCalendarPage = lazy(() => import("@/capabilities/booking/pages/ScheduleCalendarPage").then((m) => ({ default: m.ScheduleCalendarPage })));
 const MemberBookingView = lazy(() => import("@/capabilities/booking/pages/MemberBookingView").then((m) => ({ default: m.MemberBookingView })));
 const DashboardPage = lazy(() => import("./pages/dashboard").then((m) => ({ default: m.DashboardPage })));
@@ -299,7 +298,6 @@ const RefineApp: React.FC = () => {
             </Authenticated>
           }
         >
-          <Route path="/kiosk/attendance" element={<AttendanceKioskPage />} />
           {/* 사업장 업종 메인 워크스페이스 화면 */}
           
 

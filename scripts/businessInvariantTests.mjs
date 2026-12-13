@@ -375,6 +375,7 @@ export const INVENTORY_CANDIDATES = {
   'test:supabase-error-parser': 'platform/shared(canonical supabase error parser unit test). ci-cd static integration에 있음',
   'test:access-control': 'authorization(refine access control adapter integration). ci-cd static security에 있음',
   'test:data-provider-tenant-parity': 'authorization(dataProvider TENANT_COLUMN_MAP vs migrations parity)',
+  'test:security-sanitizers': 'security(XSS escapeXml, PostgREST filter sanitize, Edge Function auth invariants)',
   'test:student-crud': 'students(refine student crud data provider contract). ci-cd static integration에 있음',
   'test:standard-list-view': 'shared/components/ui StandardListView pagination/debounce/CSV unit test',
   'test:moa-data-hooks': 'shared/hooks/data Moa-v2 integrated data hooks (useMoaTable, useMoaMutation) unit test',

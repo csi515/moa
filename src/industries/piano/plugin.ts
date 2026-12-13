@@ -1,9 +1,7 @@
 import type { IndustryPluginManifest } from '@/core/industry/pluginTypes';
 import { withNoticesTabs } from '@/core/industry/pluginTypes';
-import { registerPinCheckInSideEffect } from '@/capabilities/attendance';
 import './sync/registerPianoSync';
 import './sync/registerEducationSync';
-import { syncDayAttendanceFromPinCheckIn } from './services/pinDayAttendanceSync';
 import { registerPianoStudentDetailExtension } from './studentDetailExtension';
 import { PIANO_STUDENT_LEVELS } from './types/studentLevel';
 import { pianoExpenseCategories, pianoIncomeCategories } from './expenseCategories';
@@ -11,8 +9,6 @@ import { pianoPayrollExpenseCategory } from './payrollExpenseCategory';
 import { pianoFinanceHubNav } from './financeHubNav';
 import { studentAttendanceCopy } from '@/core/industry/attendanceStudentCopy';
 
-/** 피아노 PIN 체크인 → 당일 등원(DAY_ATTENDANCE) 동기화 (Core 키오스크는 Module을 import하지 않음) */
-registerPinCheckInSideEffect(syncDayAttendanceFromPinCheckIn);
 /** 학생 상세 — 교재·완곡·회차권 등 (Core는 Module을 import하지 않음) */
 registerPianoStudentDetailExtension();
 
@@ -59,7 +55,7 @@ export const pianoPluginManifest: IndustryPluginManifest = {
   supportsDeposit: false,
   showsTextbooksLink: true,
   attendanceCopy: studentAttendanceCopy,
-  runsPinCheckInSideEffects: true,
+  runsPinCheckInSideEffects: false,
   showsMakeupList: true,
   usesWithdrawalExitLabel: true,
   savesAttendanceWithPass: true,
@@ -96,7 +92,6 @@ export const pianoPluginManifest: IndustryPluginManifest = {
     'classes',
     'timetable',
     'attendance',
-    'check-in',
     'makeups',
     'practice-rooms',
     'lessons',
