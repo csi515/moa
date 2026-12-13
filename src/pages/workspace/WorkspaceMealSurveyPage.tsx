@@ -12,19 +12,25 @@ const MealSurveySettingsPage = lazy(() =>
 );
 
 export const WorkspaceMealSurveyMyPage: React.FC = () => (
-  <Suspense fallback={<LoadingScreen message="식수 조사 로딩…" />}>
-    <MealSurveyMyView />
-  </Suspense>
+  <div className="max-w-6xl mx-auto w-full">
+    <Suspense fallback={<LoadingScreen message="식수 조사 로딩…" />}>
+      <MealSurveyMyView />
+    </Suspense>
+  </div>
 );
 
 export const WorkspaceMealSurveyManagePage: React.FC = () => (
-  <Suspense fallback={<LoadingScreen message="식수 현황 로딩…" />}>
-    <MealSurveyManagePage />
-  </Suspense>
+  <div className="max-w-6xl mx-auto w-full">
+    <Suspense fallback={<LoadingScreen message="식수 현황 로딩…" />}>
+      <MealSurveyManagePage />
+    </Suspense>
+  </div>
 );
 
 export const WorkspaceMealSurveySettingsPage: React.FC = () => (
-  <Suspense fallback={<LoadingScreen message="식수 설정 로딩…" />}>
-    <MealSurveySettingsPage />
-  </Suspense>
+  <div className="max-w-6xl mx-auto w-full">
+    <Suspense fallback={<LoadingScreen message="식수 설정 로딩…" />}>
+      <MealSurveySettingsPage />
+    </Suspense>
+  </div>
 );

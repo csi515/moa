@@ -8,7 +8,11 @@ interface PublicOrgLandingPageProps {
 
 export const PublicOrgLandingPage: React.FC<PublicOrgLandingPageProps> = ({ mode = 'default' }) => {
   const { code } = useParams<{ code: string }>();
-  return <PublicOrgLanding code={code || ''} mode={mode} />;
+  return (
+    <div className="max-w-[1440px] mx-auto w-full">
+      <PublicOrgLanding code={code || ''} mode={mode} />
+    </div>
+  );
 };
 
 export default PublicOrgLandingPage;

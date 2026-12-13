@@ -1,5 +1,5 @@
 import React from 'react';
-import { TaskPipelineKanbanView } from '@/capabilities/task_pipeline/ui/TaskPipelineKanbanView';
+import { TaskPipelineKanbanView } from '@/capabilities/task_pipeline';
 
 /**
  * 정비/수선 작업 지시서 (Work Order) 칸반 뷰
@@ -9,10 +9,12 @@ import { TaskPipelineKanbanView } from '@/capabilities/task_pipeline/ui/TaskPipe
  */
 export const WorkOrderKanbanView: React.FC = () => {
   return (
-    <TaskPipelineKanbanView
-      defaultOrderType="repair"
-      title="정비·수리 작업 지시서 (Work Order)"
-      subtitle="자동차 정비, 부품 발주 대기, 단계별 정비 공정 및 품질 검수를 실시간 관리합니다."
-    />
+    <div className="max-w-7xl mx-auto w-full">
+      <TaskPipelineKanbanView
+        defaultOrderType="repair"
+        title="정비·수리 작업 지시서 (Work Order)"
+        subtitle="자동차 정비, 부품 발주 대기, 단계별 정비 공정 및 품질 검수를 실시간 관리합니다."
+      />
+    </div>
   );
 };

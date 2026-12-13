@@ -83,7 +83,7 @@ export const EventContestHubView: React.FC = () => {
   };
 
   return (
-    <div style={{ padding: '24px', maxWidth: '1200px', margin: '0 auto' }}>
+    <div className="max-w-6xl mx-auto w-full max-w-6xl mx-auto w-full p-6">
       <header style={{ marginBottom: '24px' }}>
         <h1 style={{ fontSize: '24px', fontWeight: 'bold', color: '#111827', margin: 0 }}>
           원내 발표회·대회 참가 접수 & 큐시트/심사대

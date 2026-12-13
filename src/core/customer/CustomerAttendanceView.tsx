@@ -62,7 +62,7 @@ export function CustomerAttendanceView({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="max-w-4xl mx-auto w-full space-y-4">
       <div className="flex items-center justify-between gap-2">
         <div>
           <p className="text-sm font-black text-slate-900">{title}</p>

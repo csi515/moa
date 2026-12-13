@@ -65,7 +65,7 @@ export const GuardianEnrollmentRequestsView: React.FC = () => {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="max-w-6xl mx-auto w-full space-y-4">
       <div className="flex items-center justify-between gap-4">
         <div>
           <h3 className="font-bold text-base text-slate-900">{contactLabel} 자녀 등록 요청</h3>

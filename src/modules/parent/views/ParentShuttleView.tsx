@@ -136,6 +136,7 @@ export function ParentShuttleView({
   };
 
   return (
+    <div className="max-w-3xl mx-auto w-full">
     <>
       <Section title={`${student.name} 차량 운행`}>
         {!student.usesShuttleService && (
@@ -299,5 +300,6 @@ export function ParentShuttleView({
         </form>
       </Modal>
     </>
+    </div>
   );
 }

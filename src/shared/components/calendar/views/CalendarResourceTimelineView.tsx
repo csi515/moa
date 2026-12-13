@@ -195,7 +195,7 @@ export const CalendarResourceTimelineView: FC<CalendarResourceTimelineViewProps>
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden select-none">
+    <div className="max-w-[1600px] mx-auto w-full bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden select-none">
       {/* 타임라인 메인 스크롤 컨테이너 */}
       <div className="overflow-x-auto min-w-full">
         <div style={{ minWidth: '980px' }}>

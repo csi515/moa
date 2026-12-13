@@ -57,6 +57,7 @@ export function ParentPickupListView({
   };
 
   return (
+    <div className="max-w-3xl mx-auto w-full">
     <Section title={`${student.name} ${COPY.title}`}>
       <p className="text-xs text-slate-500 mb-3">{COPY.hint}</p>
       <form onSubmit={handleSave} className="space-y-3">
@@ -129,5 +130,6 @@ export function ParentPickupListView({
         )}
       </form>
     </Section>
+    </div>
   );
 }

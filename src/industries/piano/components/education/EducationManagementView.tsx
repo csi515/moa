@@ -69,7 +69,7 @@ function EducationSectionView({ section }: { section: EduSection }) {
   };
 
   return (
-    <div className="space-y-4 pb-4">
+    <div className="max-w-6xl mx-auto w-full space-y-4 pb-4">
       <PageHeader
         icon={sectionIcons[section]}
         title={titles[section]}

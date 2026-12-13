@@ -286,7 +286,7 @@ export const TuitionCombinedBillingView: React.FC<TuitionCombinedBillingViewProp
   };
 
   return (
-    <div className="space-y-3">
+    <div className="max-w-6xl mx-auto w-full space-y-3">
       {/* 상태 필터 탭 */}
       {!hideFilterBar && (
         <FilterBar>

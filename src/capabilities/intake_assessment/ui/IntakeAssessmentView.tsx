@@ -79,7 +79,7 @@ export const IntakeAssessmentView: React.FC = () => {
   };
 
   return (
-    <div style={{ padding: '24px', maxWidth: '1200px', margin: '0 auto' }}>
+    <div className="max-w-6xl mx-auto w-full max-w-6xl mx-auto w-full p-6">
       <header style={{ marginBottom: '24px' }}>
         <h1 style={{ fontSize: '24px', fontWeight: 'bold', color: '#111827', margin: 0 }}>
           사전 문진표 & 첫 방문 고객 맞춤 진단서

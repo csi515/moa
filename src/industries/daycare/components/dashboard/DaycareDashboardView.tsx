@@ -51,6 +51,7 @@ export const DaycareDashboardView: FC = () => {
   );
 
   return (
+    <div className="max-w-6xl mx-auto w-full">
     <IndustryDashboardShell
       icon={<Baby className="w-6 h-6" />}
       iconClassName="text-sky-600"
@@ -190,5 +191,6 @@ export const DaycareDashboardView: FC = () => {
       }}
       onOpenAttendance={() => setActiveTab('attendance')}
     />
+    </div>
   );
 };

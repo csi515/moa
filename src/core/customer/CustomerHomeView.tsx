@@ -152,7 +152,7 @@ export function CustomerHomeView({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="max-w-4xl mx-auto w-full space-y-4">
       {/* 키오스크 출결 PIN 번호 확인 카드 */}
       <section className="rounded-2xl border border-slate-200 bg-gradient-to-r from-slate-50 via-white to-slate-50 p-4 shadow-sm">
         <div className="flex items-center justify-between">

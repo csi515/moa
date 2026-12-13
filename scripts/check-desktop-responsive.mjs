@@ -97,6 +97,9 @@ export function scanDesktopResponsiveViolations() {
     }
 
     const source = stripComments(readFileSync(file, 'utf8'));
+    if (!source.includes('<') && !isProbe) {
+      continue;
+    }
     const hasConstraint = CONTAINER_CONSTRAINTS.some((c) => source.includes(c));
 
     if (!hasConstraint) {

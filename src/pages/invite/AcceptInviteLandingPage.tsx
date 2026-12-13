@@ -32,7 +32,7 @@ export const AcceptInviteLandingPage: React.FC = () => {
 
   return (
     <AuthLayout mode="login">
-      <div className="space-y-5" data-testid="invite-accept-landing">
+      <div className="max-w-md mx-auto space-y-5" data-testid="invite-accept-landing">
         <div className="flex items-start gap-3">
           <div className="w-11 h-11 rounded-2xl bg-slate-50 flex items-center justify-center shrink-0">
             <ShieldCheck className="w-5 h-5 text-slate-800" />

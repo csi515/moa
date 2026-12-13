@@ -121,7 +121,7 @@ export function ParentMoreView({
   };
 
   return (
-    <div className="space-y-4 pb-2">
+    <div className="max-w-3xl mx-auto w-full space-y-4 pb-2">
       <div>
         <h2 className="text-lg font-black text-slate-900">더보기</h2>
         <p className="text-xs text-slate-500 mt-1">안내·학습 자료와 계정 설정</p>

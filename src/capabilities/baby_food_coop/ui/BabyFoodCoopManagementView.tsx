@@ -69,7 +69,7 @@ export const BabyFoodCoopManagementView: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="max-w-6xl mx-auto w-full space-y-6">
       <div className="rounded-2xl border border-slate-200 bg-gradient-to-r from-slate-800 via-slate-500/10 to-pink-500/10 p-6">
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div>

@@ -82,7 +82,7 @@ export const CustomerHubView: FC<{
   }
 
   return (
-    <div className="space-y-4 pb-4">
+    <div className="max-w-4xl mx-auto w-full space-y-4 pb-4">
       <PageHeader
         density="compact"
         icon={<Users className="w-6 h-6 text-slate-800" />}

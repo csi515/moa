@@ -115,7 +115,7 @@ export const DepartmentTreeView: React.FC<Props> = ({
   };
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-slate-50/80 p-3">
+    <div className="max-w-4xl mx-auto rounded-2xl border border-slate-200 bg-slate-50/80 p-3">
       <div className="mb-2 flex items-center justify-between">
         <h2 className="text-sm font-semibold text-slate-800">부서 트리</h2>
         {canManage ? (

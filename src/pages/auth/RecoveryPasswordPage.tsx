@@ -81,7 +81,7 @@ export const RecoveryPasswordPage: React.FC = () => {
 
   return (
     <AuthLayout mode="forgot">
-      <div className="space-y-5" data-testid="recovery-password-page">
+      <div className="max-w-md mx-auto space-y-5" data-testid="recovery-password-page">
         <div>
           <h1 className="text-xl font-extrabold text-slate-900">새 비밀번호 설정</h1>
           <p className="text-sm text-slate-500 mt-1">

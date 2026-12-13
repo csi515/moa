@@ -18,6 +18,7 @@ export const GymDashboardView: FC = () => {
   void refreshKey;
 
   return (
+    <div className="max-w-6xl mx-auto w-full">
     <IndustryDashboardShell
       icon={<Dumbbell className="w-6 h-6" />}
       iconClassName="text-orange-600"
@@ -75,5 +76,6 @@ export const GymDashboardView: FC = () => {
       }}
       onOpenAttendance={() => setActiveTab('attendance')}
     />
+    </div>
   );
 };

@@ -182,7 +182,7 @@ export const FinanceHubView: FC<{ showBilling?: boolean }> = ({ showBilling = tr
 
   // --- C. 단일 모드 업종 (폴백) ---
   return (
-    <div className="space-y-4 pb-4">
+    <div className="max-w-6xl mx-auto w-full space-y-4 pb-4">
       <PageHeader
         density="compact"
         icon={<BarChart3 className="w-6 h-6" />}

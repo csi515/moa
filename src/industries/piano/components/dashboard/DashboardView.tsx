@@ -20,7 +20,7 @@ export const DashboardView: React.FC = () => {
   }
 
   return (
-    <div data-testid="director-home">
+    <div className="max-w-6xl mx-auto w-full" data-testid="director-home">
       <DirectorTodayHome />
     </div>
   );

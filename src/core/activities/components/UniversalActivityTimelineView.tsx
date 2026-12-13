@@ -99,7 +99,7 @@ export const UniversalActivityTimelineView: React.FC<UniversalActivityTimelineVi
   };
 
   return (
-    <div className="bg-white rounded-xl border border-slate-200 shadow-xs p-5 space-y-4">
+    <div className="max-w-5xl mx-auto w-full bg-white rounded-xl border border-slate-200 shadow-xs p-5 space-y-4">
       <div className="flex items-center justify-between border-b pb-3">
         <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
           <Clock className="w-4 h-4 text-slate-800" />

@@ -66,7 +66,7 @@ export function ParentEventsView({
   const sectionTitle = parentEventsSectionTitle || '일정';
 
   return (
-    <div className="space-y-4">
+    <div className="max-w-3xl mx-auto w-full space-y-4">
       <Section title={sectionTitle}>
         {events.length === 0 ? (
           <EmptyState title="예정된 일정이 없습니다" className="!bg-transparent !border-none !p-4" />

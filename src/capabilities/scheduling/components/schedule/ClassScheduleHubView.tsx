@@ -41,7 +41,7 @@ export const ClassScheduleHubView: FC<ClassScheduleHubViewProps> = ({ calendarVi
   };
 
   return (
-    <div className="space-y-4 pb-4">
+    <div className="max-w-6xl mx-auto w-full space-y-4 pb-4">
       <div className="sticky top-0 z-10 -mx-1 px-1 py-1 bg-slate-50/90 backdrop-blur-sm space-y-3">
         <div className="flex items-end justify-between gap-3 px-0.5">
           <div>

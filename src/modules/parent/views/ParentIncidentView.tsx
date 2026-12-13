@@ -23,6 +23,7 @@ export function ParentIncidentView({ student }: { student: Student }) {
   );
 
   return (
+    <div className="max-w-3xl mx-auto w-full">
     <Section title={`${student.name} 사고 안내`}>
       {incidents.length === 0 ? (
         <EmptyState title="전달된 사고 기록이 없습니다" className="!bg-transparent !border-none !p-4" />
@@ -39,5 +40,6 @@ export function ParentIncidentView({ student }: { student: Student }) {
         </div>
       )}
     </Section>
+    </div>
   );
 };

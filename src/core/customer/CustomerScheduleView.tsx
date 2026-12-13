@@ -73,7 +73,7 @@ export function CustomerScheduleView({
   }
 
   return (
-    <div className="space-y-4">
+    <div className="max-w-4xl mx-auto w-full space-y-4">
       <section className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
         <h2 className="text-sm font-black text-slate-900">오늘</h2>
         {todayClasses.length === 0 && todayPractice.length === 0 ? (

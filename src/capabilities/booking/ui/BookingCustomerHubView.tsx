@@ -29,7 +29,7 @@ export const BookingCustomerHubView: FC<{
   );
 
   return (
-    <div className="space-y-4 pb-4">
+    <div className="max-w-6xl mx-auto w-full space-y-4 pb-4">
       <PageHeader
         density="compact"
         icon={segment === 'members' ? <Users className="w-5 h-5" /> : <Ticket className="w-5 h-5" />}

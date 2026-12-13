@@ -145,7 +145,7 @@ export function CustomerPracticeRoomView({ organizationId }: { organizationId: s
   }
 
   return (
-    <div className="space-y-4">
+    <div className="max-w-4xl mx-auto w-full space-y-4">
       {error && (
         <AlertBanner variant="error">{error}</AlertBanner>
       )}

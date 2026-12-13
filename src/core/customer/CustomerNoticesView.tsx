@@ -54,7 +54,7 @@ export function CustomerNoticesView({
   const list = compact ? notifications.slice(0, 3) : notifications;
 
   return (
-    <section className="bg-white rounded-2xl border border-slate-200 p-4 space-y-2">
+    <section className="max-w-4xl mx-auto w-full bg-white rounded-2xl border border-slate-200 p-4 space-y-2">
       <h2 className="text-sm font-black text-slate-900">
         {compact ? '최근 알림' : NOTICE_COPY.parentSectionTitle || '알림'}
       </h2>

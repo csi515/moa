@@ -98,7 +98,7 @@ export const ServiceManagementView: React.FC<{ embedded?: boolean }> = ({ embedd
   );
 
   return (
-    <div className={embedded ? 'space-y-4 pb-2' : 'space-y-4 pb-4'}>
+    <div className={embedded ? 'max-w-6xl mx-auto w-full space-y-4 pb-2' : 'max-w-6xl mx-auto w-full space-y-4 pb-4'}>
       {!embedded ? (
         <PageHeader
           icon={<ServiceIcon className="w-6 h-6" />}

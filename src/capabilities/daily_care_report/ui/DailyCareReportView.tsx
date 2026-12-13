@@ -87,7 +87,7 @@ export const DailyCareReportView: React.FC = () => {
   };
 
   return (
-    <div style={{ padding: '24px', maxWidth: '1200px', margin: '0 auto' }}>
+    <div className="max-w-6xl mx-auto w-full max-w-6xl mx-auto w-full p-6">
       <header style={{ marginBottom: '24px' }}>
         <h1 style={{ fontSize: '24px', fontWeight: 'bold', color: '#111827', margin: 0 }}>
           돌봄/활동 일일 알림장 & 타임라인 피드

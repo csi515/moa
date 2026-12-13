@@ -129,7 +129,7 @@ export const ParentStudentStampView: FC<ParentStudentStampViewProps> = ({
   }
 
   return (
-    <div className="space-y-4">
+    <div className="max-w-6xl mx-auto w-full space-y-4">
       <section className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
         <div className="flex items-center gap-2">
           <div className="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center shrink-0">

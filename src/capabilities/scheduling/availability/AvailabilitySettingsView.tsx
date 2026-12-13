@@ -313,7 +313,7 @@ export const AvailabilitySettingsView: FC<AvailabilitySettingsViewProps> = ({
   }
 
   return (
-    <div className="space-y-5 text-slate-800">
+    <div className="max-w-6xl mx-auto w-full space-y-5 text-slate-800">
       {!embedded && (
         <PageHeader
           icon={<Clock className="w-5 h-5 text-slate-700" />}

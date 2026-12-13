@@ -299,7 +299,7 @@ export const PianoLessonTimetableView: FC = () => {
   }
 
   return (
-    <div className="space-y-2 pb-2">
+    <div className="max-w-6xl mx-auto w-full space-y-2 pb-2">
       {/* 인쇄 최적화 스타일 */}
       <style>{`
         @media print {

@@ -127,7 +127,7 @@ export const ResourceApprovalInboxView: React.FC<ResourceApprovalInboxViewProps>
   };
 
   return (
-    <div className="space-y-4">
+    <div className="max-w-6xl mx-auto w-full space-y-4">
       {/* 헤더 바 */}
       <div className="flex items-center justify-between pb-3 border-b border-slate-200">
         <div className="flex items-center gap-2">

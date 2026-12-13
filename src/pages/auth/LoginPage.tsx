@@ -171,7 +171,7 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-[100svh] h-dvh w-full flex flex-col lg:flex-row bg-slate-50">
+    <div className="min-h-[100svh] h-dvh w-full max-w-[1600px] mx-auto flex flex-col lg:flex-row bg-slate-50">
       {/* =========================================================================
           데스크톱 좌측 영역 (lg:flex, w-1/2): 슬레이트 다크톤 전문 SaaS 연출
           ========================================================================= */}

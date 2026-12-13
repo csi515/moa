@@ -53,7 +53,7 @@ export const CapabilitySwitchboardPage: React.FC = () => {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="max-w-5xl mx-auto space-y-6">
       <header className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-xl font-black">우리 매장 맞춤 세트</h1>

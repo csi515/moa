@@ -91,7 +91,7 @@ export function KioskAttendancePage() {
   }
 
   return (
-    <main className="flex h-dvh min-h-[100svh] flex-col bg-slate-950 text-white">
+    <main className="flex h-dvh min-h-[100svh] max-w-[1440px] mx-auto w-full flex-col bg-slate-950 text-white">
       <header className="flex items-center justify-between px-4 py-3">
         <button type="button" className="min-h-11 min-w-11 text-left text-sm font-bold" onClick={tapLogo}>
           {currentOrganization?.name ?? '사업장'}

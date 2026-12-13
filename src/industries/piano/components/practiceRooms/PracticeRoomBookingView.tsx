@@ -525,7 +525,7 @@ export const PracticeRoomBookingView: FC = () => {
   }
 
   return (
-    <div className="space-y-4 pb-6">
+    <div className="max-w-6xl mx-auto w-full space-y-4 pb-6">
       {/* 상단 컴팩트 컨트롤 바: 뷰 전환 세그먼트 + 공간 타입 필터 칩 + 우측 예약 등록 메인 버튼 통합 */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 bg-white p-2.5 rounded-lg border border-slate-200 shadow-2xs">
         <div className="flex items-center gap-2 flex-wrap">

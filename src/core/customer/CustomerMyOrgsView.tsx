@@ -45,7 +45,7 @@ export const CustomerMyOrgsView: FC<Props> = ({
   }
 
   return (
-    <div className="space-y-4">
+    <div className="max-w-4xl mx-auto w-full space-y-4">
       {showHeader && (
         <div>
           <h2 className="text-base font-black text-slate-900">{COPY.title}</h2>

@@ -88,7 +88,7 @@ export const CalendarMonthView: FC<CalendarMonthViewProps> = ({
   const overflowEvents = overflowDay ? eventsByDate.get(overflowDay.date) ?? [] : [];
 
   return (
-    <div className="space-y-3">
+    <div className="max-w-[1600px] mx-auto w-full space-y-3">
       <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden flex flex-col">
         {/* 요일 헤더 (일 ~ 토) */}
         <div className="grid grid-cols-7 border-b border-slate-200 bg-slate-50/80 text-center text-xs font-extrabold py-2 text-slate-700">

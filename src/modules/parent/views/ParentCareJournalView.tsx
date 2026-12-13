@@ -17,6 +17,7 @@ export function ParentCareJournalView({ student }: { student: Student }) {
   );
 
   return (
+    <div className="max-w-3xl mx-auto w-full">
     <Section title={`${student.name} 알림장`}>
       {journals.length === 0 ? (
         <EmptyState title="아직 작성된 알림장이 없습니다" className="!bg-transparent !border-none !p-4" />
@@ -67,5 +68,6 @@ export function ParentCareJournalView({ student }: { student: Student }) {
         </div>
       )}
     </Section>
+    </div>
   );
 }

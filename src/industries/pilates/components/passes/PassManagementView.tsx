@@ -7,7 +7,9 @@ import {
 import { pilatesPassConfig } from '../../config/passConfig';
 
 export const PassManagementView: FC<PassManagementViewProps> = ({ config, ...props }) => (
-  <CapabilityPassManagementView config={{ ...pilatesPassConfig, ...config }} {...props} />
+  <div className="max-w-6xl mx-auto w-full">
+    <CapabilityPassManagementView config={{ ...pilatesPassConfig, ...config }} {...props} />
+  </div>
 );
 
 export type { PassManagementConfig };

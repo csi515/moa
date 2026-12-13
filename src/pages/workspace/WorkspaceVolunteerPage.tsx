@@ -9,13 +9,17 @@ const VolunteerManagePage = lazy(() =>
 );
 
 export const WorkspaceVolunteerListPage: React.FC = () => (
-  <Suspense fallback={<LoadingScreen message="봉사활동 목록 로딩…" />}>
-    <VolunteerListView />
-  </Suspense>
+  <div className="max-w-6xl mx-auto w-full">
+    <Suspense fallback={<LoadingScreen message="봉사활동 목록 로딩…" />}>
+      <VolunteerListView />
+    </Suspense>
+  </div>
 );
 
 export const WorkspaceVolunteerManagePage: React.FC = () => (
-  <Suspense fallback={<LoadingScreen message="봉사활동 관리 로딩…" />}>
-    <VolunteerManagePage />
-  </Suspense>
+  <div className="max-w-6xl mx-auto w-full">
+    <Suspense fallback={<LoadingScreen message="봉사활동 관리 로딩…" />}>
+      <VolunteerManagePage />
+    </Suspense>
+  </div>
 );

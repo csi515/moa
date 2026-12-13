@@ -52,7 +52,7 @@ export const AnnouncementBannerView: React.FC<AnnouncementBannerViewProps> = ({
       {/* 1. 상단 롤링 배너 */}
       {currentBanner && !dismissedBanner && (
         <div
-          className={`w-full px-4 py-2.5 text-xs sm:text-sm font-medium flex items-center justify-between transition-colors ${
+          className={`max-w-7xl mx-auto w-full px-4 py-2.5 text-xs sm:text-sm font-medium flex items-center justify-between transition-colors ${
             currentBanner.priority === 'EMERGENCY'
               ? 'bg-rose-600 text-white'
               : currentBanner.priority === 'URGENT'

@@ -98,7 +98,7 @@ export const ChildLegalRecordsView: FC = () => {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="max-w-6xl mx-auto w-full space-y-4">
       <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
         <div className="px-4 py-3 border-b border-slate-100">
           <input

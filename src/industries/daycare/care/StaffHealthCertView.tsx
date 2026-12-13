@@ -28,7 +28,7 @@ export const StaffHealthCertView: FC = () => {
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+    <div className="max-w-6xl mx-auto w-full bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
       <ul className="divide-y divide-slate-100">
         {teachers.map((teacher) => {
           const cert = findHealthCert(certs, teacher.id);

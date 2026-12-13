@@ -325,7 +325,7 @@ export function ScheduleCalendarPage() {
   };
 
   return (
-    <div className="space-y-4 pb-6">
+    <div className="max-w-6xl mx-auto w-full space-y-4 pb-6">
       {/* 상단 타이틀 바 */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs">
         <div>

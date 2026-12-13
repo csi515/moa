@@ -19,15 +19,17 @@ export const AcademyCalendarView: React.FC<{ embedded?: boolean }> = ({
   const { scopeRecitalEvents } = useStaffScope();
 
   return (
-    <WorkplaceCalendarView
-      embedded={embedded}
-      eventTypeOptions={PIANO_EVENT_TYPE_OPTIONS}
-      defaultEventType="concert"
-      enableParticipationFee={true}
-      participationFeeHint="설정에서 「월 청구에 교재·연주회비 합산」을 켠 경우, 참가 원생 월회비에 포함됩니다."
-      filterVisibleEvents={(events, students, isScoped) =>
-        visibleStaffCalendarEvents(events, students, isScoped, scopeRecitalEvents)
-      }
-    />
+    <div className="max-w-6xl mx-auto w-full">
+      <WorkplaceCalendarView
+        embedded={embedded}
+        eventTypeOptions={PIANO_EVENT_TYPE_OPTIONS}
+        defaultEventType="concert"
+        enableParticipationFee={true}
+        participationFeeHint="설정에서 「월 청구에 교재·연주회비 합산」을 켠 경우, 참가 원생 월회비에 포함됩니다."
+        filterVisibleEvents={(events, students, isScoped) =>
+          visibleStaffCalendarEvents(events, students, isScoped, scopeRecitalEvents)
+        }
+      />
+    </div>
   );
 };

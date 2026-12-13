@@ -20,6 +20,7 @@ export function ParentNoticesView({
   const { notifications, loading, error } = useParentPortalNotifications(organizationId, student);
 
   return (
+    <div className="max-w-3xl mx-auto w-full">
     <Section title={NOTICE_COPY.parentSectionTitle}>
       {error && (
         <p className="text-xs text-amber-700 bg-amber-50 border border-amber-100 rounded-xl px-3 py-2 mb-3">
@@ -69,5 +70,6 @@ export function ParentNoticesView({
         </div>
       )}
     </Section>
+    </div>
   );
 }

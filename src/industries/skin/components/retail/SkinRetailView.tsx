@@ -110,7 +110,7 @@ export function SkinRetailView() {
   };
 
   return (
-    <div className="space-y-4 pb-4">
+    <div className="max-w-6xl mx-auto w-full space-y-4 pb-4">
       <PageHeader
         icon={<ShoppingBag className="w-5 h-5" />}
         iconClassName="text-rose-600"

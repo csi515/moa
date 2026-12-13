@@ -14,7 +14,7 @@ export const CareComplianceView: FC<{ initialSegment?: ComplianceSegment }> = ({
   const [segment, setSegment] = useState<ComplianceSegment>(initialSegment);
 
   return (
-    <div className="space-y-4">
+    <div className="max-w-6xl mx-auto w-full space-y-4">
       <FilterTabs
         active={segment}
         tabs={[

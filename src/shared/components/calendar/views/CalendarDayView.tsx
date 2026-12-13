@@ -39,11 +39,13 @@ export const CalendarDayView: FC<CalendarDayViewProps> = ({
   renderEmptySlot: _renderEmptySlot,
   ...rest
 }) => (
-  <CalendarTimeGridView
-    {...rest}
-    viewType="day"
-    renderEventCard={
-      renderEventCard ? (ev) => renderEventCard(ev, 'day') : undefined
-    }
-  />
+  <div className="max-w-[1600px] mx-auto w-full">
+    <CalendarTimeGridView
+      {...rest}
+      viewType="day"
+      renderEventCard={
+        renderEventCard ? (ev) => renderEventCard(ev, 'day') : undefined
+      }
+    />
+  </div>
 );

@@ -248,7 +248,7 @@ export const PassManagementView: React.FC<PassManagementViewProps> = (props) => 
   );
 
   return (
-    <div className={embedded ? 'space-y-4 pb-2' : 'space-y-4 pb-4'}>
+    <div className={embedded ? 'max-w-6xl mx-auto w-full space-y-4 pb-2' : 'max-w-6xl mx-auto w-full space-y-4 pb-4'}>
       {!embedded ? (
         <PageHeader
           icon={<Ticket className="w-5 h-5" />}

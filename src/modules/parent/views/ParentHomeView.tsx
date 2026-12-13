@@ -30,6 +30,7 @@ export function ParentHomeView({
   }
 
   return (
+    <div className="max-w-3xl mx-auto w-full">
     <UnifiedPortalHome
       student={student}
       organizationId={organizationId}
@@ -37,5 +38,6 @@ export function ParentHomeView({
       onNavigate={onNavigate}
       industryType={industryType}
     />
+    </div>
   );
 }

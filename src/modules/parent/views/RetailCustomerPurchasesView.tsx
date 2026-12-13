@@ -31,7 +31,7 @@ export const RetailCustomerPurchasesView: FC<Props> = ({ student }) => {
   }, [orgId, student.id]);
 
   return (
-    <div className="p-4 sm:p-6 space-y-4">
+    <div className="max-w-3xl mx-auto w-full p-4 sm:p-6 space-y-4">
       <Section title="결제 및 구매 내역">
         {loading ? (
           <PageListSkeleton rows={3} message="구매 내역 로딩" />

@@ -114,7 +114,7 @@ export const CustomerRetailPointsView: FC<Props> = ({ organization, onBack }) =>
   }, [load]);
 
   return (
-    <div className="space-y-4">
+    <div className="max-w-4xl mx-auto w-full space-y-4">
       <button
         type="button"
         onClick={onBack}

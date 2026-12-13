@@ -212,7 +212,7 @@ export const InstructorCommissionSettlementView: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="max-w-6xl mx-auto w-full space-y-6">
       {/* 상단 타이틀 및 액션 바 (화면 출력용) */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b print:hidden">
         <div>

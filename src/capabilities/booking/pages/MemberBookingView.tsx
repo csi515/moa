@@ -35,7 +35,7 @@ export function MemberBookingView() {
   const passLabel = t('pass', '이용권');
 
   return (
-    <main className="min-h-[100svh] space-y-4 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+    <main className="max-w-3xl mx-auto w-full min-h-[100svh] space-y-4 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
       <FamilyMemberSwitcher members={FAMILY} selectedId={memberId} onSelect={setMemberId} />
       <section className="rounded-2xl bg-emerald-50 p-4">
         <p className="text-sm text-emerald-800 truncate">{member.name} 잔여 {passLabel}</p>

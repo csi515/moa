@@ -110,6 +110,7 @@ export function ParentMedicationView({
   };
 
   return (
+    <div className="max-w-3xl mx-auto w-full">
     <>
       <Section title={`${student.name} 투약`}>
         {!readOnly && (
@@ -251,5 +252,6 @@ export function ParentMedicationView({
         </form>
       </Modal>
     </>
+    </div>
   );
 }

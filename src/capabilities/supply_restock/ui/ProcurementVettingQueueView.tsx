@@ -103,7 +103,7 @@ export const ProcurementVettingQueueView: React.FC<ProcurementVettingQueueViewPr
   };
 
   return (
-    <div className="space-y-5">
+    <div className="max-w-6xl mx-auto w-full space-y-5">
       {/* 큐 상단 안내 바 및 필터 */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-slate-900 text-white p-4 rounded-2xl">
         <div className="flex items-center gap-3">

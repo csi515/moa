@@ -115,7 +115,7 @@ export const FacilityIncidentReportView: React.FC = () => {
   };
 
   return (
-    <div style={{ padding: '24px', maxWidth: '1200px', margin: '0 auto' }}>
+    <div className="max-w-6xl mx-auto w-full max-w-6xl mx-auto w-full p-6">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
         <div>
           <h1 style={{ fontSize: '24px', fontWeight: 'bold', margin: '0 0 8px 0' }}>🚨 시설 안전사고 및 파손 경위 대장</h1>

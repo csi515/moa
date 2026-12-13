@@ -29,7 +29,7 @@ export function ParentAssignmentsView({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="max-w-3xl mx-auto w-full space-y-4">
       {assignments.length === 0 ? (
         <Section title="주간 과제">
           <EmptyState title="등록된 과제가 없습니다" className="!bg-transparent !border-none !p-4" />

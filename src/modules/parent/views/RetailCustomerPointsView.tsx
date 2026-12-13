@@ -52,7 +52,7 @@ export const RetailCustomerPointsView: FC<Props> = ({ student }) => {
   }, [orgId, student.id]);
 
   return (
-    <div className="p-4 sm:p-6 space-y-6">
+    <div className="max-w-3xl mx-auto w-full p-4 sm:p-6 space-y-6">
       <div className="bg-slate-900 rounded-2xl p-6 text-white shadow-md flex items-center justify-between">
         <div>
           <p className="text-slate-300 text-sm font-medium mb-1">사용 가능 포인트</p>

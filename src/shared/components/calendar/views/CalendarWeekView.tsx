@@ -48,11 +48,13 @@ export const CalendarWeekView: FC<CalendarWeekViewProps> = ({
   renderEmptySlot: _renderEmptySlot,
   ...rest
 }) => (
-  <CalendarTimeGridView
-    {...rest}
-    viewType="week"
-    renderEventCard={
-      renderEventCard ? (ev) => renderEventCard(ev, 'week') : undefined
-    }
-  />
+  <div className="max-w-[1600px] mx-auto w-full">
+    <CalendarTimeGridView
+      {...rest}
+      viewType="week"
+      renderEventCard={
+        renderEventCard ? (ev) => renderEventCard(ev, 'week') : undefined
+      }
+    />
+  </div>
 );

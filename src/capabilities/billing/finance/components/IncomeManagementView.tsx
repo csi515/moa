@@ -166,7 +166,7 @@ export const IncomeManagementView: React.FC<{ embedded?: boolean }> = ({ embedde
   }
 
   return (
-    <div className={embedded ? 'space-y-4 pb-2' : 'space-y-4 pb-4'}>
+    <div className={embedded ? 'max-w-6xl mx-auto w-full space-y-4 pb-2' : 'max-w-6xl mx-auto w-full space-y-4 pb-4'}>
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         {!embedded && (
           <div>

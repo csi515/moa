@@ -21,7 +21,7 @@ export const LessonsHubView: FC = () => {
   const [segment, setSegment] = useState<LessonSegment>('today');
 
   return (
-    <div className="space-y-4 pb-4">
+    <div className="max-w-6xl mx-auto w-full space-y-4 pb-4">
       <PageHeader
         density="compact"
         icon={<Piano className="w-5 h-5" />}

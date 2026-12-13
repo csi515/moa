@@ -85,7 +85,7 @@ export function ParentScheduleView({
   }
 
   return (
-    <div className="space-y-4">
+    <div className="max-w-3xl mx-auto w-full space-y-4">
       <Section title="오늘">
         {todayClasses.length === 0 && todayPractice.length === 0 ? (
           <p className="text-sm text-slate-500 py-2">오늘 예정된 수업·연습이 없습니다.</p>

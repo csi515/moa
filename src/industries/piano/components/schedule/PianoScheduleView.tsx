@@ -75,7 +75,7 @@ export const PianoScheduleView: FC = () => {
     segment === 'calendar' ? Calendar : segment === 'rooms' ? DoorOpen : Clock;
 
   return (
-    <div className="space-y-4 pb-4">
+    <div className="max-w-6xl mx-auto w-full space-y-4 pb-4">
       <PageHeader
         icon={<TitleIcon className="w-5 h-5 text-slate-700" strokeWidth={1.5} />}
         title={title}

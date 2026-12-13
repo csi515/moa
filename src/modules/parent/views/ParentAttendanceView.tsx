@@ -85,7 +85,7 @@ export function ParentAttendanceView({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="max-w-3xl mx-auto w-full space-y-4">
       <div className="flex items-center justify-between gap-2">
         <p className="text-xs text-slate-500">실시간 출결 기록</p>
         <button

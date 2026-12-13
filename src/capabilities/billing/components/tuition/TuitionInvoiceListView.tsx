@@ -309,7 +309,7 @@ export const TuitionInvoiceListView: React.FC<TuitionInvoiceListViewProps> = ({
   };
 
   return (
-    <div className="space-y-3">
+    <div className="max-w-6xl mx-auto w-full space-y-3">
       <StandardDataTable
         data={paginatedInvoices}
         columns={columns}

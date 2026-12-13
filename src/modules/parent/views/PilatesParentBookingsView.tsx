@@ -58,7 +58,7 @@ export const PilatesParentBookingsView: React.FC<{
   const past = bookings.filter((b) => b.startsAt < now);
 
   return (
-    <div className="space-y-4 pb-8">
+    <div className="max-w-3xl mx-auto w-full space-y-4 pb-8">
       <div
         className={`rounded-2xl p-5 text-white ${
           skin

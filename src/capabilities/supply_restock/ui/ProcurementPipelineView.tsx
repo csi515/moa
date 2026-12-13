@@ -165,7 +165,7 @@ export const ProcurementPipelineView: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="max-w-6xl mx-auto w-full space-y-6">
       {/* 4단계 파이프라인 시각화 진행 바 */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="p-4 bg-white rounded-2xl border border-slate-200 shadow-xs relative overflow-hidden">

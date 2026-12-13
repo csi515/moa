@@ -40,27 +40,29 @@ export const AuthPage: React.FC = () => {
 
   return (
     <AuthLayout mode={form.mode}>
-      <AuthFormCard
-        mode={form.mode}
-        email={form.email}
-        password={form.password}
-        fullName={form.fullName}
-        showPassword={form.showPassword}
-        agreedToTerms={form.agreedToTerms}
-        loading={form.loading}
-        error={form.error}
-        info={form.info}
-        emailPending={form.emailPending}
-        resendLoading={form.resendLoading}
-        onEmailChange={form.setEmail}
-        onPasswordChange={form.setPassword}
-        onFullNameChange={form.setFullName}
-        onShowPasswordToggle={() => form.setShowPassword((prev) => !prev)}
-        onAgreedToTermsChange={form.setAgreedToTerms}
-        onSwitchMode={handleSwitchMode}
-        onSubmit={form.handleSubmit}
-        onResendConfirmation={() => void form.handleResendConfirmation()}
-      />
+      <div className="max-w-md mx-auto w-full">
+        <AuthFormCard
+          mode={form.mode}
+          email={form.email}
+          password={form.password}
+          fullName={form.fullName}
+          showPassword={form.showPassword}
+          agreedToTerms={form.agreedToTerms}
+          loading={form.loading}
+          error={form.error}
+          info={form.info}
+          emailPending={form.emailPending}
+          resendLoading={form.resendLoading}
+          onEmailChange={form.setEmail}
+          onPasswordChange={form.setPassword}
+          onFullNameChange={form.setFullName}
+          onShowPasswordToggle={() => form.setShowPassword((prev) => !prev)}
+          onAgreedToTermsChange={form.setAgreedToTerms}
+          onSwitchMode={handleSwitchMode}
+          onSubmit={form.handleSubmit}
+          onResendConfirmation={() => void form.handleResendConfirmation()}
+        />
+      </div>
     </AuthLayout>
   );
 };

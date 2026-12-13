@@ -160,9 +160,14 @@ test.describe('헤드리스 브라우저 자동화 (E2E / Headless Browser Testi
     // 이메일 로그인 폼 인터랙션
     await loginPage.loginWithEmail('director@cross.moa', 'Password123!');
 
-    // 메인 워크스페이스 대시보드 셸 진입 확인
+    // 메인 워크스페이스 대시보드 셸 진입 및 태블릿(768x1024) 가로 오버플로 없음 검증
+    await page.setViewportSize({ width: 768, height: 1024 });
     await page.goto('/workspace');
     await expect(page.locator('body')).toBeVisible();
+    const hasWorkspaceTabletOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth
+    );
+    expect(hasWorkspaceTabletOverflow).toBe(false);
 
     // 브라우저 엔진 정보 로깅 및 정상 렌더링 확인
     const userAgent = await page.evaluate(() => navigator.userAgent);

@@ -184,7 +184,7 @@ export function ParentTuitionView({
   );
 
   return (
-    <div className="space-y-4">
+    <div className="max-w-3xl mx-auto w-full space-y-4">
       {latestArrived && (
         <button
           type="button"

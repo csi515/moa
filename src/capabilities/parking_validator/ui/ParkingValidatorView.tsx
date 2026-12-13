@@ -152,7 +152,7 @@ export const ParkingValidatorView: React.FC = () => {
   };
 
   return (
-    <div style={{ padding: '24px', maxWidth: '1200px', margin: '0 auto' }}>
+    <div className="max-w-6xl mx-auto w-full max-w-6xl mx-auto w-full p-6">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
         <div>
           <h1 style={{ fontSize: '24px', fontWeight: 'bold', margin: '0 0 8px 0' }}>🅿️ 고객 무료 주차 등록 & 상가 주차권 정산기</h1>

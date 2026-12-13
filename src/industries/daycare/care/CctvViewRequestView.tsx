@@ -58,7 +58,7 @@ export const CctvViewRequestView: FC = () => {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="max-w-6xl mx-auto w-full space-y-4">
       <div className="flex justify-end">
         <button
           type="button"

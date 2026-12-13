@@ -8,7 +8,7 @@ export function ParentReportsView({ student }: { student: Student }) {
   const reports = StorageService.getLearningReports(student.id, true);
 
   return (
-    <div className="space-y-4">
+    <div className="max-w-3xl mx-auto w-full space-y-4">
       {reports.length === 0 ? (
         <Section title="학습 리포트">
           <EmptyState title="발행된 리포트가 없습니다" className="!bg-transparent !border-none !p-4" />

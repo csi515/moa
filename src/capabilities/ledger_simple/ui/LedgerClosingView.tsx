@@ -172,7 +172,7 @@ export const LedgerClosingView: FC<LedgerClosingViewProps> = ({
   });
 
   return (
-    <div className="space-y-4 p-4 sm:p-6 pb-10">
+    <div className="max-w-6xl mx-auto w-full space-y-4 p-4 sm:p-6 pb-10">
       <PageHeader
         icon={<BookOpenCheck className="w-5 h-5" />}
         iconClassName="text-teal-600"

@@ -8,7 +8,7 @@ export const BathPlaceholderView: FC<{
   description: string;
   icon: LucideIcon;
 }> = ({ title, description, icon: Icon }) => (
-  <div className="p-4 sm:p-6 space-y-6">
+  <div className="max-w-4xl mx-auto w-full p-4 sm:p-6 space-y-6">
     <PageHeader
       icon={<Icon className="w-5 h-5" />}
       title={title}

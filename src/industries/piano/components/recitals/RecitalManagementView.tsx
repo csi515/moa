@@ -183,7 +183,7 @@ export const RecitalManagementView: React.FC = () => {
       : 0;
 
   return (
-    <div className="space-y-4 pb-4">
+    <div className="max-w-6xl mx-auto w-full space-y-4 pb-4">
       <PageHeader
         icon={<Award className="w-6 h-6" />}
         iconClassName="text-slate-800"
