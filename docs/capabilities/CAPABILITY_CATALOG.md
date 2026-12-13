@@ -1,12 +1,8 @@
 # Capability 전수 카탈로그 (`CAPABILITY_CATALOG`)
 
-`src/capabilities/` 하위 **127개 Capability** (`_shared` 제외)의 실측 성숙도, 레지스트리 등록 현황, 중복/Alias 정리 및 제품 범위(`Moa` vs `EP_Apps` vs `비활성/제거 대상`) SSOT입니다.
+`src/capabilities/` 하위 **98개 등록 Capability** (`CAPABILITY_IDS` / `CAPABILITY_MANIFESTS` 98개; `finance` 제외)의 실측 성숙도, 중복/Alias 정리 및 제품 범위 SSOT입니다.
 
-> **레지스트리 실측 요약**:
-> - `CAPABILITY_IDS` (`src/capabilities/_shared/capabilityTypes.ts`): **126개**
-> - `CAPABILITY_MANIFESTS` (`src/capabilities/index.ts`): **126개** (`finance` 미등록)
-> - `CAPABILITY_BUNDLES` (`src/app/presets/capabilityBundles.ts`): **117개** (주석의 "61개"는 구버전 표기)
-> - 프리셋 실제 연결: **61개** / 프리셋 미연결(`NOT_IN_PRESETS`): **66개**
+> **정리 이력**: 기존 EP_Apps 전용 Capability 27종(`mbo`, `sop_risk_assessment` + 순수 기업형 25종)은 코드 및 DB에서 제거 완료되었으며, Moa 프리셋과 연결된 4종(`approval_workflow`, `quality_inspection`, `change_management`, `vendor_ap_invoice`)은 Moa 기능으로 유지됩니다.
 
 ---
 

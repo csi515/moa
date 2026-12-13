@@ -22,18 +22,17 @@ import { registerPresetResolver } from '@/core/presets/presetResolver';
 export { CAPABILITY_BUNDLES } from './capabilityBundles';
 import { CAPABILITY_BUNDLES } from './capabilityBundles';
 
-// 7대 산업군 카테고리 프리셋 임포트
+// 6대 산업군 카테고리 프리셋 임포트
 import { educationPresets } from './categories/educationPresets';
 import { fitnessPresets } from './categories/fitnessPresets';
 import { beautyPresets } from './categories/beautyPresets';
 import { spacePresets } from './categories/spacePresets';
 import { carePresets } from './categories/carePresets';
 import { retailPresets } from './categories/retailPresets';
-import { enterprisePresets } from './categories/enterprisePresets';
 import { mergeJsonPresetsInto } from './presetDataLoader';
 
 /**
- * 52개+ 업종 프리셋 선언적 통합 레지스트리.
+ * 업종 프리셋 선언적 통합 레지스트리.
  * Phase 2: src/app/presets/data JSON이 동일 id를 덮어쓴다.
  */
 export const INDUSTRY_PRESETS: Record<string, IndustryPresetDefinition> = {
@@ -43,16 +42,11 @@ export const INDUSTRY_PRESETS: Record<string, IndustryPresetDefinition> = {
   ...spacePresets,
   ...carePresets,
   ...retailPresets,
-  ...enterprisePresets,
 };
 
 mergeJsonPresetsInto(INDUSTRY_PRESETS);
 
 export const PRESET_ALIASES: Record<string, string> = {
-  corporate_general_affairs: 'general_enterprise',
-  general_affairs: 'general_enterprise',
-  rnd_lab: 'rnd_lab_management',
-  rnd: 'rnd_lab_management',
   gym: 'gym_fitness',
   academy: 'general_academy',
   private_tutoring: 'exam_tutoring',

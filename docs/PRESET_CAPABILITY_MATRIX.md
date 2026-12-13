@@ -1,7 +1,7 @@
 # Moa-v2 사업장 종류별 필요 기능 매트릭스 (Preset Capability Matrix SSOT)
 
 > **불변 원칙 (Constitution)**: Core는 업종을 모르고, Capability는 업종 중립적이며, Preset은 업종별 Capability 조합을 선언적으로 정의합니다.
-> 본 문서는 Moa-v2에 등록된 **총 54개 업종별 프리셋**과 **59개 재사용 기능(Capability)**의 연계 구성을 정의하는 단일 진실 공급원(SSOT)입니다.
+> 본 문서는 Moa-v2에 등록된 **총 48개 업종별 프리셋**과 **50개 재사용 기능(Capability)**의 연계 구성을 정의하는 단일 진실 공급원(SSOT)입니다.
 > 
 > *자동 생성 및 검증: `npm run check:preset-parity`*
 
@@ -26,7 +26,7 @@
 | **4. 공간 및 숙박** | 7개 | 스터디카페 / 공간대여, 공유오피스, 공간대여·대관업 등 | 원생/회원/고객, 연습실/룸/좌석, 강사/디자이너 등 |
 | **5. 리테일 및 F&B** | 6개 | 일반 소매점, 의류매장, 편의점 등 | 원생/회원/고객, 연습실/룸/좌석, 강사/디자이너 등 |
 | **6. 라이프 서비스 및 정비** | 6개 | 반려동물 호텔·유치원, 자동차 정비소, 청소·방문 서비스 업체 등 | 원생/회원/고객, 연습실/룸/좌석, 강사/디자이너 등 |
-| **7. 기업 및 특수 도메인** | 9개 | 행사장 · 연회 전문점, 이유식 품앗이 / 공동육아, 일반 기업 / 경영관리 등 | 원생/회원/고객, 연습실/룸/좌석, 강사/디자이너 등 |
+| **7. 기업 및 특수 도메인** | 3개 | 행사장 · 연회 전문점, 이유식 품앗이 / 공동육아, 공방·워크숍 (데이터 프리셋) 등 | 원생/회원/고객, 연습실/룸/좌석, 강사/디자이너 등 |
 
 ---
 
@@ -127,12 +127,6 @@
 | :--- | :--- | :---: | :---: | :---: | :--- | :--- |
 | `first_birthday_party` | **행사장 · 연회 전문점** | `basic_ui` | 주최자/고객 | 연회홀/행사장 | `booking`, `seat_room`, `custom_order_craft` | **`booking`**, **`seat_room`**, `space_turnaround`, **`custom_order_craft`**, `task_pipeline`, `deposit_escrow`, `digital_contract`, `consultation_crm` |
 | `baby_food_coop` | **이유식 품앗이 / 공동육아** | `basic_ui` | 참여 가족 (아기) | 모임 거점 (주방/공간) | `baby_food_coop`, `consultation_crm`, `billing_invoicing` | **`baby_food_coop`**, **`consultation_crm`**, `feedbacks`, `daily_care_report`, **`billing_invoicing`**, `booking`, `rental_equipment` |
-| `general_enterprise` | **일반 기업 / 경영관리** | `basic_ui` | 고객사/임직원 | 회의실/집무실 | `approval_workflow`, `task_pipeline` | **`approval_workflow`**, **`task_pipeline`**, `workplace_policy`, `feedbacks`, `billing_invoicing`, `seat_room`, `leave_management`, `supply_restock` |
-| `manufacturing_light` | **제조·가공업 (공정/BOM/품질 관리)** | `basic_ui` | 발주처/고객사 | 가공/조립라인 | `task_pipeline`, `recipe_bom`, `inventory` | **`task_pipeline`**, **`recipe_bom`**, **`inventory`**, `quality_inspection`, `maintenance_checklist`, `facility_incident_report`, `shift_schedule`, `workplace_policy`, `feedbacks`, `supply_restock`, `change_management`, `approval_workflow`, `leave_management`, `vehicle_shuttle`, `shuttle_dispatch`, `seat_room` |
-| `procurement_distribution` | **도소매 / 자재 유통업** | `basic_ui` | 매입/매출처 | 물류창고 | `supply_restock`, `inventory`, `billing_invoicing` | **`supply_restock`**, **`inventory`**, `approval_workflow`, **`billing_invoicing`**, `vendor_ap_invoice`, `credit_wallet` |
-| `iso_ims_enterprise` | **ISO 통합경영시스템 (QEHS)** | `basic_ui` | 이해관계자/심사원 | 회의실/현장 | `quality_inspection`, `facility_incident_report`, `approval_workflow` | **`quality_inspection`**, **`facility_incident_report`**, `change_management`, **`approval_workflow`**, `maintenance_checklist`, `workplace_policy`, `inventory`, `seat_room`, `leave_management` |
-| `iso_human_capital` | **ISO 인적자본 경영 (HR)** | `basic_ui` | 임직원 | 세미나실/회의실 | `work_attendance_payroll`, `workplace_policy` | `shift_schedule`, **`work_attendance_payroll`**, **`workplace_policy`**, `feedbacks`, `approval_workflow`, `leave_management` |
-| `rnd_lab_management` | **연구소 & 랩실 관리 (기업 R&D / 대학 연구실)** | `basic_ui` | 연구원/과제담당자 | 실험실/분석기기실 | `task_pipeline`, `seat_room`, `research_project`, `patent_ip_asset` | **`task_pipeline`**, **`seat_room`**, **`research_project`**, **`patent_ip_asset`**, `equipment_lifecycle`, `facility_incident_report`, `supply_restock`, `approval_workflow`, `leave_management`, `vehicle_shuttle`, `hazardous_substance_msds`, `electronic_lab_notebook` |
 | `craft_workshop_data` | **공방·워크숍 (데이터 프리셋)** | `configured` | 수강생 | 작업실 | `booking`, `billing_invoicing` | **`booking`**, `attendance`, `passes`, **`billing_invoicing`**, `inventory` |
 
 ---
@@ -144,9 +138,9 @@
 | **출결 관리** (`attendance`) | 🔴 | 🔴 | ❌ | 🔴 | ❌ | ❌ | ❌ | ❌ |
 | **이용권 / 회원권** (`passes`) | 🔴 | 🔴 | 🔴 | 🔴 | ❌ | ❌ | 🔴 | ❌ |
 | **예약 / 레슨 배정** (`booking`) | ❌ | ❌ | 🔴 | ❌ | 🔴 | ❌ | ❌ | ❌ |
-| **좌석 / 룸 / 공간** (`seat_room`) | 🟢 | ❌ | 🟢 | ❌ | ❌ | ❌ | 🔴 | 🟢 |
+| **좌석 / 룸 / 공간** (`seat_room`) | 🟢 | ❌ | 🟢 | ❌ | ❌ | ❌ | 🔴 | ❌ |
 | **락커 보관함** (`locker`) | ❌ | ❌ | 🟢 | 🔴 | ❌ | ❌ | 🟢 | ❌ |
-| **수납 / 청구** (`billing_invoicing`) | 🔴 | 🔴 | ❌ | ❌ | ❌ | ❌ | ❌ | 🟢 |
+| **수납 / 청구** (`billing_invoicing`) | 🔴 | 🔴 | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | **상담 / CRM** (`consultation_crm`) | 🟢 | 🟢 | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | **재고 / 소모품** (`inventory`) | ❌ | ❌ | ❌ | ❌ | 🟢 | 🔴 | ❌ | ❌ |
 | **출입 바코드 / 티켓** (`entry_pass_ticket`) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
@@ -155,24 +149,20 @@
 | **학습 / 레슨 일지** (`learning_journal`) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | **시술 / 차트 관리** (`treatment_chart`) | ❌ | ❌ | ❌ | ❌ | 🔴 | ❌ | ❌ | ❌ |
 | **스탬프 / 쿠폰** (`loyalty_stamp`) | ❌ | ❌ | ❌ | ❌ | ❌ | 🟢 | ❌ | ❌ |
-| **전자결재** (`approval_workflow`) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | 🔴 |
-| **업무 파이프라인** (`task_pipeline`) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | 🔴 |
-| **사내 규정** (`workplace_policy`) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | 🟢 |
-| **피드백 / 고충** (`feedbacks`) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | 🟢 |
+| **전자결재** (`approval_workflow`) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| **업무 파이프라인** (`task_pipeline`) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| **사내 규정** (`workplace_policy`) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| **피드백 / 고충** (`feedbacks`) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | **셔틀 / 배차** (`shuttle_dispatch`) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 
 ---
 
-## 5. 프리셋 별칭 (Preset Aliases) 매핑 현황 (총 20개)
+## 5. 프리셋 별칭 (Preset Aliases) 매핑 현황 (총 16개)
 
 사용자가 온보딩이나 검색 시 유사 키워드를 입력했을 때 표준 프리셋으로 자동 라우팅되는 별칭 목록입니다:
 
 | 별칭 키워드 (Alias) | 매핑되는 표준 프리셋 (Target Preset) |
 | :--- | :--- |
-| `corporate_general_affairs` | `general_enterprise` (일반 기업 / 경영관리) |
-| `general_affairs` | `general_enterprise` (일반 기업 / 경영관리) |
-| `rnd_lab` | `rnd_lab_management` (연구소 & 랩실 관리 (기업 R&D / 대학 연구실)) |
-| `rnd` | `rnd_lab_management` (연구소 & 랩실 관리 (기업 R&D / 대학 연구실)) |
 | `gym` | `gym_fitness` (헬스장 / 피트니스 센터) |
 | `academy` | `general_academy` (일반 보습학원) |
 | `private_tutoring` | `exam_tutoring` (입시·과외 학원) |

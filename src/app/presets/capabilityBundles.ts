@@ -1,17 +1,17 @@
-/**
+﻿/**
  * Capability Module Bundles (61 Atomic Bundles)
  * Extracted from presetRegistry.ts for modularity.
  */
 /**
  * Multi-vertical Industry Preset Registry & Capability Registry (Composition Layer)
  *
- * 3계층 엄격 분리 원칙:
- * 1. Core: 인증, 테넌트 격리, 확장 인터페이스 (개별 Capability를 모름)
- * 2. Capability: 독립 업무 영역, 업종 중립적 재사용 도메인 로직
- * 3. Preset (Composition): 필요한 Capability와 설정을 조합해 업종별 사업장 프로그램 구성
+ * 3怨꾩링 ?꾧꺽 遺꾨━ ?먯튃:
+ * 1. Core: ?몄쬆, ?뚮꼳??寃⑸━, ?뺤옣 ?명꽣?섏씠??(媛쒕퀎 Capability瑜?紐⑤쫫)
+ * 2. Capability: ?낅┰ ?낅Т ?곸뿭, ?낆쥌 以묐┰???ъ궗???꾨찓??濡쒖쭅
+ * 3. Preset (Composition): ?꾩슂??Capability? ?ㅼ젙??議고빀???낆쥌蹂??ъ뾽???꾨줈洹몃옩 援ъ꽦
  *
- * 각 Capability는 독립적으로 setupSchema와 resources를 소유하며,
- * 프리셋 레이어가 이를 선언적으로 묶어 애플리케이션에 제공한다.
+ * 媛?Capability???낅┰?곸쑝濡?setupSchema? resources瑜??뚯쑀?섎ŉ,
+ * ?꾨━???덉씠?닿? ?대? ?좎뼵?곸쑝濡?臾띠뼱 ?좏뵆由ъ??댁뀡???쒓났?쒕떎.
  */
 
 import type {
@@ -23,7 +23,7 @@ import type {
 import { registerCapabilityBundles } from '@/core/presets/presetAssembler';
 import { registerPresetResolver } from '@/core/presets/presetResolver';
 
-// 기존 5대 기능 스키마 & 리소스
+// 湲곗〈 5? 湲곕뒫 ?ㅽ궎留?& 由ъ냼??
 import { attendanceSetupSchema } from '@/capabilities/attendance/setupSchema';
 import { attendanceResources } from '@/capabilities/attendance/resources';
 import { bookingSetupSchema } from '@/capabilities/booking/setupSchema';
@@ -35,7 +35,7 @@ import { lockerResources } from '@/capabilities/locker/resources';
 import { inventorySetupSchema } from '@/capabilities/inventory/setupSchema';
 import { inventoryResources } from '@/capabilities/inventory/resources';
 
-// 신규 12종 Capability 스키마 & 리소스
+// ?좉퇋 12醫?Capability ?ㅽ궎留?& 由ъ냼??
 import { seatRoomSetupSchema } from '@/capabilities/seat_room/setupSchema';
 import { seatRoomResources } from '@/capabilities/seat_room/resources';
 import { rentalEquipmentSetupSchema } from '@/capabilities/rental_equipment/setupSchema';
@@ -158,16 +158,10 @@ import { qualityInspectionSetupSchema } from '@/capabilities/quality_inspection/
 import { qualityInspectionResources } from '@/capabilities/quality_inspection/resources';
 import { changeManagementSetupSchema } from '@/capabilities/change_management/setupSchema';
 import { changeManagementResources } from '@/capabilities/change_management/resources';
-import { patentIpAssetSetupSchema } from '@/capabilities/patent_ip_asset/setupSchema';
-import { patentIpAssetResources } from '@/capabilities/patent_ip_asset/resources';
-import { researchProjectSetupSchema } from '@/capabilities/research_project/setupSchema';
-import { researchProjectResources } from '@/capabilities/research_project/resources';
-import { leaveManagementSetupSchema } from '@/capabilities/leave_management/setupSchema';
-import { leaveManagementResources } from '@/capabilities/leave_management/resources';
 import { promotionalDealSetupSchema } from '@/capabilities/promotional_deal/setupSchema';
 import { promotionalDealResources } from '@/capabilities/promotional_deal/resources';
 
-// 30개 외부 연동 없는 독립 신규 Capability 스키마 & 리소스
+// 30媛??몃? ?곕룞 ?녿뒗 ?낅┰ ?좉퇋 Capability ?ㅽ궎留?& 由ъ냼??
 import { dailyPosReconciliationSetupSchema } from '@/capabilities/daily_pos_reconciliation/setupSchema';
 import { dailyPosReconciliationResources } from '@/capabilities/daily_pos_reconciliation/resources';
 import { lostCardRfidSetupSchema } from '@/capabilities/lost_card_rfid/setupSchema';
@@ -184,42 +178,18 @@ import { certificateIssuanceSetupSchema } from '@/capabilities/certificate_issua
 import { certificateIssuanceResources } from '@/capabilities/certificate_issuance/resources';
 import { customerBlacklistGuardSetupSchema } from '@/capabilities/customer_blacklist_guard/setupSchema';
 import { customerBlacklistGuardResources } from '@/capabilities/customer_blacklist_guard/resources';
-import { franchiseSupervisionSetupSchema } from '@/capabilities/franchise_supervision/setupSchema';
-import { franchiseSupervisionResources } from '@/capabilities/franchise_supervision/resources';
-import { ndaPrivacyAuditSetupSchema } from '@/capabilities/nda_privacy_audit/setupSchema';
-import { ndaPrivacyAuditResources } from '@/capabilities/nda_privacy_audit/resources';
-import { subleaseSpaceContractSetupSchema } from '@/capabilities/sublease_space_contract/setupSchema';
-import { subleaseSpaceContractResources } from '@/capabilities/sublease_space_contract/resources';
-import { calibrationMeteringSetupSchema } from '@/capabilities/calibration_metering/setupSchema';
-import { calibrationMeteringResources } from '@/capabilities/calibration_metering/resources';
 import { keyAccessControlSetupSchema } from '@/capabilities/key_access_control/setupSchema';
 import { keyAccessControlResources } from '@/capabilities/key_access_control/resources';
-import { hazardousWasteLogSetupSchema } from '@/capabilities/hazardous_waste_log/setupSchema';
-import { hazardousWasteLogResources } from '@/capabilities/hazardous_waste_log/resources';
 import { consumableDispenserSetupSchema } from '@/capabilities/consumable_dispenser/setupSchema';
 import { consumableDispenserResources } from '@/capabilities/consumable_dispenser/resources';
-import { energyUtilityMeterSetupSchema } from '@/capabilities/energy_utility_meter/setupSchema';
-import { energyUtilityMeterResources } from '@/capabilities/energy_utility_meter/resources';
-import { onboardingChecklistSetupSchema } from '@/capabilities/onboarding_checklist/setupSchema';
-import { onboardingChecklistResources } from '@/capabilities/onboarding_checklist/resources';
-import { skillsMatrixCertSetupSchema } from '@/capabilities/skills_matrix_cert/setupSchema';
-import { skillsMatrixCertResources } from '@/capabilities/skills_matrix_cert/resources';
-import { whistleblowerGrievanceSetupSchema } from '@/capabilities/whistleblower_grievance/setupSchema';
-import { whistleblowerGrievanceResources } from '@/capabilities/whistleblower_grievance/resources';
 import { uniformSafetyGearSetupSchema } from '@/capabilities/uniform_safety_gear/setupSchema';
 import { uniformSafetyGearResources } from '@/capabilities/uniform_safety_gear/resources';
 import { pettyCashExpenseSetupSchema } from '@/capabilities/petty_cash_expense/setupSchema';
 import { pettyCashExpenseResources } from '@/capabilities/petty_cash_expense/resources';
-import { prepaidTaxWithholdingSetupSchema } from '@/capabilities/prepaid_tax_withholding/setupSchema';
-import { prepaidTaxWithholdingResources } from '@/capabilities/prepaid_tax_withholding/resources';
-import { royaltyProfitShareSetupSchema } from '@/capabilities/royalty_profit_share/setupSchema';
-import { royaltyProfitShareResources } from '@/capabilities/royalty_profit_share/resources';
 import { serviceWarrantyClaimSetupSchema } from '@/capabilities/service_warranty_claim/setupSchema';
 import { serviceWarrantyClaimResources } from '@/capabilities/service_warranty_claim/resources';
 import { customOrderCraftSetupSchema } from '@/capabilities/custom_order_craft/setupSchema';
 import { customOrderCraftResources } from '@/capabilities/custom_order_craft/resources';
-import { mediaAssetDamSetupSchema } from '@/capabilities/media_asset_dam/setupSchema';
-import { mediaAssetDamResources } from '@/capabilities/media_asset_dam/resources';
 import { exhibitionArtCurationSetupSchema } from '@/capabilities/exhibition_art_curation/setupSchema';
 import { exhibitionArtCurationResources } from '@/capabilities/exhibition_art_curation/resources';
 import { vipConciergePreferenceSetupSchema } from '@/capabilities/vip_concierge_preference/setupSchema';
@@ -229,42 +199,22 @@ import { studyGroupStudyHallResources } from '@/capabilities/study_group_study_h
 import { mentorMenteeMatchSetupSchema } from '@/capabilities/mentor_mentee_match/setupSchema';
 import { mentorMenteeMatchResources } from '@/capabilities/mentor_mentee_match/resources';
 
-// 전문 ERP 벤치마킹 7대 신규 Capability
+// ?꾨Ц ERP 踰ㅼ튂留덊궧 7? ?좉퇋 Capability
 import { simplePlCashflowSetupSchema } from '@/capabilities/simple_pl_cashflow/setupSchema';
 import { simplePlCashflowResources } from '@/capabilities/simple_pl_cashflow/resources';
-import { fixedAssetDepreciationSetupSchema } from '@/capabilities/fixed_asset_depreciation/setupSchema';
-import { fixedAssetDepreciationResources } from '@/capabilities/fixed_asset_depreciation/resources';
-import { procurement3WayMatchSetupSchema } from '@/capabilities/procurement_3way_match/setupSchema';
-import { procurement3WayMatchResources } from '@/capabilities/procurement_3way_match/resources';
-import { fefoLotTrackerSetupSchema } from '@/capabilities/fefo_lot_tracker/setupSchema';
-import { fefoLotTrackerResources } from '@/capabilities/fefo_lot_tracker/resources';
-import { budgetCeilingQuotaSetupSchema } from '@/capabilities/budget_ceiling_quota/setupSchema';
-import { budgetCeilingQuotaResources } from '@/capabilities/budget_ceiling_quota/resources';
-import { fieldAuditTrailSetupSchema } from '@/capabilities/field_audit_trail/setupSchema';
-import { fieldAuditTrailResources } from '@/capabilities/field_audit_trail/resources';
-import { vendorScorecardSetupSchema } from '@/capabilities/vendor_scorecard/setupSchema';
-import { vendorScorecardResources } from '@/capabilities/vendor_scorecard/resources';
 import { fieldDispatchSetupSchema } from '@/capabilities/field_dispatch/setupSchema';
 import { fieldDispatchResources } from '@/capabilities/field_dispatch/resources';
 import { waitlistQueueSetupSchema } from '@/capabilities/waitlist_queue/setupSchema';
 import { waitlistQueueResources } from '@/capabilities/waitlist_queue/resources';
-import { hazardousSubstanceMsdsSetupSchema } from '@/capabilities/hazardous_substance_msds/setupSchema';
-import { hazardousSubstanceMsdsResources } from '@/capabilities/hazardous_substance_msds/resources';
-import { electronicLabNotebookSetupSchema } from '@/capabilities/electronic_lab_notebook/setupSchema';
-import { electronicLabNotebookResources } from '@/capabilities/electronic_lab_notebook/resources';
-import { vehicleMileageLogSetupSchema } from '@/capabilities/vehicle_mileage_log/setupSchema';
-import { vehicleMileageLogResources } from '@/capabilities/vehicle_mileage_log/resources';
-import { safetyWorkPermitSetupSchema } from '@/capabilities/safety_work_permit/setupSchema';
-import { safetyWorkPermitResources } from '@/capabilities/safety_work_permit/resources';
 import { babyFoodCoopSetupSchema } from '@/capabilities/baby_food_coop/setupSchema';
 import { babyFoodCoopResources } from '@/capabilities/baby_food_coop/resources';
 
 
 /**
- * 전방위 17대 원자적 Capability 번들 레지스트리
+ * ?꾨갑??17? ?먯옄??Capability 踰덈뱾 ?덉??ㅽ듃由?
  */
 export const CAPABILITY_BUNDLES: Record<BundledPresetCapabilityId, CapabilityModuleBundle> = {
-  // 기존 5대 기능
+  // 湲곗〈 5? 湲곕뒫
   attendance: {
     capabilityId: 'attendance',
     setupSchema: attendanceSetupSchema,
@@ -291,7 +241,7 @@ export const CAPABILITY_BUNDLES: Record<BundledPresetCapabilityId, CapabilityMod
     resources: inventoryResources,
   },
 
-  // 범주 A: 공간·시설 점유 및 자원 순환
+  // 踰붿＜ A: 怨듦컙쨌?쒖꽕 ?먯쑀 諛??먯썝 ?쒗솚
   seat_room: {
     capabilityId: 'seat_room',
     setupSchema: seatRoomSetupSchema,
@@ -308,7 +258,7 @@ export const CAPABILITY_BUNDLES: Record<BundledPresetCapabilityId, CapabilityMod
     resources: maintenanceChecklistResources,
   },
 
-  // 범주 B: 인력 배정 및 작업 공정
+  // 踰붿＜ B: ?몃젰 諛곗젙 諛??묒뾽 怨듭젙
   instructor_match: {
     capabilityId: 'instructor_match',
     setupSchema: instructorMatchSetupSchema,
@@ -325,7 +275,7 @@ export const CAPABILITY_BUNDLES: Record<BundledPresetCapabilityId, CapabilityMod
     resources: taskPipelineResources,
   },
 
-  // 범주 C: 정기 청구 및 무과금 원장
+  // 踰붿＜ C: ?뺢린 泥?뎄 諛?臾닿낵湲??먯옣
   billing_invoicing: {
     capabilityId: 'billing_invoicing',
     setupSchema: billingInvoicingSetupSchema,
@@ -342,7 +292,7 @@ export const CAPABILITY_BUNDLES: Record<BundledPresetCapabilityId, CapabilityMod
     resources: creditWalletResources,
   },
 
-  // 범주 D: 고객 맞춤 이력 & 신뢰 관리
+  // 踰붿＜ D: 怨좉컼 留욎땄 ?대젰 & ?좊ː 愿由?
   consultation_crm: {
     capabilityId: 'consultation_crm',
     setupSchema: consultationCrmSetupSchema,
@@ -359,35 +309,35 @@ export const CAPABILITY_BUNDLES: Record<BundledPresetCapabilityId, CapabilityMod
     resources: safetyConsentResources,
   },
 
-  // 범주 E: 맞춤 학습 & 성장 관리
+  // 踰붿＜ E: 留욎땄 ?숈뒿 & ?깆옣 愿由?
   curriculum_progress: {
     capabilityId: 'curriculum_progress',
     setupSchema: curriculumProgressSetupSchema,
     resources: curriculumProgressResources,
   },
 
-  // 범주 F: 자동화 CRM & 고객 리텐션
+  // 踰붿＜ F: ?먮룞??CRM & 怨좉컼 由ы뀗??
   retention_marketing: {
     capabilityId: 'retention_marketing',
     setupSchema: retentionMarketingSetupSchema,
     resources: retentionMarketingResources,
   },
 
-  // 범주 G: 비대면 주문 & 주방 공정 관리
+  // 踰붿＜ G: 鍮꾨?硫?二쇰Ц & 二쇰갑 怨듭젙 愿由?
   table_order_kds: {
     capabilityId: 'table_order_kds',
     setupSchema: tableOrderKdsSetupSchema,
     resources: tableOrderKdsResources,
   },
 
-  // 범주 H: 피트니스 체형 & 운동 케어
+  // 踰붿＜ H: ?쇳듃?덉뒪 泥댄삎 & ?대룞 耳??
   diet_body_log: {
     capabilityId: 'diet_body_log',
     setupSchema: dietBodyLogSetupSchema,
     resources: dietBodyLogResources,
   },
 
-  // 범주 I: 통학 & 모빌리티 관제
+  // 踰붿＜ I: ?듯븰 & 紐⑤퉴由ы떚 愿??
   vehicle_shuttle: {
     capabilityId: 'vehicle_shuttle',
     setupSchema: vehicleShuttleSetupSchema,
@@ -409,322 +359,301 @@ export const CAPABILITY_BUNDLES: Record<BundledPresetCapabilityId, CapabilityMod
     setupSchema: mealSurveySetupSchema,
     resources: mealSurveyResources,
   },
-  // 범주 J: 프리랜서 & 인센티브 정산
+  // 踰붿＜ J: ?꾨━?쒖꽌 & ?몄꽱?곕툕 ?뺤궛
   commission_payroll: {
     capabilityId: 'commission_payroll',
     setupSchema: commissionPayrollSetupSchema,
     resources: commissionPayrollResources,
   },
 
-  // 범주 K: 시설 분실물·습득물 보관
+  // 踰붿＜ K: ?쒖꽕 遺꾩떎臾셋룹뒿?앸Ъ 蹂닿?
   lost_found: {
     capabilityId: 'lost_found',
     setupSchema: lostFoundSetupSchema,
     resources: lostFoundResources,
   },
 
-  // 범주 L: 레시피 BOM & 원가 소모
+  // 踰붿＜ L: ?덉떆??BOM & ?먭? ?뚮え
   recipe_bom: {
     capabilityId: 'recipe_bom',
     setupSchema: recipeBomSetupSchema,
     resources: recipeBomResources,
   },
 
-  // 범주 M: 전자계약 & 환불 위약금
+  // 踰붿＜ M: ?꾩옄怨꾩빟 & ?섎텋 ?꾩빟湲?
   digital_contract: {
     capabilityId: 'digital_contract',
     setupSchema: digitalContractSetupSchema,
     resources: digitalContractResources,
   },
 
-  // 범주 N: 시간제 공간 타이머 & 초과과금
+  // 踰붿＜ N: ?쒓컙??怨듦컙 ??대㉧ & 珥덇낵怨쇨툑
   seat_timer_billing: {
     capabilityId: 'seat_timer_billing',
     setupSchema: seatTimerBillingSetupSchema,
     resources: seatTimerBillingResources,
   },
 
-  // 범주 O: 시술 스타일북 & 업셀링
+  // 踰붿＜ O: ?쒖닠 ?ㅽ??쇰턿 & ?낆?留?
   treatment_portfolio: {
     capabilityId: 'treatment_portfolio',
     setupSchema: treatmentPortfolioSetupSchema,
     resources: treatmentPortfolioResources,
   },
 
-  // 범주 P: 정비 수리 공정 칸반 & 견적
+  // 踰붿＜ P: ?뺣퉬 ?섎━ 怨듭젙 移몃컲 & 寃ъ쟻
   work_order_kanban: {
     capabilityId: 'work_order_kanban',
     setupSchema: workOrderKanbanSetupSchema,
     resources: workOrderKanbanResources,
   },
 
-  // 범주 Q: 현장 순번 대기 & DID 호출
+  // 踰붿＜ Q: ?꾩옣 ?쒕쾲 ?湲?& DID ?몄텧
   waitlist_turn_queue: {
     capabilityId: 'waitlist_turn_queue',
     setupSchema: waitlistTurnQueueSetupSchema,
     resources: waitlistTurnQueueResources,
   },
 
-  // 범주 R: 노쇼 방지 보증금 에스크로
+  // 踰붿＜ R: ?몄눥 諛⑹? 蹂댁쬆湲??먯뒪?щ줈
   deposit_escrow: {
     capabilityId: 'deposit_escrow',
     setupSchema: depositEscrowSetupSchema,
     resources: depositEscrowResources,
   },
 
-  // 범주 S: 장비 수명 주기 & 감가상각
+  // 踰붿＜ S: ?λ퉬 ?섎챸 二쇨린 & 媛먭??곴컖
   equipment_lifecycle: {
     capabilityId: 'equipment_lifecycle',
     setupSchema: equipmentLifecycleSetupSchema,
     resources: equipmentLifecycleResources,
   },
 
-  // 범주 T: 복합 패키지 분할 선수금
+  // 踰붿＜ T: 蹂듯빀 ?⑦궎吏 遺꾪븷 ?좎닔湲?
   package_split_billing: {
     capabilityId: 'package_split_billing',
     setupSchema: packageSplitBillingSetupSchema,
     resources: packageSplitBillingResources,
   },
 
-  // 범주 U: 단원평가 성적 채점 & 취약점 분석
+  // 踰붿＜ U: ?⑥썝?됯? ?깆쟻 梨꾩젏 & 痍⑥빟??遺꾩꽍
   exam_grade_analytics: {
     capabilityId: 'exam_grade_analytics',
     setupSchema: examGradeAnalyticsSetupSchema,
     resources: examGradeAnalyticsResources,
   },
 
-  // 범주 V: 좌석/룸 스마트 호출 & 디지털 벨보드
+  // 踰붿＜ V: 醫뚯꽍/猷??ㅻ쭏???몄텧 & ?붿???踰⑤낫??
   kiosk_staff_call: {
     capabilityId: 'kiosk_staff_call',
     setupSchema: kioskStaffCallSetupSchema,
     resources: kioskStaffCallResources,
   },
 
-  // 범주 W: 패밀리 연동 & 추천인 리워드
+  // 踰붿＜ W: ?⑤?由??곕룞 & 異붿쿇??由ъ썙??
   membership_referral_tree: {
     capabilityId: 'membership_referral_tree',
     setupSchema: membershipReferralTreeSetupSchema,
     resources: membershipReferralTreeResources,
   },
 
-  // 범주 X: 주방 위생 HACCP & 보건증 만료
+  // 踰붿＜ X: 二쇰갑 ?꾩깮 HACCP & 蹂닿굔利?留뚮즺
   hygiene_haccp_log: {
     capabilityId: 'hygiene_haccp_log',
     setupSchema: hygieneHaccpLogSetupSchema,
     resources: hygieneHaccpLogResources,
   },
 
-  // 범주 Z: 공급처 원장 & 매입 세무 전표
+  // 踰붿＜ Z: 怨듦툒泥??먯옣 & 留ㅼ엯 ?몃Т ?꾪몴
   vendor_ap_invoice: {
     capabilityId: 'vendor_ap_invoice',
     setupSchema: vendorApInvoiceSetupSchema,
     resources: vendorApInvoiceResources,
   },
 
-  // 범주 AA: 직원 근태 & 법정 급여명세서
+  // 踰붿＜ AA: 吏곸썝 洹쇳깭 & 踰뺤젙 湲됱뿬紐낆꽭??
   work_attendance_payroll: {
     capabilityId: 'work_attendance_payroll',
     setupSchema: workAttendancePayrollSetupSchema,
     resources: workAttendancePayrollResources,
   },
 
-  // 범주 AB: 사전 예약 픽업 칸반
+  // 踰붿＜ AB: ?ъ쟾 ?덉빟 ?쎌뾽 移몃컲
   pickup_orders: {
     capabilityId: 'pickup_orders',
     setupSchema: pickupOrdersSetupSchema,
     resources: pickupOrdersResources,
   },
 
-  // 범주 AC: 모바일 전자 스탬프 / 칭찬 스티커
+  // 踰붿＜ AC: 紐⑤컮???꾩옄 ?ㅽ꺃??/ 移?갔 ?ㅽ떚而?
   loyalty_stamp: {
     capabilityId: 'loyalty_stamp',
     setupSchema: loyaltyStampSetupSchema,
     resources: loyaltyStampResources,
   },
 
-  // 범주 AD: 매장 내규·사규 관리
+  // 踰붿＜ AD: 留ㅼ옣 ?닿퇋쨌?ш퇋 愿由?
   workplace_policy: {
     capabilityId: 'workplace_policy',
     setupSchema: workplacePolicySetupSchema,
     resources: workplacePolicyResources,
   },
 
-  // 범주 AE: 현장 소통 및 교대 인수인계
+  // 踰붿＜ AE: ?꾩옣 ?뚰넻 諛?援먮? ?몄닔?멸퀎
   feedbacks: {
     capabilityId: 'feedbacks',
     setupSchema: feedbacksSetupSchema,
     resources: feedbacksResources,
   },
 
-  // 범주 AF: 무료 체험 및 상담 리드 전환 파이프라인
+  // 踰붿＜ AF: 臾대즺 泥댄뿕 諛??곷떞 由щ뱶 ?꾪솚 ?뚯씠?꾨씪??
   trial_funnel: {
     capabilityId: 'trial_funnel',
     setupSchema: trial_funnelSetupSchema,
     resources: trial_funnelResources,
   },
 
-  // 범주 AG: 수업 일지 및 학부모 알림장 피드
+  // 踰붿＜ AG: ?섏뾽 ?쇱? 諛??숇?紐??뚮┝???쇰뱶
   learning_journal: {
     capabilityId: 'learning_journal',
     setupSchema: learning_journalSetupSchema,
     resources: learning_journalResources,
   },
 
-  // 범주 AH: 정기 승급 심사 및 모바일 합격증
+  // 踰붿＜ AH: ?뺢린 ?밴툒 ?ъ궗 諛?紐⑤컮???⑷꺽利?
   level_assessment: {
     capabilityId: 'level_assessment',
     setupSchema: level_assessmentSetupSchema,
     resources: level_assessmentResources,
   },
 
-  // 범주 AI: 공간 턴어라운드 및 정비 버퍼
+  // 踰붿＜ AI: 怨듦컙 ?댁뼱?쇱슫??諛??뺣퉬 踰꾪띁
   space_turnaround: {
     capabilityId: 'space_turnaround',
     setupSchema: space_turnaroundSetupSchema,
     resources: space_turnaroundResources,
   },
 
-  // 범주 AJ: 소모품 안전재고 및 간이 발주서
+  // 踰붿＜ AJ: ?뚮え???덉쟾?ш퀬 諛?媛꾩씠 諛쒖＜??
   supply_restock: {
     capabilityId: 'supply_restock',
     setupSchema: supply_restockSetupSchema,
     resources: supply_restockResources,
   },
 
-  // 범주 AK: 결석 보강 티켓 & 보강 슬롯 매칭
+  // 踰붿＜ AK: 寃곗꽍 蹂닿컯 ?곗폆 & 蹂닿컯 ?щ’ 留ㅼ묶
   makeup_lesson_pass: {
     capabilityId: 'makeup_lesson_pass',
     setupSchema: makeupLessonPassSetupSchema,
     resources: makeupLessonPassResources,
   },
 
-  // 범주 AL: 사전 문진표 & 맞춤 진단서
+  // 踰붿＜ AL: ?ъ쟾 臾몄쭊??& 留욎땄 吏꾨떒??
   intake_assessment: {
     capabilityId: 'intake_assessment',
     setupSchema: intakeAssessmentSetupSchema,
     resources: intakeAssessmentResources,
   },
 
-  // 범주 AM: 돌봄/활동 일일 알림장 & 타임라인 피드
+  // 踰붿＜ AM: ?뚮큵/?쒕룞 ?쇱씪 ?뚮┝??& ??꾨씪???쇰뱶
   daily_care_report: {
     capabilityId: 'daily_care_report',
     setupSchema: dailyCareReportSetupSchema,
     resources: dailyCareReportResources,
   },
 
-  // 범주 AN: 강사 대진/대강 긴급 호출
+  // 踰붿＜ AN: 媛뺤궗 ?吏??媛?湲닿툒 ?몄텧
   substitute_dispatch: {
     capabilityId: 'substitute_dispatch',
     setupSchema: substituteDispatchSetupSchema,
     resources: substituteDispatchResources,
   },
 
-  // 범주 AO: 모바일 일일 입장권 & QR 검표
+  // 踰붿＜ AO: 紐⑤컮???쇱씪 ?낆옣沅?& QR 寃??
   entry_pass_ticket: {
     capabilityId: 'entry_pass_ticket',
     setupSchema: entryPassTicketSetupSchema,
     resources: entryPassTicketResources,
   },
 
-  // 범주 AP: 원내 발표회·대회 큐시트/심사
+  // 踰붿＜ AP: ?먮궡 諛쒗몴?뙿룸????먯떆???ъ궗
   event_contest_hub: {
     capabilityId: 'event_contest_hub',
     setupSchema: eventContestHubSetupSchema,
     resources: eventContestHubResources,
   },
 
-  // 범주 AQ: 시설 안전사고·파손 경위서 & 보험 대장
+  // 踰붿＜ AQ: ?쒖꽕 ?덉쟾?ш퀬쨌?뚯넀 寃쎌쐞??& 蹂댄뿕 ???
   facility_incident_report: {
     capabilityId: 'facility_incident_report',
     setupSchema: facilityIncidentReportSetupSchema,
     resources: facilityIncidentReportResources,
   },
 
-  // 범주 AR: 모바일 만족도·NPS 설문 조사 및 피드백 분석기
+  // 踰붿＜ AR: 紐⑤컮??留뚯”?꽷텻PS ?ㅻЦ 議곗궗 諛??쇰뱶諛?遺꾩꽍湲?
   nps_survey_collector: {
     capabilityId: 'nps_survey_collector',
     setupSchema: npsSurveyCollectorSetupSchema,
     resources: npsSurveyCollectorResources,
   },
 
-  // 범주 AS: 원생 성취 퀘스트 & 0원 W3C SVG 뱃지 수여 엔진
+  // 踰붿＜ AS: ?먯깮 ?깆랬 ?섏뒪??& 0??W3C SVG 諭껋? ?섏뿬 ?붿쭊
   achievement_quest_badge: {
     capabilityId: 'achievement_quest_badge',
     setupSchema: achievementQuestBadgeSetupSchema,
     resources: achievementQuestBadgeResources,
   },
 
-  // 범주 AT: 고객 무료 주차 등록 & 상가 주차권 정산기
+  // 踰붿＜ AT: 怨좉컼 臾대즺 二쇱감 ?깅줉 & ?곴? 二쇱감沅??뺤궛湲?
   parking_validator: {
     capabilityId: 'parking_validator',
     setupSchema: parkingValidatorSetupSchema,
     resources: parkingValidatorResources,
   },
 
-  // 범주 AU: 긴급 휴원·재난 공지 & 모바일 수신확인 대장
+  // 踰붿＜ AU: 湲닿툒 ?댁썝쨌?щ궃 怨듭? & 紐⑤컮???섏떊?뺤씤 ???
   emergency_alert_broadcast: {
     capabilityId: 'emergency_alert_broadcast',
     setupSchema: emergencyAlertBroadcastSetupSchema,
     resources: emergencyAlertBroadcastResources,
   },
 
-  // 범주 AV: 오프라인 내방객 전자 방명록 & 마케팅 동의기
+  // 踰붿＜ AV: ?ㅽ봽?쇱씤 ?대갑媛??꾩옄 諛⑸챸濡?& 留덉????숈쓽湲?
   digital_guestbook: {
     capabilityId: 'digital_guestbook',
     setupSchema: digitalGuestbookSetupSchema,
     resources: digitalGuestbookResources,
   },
 
-  // 범주 AX: 전사 범용 전자결재 및 기안 승인 워크플로
+  // 踰붿＜ AX: ?꾩궗 踰붿슜 ?꾩옄寃곗옱 諛?湲곗븞 ?뱀씤 ?뚰겕?뚮줈
   approval_workflow: {
     capabilityId: 'approval_workflow',
     setupSchema: approvalWorkflowSetupSchema,
     resources: approvalWorkflowResources,
   },
 
-  // 범주 AY: 전문 품질검사 및 규격 공차 판정 대장
+  // 踰붿＜ AY: ?꾨Ц ?덉쭏寃??諛?洹쒓꺽 怨듭감 ?먯젙 ???
   quality_inspection: {
     capabilityId: 'quality_inspection',
     setupSchema: qualityInspectionSetupSchema,
     resources: qualityInspectionResources,
   },
 
-  // 범주 AZ: 공정/사양 4M 변경관리 (ECN/ECO)
+  // 踰붿＜ AZ: 怨듭젙/?ъ뼇 4M 蹂寃쎄?由?(ECN/ECO)
   change_management: {
     capabilityId: 'change_management',
     setupSchema: changeManagementSetupSchema,
     resources: changeManagementResources,
   },
 
-  // 범주 BA: 특허 및 지식재산권(IP) 자산 관리
-  patent_ip_asset: {
-    capabilityId: 'patent_ip_asset',
-    setupSchema: patentIpAssetSetupSchema,
-    resources: patentIpAssetResources,
-  },
-
-  // 범주 BD: 연구과제 생명주기 (담당/예산/산출물/게이트)
-  research_project: {
-    capabilityId: 'research_project',
-    setupSchema: researchProjectSetupSchema,
-    resources: researchProjectResources,
-  },
-
-  // 범주 BB: 시간(Hour) 단위 휴가·연차 관리
-  leave_management: {
-    capabilityId: 'leave_management',
-    setupSchema: leaveManagementSetupSchema,
-    resources: leaveManagementResources,
-  },
-
-  // 범주 BC: 기간 한정 특가 & 이벤트 스케줄러
+  // 踰붿＜ BC: 湲곌컙 ?쒖젙 ?밴? & ?대깽???ㅼ?以꾨윭
   promotional_deal: {
     capabilityId: 'promotional_deal',
     setupSchema: promotionalDealSetupSchema,
     resources: promotionalDealResources,
   },
 
-  // 30개 외부 연동 없는 독립 신규 Capability
+  // 30媛??몃? ?곕룞 ?녿뒗 ?낅┰ ?좉퇋 Capability
   daily_pos_reconciliation: {
     capabilityId: 'daily_pos_reconciliation',
     setupSchema: dailyPosReconciliationSetupSchema,
@@ -765,60 +694,15 @@ export const CAPABILITY_BUNDLES: Record<BundledPresetCapabilityId, CapabilityMod
     setupSchema: customerBlacklistGuardSetupSchema,
     resources: customerBlacklistGuardResources,
   },
-  franchise_supervision: {
-    capabilityId: 'franchise_supervision',
-    setupSchema: franchiseSupervisionSetupSchema,
-    resources: franchiseSupervisionResources,
-  },
-  nda_privacy_audit: {
-    capabilityId: 'nda_privacy_audit',
-    setupSchema: ndaPrivacyAuditSetupSchema,
-    resources: ndaPrivacyAuditResources,
-  },
-  sublease_space_contract: {
-    capabilityId: 'sublease_space_contract',
-    setupSchema: subleaseSpaceContractSetupSchema,
-    resources: subleaseSpaceContractResources,
-  },
-  calibration_metering: {
-    capabilityId: 'calibration_metering',
-    setupSchema: calibrationMeteringSetupSchema,
-    resources: calibrationMeteringResources,
-  },
   key_access_control: {
     capabilityId: 'key_access_control',
     setupSchema: keyAccessControlSetupSchema,
     resources: keyAccessControlResources,
   },
-  hazardous_waste_log: {
-    capabilityId: 'hazardous_waste_log',
-    setupSchema: hazardousWasteLogSetupSchema,
-    resources: hazardousWasteLogResources,
-  },
   consumable_dispenser: {
     capabilityId: 'consumable_dispenser',
     setupSchema: consumableDispenserSetupSchema,
     resources: consumableDispenserResources,
-  },
-  energy_utility_meter: {
-    capabilityId: 'energy_utility_meter',
-    setupSchema: energyUtilityMeterSetupSchema,
-    resources: energyUtilityMeterResources,
-  },
-  onboarding_checklist: {
-    capabilityId: 'onboarding_checklist',
-    setupSchema: onboardingChecklistSetupSchema,
-    resources: onboardingChecklistResources,
-  },
-  skills_matrix_cert: {
-    capabilityId: 'skills_matrix_cert',
-    setupSchema: skillsMatrixCertSetupSchema,
-    resources: skillsMatrixCertResources,
-  },
-  whistleblower_grievance: {
-    capabilityId: 'whistleblower_grievance',
-    setupSchema: whistleblowerGrievanceSetupSchema,
-    resources: whistleblowerGrievanceResources,
   },
   uniform_safety_gear: {
     capabilityId: 'uniform_safety_gear',
@@ -830,16 +714,6 @@ export const CAPABILITY_BUNDLES: Record<BundledPresetCapabilityId, CapabilityMod
     setupSchema: pettyCashExpenseSetupSchema,
     resources: pettyCashExpenseResources,
   },
-  prepaid_tax_withholding: {
-    capabilityId: 'prepaid_tax_withholding',
-    setupSchema: prepaidTaxWithholdingSetupSchema,
-    resources: prepaidTaxWithholdingResources,
-  },
-  royalty_profit_share: {
-    capabilityId: 'royalty_profit_share',
-    setupSchema: royaltyProfitShareSetupSchema,
-    resources: royaltyProfitShareResources,
-  },
   service_warranty_claim: {
     capabilityId: 'service_warranty_claim',
     setupSchema: serviceWarrantyClaimSetupSchema,
@@ -849,11 +723,6 @@ export const CAPABILITY_BUNDLES: Record<BundledPresetCapabilityId, CapabilityMod
     capabilityId: 'custom_order_craft',
     setupSchema: customOrderCraftSetupSchema,
     resources: customOrderCraftResources,
-  },
-  media_asset_dam: {
-    capabilityId: 'media_asset_dam',
-    setupSchema: mediaAssetDamSetupSchema,
-    resources: mediaAssetDamResources,
   },
   exhibition_art_curation: {
     capabilityId: 'exhibition_art_curation',
@@ -880,36 +749,6 @@ export const CAPABILITY_BUNDLES: Record<BundledPresetCapabilityId, CapabilityMod
     setupSchema: simplePlCashflowSetupSchema,
     resources: simplePlCashflowResources,
   },
-  fixed_asset_depreciation: {
-    capabilityId: 'fixed_asset_depreciation',
-    setupSchema: fixedAssetDepreciationSetupSchema,
-    resources: fixedAssetDepreciationResources,
-  },
-  procurement_3way_match: {
-    capabilityId: 'procurement_3way_match',
-    setupSchema: procurement3WayMatchSetupSchema,
-    resources: procurement3WayMatchResources,
-  },
-  fefo_lot_tracker: {
-    capabilityId: 'fefo_lot_tracker',
-    setupSchema: fefoLotTrackerSetupSchema,
-    resources: fefoLotTrackerResources,
-  },
-  budget_ceiling_quota: {
-    capabilityId: 'budget_ceiling_quota',
-    setupSchema: budgetCeilingQuotaSetupSchema,
-    resources: budgetCeilingQuotaResources,
-  },
-  field_audit_trail: {
-    capabilityId: 'field_audit_trail',
-    setupSchema: fieldAuditTrailSetupSchema,
-    resources: fieldAuditTrailResources,
-  },
-  vendor_scorecard: {
-    capabilityId: 'vendor_scorecard',
-    setupSchema: vendorScorecardSetupSchema,
-    resources: vendorScorecardResources,
-  },
   field_dispatch: {
     capabilityId: 'field_dispatch',
     setupSchema: fieldDispatchSetupSchema,
@@ -920,26 +759,6 @@ export const CAPABILITY_BUNDLES: Record<BundledPresetCapabilityId, CapabilityMod
     setupSchema: waitlistQueueSetupSchema,
     resources: waitlistQueueResources,
   },
-  hazardous_substance_msds: {
-    capabilityId: 'hazardous_substance_msds',
-    setupSchema: hazardousSubstanceMsdsSetupSchema,
-    resources: hazardousSubstanceMsdsResources,
-  },
-  electronic_lab_notebook: {
-    capabilityId: 'electronic_lab_notebook',
-    setupSchema: electronicLabNotebookSetupSchema,
-    resources: electronicLabNotebookResources,
-  },
-  vehicle_mileage_log: {
-    capabilityId: 'vehicle_mileage_log',
-    setupSchema: vehicleMileageLogSetupSchema,
-    resources: vehicleMileageLogResources,
-  },
-  safety_work_permit: {
-    capabilityId: 'safety_work_permit',
-    setupSchema: safetyWorkPermitSetupSchema,
-    resources: safetyWorkPermitResources,
-  },
   baby_food_coop: {
     capabilityId: 'baby_food_coop',
     setupSchema: babyFoodCoopSetupSchema,
@@ -948,14 +767,14 @@ export const CAPABILITY_BUNDLES: Record<BundledPresetCapabilityId, CapabilityMod
 };
 
 
-// Core 런타임 동적 레지스트리에 번들 등록
+// Core ?고????숈쟻 ?덉??ㅽ듃由ъ뿉 踰덈뱾 ?깅줉
 registerCapabilityBundles(CAPABILITY_BUNDLES);
 
 /**
- * 40대 전방위 업종 프리셋 선언적 정의 (40 Industry Preset Configurations)
+ * 40? ?꾨갑???낆쥌 ?꾨━???좎뼵???뺤쓽 (40 Industry Preset Configurations)
  *
- * Core–Capability–Preset 3계층 엄격 분리 원칙:
- * 1. 업종별 별도 애플리케이션을 복제하지 않는다.
- * 2. 원자적 Capability(17종)의 결합과 업무 규칙 선언으로 40개 업종을 온전히 표현한다.
- * 3. 각 프리셋은 필수/선택 기능, 자원 템플릿, 역할 권한, 업무 규칙 및 완성도 수준(Readiness)을 명시한다.
+ * Core?밅apability?밣reset 3怨꾩링 ?꾧꺽 遺꾨━ ?먯튃:
+ * 1. ?낆쥌蹂?蹂꾨룄 ?좏뵆由ъ??댁뀡??蹂듭젣?섏? ?딅뒗??
+ * 2. ?먯옄??Capability(17醫???寃고빀怨??낅Т 洹쒖튃 ?좎뼵?쇰줈 40媛??낆쥌???⑥쟾???쒗쁽?쒕떎.
+ * 3. 媛??꾨━?뗭? ?꾩닔/?좏깮 湲곕뒫, ?먯썝 ?쒗뵆由? ??븷 沅뚰븳, ?낅Т 洹쒖튃 諛??꾩꽦???섏?(Readiness)??紐낆떆?쒕떎.
  */

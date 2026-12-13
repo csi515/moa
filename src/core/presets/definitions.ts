@@ -236,30 +236,6 @@ export const PRESET_DEFINITIONS: readonly IndustryPresetDefinitionItem[] = [
   },
 
   // ==========================================
-  // [기업/사내] CORP (3종)
-  // ==========================================
-  {
-    id: 'corp_inhouse_gym',
-    name: '사내헬스장',
-    category: 'CORP',
-    recommendedCapabilities: ['attendance', 'entry_pass_ticket', 'passes', 'safety_consent', 'locker'],
-    defaultTerms: { customer: '임직원', space: '사내운동존', pass: '사원패스', instructor: '사내코치' },
-  },
-  {
-    id: 'corp_hotdesking',
-    name: '거점오피스(핫데스킹)',
-    category: 'CORP',
-    recommendedCapabilities: ['seat_room', 'time_block_rental', 'key_access_control', 'kiosk_staff_call'],
-    defaultTerms: { customer: '임직원/파트너', space: '핫데스크/포커스룸' },
-  },
-  {
-    id: 'corp_shared_equipment',
-    name: '공용장비실',
-    category: 'CORP',
-    recommendedCapabilities: ['rental_equipment', 'maintenance_checklist', 'safety_consent', 'equipment_lifecycle'],
-    defaultTerms: { customer: '연구원/담당자', space: '장비실', instructor: '장비관리자' },
-  },
-  // ==========================================
   // [도소매/분양] RETAIL (1종)
   // ==========================================
   {

@@ -102,12 +102,6 @@ const ADDON_TRIGGER_MAP: {
     reason: '원생/임직원을 위한 통학·통근 셔틀버스 노선 및 승하차 관제가 감지되었습니다.',
   },
   {
-    capabilityId: 'leave_management',
-    name: '시간 단위 휴가 관리',
-    keywords: ['휴가', '연차', '유연근무', '반차', '외출', '근태', '직원휴가'],
-    reason: '임직원 근태 및 시간(Hour) 단위 정밀 차감형 휴가 관리가 감지되었습니다.',
-  },
-  {
     capabilityId: 'approval_workflow',
     name: '전사 전자결재',
     keywords: ['결재', '전자결재', '기안', '품의', '승인권자', '사내결재'],

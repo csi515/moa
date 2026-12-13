@@ -8,7 +8,6 @@ import { StorageService } from '@/services/storage';
 import { GettingStartedQuestWidget } from '@/app/onboarding/GettingStartedQuestWidget';
 import { BusinessHealthWidget } from '@/shared/components/diagnostics';
 import { ExecutiveRiskDashboardWidget } from '@/shared/components/ExecutiveRiskDashboardWidget';
-import { CompanyAppLauncherDashboard } from '@/pages/workspace/CompanyAppLauncherDashboard';
 
 const StudentFormModal = lazy(() =>
   import('@/capabilities/roster').then((m) => ({ default: m.StudentFormModal }))
@@ -23,38 +22,11 @@ export function GenericDashboardView({ onNavigate, enabledCaps = [] }: GenericDa
   const { currentOrganization } = useOrganization();
   const { industry } = usePermissions();
 
-  const isCorporatePreset = useMemo(() => {
-    const it = currentOrganization?.industry_type || industry;
-    return (
-      it === 'general_enterprise' ||
-      it === 'rnd_lab_management' ||
-      it === 'corporate_general_affairs'
-    );
-  }, [currentOrganization?.industry_type, industry, enabledCaps]);
-
   const { t } = useTerminology(currentOrganization?.industry_type || industry);
   const [isFormOpen, setIsFormOpen] = useState(false);
 
   const customerWord = t('customer.singular', '고객');
   const placeWord = t('place.singular', '사업장');
-
-  if (isCorporatePreset) {
-    return (
-      <div className="max-w-5xl mx-auto space-y-6 pt-2 sm:pt-4" data-testid="corporate-launcher-home">
-        <GettingStartedQuestWidget
-          onNavigate={onNavigate}
-          organizationId={currentOrganization?.id}
-          industryType={currentOrganization?.industry_type || industry}
-          customerWord={customerWord}
-          placeWord={placeWord}
-        />
-        <CompanyAppLauncherDashboard
-          variant="home"
-          enabledCapabilityIds={enabledCaps}
-        />
-      </div>
-    );
-  }
 
   const industryLabel = getIndustryLabel(currentOrganization?.industry_type || industry);
 

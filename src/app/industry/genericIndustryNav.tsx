@@ -161,26 +161,14 @@ export function buildGenericNavSections(enabledCaps: string[], customerWord: str
   if (enabledCaps.includes('digital_guestbook')) {
     extendedItems.push({ tab: 'digital-guestbook', label: '전자 방명록·상담접수', icon: <FileText className="w-4 h-4" /> });
   }
-  if (enabledCaps.includes('research_project')) {
-    extendedItems.push({ tab: 'lab-projects', label: '연구과제', icon: <FolderKanban className="w-4 h-4" /> });
-  }
   if (enabledCaps.includes('quality_inspection')) {
     extendedItems.push({ tab: 'quality', label: '품질 검사(QC)', icon: <CheckCircle2 className="w-4 h-4" /> });
   }
   if (enabledCaps.includes('change_management')) {
     extendedItems.push({ tab: 'change-management', label: '4M 설계변경', icon: <Workflow className="w-4 h-4" /> });
   }
-  if (enabledCaps.includes('patent_ip_asset')) {
-    extendedItems.push({ tab: 'patent-ip-asset', label: '특허·직무발명', icon: <Sparkles className="w-4 h-4" /> });
-  }
   if (enabledCaps.includes('approval_workflow')) {
     extendedItems.push({ tab: 'approval-workflow', label: '전자 결재', icon: <FileText className="w-4 h-4" /> });
-  }
-  if (enabledCaps.includes('leave_management')) {
-    extendedItems.push({ tab: 'leave-management', label: '휴가·연차 관리', icon: <Calendar className="w-4 h-4" /> });
-  }
-  if (enabledCaps.includes('whistleblower_grievance')) {
-    extendedItems.push({ tab: 'grievances', label: '노경 건의함', icon: <MessageSquare className="w-4 h-4" /> });
   }
 
   const sections: NavMenuSection[] = [

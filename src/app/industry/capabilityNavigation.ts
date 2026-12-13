@@ -1,14 +1,14 @@
-/**
- * Industry capability → 탭/뷰 조합. Composition 책임.
- * Core는 이 규칙을 import하지 않는다.
- * 플래그 값은 `industryCapabilityMap.getIndustryCapabilities`.
+﻿/**
+ * Industry capability ????酉?議고빀. Composition 梨낆엫.
+ * Core????洹쒖튃??import?섏? ?딅뒗??
+ * ?뚮옒洹?媛믪? `industryCapabilityMap.getIndustryCapabilities`.
  */
 import type { CapabilityId } from '@/capabilities';
 import { getIndustryCapabilities } from './industryCapabilityMap';
 import { installCapabilityNavFilter } from '@/core/industry/capabilityNavHost';
 import { isIndustryCapabilityEnabled, type IndustryCapabilityFlagMap } from '@/core/industry/industryCapabilities';
 
-/** 탭이 이 capability에 묶이면, capability가 꺼진 업종에서는 숨긴다. */
+/** ??씠 ??capability??臾띠씠硫? capability媛 爰쇱쭊 ?낆쥌?먯꽌???④릿?? */
 export const NAV_TAB_REQUIRED_CAPABILITY: Readonly<Partial<Record<string, CapabilityId>>> = {
   attendance: 'attendance',
   'check-in': 'attendance',
@@ -35,8 +35,8 @@ export const NAV_TAB_REQUIRED_CAPABILITY: Readonly<Partial<Record<string, Capabi
 };
 
 /**
- * income은 billing(수납) 또는 commerce(판매내역) 중 하나가 있으면 유지한다.
- * 그 외 탭은 NAV_TAB_REQUIRED_CAPABILITY 만 본다.
+ * income? billing(?섎궔) ?먮뒗 commerce(?먮ℓ?댁뿭) 以??섎굹媛 ?덉쑝硫??좎??쒕떎.
+ * 洹?????? NAV_TAB_REQUIRED_CAPABILITY 留?蹂몃떎.
  */
 export function isNavTabAllowedForCapabilities(
   tab: string,
@@ -67,7 +67,7 @@ export function filterIndustryNavTabs<T extends string>(
   return filterTabsByIndustryCapabilities(tabs, getIndustryCapabilities(industry));
 }
 
-/** enabled capability가 갖춰야 할 네비/뷰 단서 */
+/** enabled capability媛 媛뽰떠?????ㅻ퉬/酉??⑥꽌 */
 export const CAPABILITY_IMPLEMENTATION_TABS: Readonly<Record<CapabilityId, readonly string[]>> = {
   roster: ['students', 'members'],
   scheduling: ['timetable', 'calendar', 'classes', 'bookings'],
@@ -144,9 +144,6 @@ export const CAPABILITY_IMPLEMENTATION_TABS: Readonly<Record<CapabilityId, reado
   approval_workflow: ['approvals', 'approval-requests', 'approval-templates'],
   quality_inspection: ['quality', 'inspection-standards', 'inspection-records'],
   change_management: ['change-management', 'ecn', 'eco', 'change-orders'],
-  patent_ip_asset: ['patents', 'patent-inventors', 'patent-rewards'],
-  research_project: ['lab-projects', 'research-projects', 'research-project-gates', 'research-project-deliverables'],
-  leave_management: ['leave-management', 'leave-requests', 'leave-balances'],
   promotional_deal: ['promotional-deals', 'deals', 'promotions', 'events'],
   daily_pos_reconciliation: ['pos-reconciliations', 'daily-pos'],
   lost_card_rfid: ['lost-cards', 'rfid-cards'],
@@ -156,41 +153,19 @@ export const CAPABILITY_IMPLEMENTATION_TABS: Readonly<Record<CapabilityId, reado
   sound_broadcast_schedule: ['sound-broadcasts', 'broadcast-schedule'],
   certificate_issuance: ['certificate-issuances', 'certificates'],
   customer_blacklist_guard: ['customer-blacklists', 'blacklist'],
-  franchise_supervision: ['franchise-supervisions', 'supervisions'],
-  nda_privacy_audit: ['nda-privacy-audits', 'privacy-audit'],
-  sublease_space_contract: ['sublease-space-contracts', 'sublease'],
-  calibration_metering: ['calibration-meters', 'meter-calibration'],
   key_access_control: ['key-access-logs', 'key-access'],
-  hazardous_waste_log: ['hazardous-waste-logs', 'hazardous-waste'],
   consumable_dispenser: ['consumable-dispenses', 'consumables'],
-  energy_utility_meter: ['energy-utility-meters', 'utility-meters'],
-  onboarding_checklist: ['onboarding-checklists', 'onboarding'],
-  skills_matrix_cert: ['skills-matrix-certs', 'skills-matrix'],
-  whistleblower_grievance: ['whistleblower-grievances', 'grievances'],
   uniform_safety_gear: ['uniform-safety-gears', 'safety-gears'],
   petty_cash_expense: ['petty-cash-expenses', 'petty-cash'],
-  prepaid_tax_withholding: ['prepaid-tax-withholdings', 'tax-withholding'],
-  royalty_profit_share: ['royalty-profit-shares', 'royalty-share'],
   service_warranty_claim: ['service-warranty-claims', 'warranty-claims'],
   custom_order_craft: ['custom-order-crafts', 'custom-orders'],
-  media_asset_dam: ['media-assets', 'dam'],
   exhibition_art_curation: ['art-exhibitions', 'exhibition-art'],
   vip_concierge_preference: ['vip-profiles', 'vip-concierge'],
   study_group_study_hall: ['study-groups', 'study-hall'],
   mentor_mentee_match: ['mentoring-pairs', 'mentor-mentee'],
   simple_pl_cashflow: ['pl-cashflows', 'financial-statements'],
-  fixed_asset_depreciation: ['fixed-assets', 'assets'],
-  procurement_3way_match: ['procurement-3way', 'procurement-matches'],
-  fefo_lot_tracker: ['fefo-lots', 'lots'],
-  budget_ceiling_quota: ['budget-ceilings', 'budget-quotas'],
-  field_audit_trail: ['audit-trails', 'audit-logs'],
-  vendor_scorecard: ['vendor-scorecards', 'vendor-evaluations'],
   field_dispatch: ['dispatch', 'field-dispatch'],
   waitlist_queue: ['waitlist', 'waitlist-queue'],
-  hazardous_substance_msds: ['hazardous-substances', 'msds'],
-  electronic_lab_notebook: ['lab-notebooks', 'eln'],
-  vehicle_mileage_log: ['vehicle-mileage', 'mileage-logs'],
-  safety_work_permit: ['safety-permits', 'work-permits'],
   baby_food_coop: ['baby-food', 'baby-food-coop'],
 };
 

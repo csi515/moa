@@ -348,24 +348,8 @@ export const QuickSetupPage: React.FC = () => {
     'billing_invoicing',
   ]);
 
-  // 기업/제조업 다중 부서 스코프 상태 (소상공인은 Auto-Skip)
-  const isEnterpriseOrManufacturing = useMemo(() => {
-    const cat = activePreset?.category;
-    const id = selectedIndustry.toLowerCase();
-    return (
-      cat === 'manufacturing' ||
-      cat === 'enterprise' ||
-      id.includes('enterprise') ||
-      id.includes('manufacturing') ||
-      id.includes('plant_ops') ||
-      id.includes('corp') ||
-      id === 'iso_ims_enterprise' ||
-      id === 'iso_human_capital' ||
-      id === 'rnd_lab_management' ||
-      id === 'general_enterprise' ||
-      id === 'manufacturing_light'
-    );
-  }, [activePreset, selectedIndustry]);
+  // Moa 소상공인/매장 전용: 기업/제조 다중 부서 스코프 비활성화
+  const isEnterpriseOrManufacturing = false;
 
   const [enableDepartments, setEnableDepartments] = useState<boolean>(true);
   const [departments, setDepartments] = useState<Array<{ name: string; code?: string }>>([

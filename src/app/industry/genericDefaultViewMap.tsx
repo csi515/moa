@@ -10,9 +10,6 @@ const WorkplaceCalendarView = lazy(() =>
 const WorkplaceSettingsView = lazy(() =>
   import('@/core/organizations/components/WorkplaceSettingsView').then((m) => ({ default: m.WorkplaceSettingsView }))
 );
-const WorkspaceIntranetHubPage = lazy(() =>
-  import('@/pages/workspace/WorkspaceIntranetHubPage').then((m) => ({ default: m.WorkspaceIntranetHubPage }))
-);
 const AttendanceView = lazy(() =>
   import('@/capabilities/attendance').then((m) => ({ default: m.AttendanceManagementView }))
 );
@@ -187,22 +184,11 @@ const EmergencyAlertBroadcastView = lazy(() =>
 const DigitalGuestbookView = lazy(() =>
   import('@/capabilities/digital_guestbook').then((m) => ({ default: m.DigitalGuestbookView }))
 );
-const ResearchProjectManagementView = lazy(() =>
-  import('@/capabilities/research_project').then((m) => ({
-    default: m.ResearchProjectManagementView,
-  }))
-);
 const QualityInspectionManagementView = lazy(() =>
   import('@/capabilities/quality_inspection').then((m) => ({ default: m.QualityInspectionManagementView }))
 );
 const ChangeManagementView = lazy(() =>
   import('@/capabilities/change_management').then((m) => ({ default: m.ChangeManagementView }))
-);
-const PatentAssetManagementView = lazy(() =>
-  import('@/capabilities/patent_ip_asset').then((m) => ({ default: m.PatentAssetManagementView }))
-);
-const LeaveManagementDashboardView = lazy(() =>
-  import('@/capabilities/leave_management').then((m) => ({ default: m.LeaveManagementDashboardView }))
 );
 const ApprovalWorkflowWithLinkedSync = lazy(() =>
   import('@/pages/workspace/ApprovalWorkflowWithLinkedSync').then((m) => ({
@@ -211,9 +197,6 @@ const ApprovalWorkflowWithLinkedSync = lazy(() =>
 );
 const UniversalResourceCalendarView = lazy(() =>
   import('@/capabilities/resources').then((m) => ({ default: m.UniversalResourceCalendarView }))
-);
-const GrievanceListPage = lazy(() =>
-  import('@/capabilities/whistleblower_grievance').then((m) => ({ default: m.GrievanceListPage }))
 );
 const CapabilitySwitchboardView = lazy(() =>
   import('@/pages/settings/CapabilitySwitchboardPage').then((m) => ({ default: m.CapabilitySwitchboardPage }))
@@ -251,11 +234,6 @@ export function createGenericDefaultViewMap(options: {
   return {
     dashboard: () => <GenericDashboardView onNavigate={onNavigate} enabledCaps={enabledCaps} />,
     calendar: renderLazySlot(WorkplaceCalendarView),
-    'intranet-hub': () => (
-      <Suspense fallback={<PageListSkeleton rows={4} />}>
-        <WorkspaceIntranetHubPage enabledCapabilityIds={enabledCaps} />
-      </Suspense>
-    ),
     'approval-workflow': renderLazySlot(ApprovalWorkflowWithLinkedSync),
     approvals: renderLazySlot(ApprovalWorkflowWithLinkedSync),
     students: renderLazySlot(StudentListView),
@@ -271,7 +249,6 @@ export function createGenericDefaultViewMap(options: {
         />
       </Suspense>
     ),
-    grievances: renderLazySlot(GrievanceListPage),
     'seat-rooms': renderLazySlot(SeatRoomView),
     attendance: renderLazySlot(AttendanceView),
     passes: renderLazySlot(PassesView),
@@ -347,12 +324,8 @@ export function createGenericDefaultViewMap(options: {
     'parking-validator': renderLazySlot(ParkingValidatorView),
     'emergency-broadcast': renderLazySlot(EmergencyAlertBroadcastView),
     'digital-guestbook': renderLazySlot(DigitalGuestbookView),
-    'lab-projects': renderLazySlot(ResearchProjectManagementView),
-    'research-projects': renderLazySlot(ResearchProjectManagementView),
     quality: renderLazySlot(QualityInspectionManagementView),
     'change-management': renderLazySlot(ChangeManagementView),
-    'patent-ip-asset': renderLazySlot(PatentAssetManagementView),
-    'leave-management': renderLazySlot(LeaveManagementDashboardView),
     capabilities: renderLazySlot(CapabilitySwitchboardView),
     'menu-visibility': renderLazySlot(CapabilitySwitchboardView),
     dispatch: renderLazySlot(DispatchListPage),
