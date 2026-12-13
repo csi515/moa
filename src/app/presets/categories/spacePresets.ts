@@ -549,6 +549,65 @@ export const spacePresets: Record<string, IndustryPresetDefinition> = {
     readinessLevel: 'basic_ui',
   },
 
+  rotation_dating: {
+    id: 'rotation_dating',
+    theme: {
+      accentColor: 'rose',
+      badgeEmoji: '🥂',
+    },
+    starterPassTemplates: [
+      {
+        name: '로테이션 파티 재참가 할인권',
+        passType: 'COUNT_BASED',
+        totalCount: 1,
+        validityDays: 90,
+        recommendedPrice: 10000,
+        badge: '인기',
+      },
+      {
+        name: '지인 동반 2인 참가 패스',
+        passType: 'COUNT_BASED',
+        totalCount: 2,
+        validityDays: 60,
+        recommendedPrice: 95000,
+        badge: '추천',
+      },
+    ],
+    terms: {
+      customer: '참가자',
+      instructor: '진행자(MC)',
+      space: '제휴 라운지',
+      pass: '참가권/할인권',
+      fee: '참가비',
+    },
+    operatingHours: {
+      day_type: 'WEEKEND_HEAVY',
+      start_time: '14:00',
+      end_time: '23:00',
+      slot_minutes: 15,
+    },
+    facilities: {
+      needsLocker: false,
+    },
+    name: '로테이션 소개팅·스피드 데이팅',
+    description: '선신청·성비 심사·입금확정, 로테이션 테이블 배정, MC 실시간 진행 및 시간차 매칭 공개',
+    category: 'studio',
+    capabilities: ['booking', 'passes', 'credit_wallet', 'waitlist_queue', 'attendance', 'billing_invoicing'] as const,
+    requiredCapabilities: ['booking', 'passes', 'billing_invoicing'] as const,
+    optionalCapabilities: ['credit_wallet', 'waitlist_queue', 'attendance'] as const,
+    businessRules: {
+      requireGenderBalance: true,
+      timeGatedReveal: true,
+      avoidSameCompany: true,
+    },
+    resourceTypes: [{ name: '제휴 라운지 홀', type: 'room', capacity: 24 }],
+    roles: [
+      { name: '대표/총괄 호스트', rank_order: 1, permissions: ['*'] },
+      { name: '현장 진행자(MC)', rank_order: 2, permissions: ['booking:*', 'attendance:*', 'waitlist_queue:*'] },
+    ],
+    readinessLevel: 'persisted',
+  },
+
   // ==========================================
   // Group 5: 도소매·외식 (Retail & Food) - 6종
   // ==========================================

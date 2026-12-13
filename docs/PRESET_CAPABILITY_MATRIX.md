@@ -1,7 +1,7 @@
 # Moa-v2 사업장 종류별 필요 기능 매트릭스 (Preset Capability Matrix SSOT)
 
 > **불변 원칙 (Constitution)**: Core는 업종을 모르고, Capability는 업종 중립적이며, Preset은 업종별 Capability 조합을 선언적으로 정의합니다.
-> 본 문서는 Moa-v2에 등록된 **총 48개 업종별 프리셋**과 **50개 재사용 기능(Capability)**의 연계 구성을 정의하는 단일 진실 공급원(SSOT)입니다.
+> 본 문서는 Moa-v2에 등록된 **총 49개 업종별 프리셋**과 **51개 재사용 기능(Capability)**의 연계 구성을 정의하는 단일 진실 공급원(SSOT)입니다.
 > 
 > *자동 생성 및 검증: `npm run check:preset-parity`*
 
@@ -26,7 +26,7 @@
 | **4. 공간 및 숙박** | 7개 | 스터디카페 / 공간대여, 공유오피스, 공간대여·대관업 등 | 원생/회원/고객, 연습실/룸/좌석, 강사/디자이너 등 |
 | **5. 리테일 및 F&B** | 6개 | 일반 소매점, 의류매장, 편의점 등 | 원생/회원/고객, 연습실/룸/좌석, 강사/디자이너 등 |
 | **6. 라이프 서비스 및 정비** | 6개 | 반려동물 호텔·유치원, 자동차 정비소, 청소·방문 서비스 업체 등 | 원생/회원/고객, 연습실/룸/좌석, 강사/디자이너 등 |
-| **7. 기업 및 특수 도메인** | 3개 | 행사장 · 연회 전문점, 이유식 품앗이 / 공동육아, 공방·워크숍 (데이터 프리셋) 등 | 원생/회원/고객, 연습실/룸/좌석, 강사/디자이너 등 |
+| **7. 기업 및 특수 도메인** | 4개 | 행사장 · 연회 전문점, 로테이션 소개팅·스피드 데이팅, 이유식 품앗이 / 공동육아 등 | 원생/회원/고객, 연습실/룸/좌석, 강사/디자이너 등 |
 
 ---
 
@@ -126,6 +126,7 @@
 | 업종 ID | 국문 명칭 | 완성도 | 고객 호칭 | 공간 호칭 | 필수 기능 (Required) | 기본 활성화 기능 (Capabilities) |
 | :--- | :--- | :---: | :---: | :---: | :--- | :--- |
 | `first_birthday_party` | **행사장 · 연회 전문점** | `basic_ui` | 주최자/고객 | 연회홀/행사장 | `booking`, `seat_room`, `custom_order_craft` | **`booking`**, **`seat_room`**, `space_turnaround`, **`custom_order_craft`**, `task_pipeline`, `deposit_escrow`, `digital_contract`, `consultation_crm` |
+| `rotation_dating` | **로테이션 소개팅·스피드 데이팅** | `persisted` | 참가자 | 제휴 라운지 | `booking`, `passes`, `billing_invoicing` | **`booking`**, **`passes`**, `credit_wallet`, `waitlist_queue`, `attendance`, **`billing_invoicing`** |
 | `baby_food_coop` | **이유식 품앗이 / 공동육아** | `basic_ui` | 참여 가족 (아기) | 모임 거점 (주방/공간) | `baby_food_coop`, `consultation_crm`, `billing_invoicing` | **`baby_food_coop`**, **`consultation_crm`**, `feedbacks`, `daily_care_report`, **`billing_invoicing`**, `booking`, `rental_equipment` |
 | `craft_workshop_data` | **공방·워크숍 (데이터 프리셋)** | `configured` | 수강생 | 작업실 | `booking`, `billing_invoicing` | **`booking`**, `attendance`, `passes`, **`billing_invoicing`**, `inventory` |
 
@@ -157,12 +158,13 @@
 
 ---
 
-## 5. 프리셋 별칭 (Preset Aliases) 매핑 현황 (총 16개)
+## 5. 프리셋 별칭 (Preset Aliases) 매핑 현황 (총 17개)
 
 사용자가 온보딩이나 검색 시 유사 키워드를 입력했을 때 표준 프리셋으로 자동 라우팅되는 별칭 목록입니다:
 
 | 별칭 키워드 (Alias) | 매핑되는 표준 프리셋 (Target Preset) |
 | :--- | :--- |
+| `rotation-dating` | `rotation_dating` (로테이션 소개팅·스피드 데이팅) |
 | `gym` | `gym_fitness` (헬스장 / 피트니스 센터) |
 | `academy` | `general_academy` (일반 보습학원) |
 | `private_tutoring` | `exam_tutoring` (입시·과외 학원) |

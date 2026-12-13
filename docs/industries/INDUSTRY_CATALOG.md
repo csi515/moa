@@ -1,16 +1,16 @@
 # 업종 및 프리셋 전수 카탈로그 (`INDUSTRY_CATALOG`)
 
-이 문서는 `src/app/presets/presetRegistry.ts` (`INDUSTRY_PRESETS`)를 단일 진실 공급원(SSOT)으로 하여 **실제 등록된 48개 Moa 프리셋**의 노출 상태, UI 셸, 성숙도 및 제품 범위를 정리합니다. (기업형 6종 제거 완료)
+이 문서는 `src/app/presets/presetRegistry.ts` (`INDUSTRY_PRESETS`)를 단일 진실 공급원(SSOT)으로 하여 **실제 등록된 49개 Moa 프리셋**의 노출 상태, UI 셸, 성숙도 및 제품 범위를 정리합니다. (기업형 6종 제거 완료, `rotation_dating` 추가)
 
 ---
 
 ## 1. 레지스트리 3원화 및 노출 괴리 실측
 
-1. **런타임 통합 레지스트리 (`INDUSTRY_PRESETS`, `src/app/presets/presetRegistry.ts`)**: **총 48개**
-   - TS 카테고리 파일 **47개** + JSON 데이터 **1개**(`craft_workshop_data`, `hiddenInMoa: true`)
-   - `PRESET_ALIASES`: **16개**
+1. **런타임 통합 레지스트리 (`INDUSTRY_PRESETS`, `src/app/presets/presetRegistry.ts`)**: **총 49개**
+   - TS 카테고리 파일 **48개** + JSON 데이터 **1개**(`craft_workshop_data`, `hiddenInMoa: true`)
+   - `PRESET_ALIASES`: **17개**
 2. **사용자 온보딩 노출 경로 괴리**:
-   - `QuickSetupPage` (`listMoaVisiblePresets()`): **47개** 노출
+   - `QuickSetupPage` (`listMoaVisiblePresets()`): **48개** 노출
    - `CreateOrganizationWizard` (`PUBLIC_SELECTABLE_INDUSTRY_IDS`): **8개**만 노출 (`piano`, `pilates`, `gym`, `skin_clinic`, `sauna_jjimjilbang`, `daycare`, `first_birthday_party`, `retail`)
 3. **레거시 미등록 카탈로그 (`src/core/presets/definitions.ts`)**:
    - `PRESET_DEFINITIONS` 32개 중 **27개**는 `INDUSTRY_PRESETS`에 미등록되어 런타임 UI가 동작하지 않습니다.

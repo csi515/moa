@@ -127,7 +127,7 @@ export const ALLOWED_TAB_SHELL_HUBS = new Set([
   'src/industries/pilates/components/PilatesCustomerHubView.tsx',
   'src/industries/pilates/components/PilatesScheduleHubView.tsx',
   'src/industries/retail/components/staff/RetailStaffHubView.tsx',
-  'src/pages/workspace/WorkspaceIntranetHubPage.tsx',
+  'src/industries/rotation_dating/ui/RotationDatingHubView.tsx',
 ]);
 
 /** 설정 바로가기 커스텀 타일 레거시(이주 시 제거). 현재 0건. */

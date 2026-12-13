@@ -213,6 +213,9 @@ const WaitlistPage = lazy(() =>
 const StudentListView = lazy(() =>
   import('@/capabilities/roster').then((m) => ({ default: m.StudentListView }))
 );
+const RotationDatingHubView = lazy(() =>
+  import('@/industries/rotation_dating').then((m) => ({ default: m.RotationDatingHubView }))
+);
 
 function renderLazySlot(Component: ComponentType<any>): () => ReactNode {
   return () => (
@@ -336,6 +339,7 @@ export function createGenericDefaultViewMap(options: {
     waitlist: renderLazySlot(WaitlistPage),
     'waitlist-queue': renderLazySlot(WaitlistPage),
     leads: renderLazySlot(TrialFunnelKanbanView),
+    'rotation-dating': renderLazySlot(RotationDatingHubView),
     ...Object.fromEntries(
       Object.entries(CAPABILITY_LIST_VIEWS).map(([tab, { View }]) => [
         tab,

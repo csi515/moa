@@ -170,6 +170,9 @@ export function buildGenericNavSections(enabledCaps: string[], customerWord: str
   if (enabledCaps.includes('approval_workflow')) {
     extendedItems.push({ tab: 'approval-workflow', label: '전자 결재', icon: <FileText className="w-4 h-4" /> });
   }
+  if (enabledCaps.includes('booking') && enabledCaps.includes('waitlist_queue')) {
+    extendedItems.push({ tab: 'rotation-dating', label: '로테이션 파티 허브', icon: <Sparkles className="w-4 h-4" /> });
+  }
 
   const sections: NavMenuSection[] = [
     {

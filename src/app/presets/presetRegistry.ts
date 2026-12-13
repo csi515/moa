@@ -47,6 +47,7 @@ export const INDUSTRY_PRESETS: Record<string, IndustryPresetDefinition> = {
 mergeJsonPresetsInto(INDUSTRY_PRESETS);
 
 export const PRESET_ALIASES: Record<string, string> = {
+  'rotation-dating': 'rotation_dating',
   gym: 'gym_fitness',
   academy: 'general_academy',
   private_tutoring: 'exam_tutoring',
