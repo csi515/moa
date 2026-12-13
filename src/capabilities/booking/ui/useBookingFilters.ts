@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { todayIsoLocal } from '@/shared/utils/localDate';
+import { nowIsoLocal, todayIsoLocal } from '@/shared/utils/localDate';
 import type { Booking, SlotRecruitment } from '@/core/types/schedule';
 import { isUnassignedCustomerRequest } from '@/capabilities/booking/domain/bookingRooms';
 import type { FilterTabItem } from '@/shared/components';
@@ -20,7 +20,7 @@ export function filterBookings(params: {
   skin: boolean;
   nowIso?: string;
 }): Booking[] {
-  const nowIso = params.nowIso ?? new Date().toISOString();
+  const nowIso = params.nowIso ?? nowIsoLocal();
   let sorted = [...params.bookings].sort((a, b) => a.startsAt.localeCompare(b.startsAt));
   if (params.instructorFilter !== 'all') {
     sorted = sorted.filter(
@@ -45,7 +45,7 @@ export function filterPresetRecruitments(params: {
   nowIso?: string;
 }): SlotRecruitment[] {
   if (params.skin) return [];
-  const now = params.nowIso ?? new Date().toISOString();
+  const now = params.nowIso ?? nowIsoLocal();
   return params.recruitments.filter((item) => {
     if (!item.serviceId || !item.staffId || !item.maxCapacity) return false;
     if (params.isScoped && params.staffId && item.staffId !== params.staffId) return false;

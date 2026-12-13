@@ -68,7 +68,7 @@ export function SkinRetailView() {
 
   const saveProduct = async (e: FormEvent) => {
     e.preventDefault();
-    if (!orgId || !name.trim()) return;
+    if (saving || !orgId || !name.trim()) return;
     setSaving(true);
     try {
       await skinRetailService.saveItem(orgId, {
@@ -89,7 +89,7 @@ export function SkinRetailView() {
 
   const sell = async (e: FormEvent) => {
     e.preventDefault();
-    if (!orgId) return;
+    if (saving || !orgId) return;
     setSaving(true);
     try {
       await skinRetailService.sell({

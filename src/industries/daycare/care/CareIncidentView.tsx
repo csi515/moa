@@ -8,6 +8,7 @@ import { FormField, FORM_CONTROL_CLASS } from '@/shared/components/ui';
 import { AlertTriangle, Plus, Save, Trash2 } from 'lucide-react';
 import { useModuleLabels } from '@/core/labels';
 import { notifyBookingChange } from '@/capabilities/booking';
+import { toBusinessDateString } from '@/shared/utils/localDate';
 import type { CareIncident } from './types';
 
 function toLocalInput(value?: string): string {
@@ -122,7 +123,7 @@ export const CareIncidentView: FC = () => {
       parentPhone: student.parentPhone || student.phone,
       title: '사고 안내',
       message: `${student.name} 사고 기록이 ${editing ? '수정' : '등록'}되었습니다. ${form.content.trim()}`,
-      date: occurredAt.slice(0, 10),
+      date: toBusinessDateString(occurred),
       portalTab: 'incidents',
     });
     showToast('사고 기록을 저장하고 보호자에게 알렸습니다.', 'success');

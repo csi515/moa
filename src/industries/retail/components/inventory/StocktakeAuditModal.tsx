@@ -201,6 +201,7 @@ export const StocktakeAuditModal: React.FC<Props> = ({
 
   // 실사 결과 일괄 적용
   const handleApplyStocktake = async () => {
+    if (saving) return;
     // 차이가 있고 실사가 완료된 항목만 추출
     const diffItems = items.filter(
       (item) => item.isCounted && item.countedQty !== item.systemQty

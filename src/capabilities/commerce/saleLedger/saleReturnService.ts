@@ -1,4 +1,6 @@
 import { getCoreClient, isSupabaseConfigured } from '@/lib/supabase';
+import { notifyStorageFromRefineResource } from '@/core/query/crossCacheBridge';
+import { invalidateTenantQueries } from '@/core/query/tenantQueryKeys';
 import type { SaleItem } from './types';
 import {
   computeReturnLineAmount,
@@ -277,6 +279,10 @@ export const saleReturnService = {
     if (!payload?.id) {
       throw new Error('반품 처리에 실패했습니다.');
     }
+
+    notifyStorageFromRefineResource('inventory_items');
+    notifyStorageFromRefineResource('customers');
+    invalidateTenantQueries(orgId);
 
     return {
       ...mapReturn(payload),

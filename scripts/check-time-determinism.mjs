@@ -18,6 +18,7 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..');
 const capabilitiesDir = join(root, 'src', 'capabilities');
+const industriesDir = join(root, 'src', 'industries');
 
 function toPosix(p) {
   return relative(root, p).replace(/\\/g, '/');
@@ -72,12 +73,38 @@ export function scanDomainTimeViolations() {
   return violations;
 }
 
+export function scanUtcDateSliceViolations() {
+  const violations = [];
+  const files = [...walk(capabilitiesDir), ...walk(industriesDir)];
+  const UTC_SLICE_RE = /\.toISOString\(\)\s*\.(?:slice\(\s*[025]\s*,\s*10\s*\)|split\(\s*['"]T['"]\s*\)\s*\[\s*0\s*\])/g;
+
+  for (const file of files) {
+    const rel = toPosix(file);
+    const raw = readFileSync(file, 'utf8');
+    const clean = stripComments(raw);
+    const matches = clean.match(UTC_SLICE_RE);
+    if (matches && matches.length > 0) {
+      violations.push({
+        file: rel,
+        count: matches.length,
+      });
+    }
+  }
+
+  return violations;
+}
+
 function runSelfTest() {
   const dummyViolations = [
     { file: 'src/capabilities/dummy/domain/Dummy.ts', count: 1, isAllowlisted: false },
   ];
   if (!dummyViolations.some((v) => !v.isAllowlisted)) {
     console.error('check-time-determinism self-test failed');
+    process.exit(1);
+  }
+  const utcPattern = /\.toISOString\(\)\s*\.(?:slice\(\s*[025]\s*,\s*10\s*\)|split\(\s*['"]T['"]\s*\)\s*\[\s*0\s*\])/;
+  if (!utcPattern.test('new Date().toISOString().slice(0, 10)') || !utcPattern.test("d.toISOString().split('T')[0]")) {
+    console.error('check-time-determinism utc slice self-test failed');
     process.exit(1);
   }
   console.log('check-time-determinism self-test: ok');
@@ -97,6 +124,15 @@ if (newViolations.length > 0) {
     console.error(`  - ${v.file} (${v.count}회) -> todayIsoLocal() 또는 시각 매개변수 주입 필수`);
   }
   console.error('도메인 순수성과 테스트 결정론(Determinism)을 위해 시각을 매개변수로 주입하세요.\n');
+  process.exit(1);
+}
+
+const utcViolations = scanUtcDateSliceViolations();
+if (utcViolations.length > 0) {
+  console.error(`\n❌ [TIME-DETERMINISM-FAIL] capabilities/industries에서 UTC 날짜 슬라이싱(.toISOString().slice(..., 10))이 발견되었습니다:`);
+  for (const v of utcViolations) {
+    console.error(`  - ${v.file} (${v.count}회) -> todayIsoLocal() 또는 toBusinessDateString() 사용 필수`);
+  }
   process.exit(1);
 }
 

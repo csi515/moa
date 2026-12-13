@@ -59,6 +59,7 @@ export function RotationDatingHubView() {
   const [selectedEventId, setSelectedEventId] = useState<string>('');
   const [schedulePreview, setSchedulePreview] = useState<RotationScheduleResult | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [eventModalOpen, setEventModalOpen] = useState(false);
   const [venueModalOpen, setVenueModalOpen] = useState(false);
@@ -133,16 +134,24 @@ export function RotationDatingHubView() {
   }, [selectedEvent, eventApps, selectedVenue]);
 
   const handleCreateEvent = async () => {
-    if (!orgId || !newEventTitle.trim()) return;
+    if (!orgId || !newEventTitle.trim() || isSubmitting) return;
+    const maxMale = Number(newMaxMale);
+    const maxFemale = Number(newMaxFemale);
+    const price = Number(newPrice);
+    if (maxMale < 1 || maxFemale < 1 || price < 0) {
+      showToast('정원은 1명 이상, 참가비는 0원 이상이어야 합니다.', 'warning');
+      return;
+    }
+    setIsSubmitting(true);
     try {
       const created = await createDatingEvent(orgId, {
         title: newEventTitle.trim(),
         theme: null,
         venue_id: newVenueId || null,
         event_date: `${newEventDate}:00+09:00`,
-        max_male: Number(newMaxMale) || 10,
-        max_female: Number(newMaxFemale) || 10,
-        price: Number(newPrice) || 0,
+        max_male: maxMale || 10,
+        max_female: maxFemale || 10,
+        price: Math.max(0, price || 0),
         bank_info: newBankInfo.trim() || null,
         reveal_at: `${newRevealAt}:00+09:00`,
       });
@@ -153,19 +162,29 @@ export function RotationDatingHubView() {
       showToast('새 로테이션 파티 회차가 개설되었습니다.', 'success');
     } catch (err) {
       showToast(userFacingErrorMessage(err, '회차 개설에 실패했습니다.'), 'error');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   const handleCreateVenue = async () => {
-    if (!orgId || !newVenueName.trim()) return;
+    if (!orgId || !newVenueName.trim() || isSubmitting) return;
+    const capacity = Number(newVenueCapacity);
+    const rentalFee = Number(newVenueRentalFee);
+    const snackCost = Number(newVenueSnackCost);
+    if (capacity < 1 || rentalFee < 0 || snackCost < 0) {
+      showToast('수용 인원은 1명 이상, 금액은 0원 이상이어야 합니다.', 'warning');
+      return;
+    }
+    setIsSubmitting(true);
     try {
       const created = await createDatingVenue(orgId, {
         name: newVenueName.trim(),
         region: newVenueRegion.trim() || null,
         address: newVenueAddress.trim() || null,
-        capacity: Number(newVenueCapacity) || 20,
-        rental_fee: Number(newVenueRentalFee) || 0,
-        snack_cost_per_person: Number(newVenueSnackCost) || 0,
+        capacity: capacity || 20,
+        rental_fee: Math.max(0, rentalFee || 0),
+        snack_cost_per_person: Math.max(0, snackCost || 0),
         contact_info: null,
       });
       setVenues((prev) => [created, ...prev]);
@@ -174,6 +193,8 @@ export function RotationDatingHubView() {
       showToast('제휴 라운지가 등록되었습니다.', 'success');
     } catch (err) {
       showToast(userFacingErrorMessage(err, '제휴 라운지 등록에 실패했습니다.'), 'error');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -202,7 +223,8 @@ export function RotationDatingHubView() {
   };
 
   const handleGenerateAndSaveSchedule = async (checkedInOnly: boolean) => {
-    if (!orgId || !selectedEvent) return;
+    if (!orgId || !selectedEvent || isSubmitting) return;
+    setIsSubmitting(true);
     const targetStatuses = checkedInOnly ? ['checked_in'] : ['confirmed', 'checked_in'];
     const pool = eventApps.filter((a) => targetStatuses.includes(a.status) && a.customer);
 
@@ -225,17 +247,22 @@ export function RotationDatingHubView() {
       showToast(`총 ${result.totalRounds}라운드 배정표가 저장되었습니다. (충돌 경고 ${result.conflicts.length}건)`, 'success');
     } catch (err) {
       showToast(userFacingErrorMessage(err, '배정표 저장에 실패했습니다.'), 'error');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   const handleMcTransition = async (patch: Partial<Pick<DatingEventRow, 'status' | 'current_round'>>) => {
-    if (!selectedEvent) return;
+    if (!orgId || !selectedEvent || isSubmitting) return;
+    setIsSubmitting(true);
     try {
-      await updateDatingEventLiveState(selectedEvent.id, patch);
+      await updateDatingEventLiveState(orgId, selectedEvent.id, patch);
       setEvents((prev) => prev.map((e) => (e.id === selectedEvent.id ? { ...e, ...patch } : e)));
       showToast('현장 진행 상태가 참가자 화면에 실시간 반영되었습니다.', 'success');
     } catch (err) {
       showToast(userFacingErrorMessage(err, '상태 전환에 실패했습니다.'), 'error');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -443,6 +470,7 @@ export function RotationDatingHubView() {
         title="새 로테이션 파티 회차 개설"
         onSubmit={(e) => { e.preventDefault(); void handleCreateEvent(); }}
         submitLabel="개설"
+        isSubmitting={isSubmitting}
       >
         <div className="space-y-3">
           <div>
@@ -499,6 +527,7 @@ export function RotationDatingHubView() {
         title="제휴 라운지 등록"
         onSubmit={(e) => { e.preventDefault(); void handleCreateVenue(); }}
         submitLabel="등록"
+        isSubmitting={isSubmitting}
       >
         <div className="space-y-3">
           <div>

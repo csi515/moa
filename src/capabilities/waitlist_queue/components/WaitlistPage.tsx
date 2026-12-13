@@ -30,6 +30,7 @@ const STATUS_UI: Record<WaitlistStatus, { label: string; tone: StatusBadgeTone }
 export const WaitlistPage: React.FC = () => {
   const { query } = useList<BookingWaitlistEntry>({
     resource: 'booking_waitlists',
+    meta: { schema: 'core' },
     sorters: [
       { field: 'booking_slot_id', order: 'asc' },
       { field: 'queue_order', order: 'asc' },
@@ -45,6 +46,8 @@ export const WaitlistPage: React.FC = () => {
   const { mutate: createEntry } = useCreate();
   const { mutate: updateEntry } = useUpdate();
 
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [busyActionId, setBusyActionId] = useState<string | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [slotId, setSlotId] = useState('');
   const [customerId, setCustomerId] = useState('');
@@ -59,14 +62,17 @@ export const WaitlistPage: React.FC = () => {
 
   const handleCreateSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
     if (!slotId.trim() || !customerId.trim()) {
       showToast('슬롯 ID와 고객 ID를 입력해주세요.', 'error');
       return;
     }
 
+    setIsSubmitting(true);
     createEntry(
       {
         resource: 'booking_waitlists',
+        meta: { schema: 'core' },
         values: {
           booking_slot_id: slotId,
           customer_id: customerId,
@@ -76,11 +82,13 @@ export const WaitlistPage: React.FC = () => {
       },
       {
         onSuccess: () => {
+          setIsSubmitting(false);
           showToast('대기자가 등록되었습니다.', 'success');
           setIsModalOpen(false);
           refetch();
         },
         onError: (err) => {
+          setIsSubmitting(false);
           showToast.error(err, '등록 실패');
         },
       }
@@ -91,11 +99,13 @@ export const WaitlistPage: React.FC = () => {
     const now = new Date();
     const expiresAt = new Date(now.getTime() + 30 * 60 * 1000);
 
-    if (entry.id == null) return;
+    if (entry.id == null || busyActionId) return;
+    setBusyActionId(String(entry.id));
 
     updateEntry(
       {
         resource: 'booking_waitlists',
+        meta: { schema: 'core' },
         id: entry.id,
         values: {
           status: 'OFFERED',
@@ -106,18 +116,25 @@ export const WaitlistPage: React.FC = () => {
       },
       {
         onSuccess: () => {
+          setBusyActionId(null);
           showToast('자리 제안이 발송되었습니다.', 'success');
           refetch();
+        },
+        onError: (err) => {
+          setBusyActionId(null);
+          showToast.error(err, '자리 제안 발송에 실패했습니다.');
         },
       }
     );
   };
 
   const handleConvertBooking = (entry: BookingWaitlistEntry) => {
-    if (entry.id == null) return;
+    if (entry.id == null || busyActionId) return;
+    setBusyActionId(String(entry.id));
     updateEntry(
       {
         resource: 'booking_waitlists',
+        meta: { schema: 'core' },
         id: entry.id,
         values: {
           status: 'CONVERTED',
@@ -126,18 +143,25 @@ export const WaitlistPage: React.FC = () => {
       },
       {
         onSuccess: () => {
+          setBusyActionId(null);
           showToast('예약이 확정되었습니다.', 'success');
           refetch();
+        },
+        onError: (err) => {
+          setBusyActionId(null);
+          showToast.error(err, '예약 확정에 실패했습니다.');
         },
       }
     );
   };
 
   const handleExpireOffer = (entry: BookingWaitlistEntry) => {
-    if (entry.id == null) return;
+    if (entry.id == null || busyActionId) return;
+    setBusyActionId(String(entry.id));
     updateEntry(
       {
         resource: 'booking_waitlists',
+        meta: { schema: 'core' },
         id: entry.id,
         values: {
           status: 'EXPIRED',
@@ -146,8 +170,13 @@ export const WaitlistPage: React.FC = () => {
       },
       {
         onSuccess: () => {
+          setBusyActionId(null);
           showToast('제안이 만료 처리되었습니다.', 'info');
           refetch();
+        },
+        onError: (err) => {
+          setBusyActionId(null);
+          showToast.error(err, '만료 처리에 실패했습니다.');
         },
       }
     );
@@ -320,6 +349,7 @@ export const WaitlistPage: React.FC = () => {
         onClose={() => setIsModalOpen(false)}
         title="대기자 수동 등록"
         onSubmit={handleCreateSubmit}
+        isSubmitting={isSubmitting}
         submitLabel="등록"
         maxWidth="md"
       >

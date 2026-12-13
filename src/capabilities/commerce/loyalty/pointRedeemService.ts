@@ -1,4 +1,6 @@
 import { getCoreClient, isSupabaseConfigured } from '@/lib/supabase';
+import { notifyStorageFromRefineResource } from '@/core/query/crossCacheBridge';
+import { invalidateTenantQueries } from '@/core/query/tenantQueryKeys';
 import { POINT_WON_VALUE, readOrgPointsEarnConfig } from './earnPolicy';
 import type { PointTransaction } from './types';
 
@@ -185,6 +187,9 @@ export const pointRedeemService = {
         transaction: null,
       };
     }
+
+    notifyStorageFromRefineResource('customers');
+    invalidateTenantQueries(params.organizationId);
 
     return {
       skipped: false,

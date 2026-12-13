@@ -342,6 +342,8 @@ export const PassesManagementView: React.FC = () => {
         setPasses(result);
       } catch (err) {
         if (signal?.aborted) return;
+        console.error('[PassesManagementView] loadPasses failed:', err);
+        showToast('이용권 목록을 불러오지 못했습니다.');
       } finally {
         if (!signal?.aborted) {
           setLoading(false);

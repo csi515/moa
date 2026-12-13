@@ -16,6 +16,7 @@ import {
   Navigation,
 } from 'lucide-react';
 import { showToast } from '@/shared/feedback/uiFeedback';
+import { formatLocalDateTimeInput } from '@/shared/utils/localDate';
 import { Button, StatusBadge } from '@/shared/components/ui';
 import {
   normalizeRouteStops,
@@ -113,7 +114,7 @@ export function VehicleShuttleManagementView() {
         studentId,
         stopId,
         status: nextStatus,
-        timestamp: new Date().toISOString().replace('T', ' ').slice(0, 16),
+        timestamp: formatLocalDateTimeInput(new Date()).replace('T', ' '),
       },
     ];
     setBoardingLogs(updated);

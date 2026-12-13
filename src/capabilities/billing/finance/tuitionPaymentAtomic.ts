@@ -47,11 +47,15 @@ type TxRow = Parameters<typeof transactionRowToTuitionPayment>[0];
 async function refreshInvoiceMirrorFromServer(
   invoiceId: string
 ): Promise<TuitionInvoice | null> {
-  const { data, error } = await getCoreClient()
+  const orgId = getOrganizationId();
+  let query = getCoreClient()
     .from('payments')
     .select('*')
-    .eq('id', invoiceId)
-    .maybeSingle();
+    .eq('id', invoiceId);
+  if (orgId) {
+    query = query.eq('organization_id', orgId);
+  }
+  const { data, error } = await query.maybeSingle();
   if (error || !data) return null;
   const invoice = paymentRowToInvoice(data);
   projectIfRemoteApplied({

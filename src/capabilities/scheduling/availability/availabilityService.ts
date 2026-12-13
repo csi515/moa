@@ -148,11 +148,15 @@ export const availabilityService = {
     if (error) throw error;
   },
 
-  async deactivateRule(ruleId: string): Promise<void> {
-    const { error } = await getCoreClient()
+  async deactivateRule(ruleId: string, organizationId?: string): Promise<void> {
+    let query = getCoreClient()
       .from('availability_rules')
       .update({ is_active: false })
       .eq('id', ruleId);
+    if (organizationId) {
+      query = query.eq('organization_id', organizationId);
+    }
+    const { error } = await query;
     if (error) throw error;
   },
 
@@ -224,6 +228,7 @@ export const availabilityService = {
         .from('availability_overrides')
         .update(payload)
         .eq('id', sameDay.id)
+        .eq('organization_id', payload.organization_id)
         .select('*')
         .single();
       if (error) throw error;
@@ -239,11 +244,15 @@ export const availabilityService = {
     return mapOverride(data);
   },
 
-  async deactivateOverride(overrideId: string): Promise<void> {
-    const { error } = await getCoreClient()
+  async deactivateOverride(overrideId: string, organizationId?: string): Promise<void> {
+    let query = getCoreClient()
       .from('availability_overrides')
       .update({ is_active: false })
       .eq('id', overrideId);
+    if (organizationId) {
+      query = query.eq('organization_id', organizationId);
+    }
+    const { error } = await query;
     if (error) throw error;
   },
 };

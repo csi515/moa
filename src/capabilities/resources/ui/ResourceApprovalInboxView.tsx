@@ -14,6 +14,7 @@ import {
   Loader2,
 } from 'lucide-react';
 import type { Resource, ResourceReservation } from '../types';
+import { formatLocalDateTimeInput } from '@/shared/utils/localDate';
 import {
   listPendingReservations,
   reviewResourceReservation,
@@ -170,8 +171,14 @@ export const ResourceApprovalInboxView: React.FC<ResourceApprovalInboxViewProps>
             const res = resourceMap.get(item.resourceId);
             const metadata = (res?.metadata || {}) as Record<string, any>;
 
-            const starts = item.starts_at ? item.starts_at.replace('T', ' ').substring(0, 16) : '';
-            const endsTime = item.ends_at ? item.ends_at.substring(11, 16) : '';
+            const startsDate = item.starts_at ? new Date(item.starts_at) : null;
+            const endsDate = item.ends_at ? new Date(item.ends_at) : null;
+            const starts = startsDate && !Number.isNaN(startsDate.getTime())
+              ? formatLocalDateTimeInput(startsDate).replace('T', ' ')
+              : (item.starts_at ? item.starts_at.replace('T', ' ').substring(0, 16) : '');
+            const endsTime = endsDate && !Number.isNaN(endsDate.getTime())
+              ? formatLocalDateTimeInput(endsDate).slice(11, 16)
+              : (item.ends_at ? item.ends_at.substring(11, 16) : '');
 
             return (
               <div

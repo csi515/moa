@@ -594,6 +594,38 @@ async function testAccessControl() {
     assert.equal(instructorTransferRes.can, false, "강사는 소유권 이전 불가 (차단)");
   }
 
+  // ---------------------------------------------------------------------------
+  // 8. Owner-Only Financial Guard vs Admin / Wildcard Custom Permission
+  // ---------------------------------------------------------------------------
+  {
+    const adminWildcardProvider = createAccessControlProvider({
+      getActiveUser: () =>
+        mockUser("admin", {
+          permissions: ["*"] as unknown as User["permissions"],
+          customRole: {
+            permissions: { "*": true } as unknown as NonNullable<User["customRole"]>["permissions"],
+          },
+        }),
+      getOrganizationId: () => ORG_A,
+    });
+
+    for (const resource of ["finance", "billing", "tuition_invoices", "simple_ledgers"]) {
+      const res = await adminWildcardProvider.can({ resource, action: "list" });
+      assert.equal(
+        res.can,
+        false,
+        `admin + ['*'] 커스텀 권한으로도 재무 리소스(${resource})는 차단되어야 함`
+      );
+    }
+
+    const ownerProvider = createAccessControlProvider({
+      getActiveUser: () => mockUser("owner"),
+      getOrganizationId: () => ORG_A,
+    });
+    const ownerFinanceRes = await ownerProvider.can({ resource: "finance", action: "list" });
+    assert.equal(ownerFinanceRes.can, true, "owner는 재무 리소스 접근 허용");
+  }
+
   console.log("accessControlProvider.test.ts: all assertions passed");
 }
 

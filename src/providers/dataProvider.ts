@@ -107,6 +107,9 @@ export const TENANT_COLUMN_MAP: Record<string, string> = {
   tenant_roles: "tenant_id",
   tenant_operating_hours: "tenant_id",
   promotional_deals: "tenant_id",
+  booking_waitlists: "tenant_id",
+  shuttle_routes: "tenant_id",
+  shuttle_registrations: "tenant_id",
 };
 
 const dynamicTenantScopedResources = new Set<string>(TENANT_SCOPED_RESOURCES);
@@ -143,7 +146,7 @@ export function getTenantColumnForResource(resource: string): string {
  */
 export function isTenantScopedResource(resource: string): boolean {
   if (!resource) return false;
-  // 공개 또는 인증/내비게이션 전용 리소스는 제외
+  // 공개/인증 전용 또는 부모 FK로만 격리되는 자식 테이블(shuttle_stops 등)은 제외
   if (
     resource === "auth" ||
     resource === "public" ||
@@ -151,7 +154,8 @@ export function isTenantScopedResource(resource: string): boolean {
     resource === "public_consultations" ||
     resource === "dashboard" ||
     resource === "account" ||
-    resource === "settings"
+    resource === "settings" ||
+    resource === "shuttle_stops"
   ) {
     return false;
   }

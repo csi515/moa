@@ -16,6 +16,7 @@ export function useStudentPayment(params?: UseStudentPaymentParams) {
   const [payAmount, setPayAmount] = useState<Money>(0);
   const [payMethod, setPayMethod] = useState<CanonicalPaymentMethod>('onsite_card');
   const [payMemo, setPayMemo] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleOpenPayModal = (inv: { id: string; unpaidAmount: number }) => {
     setPayInvoiceId(inv.id);
@@ -25,7 +26,8 @@ export function useStudentPayment(params?: UseStudentPaymentParams) {
   };
 
   const handleProcessPayment = async () => {
-    if (!payInvoiceId) return;
+    if (!payInvoiceId || isSubmitting) return;
+    setIsSubmitting(true);
     try {
       if (!params?.onRecordPayment) {
         showToast('결제 처리 함수가 설정되지 않았습니다.', 'error');
@@ -40,6 +42,8 @@ export function useStudentPayment(params?: UseStudentPaymentParams) {
       setPayInvoiceId(null);
     } catch (err) {
       showToast.error(err, '수납 처리에 실패했습니다.');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -52,6 +56,7 @@ export function useStudentPayment(params?: UseStudentPaymentParams) {
     setPayMethod,
     payMemo,
     setPayMemo,
+    isSubmitting,
     onOpenPayModal: handleOpenPayModal,
     onProcessPayment: handleProcessPayment,
   };

@@ -4,6 +4,8 @@
  * 겹침은 book_room_reservation_guarded / EXCLUDE 재사용.
  */
 import { getCoreClient } from '@/lib/supabase';
+import { notifyStorageFromRefineResource } from '@/core/query/crossCacheBridge';
+import { invalidateTenantQueries } from '@/core/query/tenantQueryKeys';
 import { mapResourceReservationError } from './reservationErrors';
 import { RESOURCE_RESERVATION_BLOCKING_STATUSES } from './types';
 import type {
@@ -186,6 +188,8 @@ export async function requestResourceReservation(
     p_memo: params.memo ?? null,
   } as never);
   if (error) throw mapResourceReservationError(error.message, '예약 신청에 실패했습니다.');
+  notifyStorageFromRefineResource('seat_rooms');
+  invalidateTenantQueries(params.organizationId);
   return data as string;
 }
 
@@ -204,6 +208,8 @@ export async function requestMemberResourceReservation(
     p_memo: params.memo ?? null,
   } as never);
   if (error) throw mapResourceReservationError(error.message, '예약에 실패했습니다.');
+  notifyStorageFromRefineResource('seat_rooms');
+  invalidateTenantQueries(params.organizationId);
   return data as string;
 }
 
@@ -219,6 +225,8 @@ export async function createStaffResourceReservation(
     p_memo: params.memo ?? null,
   } as never);
   if (error) throw mapResourceReservationError(error.message, '예약 저장에 실패했습니다.');
+  notifyStorageFromRefineResource('seat_rooms');
+  invalidateTenantQueries(params.organizationId);
   return data as string;
 }
 
@@ -227,6 +235,7 @@ export async function cancelResourceReservation(reservationId: string): Promise<
     p_reservation_id: reservationId,
   } as never);
   if (error) throw new Error(error.message || '예약 취소에 실패했습니다.');
+  notifyStorageFromRefineResource('seat_rooms');
 }
 
 export async function reviewResourceReservation(
@@ -240,6 +249,7 @@ export async function reviewResourceReservation(
     p_memo: memo ?? null,
   } as never);
   if (error) throw mapResourceReservationError(error.message, '예약 처리에 실패했습니다.');
+  notifyStorageFromRefineResource('seat_rooms');
 }
 
 export async function listReservationsByDate(organizationId: string, date: string) {

@@ -1,4 +1,6 @@
 import { getCoreClient, isSupabaseConfigured } from '@/lib/supabase';
+import { notifyStorageFromRefineResource } from '@/core/query/crossCacheBridge';
+import { invalidateTenantQueries } from '@/core/query/tenantQueryKeys';
 import { stockSaleOps, type SaleStockDeductLine, type StockShortfall } from '@/capabilities/commerce/stock';
 import { mapCreateSaleRpcError } from './mapCreateSaleRpcError';
 import {
@@ -282,6 +284,10 @@ export const saleService = {
     if (!payload?.id) {
       throw new Error('판매 처리에 실패했습니다.');
     }
+
+    notifyStorageFromRefineResource('inventory_items');
+    notifyStorageFromRefineResource('customers');
+    invalidateTenantQueries(input.organizationId);
 
     return {
       ...mapSale(payload),

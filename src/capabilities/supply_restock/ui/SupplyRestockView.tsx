@@ -3,6 +3,7 @@ import { useList, useCreate, useUpdate, useGetIdentity } from '@refinedev/core';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { Button, Input, Modal, StandardDataTable, StatusBadge } from '@/shared/components/ui';
 import { formatCurrency } from '@/utils/formatters';
+import { todayIsoLocal } from '@/shared/utils/localDate';
 import {
   detectRestockNeeded,
   groupRestockItemsByVendor,
@@ -137,7 +138,7 @@ export const SupplyRestockView: React.FC = () => {
     e.preventDefault();
     if (!prTitle.trim()) return;
 
-    const prNumber = `PR-${new Date().toISOString().slice(2, 10).replace(/-/g, '')}-${Math.floor(
+    const prNumber = `PR-${todayIsoLocal().slice(2, 10).replace(/-/g, '')}-${Math.floor(
       100 + Math.random() * 900
     )}`;
 

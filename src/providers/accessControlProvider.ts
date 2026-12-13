@@ -409,21 +409,7 @@ export function createAccessControlProvider(
         }
       }
 
-      const requiredActionStr = `${resource}:${action || "view"}`;
-      if (Array.isArray(userPermissions) && userPermissions.length > 0) {
-        if (evaluateCustomPermission(userPermissions, requiredActionStr, role)) {
-          return { can: true };
-        }
-      }
-
-      // Fetch Extra Grants (세션 유저 기준)
-      const extraGrants = await getCachedGrants(
-        organizationId,
-        activeUser.id,
-        resolver.listAccessGrants
-      );
-
-      // 2.6 재무·수납·정산 리소스는 사업주(owner/director) 전용 — staff grant·admin/manager 우회 금지
+      // 2.6 재무·수납·정산 리소스는 사업주(owner/director) 전용 — staff grant·admin/manager·커스텀 권한 우회 금지
       const isFinancialResource = [
         "tuition_invoices",
         "billing",
@@ -443,6 +429,20 @@ export function createAccessControlProvider(
           reason: "민감 재무 정보(수납 장부/매출 요약/미납 명부)는 사업주(원장) 전용입니다.",
         };
       }
+
+      const requiredActionStr = `${resource}:${action || "view"}`;
+      if (Array.isArray(userPermissions) && userPermissions.length > 0) {
+        if (evaluateCustomPermission(userPermissions, requiredActionStr, role)) {
+          return { can: true };
+        }
+      }
+
+      // Fetch Extra Grants (세션 유저 기준)
+      const extraGrants = await getCachedGrants(
+        organizationId,
+        activeUser.id,
+        resolver.listAccessGrants
+      );
 
       // 3. Resolve Target Canonical Permission (Fail-Closed)
       //

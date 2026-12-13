@@ -106,13 +106,15 @@ export async function createDatingEvent(
 }
 
 export async function updateDatingEventLiveState(
+  organizationId: string,
   eventId: string,
   patch: Partial<Pick<DatingEventRow, 'status' | 'current_round' | 'round_ends_at'>>
 ): Promise<void> {
   const { error } = await db()
     .from('dating_events')
     .update(patch)
-    .eq('id', eventId);
+    .eq('id', eventId)
+    .eq('organization_id', organizationId);
   if (error) throw error;
 }
 
@@ -148,23 +150,20 @@ export async function saveDatingRotations(
   eventId: string,
   slots: RotationSlot[]
 ): Promise<void> {
-  const { error: delErr } = await db()
-    .from('dating_rotations')
-    .delete()
-    .eq('event_id', eventId)
-    .eq('organization_id', organizationId);
-  if (delErr) throw delErr;
-
-  if (slots.length === 0) return;
-  const rows = slots.map((s) => ({
-    organization_id: organizationId,
-    event_id: eventId,
+  const payload = slots.map((s) => ({
     round_no: s.roundNo,
     table_no: s.tableNo,
     male_app_id: s.maleAppId,
     female_app_id: s.femaleAppId,
     is_bye: s.isBye,
   }));
-  const { error: insErr } = await db().from('dating_rotations').insert(rows);
-  if (insErr) throw insErr;
+  const { data, error } = await db().rpc('save_dating_rotations_atomic', {
+    p_organization_id: organizationId,
+    p_event_id: eventId,
+    p_slots: payload,
+  });
+  if (error) throw error;
+  if (data && data.success === false) {
+    throw new Error(data.error || '배정표 저장에 실패했습니다.');
+  }
 }

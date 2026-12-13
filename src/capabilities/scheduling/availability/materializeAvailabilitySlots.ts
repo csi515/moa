@@ -171,6 +171,7 @@ export async function materializeAvailabilitySlots(
     const { count, error } = await getCoreClient()
       .from('reservations')
       .select('id', { count: 'exact', head: true })
+      .eq('organization_id', organizationId)
       .eq('schedule_id', schedule.id)
       .in('status', ['requested', 'confirmed']);
 

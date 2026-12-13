@@ -222,13 +222,16 @@ export const SaleCheckoutModal: FC<Props> = ({
         if (!customer) {
           throw new Error('예치금 결제를 위해 고객 선택이 필요합니다.');
         }
-        await creditWalletService.useCredit({
+        const creditRes = await creditWalletService.useCredit({
           organizationId,
           customerId: customer.id,
           amount: payable,
           description: `POS 판매 결제 (${lines[0]?.productName || '상품'}${lines.length > 1 ? ` 외 ${lines.length - 1}건` : ''})`,
           idempotencyKey,
         });
+        if (!creditRes.success) {
+          throw new Error(creditRes.error || '예치금 잔액이 부족하거나 차감에 실패했습니다.');
+        }
       }
 
       let sale: SaleWithItems;
@@ -244,14 +247,17 @@ export const SaleCheckoutModal: FC<Props> = ({
       } catch (saleErr) {
         if (actualPaymentMethod === 'deposit' && customer) {
           try {
-            await creditWalletService.refundCredit({
+            const refundRes = await creditWalletService.refundCredit({
               organizationId,
               customerId: customer.id,
               amount: payable,
               reason: 'POS 판매 등록 실패로 인한 자동 환불',
             });
-          } catch {
-            // log silently
+            if (!refundRes.success) {
+              console.error('POS 판매 실패 후 예치금 자동 환불 실패:', refundRes.error);
+            }
+          } catch (refundErr) {
+            console.error('POS 판매 실패 후 예치금 자동 환불 예외:', refundErr);
           }
         }
         throw saleErr;

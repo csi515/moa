@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { todayIsoLocal } from '@/shared/utils/localDate';
 import {
   X,
   FileSpreadsheet,
@@ -37,7 +38,7 @@ export const PurchaseContractPackageModal: React.FC<PurchaseContractPackageModal
   onPackageCreated,
 }) => {
   const [packageTitle, setPackageTitle] = useState(
-    `2026년 하반기 부서 통합 조달 계약 건 (${new Date().toISOString().slice(5, 10)})`
+    `2026년 하반기 부서 통합 조달 계약 건 (${todayIsoLocal().slice(5, 10)})`
   );
   const [contractType, setContractType] = useState<'bidding' | 'sole_source'>('bidding');
   const [errorMessage, setErrorMessage] = useState('');

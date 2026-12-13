@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useList, useCreate, useUpdate } from '@refinedev/core';
+import { todayIsoLocal } from '@/shared/utils/localDate';
 import {
   Workflow,
   Plus,
@@ -685,7 +686,7 @@ const NewTaskOrderModal: React.FC<NewModalProps> = ({ defaultOrderType, onClose,
       return;
     }
 
-    const orderNumber = `RO-${new Date().toISOString().slice(2, 10).replace(/-/g, '')}-${Math.floor(
+    const orderNumber = `RO-${todayIsoLocal().slice(2, 10).replace(/-/g, '')}-${Math.floor(
       100 + Math.random() * 900
     )}`;
 

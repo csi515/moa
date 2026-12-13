@@ -43,6 +43,7 @@ export const SaleQuickProductCreateModal: FC<Props> = ({
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (saving) return;
     const cleanName = name.trim();
     if (!cleanName) {
       onError('상품명을 입력해 주세요.');
@@ -75,8 +76,13 @@ export const SaleQuickProductCreateModal: FC<Props> = ({
             quantity: stockNum,
             reason: '신규 상품 즉석 등록 기초 재고',
           });
-        } catch {
-          // 재고 입고 실패해도 상품 등록 및 판매는 진행
+        } catch (inboundErr) {
+          console.error('[SaleQuickProductCreateModal] applyInbound failed:', inboundErr);
+          onError(
+            inboundErr instanceof Error
+              ? `상품은 등록되었으나 기초 재고 입고에 실패했습니다: ${inboundErr.message}`
+              : '상품은 등록되었으나 기초 재고 입고에 실패했습니다.'
+          );
         }
       }
 

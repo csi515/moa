@@ -173,10 +173,12 @@ export const ProductFormModal: FC<Props> = ({
             }))
           );
         }
-      } catch {
+      } catch (hydrateErr) {
+        console.error('[ProductFormModal] hydrate variants error', hydrateErr);
         if (!cancelled) {
           setOptionMode(editing.variantCount > 0 ? 'yes' : 'none');
           setVariants([emptyVariant({ price: editing.price })]);
+          onError('상품 옵션 정보를 불러오지 못했습니다.');
         }
       } finally {
         if (!cancelled) setHydrating(false);
@@ -301,6 +303,7 @@ export const ProductFormModal: FC<Props> = ({
               });
             } catch (stockErr) {
               console.error('[ProductFormModal] initial stock inbound error', stockErr);
+              onError('상품은 저장되었으나 기초 재고 입고에 실패했습니다.');
             }
           }
         } else {
@@ -328,6 +331,7 @@ export const ProductFormModal: FC<Props> = ({
               }
             } catch (stockErr) {
               console.error('[ProductFormModal] variant stock inbound error', stockErr);
+              onError('상품은 저장되었으나 옵션 기초 재고 입고에 실패했습니다.');
             }
           }
         }
