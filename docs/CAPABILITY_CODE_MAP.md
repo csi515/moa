@@ -7,11 +7,11 @@
 | :--- | :--- | :--- | :--- | :--- |
 | `achievement_quest_badge` | 성취 퀘스트 & 0원 W3C SVG 디지털 뱃지 수여 엔진 | `ui/AchievementQuestBadgeView.tsx` | `domain/achievementQuestEngine.ts` | `domain/achievementQuestEngine.test.ts` |
 | `approval_workflow` | 전사 범용 전자결재 및 기안 승인 워크플로 | `ui/ApprovalDraftModal.tsx`, `ui/ApprovalLinePicker.tsx` (+3) | `domain/approvalEngine.ts`, `domain/approvalLine.ts` (+2) | `domain/approvalEngine.test.ts`, `domain/approvalLine.test.ts` (+1) |
-| `attendance` | 출결 | `ui/AttendanceFeatureToggle.tsx`, `ui/AttendanceKioskPage.tsx` (+5) | `application/attendanceEventPublisher.ts`, `application/attendanceService.ts` (+14) | `application/attendanceService.test.ts`, `application/pinCheckInSideEffectPlugin.test.ts` (+7) |
+| `attendance` | 출결 | `ui/AttendanceFeatureToggle.tsx`, `ui/AttendanceKioskPage.tsx` (+5) | `application/attendanceEventPublisher.ts`, `application/attendanceService.ts` (+14) | `application/attendanceService.test.ts`, `application/pinCheckInSideEffectPlugin.test.ts` (+11) |
 | `baby_food_coop` | 이유식품앗이·정산 | `ui/babyFoodCoopCopy.ts`, `ui/BabyFoodCoopManagementView.tsx` (+4) | - | `ui/babyFoodCoop.test.ts` |
 | `billing` | 수납 | `components/index.ts`, `components/tuition/CombinedPaymentModal.tsx` (+24) | `finance/application/combinedPaymentSelection.ts`, `finance/application/combinedPaymentSubmit.ts` (+7) | `components/tuition/TuitionInvoiceShareModal.test.ts`, `finance/application/combinedPaymentSelection.test.ts` (+22) |
 | `billing_invoicing` | 정기청구·미수원장 | `ui/BillingInvoicingView.tsx` | `domain/billingInvoicingEngine.ts` | `domain/billingInvoicingEngine.test.ts` |
-| `booking` | 예약 | `pages/MemberBookingView.tsx`, `pages/ScheduleCalendarPage.tsx` (+16) | `domain/bookingLogic.ts`, `domain/bookingRooms.ts` (+7) | `domain/bookingLogic.test.ts`, `domain/bookingTurnaroundBridge.test.ts` (+8) |
+| `booking` | 예약 | `pages/MemberBookingView.tsx`, `pages/ScheduleCalendarPage.tsx` (+16) | `domain/bookingLogic.ts`, `domain/bookingRooms.ts` (+7) | `domain/bookingLogic.test.ts`, `domain/bookingRooms.test.ts` (+9) |
 | `certificate_issuance` | 증명서·수료증 채번 및 위변조 검증 대장 | `components/CertificateListPage.tsx` | `domain/certificateEngine.ts` | `domain/certificateEngine.test.ts` |
 | `change_management` | 공정/사양 4M 변경관리 (ECN/ECO) | `ui/ChangeManagementView.tsx` | `domain/changeManagementEngine.ts` | `domain/changeManagementEngine.test.ts` |
 | `coatroom_baggage` | 외투 및 단기 수하물 보관 번호표 대장 | `components/CoatroomListPage.tsx` | `domain/coatroomEngine.ts` | `domain/coatroomEngine.test.ts` |
@@ -54,7 +54,7 @@
 | `locker_emergency_override` | 사물함 비상 개방 입회 서약 및 감사 로그 | `components/LockerOverrideListPage.tsx` | `domain/lockerOverrideEngine.ts` | `domain/lockerOverrideEngine.test.ts` |
 | `lost_card_rfid` | RF/NFC 출입카드 및 바코드 실물 발급 대장 | `components/LostCardListPage.tsx` | `domain/lostCardEngine.ts` | `domain/lostCardEngine.test.ts` |
 | `lost_found` | 시설 분실물 보관 | `components/LostFoundManagementView.tsx` | `domain/lostFoundEngine.ts` | `domain/lostFoundEngine.test.ts` |
-| `loyalty_stamp` | 전자스탬프·칭찬도장 | `components/LoyaltyStampView.tsx` | `domain/loyaltyStampEngine.ts`, `domain/loyaltyStampTemplate.ts` | `domain/loyaltyStampEngine.test.ts` |
+| `loyalty_stamp` | 전자스탬프·칭찬도장 | `components/LoyaltyStampView.tsx` | `domain/loyaltyStampEngine.ts`, `domain/loyaltyStampTemplate.ts` | `domain/loyaltyStampEngine.test.ts`, `domain/loyaltyStampTemplate.test.ts` |
 | `maintenance_checklist` | 시설점검·루틴 | `ui/MaintenanceChecklistManagementView.tsx` | `domain/maintenanceChecklistEngine.ts` | `domain/maintenanceChecklistEngine.test.ts` |
 | `makeup_lesson_pass` | 결석 보강 티켓 & 보강 슬롯 매칭 엔진 | `components/IssueMakeupTokenModal.tsx`, `ui/MakeupLessonPassView.tsx` | `domain/makeupLessonEngine.ts`, `infrastructure/makeupLessonStorage.ts` | `components/IssueMakeupTokenModal.test.ts`, `domain/makeupLessonEngine.test.ts` (+1) |
 | `meal_survey` | 식수인원 조사 | `ui/MealSurveyAccessGate.tsx`, `ui/MealSurveyManagePage.tsx` (+2) | `domain/mealSurveyEngine.ts` | `domain/mealSurveyEngine.test.ts` |
@@ -64,7 +64,7 @@
 | `package_split_billing` | 복합패키지·선수금 | `components/PackageSplitBillingManagementView.tsx` | `domain/packageSplitBillingEngine.ts` | `domain/packageSplitBillingEngine.test.ts` |
 | `parent` | 보호자 포털 | - | `infrastructure/parentStorage.ts` | `parentIndustryAdapter.test.ts` |
 | `parking_validator` | 고객 무료 주차 등록 & 상가 주차권 정산기 | `ui/ParkingValidatorView.tsx` | `domain/parkingValidatorEngine.ts` | `domain/parkingValidatorEngine.test.ts` |
-| `passes` | 수강권·회원권 | `ui/PassesManagementView.tsx` | `domain/familyPassSharing.ts`, `domain/passesEngine.ts` (+3) | `domain/passesEngine.test.ts`, `domain/passesFilterPredicate.test.ts` (+5) |
+| `passes` | 수강권·회원권 | `ui/PassesManagementView.tsx` | `domain/familyPassSharing.ts`, `domain/passesEngine.ts` (+3) | `domain/familyPassSharing.test.ts`, `domain/passesEngine.test.ts` (+6) |
 | `petty_cash_expense` | 소액 현금 지출 증빙 및 영수증 실사 대장 | `components/PettyCashListPage.tsx` | `domain/pettyCashEngine.ts` | `domain/pettyCashEngine.test.ts` |
 | `pickup_orders` | 사전예약·픽업칸반 | `components/PickupOrdersKanbanView.tsx` | `domain/pickupOrdersEngine.ts` | `domain/pickupOrdersEngine.test.ts` |
 | `promotional_deal` | 기간 한정 특가 & 이벤트 스케줄러 | `components/PromotionFormModal.tsx`, `components/PromotionListPage.tsx` | `domain/promoEngine.ts`, `services/promotionalDealService.ts` | `domain/promoEngine.test.ts` |
