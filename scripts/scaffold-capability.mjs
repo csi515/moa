@@ -89,11 +89,6 @@ export function wireCapabilitiesIndex(capabilityId, dryRun = false) {
   const arrayLine = `  ${camelName},`;
   newContent = newContent.replace(arrayTarget, `${arrayTarget}\n${arrayLine}`);
 
-  // 3) export * 추가
-  const exportTarget = "export * from './baby_food_coop';";
-  const exportLine = `export * from './${capabilityId}';`;
-  newContent = newContent.replace(exportTarget, `${exportTarget}\n${exportLine}`);
-
   if (!dryRun) {
     writeFileSync(indexFilePath, newContent, 'utf8');
   }

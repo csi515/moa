@@ -209,50 +209,6 @@ export const CAPABILITY_MANIFESTS: readonly CapabilityManifest[] = [
   baby_food_coopCapability,
 ];
 
-export * from './trial_funnel';
-export * from './learning_journal';
-export * from './level_assessment';
-export * from './space_turnaround';
-export * from './supply_restock';
-export * from './makeup_lesson_pass';
-export * from './intake_assessment';
-export * from './daily_care_report';
-export * from './substitute_dispatch';
-export * from './entry_pass_ticket';
-export * from './event_contest_hub';
-export * from './facility_incident_report';
-export * from './nps_survey_collector';
-export * from './achievement_quest_badge';
-export * from './parking_validator';
-export * from './emergency_alert_broadcast';
-export * from './digital_guestbook';
-export * from './approval_workflow';
-export * from './quality_inspection';
-export * from './change_management';
-export * from './promotional_deal';
-export * from './daily_pos_reconciliation';
-export * from './lost_card_rfid';
-export * from './valet_key_custody';
-export * from './coatroom_baggage';
-export * from './locker_emergency_override';
-export * from './sound_broadcast_schedule';
-export * from './certificate_issuance';
-export * from './customer_blacklist_guard';
-export * from './key_access_control';
-export * from './consumable_dispenser';
-export * from './uniform_safety_gear';
-export * from './petty_cash_expense';
-export * from './service_warranty_claim';
-export * from './custom_order_craft';
-export * from './exhibition_art_curation';
-export * from './vip_concierge_preference';
-export * from './study_group_study_hall';
-export * from './mentor_mentee_match';
-export * from './simple_pl_cashflow';
-export * from './field_dispatch';
-export * from './waitlist_queue';
-export * from './baby_food_coop';
-
 const CAPABILITY_DISPLAY_NAME_MAP: Record<string, string> = Object.fromEntries(
   CAPABILITY_MANIFESTS.map((m) => [m.definition.id, m.definition.displayName])
 );

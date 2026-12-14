@@ -260,6 +260,7 @@
     "test:business-invariants:list": "node scripts/run-business-invariant-tests.mjs --list",
     "test:business-invariants:catalog": "node scripts/businessInvariantTests.test.mjs",
     "supabase:types": "node scripts/generate-database-types.mjs",
+    "docs:code-map": "node scripts/generate-capability-code-map.mjs",
     "test:auth-signup": "tsx src/core/auth/authSignupValidation.test.ts",
     "test:login-bootstrap": "tsx src/core/accounts/loginBootstrapResilience.test.ts",
     "test:org-onboarding": "tsx src/core/organizations/organizationOnboardingAndResilience.test.ts",
