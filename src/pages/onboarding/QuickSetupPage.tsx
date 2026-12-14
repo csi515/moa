@@ -14,12 +14,8 @@ import {
   AlertCircle,
   HelpCircle,
   Settings2,
-  Search,
-  Filter,
   ChevronDown,
   ChevronUp,
-  Tag,
-  SlidersHorizontal,
   Factory,
   Wrench,
 } from 'lucide-react';
@@ -35,10 +31,6 @@ import {
   isPresetVisibleInMoa,
 } from '@/app/presets/presetRegistry';
 import {
-  recommendIndustryPreset,
-  type RecommendationResult,
-} from '@/app/presets/presetRecommendationEngine';
-import {
   getQuestionsForIndustry,
   getStandardPresetsForIndustry,
   type PresetRoleConfig,
@@ -52,15 +44,10 @@ import {
   type OperationToolSetId,
 } from '@/core/presets/operationBundles';
 import { QuickSetupAdvancedSettings } from './QuickSetupAdvancedSettings';
+import { QuickSetupPresetCatalog } from './QuickSetupPresetCatalog';
 import type { CapabilityId } from '@/capabilities/_shared/capabilityTypes';
-import { OrganizationOnboardingCard } from '@/pages/organization/OrganizationOnboardingCard';
 import { shouldAskDepartmentSetup } from '@/core/organizations/departmentScope';
-import {
-  CATEGORY_TABS,
-  CUSTOM_MODE_CATEGORIES,
-  formatCapabilityLabel,
-  INDUSTRY_CARDS,
-} from './quickSetupConstants';
+import { INDUSTRY_CARDS } from './quickSetupConstants';
 
 interface QuickSetupFormData {
   name: string;
@@ -169,12 +156,6 @@ export const QuickSetupPage: React.FC = () => {
   // 맞춤 도구 세트 선택 상태
   const [selectedToolSetIds, setSelectedToolSetIds] = useState<OperationToolSetId[]>([]);
 
-  // AI 프리셋 진단 추천 상태
-  const [aiQuery, setAiQuery] = useState('');
-  const [aiResult, setAiResult] = useState<RecommendationResult | null>(null);
-  const [isAiAnalyzing, setIsAiAnalyzing] = useState(false);
-  const [isAiPanelOpen, setIsAiPanelOpen] = useState(false);
-
   // 세부 커스텀 (직급, 룸, 운영시간, 도구세트) 접힘/펼침 상태
   const [isAdvancedCustomOpen, setIsAdvancedCustomOpen] = useState(false);
   // [자유 커스텀 모드] 사장님이 직접 선택한 도구 목록
@@ -258,33 +239,6 @@ export const QuickSetupPage: React.FC = () => {
     for (const q of questions) {
       setValue(q.id, q.defaultValue);
     }
-  };
-
-  // AI 프리셋 진단 실행
-  const handleRunAiRecommendation = (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
-    if (!aiQuery.trim()) return;
-
-    setIsAiAnalyzing(true);
-    setIsAiPanelOpen(true);
-    setTimeout(() => {
-      const result = recommendIndustryPreset(aiQuery);
-      if (
-        result.topRecommendation &&
-        (!isPresetVisibleInMoa(result.topRecommendation.presetId))
-      ) {
-        result.topRecommendation = null;
-      }
-      result.alternativeRecommendations = result.alternativeRecommendations.filter(
-        (alt) => isPresetVisibleInMoa(alt.presetId)
-      );
-      setAiResult(result);
-      setIsAiAnalyzing(false);
-
-      if (result.topRecommendation) {
-        applyIndustryDefaults(result.topRecommendation.presetId);
-      }
-    }, 200);
   };
 
   const handleToggleToolSetOption = (setId: OperationToolSetId) => {
@@ -509,145 +463,6 @@ export const QuickSetupPage: React.FC = () => {
         )}
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
-          {/* AI 기반 사업장 맞춤 추천 섹션 (경량화 & 접이식 컴팩트 카드) */}
-          <div className="bg-gradient-to-r from-slate-50 via-white to-slate-50 text-slate-800 rounded-xl shadow-xs border border-slate-200 overflow-hidden transition-all">
-            <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center shrink-0 shadow-xs">
-                  <Sparkles className="w-5 h-5" />
-                </div>
-                <div>
-                  <h2 className="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
-                    <span>내 매장에 딱 맞는 업종이 고민되시나요?</span>
-                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
-                      AI 스마트 추천
-                    </span>
-                  </h2>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    매장 특징이나 제공 서비스를 자유롭게 적어주시면 가장 알맞은 도구와 운영 방식을 제안해 드립니다.
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsAiPanelOpen(!isAiPanelOpen)}
-                className="self-start sm:self-center px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-bold text-slate-800 transition flex items-center gap-1.5 shrink-0 shadow-2xs"
-              >
-                <span>{isAiPanelOpen ? '추천창 닫기' : 'AI에게 추천받기'}</span>
-                {isAiPanelOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-              </button>
-            </div>
-
-            {/* 펼쳐졌을 때만 입력창 및 결과 표시 */}
-            {isAiPanelOpen && (
-              <div className="px-4 pb-5 sm:px-5 space-y-4 border-t border-slate-200 pt-4 animate-in fade-in duration-200">
-                <div className="flex flex-col sm:flex-row gap-2.5">
-                  <div className="relative flex-1">
-                    <input
-                      type="text"
-                      value={aiQuery}
-                      onChange={(e) => setAiQuery(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') {
-                          e.preventDefault();
-                          handleRunAiRecommendation();
-                        }
-                      }}
-                      placeholder="예: 판교에서 20명 규모 성인 피아노 학원을 운영하고 연습실 대여와 주차 등록이 필요해요"
-                      className="w-full h-11 pl-4 pr-10 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-slate-900 transition shadow-2xs"
-                    />
-                    {aiQuery && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setAiQuery('');
-                          setAiResult(null);
-                        }}
-                        className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600"
-                      >
-                        <X className="w-4 h-4" />
-                      </button>
-                    )}
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => handleRunAiRecommendation()}
-                    disabled={isAiAnalyzing || !aiQuery.trim()}
-                    className="h-11 px-5 bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white font-bold text-xs sm:text-sm rounded-xl shadow-xs transition-all flex items-center justify-center gap-2 shrink-0 min-h-[44px]"
-                  >
-                    {isAiAnalyzing ? (
-                      <RefreshCw className="w-4 h-4 animate-spin" />
-                    ) : (
-                      <Sparkles className="w-4 h-4" />
-                    )}
-                    <span>{isAiAnalyzing ? '분석 중...' : '추천 진단하기'}</span>
-                  </button>
-                </div>
-
-                {/* AI 추천 결과 카드 */}
-                {aiResult?.topRecommendation && (
-                  <div className="bg-slate-50 border border-slate-200/80 p-4 rounded-2xl space-y-3 animate-in fade-in">
-                    <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200">
-                      <div className="flex items-center gap-2">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                        <span className="text-xs text-slate-500">추천 1순위:</span>
-                        <span className="text-sm font-bold text-slate-900">
-                          {aiResult.topRecommendation.presetName}
-                        </span>
-                        <StatusBadge status="success" size="sm">
-                          일치도 {aiResult.topRecommendation.score}%
-                        </StatusBadge>
-                      </div>
-                      <span className="text-xs text-slate-700 font-medium">
-                        ✓ 추천 설정이 아래 폼에 자동 적용되었습니다
-                      </span>
-                    </div>
-
-                    <p className="text-xs text-slate-600 leading-relaxed">
-                      {aiResult.topRecommendation.explanation}
-                    </p>
-
-                    {/* 추가 추천 Add-on 배지 */}
-                    {aiResult.topRecommendation.recommendedAddons.length > 0 && (
-                      <div className="pt-2 flex flex-wrap items-center gap-2">
-                        <span className="text-xs text-slate-600 font-semibold">
-                          함께 추천하는 [매장 도구]:
-                        </span>
-                        {aiResult.topRecommendation.recommendedAddons.map((addon) => (
-                          <span
-                            key={addon.capabilityId}
-                            className="text-xs px-2.5 py-1 rounded-lg bg-white text-slate-700 border border-slate-200 flex items-center gap-1.5 shadow-2xs"
-                            title={addon.reason}
-                          >
-                            <Tag className="w-3 h-3 text-slate-700" />
-                            <span>{addon.name}</span>
-                          </span>
-                        ))}
-                      </div>
-                    )}
-
-                    {/* 대안 추천 */}
-                    {aiResult.alternativeRecommendations.length > 0 && (
-                      <div className="pt-2 flex items-center gap-2 text-xs text-slate-500">
-                        <span>다른 후보:</span>
-                        {aiResult.alternativeRecommendations.map((alt) => (
-                          <button
-                            key={alt.presetId}
-                            type="button"
-                            onClick={() => applyIndustryDefaults(alt.presetId)}
-                            className="underline text-slate-800 hover:text-slate-900 font-medium"
-                          >
-                            {alt.presetName} ({alt.score}%)
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-
           {/* Step 1: 기본 사업장 정보 & 업종 선택 */}
           <div className="bg-white p-6 sm:p-8 rounded-xl border border-slate-200/80 shadow-xs space-y-6">
             <div>
@@ -725,234 +540,23 @@ export const QuickSetupPage: React.FC = () => {
                 })}
               </div>
 
-              {/* 40개 전체 업종 토글 & 브라우저 */}
-              <div className="mt-4 pt-4 border-t border-slate-100">
-                <button
-                  type="button"
-                  onClick={() => setIsCatalogOpen(!isCatalogOpen)}
-                  className="w-full flex items-center justify-between p-3.5 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-slate-100/80 transition text-sm font-semibold text-slate-700"
-                >
-                  <div className="flex items-center gap-2">
-                    <SlidersHorizontal className="w-4 h-4 text-slate-800" />
-                    <span>전체 업종 프리셋 카탈로그 ({allPresets.length}개 업종)</span>
-                  </div>
-                  {isCatalogOpen ? (
-                    <ChevronUp className="w-4 h-4 text-slate-500" />
-                  ) : (
-                    <ChevronDown className="w-4 h-4 text-slate-500" />
-                  )}
-                </button>
-
-                {isCatalogOpen && (
-                  <div className="mt-3 p-4 bg-slate-50/70 rounded-2xl border border-slate-200 space-y-3.5 animate-fade-in">
-                    {/* 검색창 */}
-                    <div className="relative">
-                      <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                      <input
-                        type="text"
-                        value={searchKeyword}
-                        onChange={(e) => setSearchKeyword(e.target.value)}
-                        placeholder="업종명 또는 키워드로 검색 (예: 태권도, 네일, 골프, 스터디카페, 세차장...)"
-                        className="w-full h-10 pl-9 pr-4 rounded-xl border border-slate-200 text-xs font-medium bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900"
-                      />
-                    </div>
-
-                    {/* 카테고리 필터 탭 */}
-                    <div className="flex flex-wrap gap-1.5">
-                      {CATEGORY_TABS.map((tab) => {
-                        const TabIcon = tab.icon;
-                        return (
-                          <button
-                            key={tab.id}
-                            type="button"
-                            onClick={() => setSelectedCategory(tab.id)}
-                            className={`text-xs px-3 py-1 rounded-full font-medium transition inline-flex items-center gap-1.5 ${
-                              selectedCategory === tab.id
-                                ? 'bg-slate-900 text-white shadow-2xs'
-                                : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
-                            }`}
-                          >
-                            {TabIcon && <TabIcon className="w-3.5 h-3.5" />}
-                            {tab.label}
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    {/* 업종 카드 그리드 */}
-                    <div className="max-h-72 overflow-y-auto pr-1 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                      {filteredPresets.map((preset) => {
-                        const isSelected = selectedIndustry === preset.id;
-                        const isManufacturing = preset.category === 'manufacturing';
-                        return (
-                          <button
-                            key={preset.id}
-                            type="button"
-                            onClick={() => {
-                              applyIndustryDefaults(preset.id);
-                            }}
-                            className={`p-3 text-left rounded-xl border transition flex flex-col justify-between ${
-                              isSelected
-                                ? 'border-slate-900 bg-slate-50 shadow-xs'
-                                : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'
-                            }`}
-                          >
-                            <div className="flex items-start justify-between gap-1 mb-1">
-                              <span className="text-xs font-bold text-slate-900 inline-flex items-center gap-1.5">
-                                {isManufacturing && <Factory className="w-3.5 h-3.5 text-slate-800 shrink-0" />}
-                                {preset.name}
-                              </span>
-                              <span
-                                className={`text-[10px] px-1.5 py-0.5 rounded-sm shrink-0 font-medium ${
-                                  isManufacturing
-                                    ? 'bg-amber-100 text-amber-800'
-                                    : 'bg-slate-100 text-slate-600'
-                                }`}
-                              >
-                                {isManufacturing ? '제조·가공' : preset.category}
-                              </span>
-                            </div>
-                            <p className="text-[11px] text-slate-500 line-clamp-1 mb-2">
-                              {preset.description}
-                            </p>
-                            <div className="flex flex-wrap gap-1">
-                              {preset.capabilities.slice(0, 3).map((cap) => (
-                                <span
-                                  key={cap}
-                                  className="text-[9px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600"
-                                >
-                                  {formatCapabilityLabel(cap)}
-                                </span>
-                              ))}
-                              {preset.capabilities.length > 3 && (
-                                <span className="text-[9px] text-slate-400">
-                                  +{preset.capabilities.length - 3}
-                                </span>
-                              )}
-                            </div>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-              </div>
-              <OrganizationOnboardingCard
-                presetId={selectedIndustry}
-                category={activePreset?.category}
-                departments={setupDepartments}
-                onChange={setSetupDepartments}
+              <QuickSetupPresetCatalog
+                allPresetsCount={allPresets.length}
+                filteredPresets={filteredPresets}
+                selectedIndustry={selectedIndustry}
+                activePreset={activePreset}
+                isCatalogOpen={isCatalogOpen}
+                setIsCatalogOpen={setIsCatalogOpen}
+                searchKeyword={searchKeyword}
+                setSearchKeyword={setSearchKeyword}
+                selectedCategory={selectedCategory}
+                setSelectedCategory={setSelectedCategory}
+                setupDepartments={setupDepartments}
+                setSetupDepartments={setSetupDepartments}
+                customCapabilities={customCapabilities}
+                setCustomCapabilities={setCustomCapabilities}
+                onSelectIndustry={applyIndustryDefaults}
               />
-
-              {/* 선택된 업종 및 활성화 Capability 요약 배너 */}
-              <div className="mt-4 p-4 rounded-2xl bg-slate-50/60 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-slate-700 bg-white px-2 py-0.5 rounded-md border border-slate-200">
-                      현재 선택: {activePreset?.name || (selectedIndustry === 'custom' ? '직접 설정' : selectedIndustry)}
-                    </span>
-                    {activePreset?.readinessLevel && (
-                      <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-100/70 px-2 py-0.5 rounded-md">
-                        {activePreset.readinessLevel === 'verified'
-                          ? '운영 검증'
-                          : activePreset.readinessLevel === 'basic_ui'
-                          ? '기본 UI 지원'
-                          : activePreset.readinessLevel}
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-xs text-slate-600">
-                    {activePreset?.description || '사용자 정의 커스텀 설정으로 진행합니다.'}
-                  </p>
-                </div>
-                {activePreset?.capabilities && activePreset.capabilities.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5 sm:max-w-md">
-                    {activePreset.capabilities.map((cap) => (
-                      <span
-                        key={cap}
-                        className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-md bg-white text-slate-700 border border-slate-200 shadow-2xs"
-                      >
-                        <Tag className="w-2.5 h-2.5 text-slate-700" />
-                        {formatCapabilityLabel(cap)}
-                      </span>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              {/* [자유 커스텀 모드] 카테고리별 매장 운영 도구 직접 선택 체크박스 리스트 */}
-              {selectedIndustry === 'custom' && (
-                <div className="mt-4 p-6 rounded-2xl bg-white border-2 border-slate-200 shadow-sm space-y-6">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <Sparkles className="w-5 h-5 text-slate-800" />
-                        <h3 className="text-base font-bold text-slate-900">
-                          운영 도구 직접 선택
-                        </h3>
-                      </div>
-                      <p className="text-xs text-slate-500 mt-1">
-                        매장 운영에 필요한 기능을 카테고리별로 선택하세요.
-                      </p>
-                    </div>
-                    <span className="text-xs font-semibold px-3 py-1 rounded-full bg-slate-50 text-slate-700 border border-slate-200 shrink-0">
-                      {customCapabilities.length}개 도구 선택됨
-                    </span>
-                  </div>
-
-                  <div className="space-y-5">
-                    {CUSTOM_MODE_CATEGORIES.map((cat) => (
-                      <div key={cat.categoryName} className="space-y-2.5">
-                        <div className="flex items-center justify-between">
-                          <h4 className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                            <span className="w-1.5 h-1.5 rounded-full bg-slate-900"></span>
-                            <span>{cat.categoryName}</span>
-                          </h4>
-                          <span className="text-[11px] text-slate-400">{cat.description}</span>
-                        </div>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
-                          {cat.tools.map((tool) => {
-                            const checked = customCapabilities.includes(tool.id);
-                            return (
-                              <label
-                                key={tool.id}
-                                className={`p-3 rounded-xl border transition-all cursor-pointer flex items-start gap-2.5 ${
-                                  checked
-                                    ? 'border-slate-900 bg-slate-50/40 shadow-xs'
-                                    : 'border-slate-200 bg-slate-50/50 hover:bg-slate-100/60'
-                                }`}
-                              >
-                                <input
-                                  type="checkbox"
-                                  checked={checked}
-                                  onChange={(e) => {
-                                    if (e.target.checked) {
-                                      setCustomCapabilities((prev) => [...prev, tool.id]);
-                                    } else {
-                                      setCustomCapabilities((prev) =>
-                                        prev.filter((id) => id !== tool.id)
-                                      );
-                                    }
-                                  }}
-                                  className="mt-0.5 rounded border-slate-300 text-slate-800 focus:ring-slate-900"
-                                />
-                                <div className="min-w-0 flex-1">
-                                  <div className="text-xs font-bold text-slate-900 flex items-center justify-between">
-                                    <span>{tool.label}</span>
-                                  </div>
-                                  <p className="text-[10px] text-slate-500 mt-0.5 leading-snug">
-                                    {tool.desc}
-                                  </p>
-                                </div>
-                              </label>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
 
             </div>
           </div>
