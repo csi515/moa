@@ -1,4 +1,4 @@
-import type { IncomeEntry, FinanceSummary } from '../../core/finance/types';
+import type { IncomeEntry, FinanceSummary } from '@/capabilities/billing/finance/types';
 import { todayIsoLocal, yearMonthLocal } from '@/shared/utils/localDate';
 import type {
   Expense,
@@ -12,7 +12,7 @@ import { STORAGE_KEYS } from '../adapters';
 import { generateEntityId, getItem, setItem, type StorageApi } from './helpers';
 import {
   getTuitionPayments as readTuitionPayments,
-} from '../../core/finance/billingIncomeLink';
+} from '@/capabilities/billing/finance/billingIncomeLink';
 
 /**
  * 수강료·지출·수입 local persistence + 읽기 집계.

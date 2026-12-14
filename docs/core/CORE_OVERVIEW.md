@@ -12,14 +12,14 @@
 
 ---
 
-## 2. `src/core/` 66개 디렉터리 기능적 분류
+## 2. `src/core/` 64개 디렉터리 기능적 분류
 
 | 영역 | 디렉터리 수 | 대표 모듈 | 상세 스펙 |
 | :--- | :---: | :--- | :--- |
 | **1. 인증·계정** | 3 | `auth`, `account`, `accounts` | [`AUTHENTICATION_SPEC.md`](AUTHENTICATION_SPEC.md) |
-| **2. 테넌트·지점·플랜** | 5 | `organizations`, `locations`, `contexts`, `platformSubscription`, `public` | [`ORGANIZATION_TENANT_SPEC.md`](ORGANIZATION_TENANT_SPEC.md) |
+| **2. 테넌트·지점·플랜** | 4 | `organizations`, `locations`, `platformSubscription`, `public` | [`ORGANIZATION_TENANT_SPEC.md`](ORGANIZATION_TENANT_SPEC.md) |
 | **3. 인가·보안·필드 ACL** | 1 | `authorization` (+ DB RLS) | [`AUTHORIZATION_RBAC_SPEC.md`](AUTHORIZATION_RBAC_SPEC.md), [`DATA_SECURITY_RLS_SPEC.md`](DATA_SECURITY_RLS_SPEC.md) |
-| **4. 설정·정책·용어 엔진** | 15 | `presets`, `industry`, `capabilities`, `fields`, `metadata`, `flags`, `policies`, `terminology`, `i18n`, `labels`, `terms`, `domain`, `fsm`, `activities`, `search` | [`PRESET_CONFIGURATION_SPEC.md`](PRESET_CONFIGURATION_SPEC.md) |
+| **4. 설정·정책·용어 엔진** | 14 | `presets`, `industry`, `capabilities`, `fields`, `metadata`, `flags`, `policies`, `terminology`, `i18n`, `labels`, `domain`, `fsm`, `activities`, `search` | [`PRESET_CONFIGURATION_SPEC.md`](PRESET_CONFIGURATION_SPEC.md) |
 | **5. 일관성·감사·트랜잭션** | 4 | `application`, `idempotency`, `audit`, `resource_locks` | [`DATA_CONSISTENCY_SPEC.md`](DATA_CONSISTENCY_SPEC.md) |
 | **6. 이벤트·아웃박스·알림** | 5 | `outbox`, `events`, `webhooks`, `push`, `notifications` | [`EVENT_OUTBOX_SPEC.md`](EVENT_OUTBOX_SPEC.md) |
 | **7. 캐시·오프라인·플랫폼** | 5 | `query`, `storage`, `platform`, `database`, `logging` | [`CACHE_OFFLINE_SPEC.md`](CACHE_OFFLINE_SPEC.md) |
@@ -43,7 +43,7 @@
 | `core/customer/`, `core/staff/` | 연습실 예약(`CustomerPracticeRoomView`), `TeacherManagementView`, `teacherPayroll` import | 업종 특화 UI 및 급여 Capability 역참조 | 신규 고객/직원 기능은 `capabilities/roster` 등 사용 |
 
 ### Core 내부 구조적 정리 대상 (참고)
-- **용어 4중 분리**: `terminology`, `i18n`, `labels`, `terms` (UI 표준 훅은 `useTerminology()` 권장)
+- **용어 3중 분리**: `terminology`, `i18n`, `labels` (`terms` 중복 제거 완료, UI 표준 훅은 `useTerminology()` / `useTenantTerms()` 권장)
 - **상태 머신 2중 구현**: `core/domain/stateMachine.ts` vs `core/fsm/finiteStateMachine.ts`
-- **단수/복수·컨텍스트 공존**: `account`/`accounts`, `customer`/`customers`, `core/contexts/TenantContext` vs `core/auth/context/TenantContext`
+- **단수/복수 공존**: `account`/`accounts`, `customer`/`customers` (`TenantContext`는 `core/auth/context/TenantContext`로 단일화 완료)
 - **Core 내 업종 하드코딩 잔존**: `core/industry/defaultExpenseCategories.ts`(`DEFAULT_PIANO_EXPENSE_CATEGORIES`), `core/types/schedule.ts`(`reformer`, `careIntervalDays`)
