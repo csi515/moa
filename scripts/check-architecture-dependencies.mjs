@@ -733,9 +733,9 @@ function selfTest() {
     );
     probes.push(
       writeProbe(
-        join(srcRoot, 'capabilities', 'billing'),
+        join(srcRoot, 'capabilities', 'attendance'),
         '_architecture_probe_shim.tmp.ts',
-        "import { x } from '@/core/finance';\n"
+        "import { x } from '@/core/attendance';\n"
       )
     );
     probes.push(

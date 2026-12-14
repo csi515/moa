@@ -29,7 +29,7 @@ for (const [v, n] of seen) {
   if (n > 1) assert.ok(KNOWN_DUPLICATE_VERSIONS.has(v), `같은 version(${v}) 의 마이그레이션이 ${n}개`);
 }
 
-const read = (f: string) => readFileSync(join(migDir, f), 'utf8');
+const read = (f: string) => readFileSync(join(migDir, f), 'utf8').replace(/\r\n/g, '\n');
 const fnBlock = (sql: string, header: string) => {
   const i = sql.indexOf(header);
   assert.ok(i >= 0, `missing ${header}`);

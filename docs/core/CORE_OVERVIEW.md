@@ -12,7 +12,7 @@
 
 ---
 
-## 2. `src/core/` 76개 디렉터리 기능적 분류
+## 2. `src/core/` 66개 디렉터리 기능적 분류
 
 | 영역 | 디렉터리 수 | 대표 모듈 | 상세 스펙 |
 | :--- | :---: | :--- | :--- |
@@ -24,7 +24,7 @@
 | **6. 이벤트·아웃박스·알림** | 5 | `outbox`, `events`, `webhooks`, `push`, `notifications` | [`EVENT_OUTBOX_SPEC.md`](EVENT_OUTBOX_SPEC.md) |
 | **7. 캐시·오프라인·플랫폼** | 5 | `query`, `storage`, `platform`, `database`, `logging` | [`CACHE_OFFLINE_SPEC.md`](CACHE_OFFLINE_SPEC.md) |
 | **8. UI·유틸·공통 보조** | 15 | `address`, `brand`, `legal`, `feedback`, `utils`, `types`, `demo`, `diagnostics`, `dashboard`, `help`, `notices`, `onboarding`(deprecated), `operations`, `sessions`, `invariants`(테스트 전용) | [`CORE_MODULE_CATALOG.md`](CORE_MODULE_CATALOG.md) |
-| **9. 동결 Compatibility Shim** | 10 | `availability`, `calendar`, `capacity`, `commerce`, `finance`, `inventory`, `loyalty`, `product`, `sales`, `waitlist` | [`CORE_MODULE_CATALOG.md`](CORE_MODULE_CATALOG.md) §2 |
+| **9. 동결 Compatibility Shim** | 0 (제거 완료) | ~~`availability`, `calendar`, `capacity`, `commerce`, `finance`, `inventory`, `loyalty`, `product`, `sales`, `waitlist`~~ | [`CORE_MODULE_CATALOG.md`](CORE_MODULE_CATALOG.md) §2 |
 | **10. Capability 분리 예정(레거시 혼재)** | 13 | `schedules`, `parent`, `resources`, `transport`, `students`, `lessons`, `attendance`(오프라인 큐 1), `booking`, `services`, `ledger`, `customer`, `customers`, `staff` | 아래 §3 참조 |
 
 ---

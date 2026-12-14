@@ -51,25 +51,37 @@ function collectMigrationObjects() {
   return { tables: [...tables.keys()].sort(), functions: [...functions].sort() };
 }
 
-function sectionBlock(source, startFrom, heading) {
+function sectionBlock(source, startFrom, heading, indent = 4) {
   const match = source.slice(startFrom).match(new RegExp(`${heading}:\\s*\\{`));
   if (!match || match.index == null) return '';
   const from = startFrom + match.index + match[0].length;
-  const next = source.slice(from).search(/\n    (Tables|Views|Functions|Enums|CompositeTypes):/);
+  const pad = ' '.repeat(indent);
+  const next = source.slice(from).search(new RegExp(`\\n${pad}(Tables|Views|Functions|Enums|CompositeTypes):`));
   return next < 0 ? source.slice(from) : source.slice(from, from + next);
 }
 
-function namesInSection(block) {
-  return [...block.matchAll(/\n      ([A-Za-z_][A-Za-z0-9_]*): \{/g)].map((row) => row[1]);
+function namesInSection(block, indent = 6) {
+  const pad = ' '.repeat(indent);
+  return [...block.matchAll(new RegExp(`\\n${pad}([A-Za-z_][A-Za-z0-9_]*): \\{`, 'g'))].map((row) => row[1]);
 }
 
-function parseSchemaBlock(source, schema) {
+function parseSchemaBlock(source, schema, filePath) {
   const start = source.indexOf(`\n  ${schema}: {`);
-  if (start < 0) return { tables: [], functions: [] };
-  return {
-    tables: namesInSection(sectionBlock(source, start, 'Tables')),
-    functions: namesInSection(sectionBlock(source, start, 'Functions')),
-  };
+  if (start >= 0) {
+    return {
+      tables: namesInSection(sectionBlock(source, start, 'Tables', 4), 6),
+      functions: namesInSection(sectionBlock(source, start, 'Functions', 4), 6),
+    };
+  }
+  const splitFile = join(dirname(filePath), 'schemas', `${schema}.types.ts`);
+  if (existsSync(splitFile)) {
+    const splitSource = readFileSync(splitFile, 'utf8');
+    return {
+      tables: namesInSection(sectionBlock(splitSource, 0, 'Tables', 2), 4),
+      functions: namesInSection(sectionBlock(splitSource, 0, 'Functions', 2), 4),
+    };
+  }
+  return { tables: [], functions: [] };
 }
 
 function collectTypeObjects(filePath) {
@@ -77,7 +89,7 @@ function collectTypeObjects(filePath) {
   const tables = [];
   const functions = [];
   for (const schema of SCHEMAS) {
-    const parsed = parseSchemaBlock(source, schema);
+    const parsed = parseSchemaBlock(source, schema, filePath);
     for (const name of parsed.tables) tables.push(keyOf(schema, name));
     for (const name of parsed.functions) functions.push(keyOf(schema, name));
   }
