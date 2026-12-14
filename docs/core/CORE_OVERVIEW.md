@@ -38,7 +38,7 @@
 | `core/schedules/` (+ `services/`) | `schedules`, `reservations` 테이블 및 9개 RPC, 예약 상태머신·보강·패스 차감 소유 | Core가 핵심 예약/수업 도메인을 직접 소유하고 `@/capabilities/{attendance,scheduling,billing}` 역참조 | **신규 예약/수업 로직 추가 금지** (`capabilities/booking`·`scheduling`에 작성) |
 | `core/parent/` | `parent_student_links` 등 31개 RPC, 학부모 포털 컨텍스트·자녀 PIN·결석알림 소유 | 실제 데이터·RPC가 Core에 집중되고 `capabilities/parent`는 어댑터만 존재 | 신규 학부모 기능은 Capability 분리 원칙 준수 |
 | `core/resources/` | `room_reservations` 및 8개 RPC 호출 | `capabilities/resources/`와 12개 파일 중복 + 역참조 | 신규 코드는 `capabilities/resources` 사용 |
-| `core/transport/` | `ShuttleRideRequestView.tsx`, `pickupHelpers.ts`, `types.ts` 잔존 | `capabilities/transport/`와 중복 | 신규 코드는 `capabilities/vehicle_shuttle` 사용 |
+| `core/transport/` | `types.ts` (`PickupAddress` 타입)만 잔존 (중복 UI·shim 제거 완료) | `services/adapters/sync/mappers`에서 타입만 참조 | 신규 코드는 `capabilities/vehicle_shuttle` 사용 |
 | `core/students/`, `core/lessons/` | 학원 `billingMode`('monthly'\|'session_pass'), 학년/레벨, 레슨 CRUD | 교육/학원 업종 특화 개념이 Core에 위치 | 신규 학원 기능은 `capabilities/roster`, `curriculum_progress` 사용 |
 | `core/customer/`, `core/staff/` | 연습실 예약(`CustomerPracticeRoomView`), `TeacherManagementView`, `teacherPayroll` import | 업종 특화 UI 및 급여 Capability 역참조 | 신규 고객/직원 기능은 `capabilities/roster` 등 사용 |
 

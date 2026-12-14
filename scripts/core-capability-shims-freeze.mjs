@@ -19,7 +19,6 @@ export const FROZEN_CORE_CAPABILITY_SHIMS = new Set([
   'src/core/attendance/types.ts',
   'src/core/resources/index.ts',
   'src/core/schedules/classAttendanceLedger.ts',
-  'src/core/transport/index.ts',
 ]);
 
 export function isFrozenCoreCapabilityShim(relPath) {

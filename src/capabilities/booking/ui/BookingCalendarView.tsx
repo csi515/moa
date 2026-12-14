@@ -12,11 +12,10 @@ import { BOOKING_STATUS_LABEL } from '@/core/schedules/bookingStatusLabel';
 import { bookingChangeNotice } from '@/core/schedules/bookingChangeNotice';
 import { buildSlotOccupancyIndex, getSlotCapacityInfo } from '@/capabilities/scheduling/capacity';
 import { isOutsideStaffHours } from '@/capabilities/scheduling/availability/windows';
-import { confirmBookingDeposit } from '@/core/schedules/confirmBookingDeposit';
-import { CapacitySlotList } from './CapacitySlotList';
 import { BookingFormModal } from './BookingFormModal';
 import { BookingDetailModal } from './BookingDetailModal';
 import { BookingChartModal } from './BookingChartModal';
+import { BookingListView } from './BookingListView';
 import { getConfiguredRooms } from '@/core/organizations/utils/academyRooms';
 import {
   findStaffTimeConflict,
@@ -28,7 +27,7 @@ import { validateScheduleConstraints } from '@/capabilities/scheduling';
 import { cn } from '@/shared/lib/utils';
 import { formatLocalDateTimeInput } from '@/shared/utils/localDate';
 import { DESKTOP_CONTAINERS } from '@/shared/styles/density';
-import { Button, EmptyState, FilterTabs, Input, PageHeader, UnifiedScheduleCalendar, type CalendarEventItem, type CalendarResourceColumn, type CalendarSlotTarget } from '@/shared/components';
+import { Button, FilterTabs, PageHeader, UnifiedScheduleCalendar, type CalendarEventItem, type CalendarResourceColumn, type CalendarSlotTarget } from '@/shared/components';
 import { Calendar, List, Users, Eye, EyeOff, UserCheck } from 'lucide-react';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import {
@@ -1146,279 +1145,41 @@ export const BookingCalendarView: React.FC<{ embedded?: boolean }> = ({ embedded
             activeClassName={accentTab}
           />
 
-      {classSlots ? (
-        filtered.length === 0 && presetRecruitments.length === 0 ? (
-          <EmptyState icon={<span className="text-3xl">📭</span>} title="예약 내역이 없습니다" />
-        ) : (
-        <CapacitySlotList
-          bookings={filtered}
-          allBookings={allBookingsRaw}
-          services={ScheduleService.getServiceOfferings()}
-          recruitments={recruitments}
-          presetRecruitments={presetRecruitments}
-          staffNameById={Object.fromEntries(instructors.map((item) => [item.id, item.name]))}
-          canEditSlot={(id) => !isScoped || id === staffId}
-          onSetCapacity={setGroupCapacity}
-          onToggleClosed={toggleGroupClosed}
-          onUpdateStatus={updateStatus}
-          onCompleteClass={completeClass}
-        />
-        )
-      ) : appointment ? (
-        filtered.length === 0 ? (
-          <EmptyState icon={<span className="text-3xl">📭</span>} title="예약 내역이 없습니다" />
-        ) : (
-        <div className="space-y-3">
-          {filtered.map((b) => {
-            const service =
-              services.find((s) => s.id === b.serviceId) ??
-              ScheduleService.getServiceOfferings().find((s) => s.id === b.serviceId);
-            const capacity =
-              service && b.serviceId && b.staffId
-                ? getSlotCapacityInfo({
-                    service,
-                    staffId: b.staffId,
-                    startsAt: b.startsAt,
-                    bookings: allBookingsRaw,
-                    recruitments,
-                    occupancyIndex,
-                  })
-                : null;
-
-            return (
-              <div key={b.id} className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div>
-                    <p className="font-bold text-slate-900">{b.customerName}</p>
-                    <p className="text-sm text-slate-600 mt-0.5">
-                      {b.serviceName} · {b.staffName || `${staffLabel} 미지정`}
-                      {b.roomName ? ` · ${b.roomName}` : ''}
-                    </p>
-                    <p className={`text-xs font-semibold mt-1 ${accentText}`}>
-                      {b.startsAt.slice(0, 16).replace('T', ' ')} ~ {b.endsAt.slice(11, 16)}
-                    </p>
-                    {b.memo && (
-                      <p className="text-[11px] text-slate-500 mt-1 whitespace-pre-wrap">{b.memo}</p>
-                    )}
-                    {capacity && (
-                      <p
-                        className={`text-[11px] font-bold mt-1 ${
-                          capacity.isClosed ? 'text-rose-600' : 'text-slate-500'
-                        }`}
-                      >
-                        {b.staffName ? `${b.staffName} · ` : ''}
-                        정원 {capacity.occupied}/{capacity.maxCapacity}
-                        {capacity.isClosed
-                          ? capacity.closedManually
-                            ? ' · 모집 마감'
-                            : ' · 정원 마감'
-                          : ` · 잔여 ${capacity.remaining}자리`}
-                      </p>
-                    )}
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    <span className="text-xs font-bold px-2 py-1 rounded-lg bg-slate-100 text-slate-700">
-                      {b.waitlist
-                        ? '대기'
-                        : b.requestedBy === 'customer' && b.status === 'scheduled'
-                          ? '신청'
-                          : BOOKING_STATUS_LABEL[b.status]}
-                    </span>
-                    {appointment && b.status === 'no_show' && b.depositStatus === 'confirmed' && (
-                      <span className="text-xs font-bold px-2 py-1 rounded-lg bg-amber-50 text-amber-800">
-                        예약금 미반환
-                      </span>
-                    )}
-                    {appointment && b.depositStatus && b.depositStatus !== 'confirmed' && (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => {
-                          const { createdIncome, income } = confirmBookingDeposit(b);
-                          showToast(
-                            createdIncome && income
-                              ? `예약금 입금 확인 · 수입 ${income.amount.toLocaleString('ko-KR')}원 반영`
-                              : '예약금 입금을 확인했습니다.',
-                            'success'
-                          );
-                        }}
-                        className="bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100"
-                      >
-                        입금 확인
-                      </Button>
-                    )}
-                    {appointment && b.waitlist && (
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        size="sm"
-                        onClick={() => promoteWaitlist(b)}
-                      >
-                        일반 신청으로
-                      </Button>
-                    )}
-                    {appointment && (b.status === 'scheduled' || b.status === 'confirmed') && (
-                      <Input
-                        type="time"
-                        inputSize="sm"
-                        defaultValue={b.startsAt.slice(11, 16)}
-                        aria-label="예약 시간 변경"
-                        onBlur={(e) => {
-                          if (e.target.value && e.target.value !== b.startsAt.slice(11, 16)) {
-                            handleLegacyReschedule(b, e.target.value);
-                          }
-                        }}
-                        className="w-auto min-h-[44px]"
-                      />
-                    )}
-                    {b.serviceId && b.staffId && capacity && (
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        size="sm"
-                        onClick={() => toggleRecruitment(b)}
-                      >
-                        {capacity.closedManually ? '모집 재개' : '모집 마감'}
-                      </Button>
-                    )}
-                    {appointment && b.requestedBy === 'customer' && b.status === 'scheduled' && (
-                      <div className="flex flex-wrap gap-2 w-full">
-                        <select
-                          value={b.staffId || ''}
-                          onChange={(e) => assignCustomerRequest(b, { staffId: e.target.value })}
-                          className="px-2 py-1 text-xs border border-slate-200 rounded-lg min-h-[44px] flex-1 min-w-[8rem]"
-                          aria-label="희망 관리사"
-                        >
-                          <option value="">관리사 미지정</option>
-                          {(isScoped && staffId
-                            ? instructors.filter((t) => t.id === staffId)
-                            : instructors
-                          ).map((t) => (
-                            <option key={t.id} value={t.id}>
-                              {t.name}
-                            </option>
-                          ))}
-                        </select>
-                        <select
-                          value={b.roomId || ''}
-                          onChange={(e) => assignCustomerRequest(b, { roomId: e.target.value })}
-                          className="px-2 py-1 text-xs border border-slate-200 rounded-lg min-h-[44px] flex-1 min-w-[8rem]"
-                          aria-label="관리실"
-                        >
-                          <option value="">관리실 미지정</option>
-                          {treatmentRooms.map((room) => (
-                            <option key={room.id} value={room.id}>
-                              {room.name}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                    )}
-                    {appointment && (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => form.openChart(b)}
-                        className="bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100"
-                      >
-                        기록
-                      </Button>
-                    )}
-                    {b.status === 'scheduled' && (
-                      <Button
-                        type="button"
-                        size="sm"
-                        onClick={() => updateStatus(b, 'confirmed')}
-                        className={bookingUi.statusConfirmBtnClass}
-                      >
-                        확정
-                      </Button>
-                    )}
-                    {(b.status === 'scheduled' || b.status === 'confirmed') && (
-                      <>
-                        <Button
-                          type="button"
-                          size="sm"
-                          onClick={() => updateStatus(b, 'completed')}
-                          className="bg-emerald-600 hover:bg-emerald-700"
-                        >
-                          완료
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="danger"
-                          size="sm"
-                          onClick={() => updateStatus(b, 'cancelled')}
-                        >
-                          취소
-                        </Button>
-                      </>
-                    )}
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-        )
-      ) : filtered.length === 0 ? (
-        <EmptyState icon={<span className="text-3xl">📭</span>} title="예약 내역이 없습니다" />
-      ) : (
-        <div className="space-y-3">
-          {filtered.map((b) => (
-            <div key={b.id} className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
-                  <p className="font-bold text-slate-900">{b.customerName}</p>
-                  <p className="text-sm text-slate-600 mt-0.5">
-                    {b.serviceName} · {b.staffName || `${staffLabel} 미지정`}
-                  </p>
-                  <p className={`text-xs font-semibold mt-1 ${accentText}`}>
-                    {b.startsAt.slice(0, 16).replace('T', ' ')} ~ {b.endsAt.slice(11, 16)}
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <span className="text-xs font-bold px-2 py-1 rounded-lg bg-slate-100 text-slate-700">
-                    {BOOKING_STATUS_LABEL[b.status]}
-                  </span>
-                  {b.status === 'scheduled' && (
-                    <Button
-                      type="button"
-                      size="sm"
-                      onClick={() => updateStatus(b, 'confirmed')}
-                      className={bookingUi.statusConfirmBtnClass}
-                    >
-                      확정
-                    </Button>
-                  )}
-                  {(b.status === 'scheduled' || b.status === 'confirmed') && (
-                    <>
-                      <Button
-                        type="button"
-                        size="sm"
-                        onClick={() => updateStatus(b, 'completed')}
-                        className="bg-emerald-600 hover:bg-emerald-700"
-                      >
-                        완료
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="danger"
-                        size="sm"
-                        onClick={() => updateStatus(b, 'cancelled')}
-                      >
-                        취소
-                      </Button>
-                    </>
-                  )}
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
+      <BookingListView
+        classSlots={classSlots}
+        appointment={appointment}
+        filtered={filtered}
+        allBookingsRaw={allBookingsRaw}
+        services={services}
+        recruitments={recruitments}
+        presetRecruitments={presetRecruitments}
+        getSlotCapacity={({ service, staffId: slotStaffId, startsAt }) =>
+          getSlotCapacityInfo({
+            service,
+            staffId: slotStaffId,
+            startsAt,
+            bookings: allBookingsRaw,
+            recruitments,
+            occupancyIndex,
+          })
+        }
+        instructors={instructors}
+        treatmentRooms={treatmentRooms}
+        isScoped={isScoped}
+        staffId={staffId}
+        staffLabel={staffLabel}
+        accentText={accentText}
+        statusConfirmBtnClass={bookingUi.statusConfirmBtnClass}
+        onSetGroupCapacity={setGroupCapacity}
+        onToggleGroupClosed={toggleGroupClosed}
+        onUpdateStatus={updateStatus}
+        onCompleteClass={completeClass}
+        onPromoteWaitlist={promoteWaitlist}
+        onLegacyReschedule={handleLegacyReschedule}
+        onToggleRecruitment={toggleRecruitment}
+        onAssignCustomerRequest={assignCustomerRequest}
+        onOpenChart={form.openChart}
+      />
         </>
       )}
 
