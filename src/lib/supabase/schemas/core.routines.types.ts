@@ -1336,7 +1336,28 @@ export type CoreFunctions = {
     };
     Returns: Json;
   };
-  
+  soft_delete_record: {
+    Args: {
+      p_table_name: string;
+      p_record_id: string;
+    };
+    Returns: undefined;
+  };
+  process_dating_application_atomic: {
+    Args: {
+      p_application_id: string;
+      p_action: string;
+    };
+    Returns: Json;
+  };
+  save_dating_rotations_atomic: {
+    Args: {
+      p_organization_id: string;
+      p_event_id: string;
+      p_slots: Json;
+    };
+    Returns: Json;
+  };
 }
 
 export type CoreEnums = {

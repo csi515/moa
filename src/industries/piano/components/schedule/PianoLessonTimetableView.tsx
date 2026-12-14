@@ -98,7 +98,7 @@ export const PianoLessonTimetableView: FC = () => {
       startTime: placement.classItem.startTime || '14:00',
       classId: placement.classItem.id,
     };
-    movePlacement(payload, targetDay, targetStartTime as any);
+    movePlacement(payload, targetDay, targetStartTime as Parameters<typeof movePlacement>[2]);
 
     if (isTemporary) {
       saveTemporaryMove(

@@ -223,7 +223,9 @@ export const DirectorDashboardCharts: React.FC<DirectorDashboardChartsProps> = (
               <YAxis stroke="#94a3b8" fontSize={12} tickLine={false} />
               <Tooltip
                 formatter={(val: any, name: string) => [`${val}명`, name === 'studentsCount' ? '현재학생' : '정원']}
-                labelFormatter={(_, payload) => (payload[0]?.payload as any)?.fullName || ''}
+                labelFormatter={(_, payload) =>
+                (payload[0]?.payload as { fullName?: string } | undefined)?.fullName || ''
+              }
                 contentStyle={{ backgroundColor: '#0f172a', borderRadius: '8px', color: '#fff', border: 'none', fontSize: '12px' }}
               />
               <Legend

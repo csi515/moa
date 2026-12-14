@@ -693,7 +693,7 @@ const NewTaskOrderModal: React.FC<NewModalProps> = ({ defaultOrderType, onClose,
     const newOrder: TaskOrder = {
       id: `ord-${Date.now()}`,
       orderNumber,
-      orderType: defaultOrderType as any,
+      orderType: defaultOrderType as TaskOrder['orderType'],
       title: title.trim(),
       customerId: `cust-${customerName.trim()}`,
       customerName: customerName.trim(),

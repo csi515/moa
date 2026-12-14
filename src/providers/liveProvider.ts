@@ -86,7 +86,7 @@ export function createMoaLiveProvider(
         return {
           id: `unscoped-${resource}-noop-channel`,
           unsubscribe: () => {},
-        } as any;
+        } as unknown as ReturnType<NonNullable<LiveProvider["subscribe"]>>;
       }
 
       // 테넌트 격리 필터 구성: 리소스별 테넌트 컬럼 지원 (onboarding_tokens는 tenant_id, 나머지는 organization_id)
@@ -142,9 +142,9 @@ export function createMoaLiveProvider(
 
       for (const ev of events) {
         realtimeChannel = realtimeChannel.on(
-          "postgres_changes" as any,
+          "postgres_changes" as Parameters<RealtimeChannel["on"]>[0],
           {
-            event: ev as any,
+            event: ev as "INSERT" | "UPDATE" | "DELETE" | "*",
             schema: targetSchema,
             table: resource,
             ...(filter ? { filter } : {}),

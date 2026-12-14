@@ -310,7 +310,12 @@ export const BookingCalendarView: React.FC<{ embedded?: boolean }> = ({ embedded
           date: b.startsAt.slice(0, 10),
           startTime: b.startsAt.slice(11, 16),
           endTime: b.endsAt.slice(11, 16),
-          status: b.status as any,
+          status:
+            b.status === 'cancelled' || b.status === 'no_show'
+              ? 'cancelled'
+              : b.status === 'confirmed' || b.status === 'completed'
+                ? 'confirmed'
+                : 'pending',
         })),
         allowWarningPass: true,
       }

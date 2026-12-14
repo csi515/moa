@@ -55,7 +55,7 @@ export const authProvider: AuthProvider = {
         }
 
         const { error } = await supabase.auth.signInWithOAuth({
-          provider: provider as any,
+          provider: provider as Parameters<typeof supabase.auth.signInWithOAuth>[0]['provider'],
         });
         if (error) {
           return {

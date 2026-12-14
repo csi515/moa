@@ -184,7 +184,7 @@ export const PianoFamilyManagementView: React.FC = () => {
       billingStorage.recordPayment(
         invoiceId,
         amount,
-        method as any,
+        method as Parameters<typeof billingStorage.recordPayment>[2],
         memo || '패밀리 묶음 수납 자동 분할',
         todayIsoLocal()
       );

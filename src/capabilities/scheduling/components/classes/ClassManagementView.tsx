@@ -176,7 +176,7 @@ export const ClassManagementView: React.FC = () => {
         color: formData.color,
         textbook: formData.textbook.trim(),
         memo: formData.memo.trim(),
-      } as any);
+      } as Parameters<typeof schedulingStorage.saveClass>[0]);
 
       showToast(
         editingClass

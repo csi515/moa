@@ -294,17 +294,17 @@ export const VendorApInvoiceView: React.FC = () => {
 
       {/* 네비게이션 탭 */}
       <div className="flex border-b border-slate-200 gap-2 pb-2">
-        {[
+        {([
           { key: 'invoices', label: '매입 전표 & 외상 관리' },
           { key: 'vendors', label: '공급처(Vendor) 원장' },
           { key: 'price_trends', label: '품목별 단가 변동 모니터링' },
           { key: 'tax_summary', label: '홈택스 세금계산서 합계표' },
-        ].map((tab) => (
+        ] as const).map((tab) => (
           <Button
             key={tab.key}
             variant={activeTab === tab.key ? 'primary' : 'ghost'}
             size="md"
-            onClick={() => setActiveTab(tab.key as any)}
+            onClick={() => setActiveTab(tab.key)}
           >
             {tab.label}
           </Button>

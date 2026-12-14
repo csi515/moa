@@ -290,7 +290,7 @@ export const HygieneHaccpLogView: React.FC = () => {
             <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
               <select
                 value={selectedUnitType}
-                onChange={e => setSelectedUnitType(e.target.value as any)}
+                onChange={e => setSelectedUnitType(e.target.value as 'refrigerator' | 'freezer')}
                 className="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm text-slate-700 font-medium focus:outline-hidden focus:ring-2 focus:ring-blue-500"
               >
                 <option value="refrigerator">냉장고 (기준 0~5℃)</option>

@@ -283,7 +283,9 @@ export const SubstituteDispatchView: React.FC = () => {
               </label>
               <select
                 value={reason}
-                onChange={(e) => setReason(e.target.value as any)}
+                onChange={(e) =>
+                  setReason(e.target.value as 'illness' | 'family_event' | 'vacation' | 'personal')
+                }
                 style={{
                   width: '100%',
                   padding: '8px 12px',

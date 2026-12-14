@@ -217,14 +217,14 @@ export const BranchConsolidationHqView: React.FC = () => {
 
       {/* 탭 네비게이션 */}
       <div style={{ display: 'flex', borderBottom: '1px solid #e5e7eb', marginBottom: '20px', gap: '8px' }}>
-        {[
+        {([
           { key: 'kpi_matrix', label: '전 지점 경영 KPI 매트릭스' },
           { key: 'transfers', label: '지점 간 재고 수평 이동 (Inter-Branch)' },
           { key: 'cross_pass', label: '멀티 지점 회원권 교차 승인 & 정산' },
-        ].map((tab) => (
+        ] as const).map((tab) => (
           <button
             key={tab.key}
-            onClick={() => setActiveTab(tab.key as any)}
+            onClick={() => setActiveTab(tab.key)}
             style={{
               padding: '10px 16px',
               border: 'none',

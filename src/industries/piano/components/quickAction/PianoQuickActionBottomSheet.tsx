@@ -34,7 +34,7 @@ export const PianoQuickActionBottomSheet: FC = () => {
     if (behavior.openStudentForm) {
       setShowStudentForm(true);
     } else if (behavior.navTab) {
-      setActiveTab(behavior.navTab as any);
+      setActiveTab(behavior.navTab as Parameters<typeof setActiveTab>[0]);
     }
   };
 

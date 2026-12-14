@@ -262,16 +262,16 @@ export const WorkAttendancePayrollView: React.FC = () => {
 
       {/* 탭 네비게이션 */}
       <div className="flex border-b border-slate-200 gap-2">
-        {[
+        {([
           { key: 'clock_in', label: '실시간 출퇴근 태그 (현장 데스크)' },
           { key: 'timecards', label: '근태 타임카드 이력' },
           { key: 'payroll_slips', label: '월간 법정 급여명세서 마감' },
-        ].map((tab) => (
+        ] as const).map((tab) => (
           <Button
             key={tab.key}
             variant={activeTab === tab.key ? 'primary' : 'ghost'}
             size="md"
-            onClick={() => setActiveTab(tab.key as any)}
+            onClick={() => setActiveTab(tab.key)}
             className="rounded-b-none"
           >
             {tab.label}

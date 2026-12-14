@@ -161,7 +161,7 @@ export class DefaultFallbackPluginAdapter implements IndustryPluginAdapter {
   }
 
   getRule<T = unknown>(ruleKey: string, defaultValue?: T): T {
-    const val = (this.manifest as any)[ruleKey];
+    const val = (this.manifest as unknown as Record<string, unknown>)[ruleKey];
     if (val !== undefined && val !== null) {
       return val as T;
     }
@@ -239,7 +239,10 @@ export class DefaultFallbackPluginAdapter implements IndustryPluginAdapter {
       recordNoun: this.manifest.attendanceCopy?.recordNoun ?? defaultNoun,
       usesClassBasedSchedule: this.hasFeature('class_based_schedule'),
       passDeductionMode: this.hasFeature('attendance_with_pass') ? 'atomic_rpc' : 'none',
-      summaryMetricColor: getPluginFlag(this.manifest, 'attendanceSummaryMetric') as any,
+      summaryMetricColor: getPluginFlag(
+        this.manifest,
+        'attendanceSummaryMetric'
+      ) as AttendanceCapabilityConfig['summaryMetricColor'],
       runKioskSideEffects: this.hasFeature('pin_side_effects'),
       attendanceCopy: this.attendanceCopy,
     };

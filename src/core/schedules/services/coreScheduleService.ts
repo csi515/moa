@@ -1,4 +1,5 @@
 import { getCoreClient } from '@/lib/supabase';
+import type { Database } from '@/lib/supabase/database.types';
 import { callRpc } from '@/shared/kernel';
 import type { CoreSchedule, BookableSchedule, ScheduleFormData } from '@/core/schedules/types';
 
@@ -79,7 +80,7 @@ export const coreScheduleService = {
         staff_id: scheduleData.staff_id ?? null,
         memo: scheduleData.memo ?? null,
         status: 'scheduled',
-      } as any)
+      } as unknown as Database['core']['Tables']['schedules']['Insert'])
       .select()
       .single();
 
@@ -108,7 +109,7 @@ export const coreScheduleService = {
 
     const { data, error } = await getCoreClient()
       .from('schedules')
-      .update(updateData as any)
+      .update(updateData as unknown as Database['core']['Tables']['schedules']['Update'])
       .eq('id', scheduleId)
       .select()
       .single();
@@ -135,7 +136,7 @@ export const coreScheduleService = {
   async toggleBookable(scheduleId: string, isBookable: boolean): Promise<CoreSchedule> {
     const { data, error } = await getCoreClient()
       .from('schedules')
-      .update({ is_bookable: isBookable } as any)
+      .update({ is_bookable: isBookable } as unknown as Database['core']['Tables']['schedules']['Update'])
       .eq('id', scheduleId)
       .select()
       .single();

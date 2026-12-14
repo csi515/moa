@@ -318,7 +318,9 @@ export const MakeupLessonPassView: React.FC = () => {
             </label>
             <select
               value={originReason}
-              onChange={(e) => setOriginReason(e.target.value as any)}
+              onChange={(e) =>
+                setOriginReason(e.target.value as 'absence' | 'advance_request' | 'instructor_cancel')
+              }
               style={{
                 width: '100%',
                 padding: '8px 12px',

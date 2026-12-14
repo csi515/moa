@@ -196,7 +196,7 @@ export const ExecutiveAnalyticsHubView: React.FC<{ embedded?: boolean }> = ({ em
               { value: 'students', label: '회원 수 (명)' },
               { value: 'revenue', label: '매출액 (만원)' },
             ]}
-            onChange={(v) => setTrendMetric(v as any)}
+            onChange={(v) => setTrendMetric(v as 'students' | 'revenue')}
             className="w-full sm:w-auto"
           />
         </div>

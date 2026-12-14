@@ -17,7 +17,18 @@ export const TextbookReceiptModal: React.FC<TextbookReceiptModalProps> = ({
   payment,
   onClose
 }) => {
-  const { academySettings } = useApp() as any;
+  const { academySettings } = useApp() as unknown as {
+    academySettings?: {
+      name?: string;
+      phone?: string;
+      address?: string;
+      representative?: string;
+      directorName?: string;
+      sealUrl?: string;
+      stampImageUrl?: string;
+      businessNumber?: string;
+    };
+  };
 
   const handlePrint = () => {
     window.print();
