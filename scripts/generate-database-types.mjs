@@ -31,4 +31,4 @@ const { writeFileSync } = await import('node:fs');
 writeFileSync(outFile, result.stdout, 'utf8');
 console.log(`wrote ${outFile}`);
 console.log('다음: npm run check:db-types 로 migration / types 정합을 확인하세요.');
-console.log('앱 import는 계속 src/lib/supabase/database.types.ts 입니다. 생성본과 맞춘 뒤 반영하세요.');
+console.log('앱 import는 계속 src/lib/supabase/database.types.ts 입니다. 스키마별 상세는 src/lib/supabase/schemas/*.types.ts 에 반영하세요.');

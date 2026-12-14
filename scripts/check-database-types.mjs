@@ -73,7 +73,22 @@ function parseSchemaBlock(source, schema, filePath) {
       functions: namesInSection(sectionBlock(source, start, 'Functions', 4), 6),
     };
   }
-  const splitFile = join(dirname(filePath), 'schemas', `${schema}.types.ts`);
+  const schemaDir = join(dirname(filePath), 'schemas');
+  if (schema === 'core' && existsSync(join(schemaDir, 'core.tables.a.types.ts'))) {
+    const tables = [];
+    for (const part of ['core.tables.a.types.ts', 'core.tables.b.types.ts']) {
+      const partPath = join(schemaDir, part);
+      if (existsSync(partPath)) {
+        tables.push(...namesInSection(readFileSync(partPath, 'utf8'), 2));
+      }
+    }
+    const routinesPath = join(schemaDir, 'core.routines.types.ts');
+    const functions = existsSync(routinesPath)
+      ? namesInSection(readFileSync(routinesPath, 'utf8').split('export type CoreEnums')[0], 2)
+      : [];
+    return { tables, functions };
+  }
+  const splitFile = join(schemaDir, `${schema}.types.ts`);
   if (existsSync(splitFile)) {
     const splitSource = readFileSync(splitFile, 'utf8');
     return {

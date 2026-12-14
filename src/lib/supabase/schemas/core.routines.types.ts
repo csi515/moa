@@ -1,0 +1,1358 @@
+import type { Database } from '../database.types';
+import type { Json, MemberRole, ScheduleStatus, ReservationStatus, PaymentStatus, PaymentMethod, SaleStatus, PointTransactionType, NotificationStatus, NotificationChannel, CustomerSessionStatus, WaitlistStatus, OpsTaskStatus, OpsTaskPriority, OpsIssueStatus } from './shared.types';
+
+export type CoreFunctions = {
+  delete_organization: {
+    Args: {
+      p_organization_id: string;
+    };
+    Returns: boolean;
+  };
+  get_user_memberships: {
+    Args: Record<PropertyKey, never>;
+    Returns: Json;
+  };
+  set_active_membership: {
+    Args: {
+      p_membership_id: string;
+    };
+    Returns: boolean;
+  };
+  seed_field_definitions_from_preset: {
+    Args: {
+      p_org_id: string;
+      p_fields: Json;
+    };
+    Returns: number;
+  };
+  resolve_allocation_policy: {
+    Args: { p_org_id: string };
+    Returns: Json;
+  };
+  upsert_allocation_policy: {
+    Args: { p_org_id: string; p_patch?: Json };
+    Returns: Database['core']['Tables']['allocation_policies']['Row'];
+  };
+  resolve_tax_policy: {
+    Args: { p_org_id: string };
+    Returns: Json;
+  };
+  resolve_rounding_policy: {
+    Args: { p_org_id: string };
+    Returns: Json;
+  };
+  seed_booking_lifecycle: {
+    Args: { p_org_id: string };
+    Returns: undefined;
+  };
+  clear_active_membership: {
+    Args: Record<PropertyKey, never>;
+    Returns: boolean;
+  };
+  search_organizations_for_enrollment: {
+    Args: {
+      p_query?: string;
+      p_limit?: number;
+    };
+    Returns: Json;
+  };
+  find_organization_by_public_code: {
+    Args: {
+      p_code: string;
+    };
+    Returns: Json;
+  };
+  request_guardian_enrollment: {
+    Args: {
+      p_student_id: string;
+      p_organization_id: string;
+      p_consent_fields?: Json;
+      p_notes?: string;
+    };
+    Returns: Json;
+  };
+  cancel_guardian_enrollment_request: {
+    Args: {
+      p_request_id: string;
+    };
+    Returns: Json;
+  };
+  get_my_enrollment_requests: {
+    Args: Record<PropertyKey, never>;
+    Returns: Json;
+  };
+  unlink_parent_enrollment: {
+    Args: {
+      p_enrollment_id: string;
+    };
+    Returns: Json;
+  };
+  staff_unlink_parent_enrollment: {
+    Args: {
+      p_org_id: string;
+      p_enrollment_id: string;
+    };
+    Returns: Json;
+  };
+  get_my_student_portal_context: {
+    Args: Record<PropertyKey, never>;
+    Returns: Json;
+  };
+  request_room_reservation: {
+    Args: {
+      p_org_id: string;
+      p_room_id: string;
+      p_starts_at: string;
+      p_ends_at: string;
+      p_memo?: string;
+    };
+    Returns: string;
+  };
+  cancel_my_room_reservation: {
+    Args: {
+      p_reservation_id: string;
+    };
+    Returns: boolean;
+  };
+  review_room_reservation: {
+    Args: {
+      p_reservation_id: string;
+      p_approve: boolean;
+      p_memo?: string;
+    };
+    Returns: boolean;
+  };
+  upsert_practice_room: {
+    Args: {
+      p_org_id: string;
+      p_name: string;
+      p_capacity?: number;
+      p_open_time?: Json;
+      p_close_time?: Json;
+      p_id?: string;
+    };
+    Returns: string;
+  };
+  create_staff_room_reservation: {
+    Args: {
+      p_org_id: string;
+      p_room_id: string;
+      p_customer_id: string;
+      p_starts_at: string;
+      p_ends_at: string;
+      p_memo?: string;
+    };
+    Returns: string;
+  };
+  list_my_customer_join_requests: {
+    Args: Record<PropertyKey, never>;
+    Returns: Json;
+  };
+  cancel_my_customer_join_request: {
+    Args: {
+      p_request_id: string;
+    };
+    Returns: boolean;
+  };
+  parent_update_child: {
+    Args: {
+      p_student_id: string;
+      p_display_name: string;
+      p_birth_date?: string;
+      p_relationship?: Json;
+      p_gender?: string;
+      p_school?: string;
+      p_grade?: string;
+    };
+    Returns: Json;
+  };
+  update_my_parent_phone: {
+    Args: {
+      p_phone: string;
+    };
+    Returns: Json;
+  };
+  create_sale: {
+    Args: {
+      p_organization_id: string;
+      p_customer_id?: string;
+      p_payment_method?: Json;
+      p_points_used?: number;
+      p_items?: Json;
+    };
+    Returns: Json;
+  };
+  create_sale_return: {
+    Args: {
+      p_organization_id: string;
+      p_sale_id: string;
+      p_reason?: string;
+      p_items?: Json;
+    };
+    Returns: Json;
+  };
+  apply_point_redeem_for_sale: {
+    Args: {
+      p_organization_id: string;
+      p_customer_id: string;
+      p_sale_id: string;
+      p_points_to_use: number;
+      p_sale_total_amount: number;
+    };
+    Returns: Json;
+  };
+  apply_point_earn_for_sale: {
+    Args: {
+      p_organization_id: string;
+      p_customer_id: string;
+      p_sale_id: string;
+      p_points_earned: number;
+      p_earn_rate_percent: number;
+      p_base_amount: number;
+    };
+    Returns: Json;
+  };
+  apply_point_adjust_for_sale_return: {
+    Args: {
+      p_organization_id: string;
+      p_customer_id: string;
+      p_return_id: string;
+      p_amount: number;
+      p_description?: string;
+    };
+    Returns: Json;
+  };
+  apply_stock_movement: {
+    Args: {
+      p_organization_id: string;
+      p_product_id: string;
+      p_variant_id: string;
+      p_movement_type: Json;
+      p_quantity: number;
+      p_reference_type?: string;
+      p_reference_id?: string;
+      p_reason?: string;
+      p_stock_location_id?: string;
+    };
+    Returns: Json;
+  };
+  ensure_monthly_tuition_invoice: {
+    Args: {
+      p_organization_id: string;
+      p_customer_id: string;
+      p_year_month: string;
+      p_title: string;
+      p_billed_amount: number;
+      p_due_date?: string;
+      p_metadata?: Json;
+      p_invoice_id?: string;
+    };
+    Returns: Json;
+  };
+  record_textbook_payment: {
+    Args: {
+      p_organization_id: string;
+      p_sale_id: string;
+      p_amount: number;
+      p_payment_method: Json;
+      p_payment_date?: string;
+      p_memo?: string;
+      p_idempotency_key?: string;
+      p_student_name?: string;
+      p_textbook_title?: string;
+    };
+    Returns: Json;
+  };
+  schedule_makeup: {
+    Args: {
+      p_organization_id: string;
+      p_attendance_id: string;
+      p_makeup_date: string;
+      p_start_time: Json;
+      p_end_time: Json;
+      p_room?: string;
+      p_teacher_id?: string;
+      p_teacher_name?: string;
+    };
+    Returns: Json;
+  };
+  cancel_booking_as_parent: {
+    Args: {
+      p_organization_id: string;
+      p_booking_id: string;
+    };
+    Returns: Json;
+  };
+  update_customer_phone_atomic: {
+    Args: {
+      p_new_phone_e164: string;
+    };
+    Returns: Json;
+  };
+  issue_customer_transfer_token: {
+    Args: {
+      p_organization_id: string;
+      p_phone: string;
+      p_customer_name: string;
+      p_target_customer_id?: string;
+    };
+    Returns: Json;
+  };
+  safe_transfer_customer_identity: {
+    Args: {
+      p_token: string;
+      p_organization_id: string;
+      p_customer_name: string;
+      p_phone: string;
+    };
+    Returns: Json;
+  };
+  revoke_member_token: {
+    Args: {
+      p_organization_id: string;
+      p_user_id: string;
+    };
+    Returns: number;
+  };
+  book_schedule_slot: {
+    Args: {
+      p_schedule_id: string;
+      p_customer_id: string;
+      p_pass_id?: string;
+    };
+    Returns: Json;
+  };
+  process_approval_step_atomic: {
+    Args: {
+      p_request_id: string;
+      p_step_id: string;
+      p_action: string;
+      p_comment?: string;
+      p_signature_url?: string;
+    };
+    Returns: Json;
+  };
+  issue_pass_atomic: {
+    Args: {
+      p_organization_id: string;
+      p_customer_name: string;
+      p_customer_phone: string;
+      p_pass_name: string;
+      p_pass_type: string;
+      p_total_count: number;
+      p_start_date: string;
+      p_expires_at: string;
+      p_idempotency_key?: string | null;
+    };
+    Returns: Json;
+  };
+  assign_locker_atomic: {
+    Args: {
+      p_organization_id: string;
+      p_locker_id: string;
+      p_customer_name: string;
+      p_customer_phone: string;
+      p_deposit_amount: number;
+      p_monthly_fee: number;
+      p_start_date: string;
+      p_expires_at: string;
+    };
+    Returns: Json;
+  };
+  assign_or_revoke_member_role: {
+    Args: {
+      p_member_id: string;
+      p_role_id: string;
+      p_revoke?: boolean;
+    };
+    Returns: undefined;
+  };
+  transfer_organization_ownership: {
+    Args: {
+      p_organization_id: string;
+      p_next_owner_member_id: string;
+      p_reason: string;
+    };
+    Returns: undefined;
+  };
+  move_department: {
+    Args: {
+      p_department_id: string;
+      p_new_parent_id: string;
+    };
+    Returns: undefined;
+  };
+  ensure_default_project_categories: {
+    Args: {
+      p_org: string;
+    };
+    Returns: undefined;
+  };
+  assign_department_member_role: {
+    Args: {
+      p_target_member_id: string;
+      p_department_id: string;
+      p_role_id: string;
+      p_scope_type?: string;
+    };
+    Returns: undefined;
+  };
+  list_org_room_reservations: {
+    Args: {
+      p_org_id: string;
+      p_room_id?: string;
+      p_from?: string;
+      p_to?: string;
+      p_limit?: number;
+    };
+    Returns: Json;
+  };
+  request_member_room_reservation: {
+    Args: {
+      p_org_id: string;
+      p_room_id: string;
+      p_starts_at: string;
+      p_ends_at: string;
+      p_memo?: string;
+    };
+    Returns: string;
+  };
+  transfer_stock_between_locations: {
+    Args: {
+      p_organization_id: string;
+      p_product_id: string;
+      p_variant_id: string;
+      p_from_location_id: string;
+      p_to_location_id: string;
+      p_quantity: number;
+      p_reason?: string;
+    };
+    Returns: Json;
+  };
+  ensure_central_stock_location_id: {
+    Args: {
+      p_organization_id: string;
+    };
+    Returns: string;
+  };
+  grant_member_feature_permission: {
+    Args: {
+      p_target_member_id: string;
+      p_feature_key: string;
+      p_enabled: boolean;
+    };
+    Returns: undefined;
+  };
+  approve_guardian_enrollment: {
+    Args: {
+      p_request_id: string;
+    };
+    Returns: Json;
+  };
+  reject_guardian_enrollment: {
+    Args: {
+      p_request_id: string;
+      p_reason?: string | null;
+    };
+    Returns: Json;
+  };
+  get_org_enrollment_requests: {
+    Args: {
+      p_org_id: string;
+      p_status?: string;
+    };
+    Returns: {
+      id: string;
+      parent_id: string;
+      parent_name: string;
+      parent_phone: string | null;
+      parent_email: string | null;
+      student_id: string;
+      student_name: string;
+      birth_date: string | null;
+      relationship: string;
+      status: string;
+      requested_at: string;
+      reviewed_at: string | null;
+      reviewed_by_name: string | null;
+      rejection_reason: string | null;
+      notes: string | null;
+      consent_fields?: string[] | null;
+      gender?: string | null;
+      school?: string | null;
+      grade?: string | null;
+    }[];
+  };
+  create_organization_with_preset: {
+    Args: {
+      p_org_name: string;
+      p_industry: string;
+      p_custom_config?: Json;
+    };
+    Returns: Json;
+  };
+  claim_staff_invite: {
+    Args: {
+      p_token: string;
+    };
+    Returns: Json;
+  };
+  revoke_member_access: {
+    Args: {
+      p_member_id: string;
+    };
+    Returns: Json;
+  };
+  deduct_pass_atomic: {
+    Args: {
+      p_pass_id: string;
+    };
+    Returns: Json;
+  };
+  claim_store_token: {
+    Args: {
+      p_token: string;
+    };
+    Returns: Json;
+  };
+  consume_customer_qr: {
+    Args: {
+      p_token: string;
+      p_tenant_id: string;
+    };
+    Returns: Json;
+  };
+  create_organization: {
+    Args: {
+      p_name: string;
+      p_business_registration_number?: string | null;
+      p_representative_name: string;
+      p_business_phone?: string | null;
+      p_business_address: string;
+      p_industry_category: string;
+      p_industry_type?: string;
+      p_slug?: string | null;
+      p_settings?: Record<string, unknown> | null;
+      p_postal?: string | null;
+      p_sido?: string | null;
+      p_sigungu?: string | null;
+      p_dong?: string | null;
+      p_jibun?: string | null;
+      p_road_address?: string | null;
+      p_address_detail?: string | null;
+    };
+    Returns: string;
+  };
+  is_org_member: {
+    Args: { org_id: string };
+    Returns: boolean;
+  };
+  get_org_role: {
+    Args: { org_id: string };
+    Returns: MemberRole;
+  };
+  is_org_admin: {
+    Args: { org_id: string };
+    Returns: boolean;
+  };
+  is_org_staff_actor: {
+    Args: { p_org_id: string };
+    Returns: boolean;
+  };
+  is_known_permission: {
+    Args: { p_permission: string };
+    Returns: boolean;
+  };
+  role_has_default_permission: {
+    Args: { p_role: MemberRole; p_permission: string };
+    Returns: boolean;
+  };
+  has_permission: {
+    Args: {
+      p_organization_id: string;
+      p_permission: string;
+      p_scope_type?: string;
+      p_scope_id?: string | null;
+    };
+    Returns: boolean;
+  };
+  resolve_canonical_permission: {
+    Args: { p_key: string };
+    Returns: string;
+  };
+  member_has_permission: {
+    Args: { p_org: string; p_key: string };
+    Returns: boolean;
+  };
+  org_rbac_scope_fail_closed: {
+    Args: { p_org: string };
+    Returns: boolean;
+  };
+  get_customer_masked: {
+    Args: { p_org_id: string; p_customer_id: string };
+    Returns: Json;
+  };
+  is_org_owner_or_admin: {
+    Args: { org_id: string };
+    Returns: boolean;
+  };
+  location_belongs_to_organization: {
+    Args: { p_organization_id: string; p_location_id: string };
+    Returns: boolean;
+  };
+  assert_location_in_organization: {
+    Args: {
+      p_organization_id: string;
+      p_location_id: string | null;
+      p_required?: boolean;
+    };
+    Returns: string | null;
+  };
+  location_aware_visible: {
+    Args: {
+      p_row_location_id: string | null;
+      p_selected_location_id: string | null;
+    };
+    Returns: boolean;
+  };
+  sanitize_audit_payload: {
+    Args: { p_entity_type: string; p_data: Json };
+    Returns: Json;
+  };
+  append_audit_log: {
+    Args: {
+      p_organization_id: string;
+      p_entity_type: string;
+      p_entity_id: string;
+      p_action: string;
+      p_location_id?: string | null;
+      p_before_data?: Json | null;
+      p_after_data?: Json | null;
+      p_request_id?: string | null;
+      p_idempotency_key?: string | null;
+    };
+    Returns: string;
+  };
+  insert_default_organization_location: {
+    Args: { p_organization_id: string };
+    Returns: string;
+  };
+  begin_idempotency: {
+    Args: {
+      p_organization_id: string;
+      p_key: string;
+      p_operation: string;
+      p_request_hash: string;
+    };
+    Returns: Json;
+  };
+  complete_idempotency: {
+    Args: { p_organization_id: string; p_key: string; p_response: Json };
+    Returns: undefined;
+  };
+  fail_idempotency: {
+    Args: { p_organization_id: string; p_key: string; p_error?: string | null };
+    Returns: undefined;
+  };
+  update_booking_status_with_pass: {
+    Args: {
+      p_organization_id: string;
+      p_booking_id: string;
+      p_new_status: ScheduleStatus;
+      p_consume_on_no_show?: boolean;
+    };
+    Returns: Json;
+  };
+  update_booking_status_with_pass_idempotent: {
+    Args: {
+      p_organization_id: string;
+      p_booking_id: string;
+      p_new_status: ScheduleStatus;
+      p_consume_on_no_show?: boolean;
+      p_idempotency_key?: string | null;
+    };
+    Returns: Json;
+  };
+  record_tuition_payment_idempotent: {
+    Args: {
+      p_organization_id: string;
+      p_invoice_id: string;
+      p_amount: number;
+      p_payment_method: string;
+      p_paid_at?: string;
+      p_memo?: string | null;
+      p_cash_receipt_issued?: boolean;
+      p_idempotency_key?: string | null;
+    };
+    Returns: Json;
+  };
+  record_combined_payment: {
+    Args: {
+      p_organization_id: string;
+      p_tuition_items: Json;
+      p_textbook_items: Json;
+      p_payment_method: string;
+      p_paid_at?: string;
+      p_memo?: string | null;
+      p_cash_receipt_issued?: boolean;
+      p_command_key?: string | null;
+    };
+    Returns: Json;
+  };
+  enqueue_outbox_event: {
+    Args: {
+      p_organization_id: string;
+      p_aggregate_type: string;
+      p_aggregate_id: string;
+      p_event_type: string;
+      p_payload?: Json;
+      p_location_id?: string | null;
+    };
+    Returns: string;
+  };
+  claim_outbox_events: {
+    Args: { p_organization_id: string; p_limit?: number };
+    Returns: Json;
+  };
+  complete_outbox_event: {
+    Args: { p_event_id: string };
+    Returns: undefined;
+  };
+  fail_outbox_event: {
+    Args: { p_event_id: string; p_last_error?: string | null };
+    Returns: undefined;
+  };
+  ensure_guest_customer: {
+    Args: {
+      p_org_id: string;
+      p_name: string;
+      p_phone?: string | null;
+      p_email?: string | null;
+      p_source?: string | null;
+    };
+    Returns: string;
+  };
+  link_customer_to_current_user: {
+    Args: {
+      p_customer_id: string;
+      p_expected_phone?: string | null;
+    };
+    Returns: Json;
+  };
+  request_reservation: {
+    Args: {
+      p_schedule_id: string;
+      p_applicant_name: string;
+      p_applicant_phone?: string | null;
+      p_applicant_email?: string | null;
+      p_request_message?: string | null;
+    };
+    Returns: string;
+  };
+  confirm_reservation: {
+    Args: {
+      p_reservation_id: string;
+    };
+    Returns: boolean;
+  };
+  cancel_reservation: {
+    Args: {
+      p_reservation_id: string;
+      p_cancel_reason?: string | null;
+    };
+    Returns: boolean;
+  };
+  get_organization_reservations: {
+    Args: {
+      p_org_id: string;
+      p_status?: ReservationStatus | null;
+      p_from_date?: string | null;
+      p_limit?: number;
+      p_offset?: number;
+    };
+    Returns: {
+      id: string;
+      schedule_id: string;
+      schedule_title: string | null;
+      schedule_starts_at: string;
+      schedule_ends_at: string;
+      customer_id: string | null;
+      applicant_name: string;
+      applicant_phone: string | null;
+      applicant_email: string | null;
+      request_message: string | null;
+      status: ReservationStatus;
+      confirmed_by_name: string | null;
+      confirmed_at: string | null;
+      cancelled_by_name: string | null;
+      cancelled_at: string | null;
+      cancel_reason: string | null;
+      created_at: string;
+    }[];
+  };
+  get_my_reservations: {
+    Args: {
+      p_status?: ReservationStatus | null;
+      p_limit?: number;
+    };
+    Returns: {
+      id: string;
+      organization_id: string;
+      organization_name: string;
+      schedule_id: string;
+      schedule_title: string | null;
+      schedule_starts_at: string;
+      schedule_ends_at: string;
+      status: ReservationStatus;
+      request_message: string | null;
+      confirmed_at: string | null;
+      cancelled_at: string | null;
+      cancel_reason: string | null;
+      created_at: string;
+    }[];
+  };
+  delete_my_account: {
+    Args: Record<string, never>;
+    Returns: Json;
+  };
+  parent_set_child_check_in_pin: {
+    Args: { p_org_id: string; p_customer_id: string; p_pin: string };
+    Returns: Json;
+  };
+  parent_clear_child_check_in_pin: {
+    Args: { p_org_id: string; p_customer_id: string };
+    Returns: Json;
+  };
+  parent_generate_child_check_in_pin: {
+    Args: { p_org_id: string; p_customer_id: string };
+    Returns: Json;
+  };
+  invite_staff_member: {
+    Args: { p_org_id: string; p_staff_id: string; p_email: string };
+    Returns: Json;
+  };
+  revoke_staff_invitation: {
+    Args: { p_org_id: string; p_staff_id: string };
+    Returns: undefined;
+  };
+  get_staff_account_statuses: {
+    Args: { p_org_id: string };
+    Returns: Json;
+  };
+  preview_staff_invite: {
+    Args: { p_token: string };
+    Returns: Json;
+  };
+  accept_staff_invite: {
+    Args: { p_token: string };
+    Returns: Json;
+  };
+  connect_parent_on_login: {
+    Args: Record<string, never>;
+    Returns: Json;
+  };
+  connect_staff_on_login: {
+    Args: Record<string, never>;
+    Returns: Json;
+  };
+  submit_join_request: {
+    Args: { p_org_id: string; p_message?: string | null };
+    Returns: string;
+  };
+  approve_join_request: {
+    Args: { p_request_id: string };
+    Returns: Json;
+  };
+  reject_join_request: {
+    Args: { p_request_id: string; p_reason?: string | null };
+    Returns: boolean;
+  };
+  get_organization_join_requests: {
+    Args: { p_org_id: string; p_status?: string };
+    Returns: Json;
+  };
+  get_my_join_requests: {
+    Args: Record<string, never>;
+    Returns: Json;
+  };
+  sync_auth_providers_on_login: {
+    Args: Record<string, never>;
+    Returns: Json;
+  };
+  register_auth_provider: {
+    Args: {
+      p_provider: string;
+      p_provider_user_id: string;
+      p_email?: string | null;
+      p_phone?: string | null;
+      p_metadata?: Json;
+    };
+    Returns: Json;
+  };
+  invite_parent_member: {
+    Args: { p_org_id: string; p_parent_customer_id: string; p_email: string };
+    Returns: Json;
+  };
+  revoke_parent_invitation: {
+    Args: { p_org_id: string; p_parent_customer_id: string };
+    Returns: undefined;
+  };
+  get_parent_account_statuses: {
+    Args: { p_org_id: string };
+    Returns: Json;
+  };
+  ensure_global_parent_profile: {
+    Args: Record<string, never>;
+    Returns: string;
+  };
+  get_my_parent_portal_tree: {
+    Args: Record<string, never>;
+    Returns: Json;
+  };
+  create_guardian_link_token: {
+    Args: {
+      p_org_id: string;
+      p_customer_id: string;
+      p_expires_days?: number;
+      p_max_uses?: number;
+    };
+    Returns: Json;
+  };
+  list_guardian_link_tokens: {
+    Args: { p_org_id: string };
+    Returns: Json;
+  };
+  revoke_guardian_link_token: {
+    Args: { p_org_id: string; p_token_id: string };
+    Returns: undefined;
+  };
+  redeem_guardian_link_token: {
+    Args: { p_token: string; p_shared_fields?: Json };
+    Returns: Json;
+  };
+  preview_guardian_link_token: {
+    Args: { p_token: string };
+    Returns: Json;
+  };
+  max_linked_guardians_per_student: {
+    Args: Record<string, never>;
+    Returns: number;
+  };
+  parent_register_child: {
+    Args: {
+      p_display_name: string;
+      p_birth_date?: string | null;
+      p_relationship?: string;
+      p_is_primary?: boolean;
+    };
+    Returns: Json;
+  };
+  ensure_org_parent_customer: {
+    Args: { p_parent_id: string; p_org_id: string };
+    Returns: string;
+  };
+  sync_org_parent_student_bridge: {
+    Args: { p_org_id: string };
+    Returns: Json;
+  };
+  sync_guardians_for_parent_org: {
+    Args: { p_parent_id: string; p_org_id: string };
+    Returns: number;
+  };
+  sync_parent_student_links_for_parent_org: {
+    Args: { p_parent_id: string; p_org_id: string };
+    Returns: number;
+  };
+  sync_org_parent_student_links_reverse: {
+    Args: { p_org_id: string };
+    Returns: Json;
+  };
+  create_parent_invite_link_tokens: {
+    Args: {
+      p_org_id: string;
+      p_parent_customer_id: string;
+      p_expires_days?: number;
+    };
+    Returns: Json;
+  };
+  // Phase 2: Customer join & org discovery RPCs
+  search_public_organizations: {
+    Args: {
+      p_query: string;
+      p_industry_type?: string | null;
+      p_limit?: number;
+    };
+    Returns: Array<{
+      id: string;
+      name: string;
+      industry_type: string;
+      public_code: string;
+      slug: string | null;
+      address: string | null;
+      phone: string | null;
+      is_active: boolean;
+    }>;
+  };
+  get_public_organization_by_code: {
+    Args: {
+      p_code: string;
+    };
+    Returns: Array<{
+      id: string;
+      name: string;
+      industry_type: string;
+      public_code: string;
+      slug: string | null;
+      address: string | null;
+      phone: string | null;
+      email: string | null;
+      description: string | null;
+      business_hours: string | null;
+      is_active: boolean;
+    }>;
+  };
+  submit_customer_join_request: {
+    Args: {
+      p_org_id: string;
+      p_applicant_name: string;
+      p_applicant_phone?: string | null;
+      p_applicant_email?: string | null;
+      p_request_type?: string;
+      p_message?: string | null;
+      p_customer_metadata?: Json;
+    };
+    Returns: string;
+  };
+  approve_customer_join_request: {
+    Args: {
+      p_request_id: string;
+      p_role?: string;
+    };
+    Returns: Json;
+  };
+  reject_customer_join_request: {
+    Args: {
+      p_request_id: string;
+      p_reject_reason?: string | null;
+    };
+    Returns: boolean;
+  };
+  submit_public_consultation: {
+    Args: {
+      p_org_id: string;
+      p_contact_name: string;
+      p_contact_phone: string;
+      p_message: string;
+      p_preferred_time?: string | null;
+    };
+    Returns: string;
+  };
+  list_org_bookable_resources: {
+    Args: { p_org_id: string; p_kind?: string | null };
+    Returns: Database['core']['Tables']['bookable_resources']['Row'][];
+  };
+  upsert_bookable_resource: {
+    Args: {
+      p_org_id: string;
+      p_kind: string;
+      p_name: string;
+      p_capacity?: number;
+      p_open_time?: string;
+      p_close_time?: string;
+      p_id?: string | null;
+      p_memo?: string | null;
+    };
+    Returns: string;
+  };
+  set_bookable_resource_active: {
+    Args: { p_org_id: string; p_id: string; p_active: boolean };
+    Returns: boolean;
+  };
+  start_customer_session: {
+    Args: {
+      p_organization_id: string;
+      p_customer_id: string;
+      p_staff_id?: string | null;
+      p_source?: string | null;
+      p_context?: string | null;
+      p_booking_id?: string | null;
+      p_reservation_id?: string | null;
+      p_pass_id?: string | null;
+      p_payment_id?: string | null;
+      p_resource_id?: string | null;
+      p_memo?: string | null;
+      p_metadata?: Json;
+    };
+    Returns: Json;
+  };
+  finish_customer_session: {
+    Args: { p_organization_id: string; p_session_id: string };
+    Returns: Json;
+  };
+  cancel_customer_session: {
+    Args: { p_organization_id: string; p_session_id: string };
+    Returns: Json;
+  };
+  join_volunteer_activity: {
+    Args: { p_activity_id: string };
+    Returns: Json;
+  };
+  cancel_volunteer_signup: {
+    Args: { p_activity_id: string };
+    Returns: Json;
+  };
+  can_manage_volunteer: {
+    Args: { p_org: string };
+    Returns: boolean;
+  };
+  can_manage_meal_survey: {
+    Args: { p_org: string };
+    Returns: boolean;
+  };
+  ensure_meal_survey_settings: {
+    Args: { p_org: string };
+    Returns: Json;
+  };
+  upsert_meal_survey_settings: {
+    Args: {
+      p_organization_id: string;
+      p_offer_breakfast: boolean;
+      p_offer_lunch: boolean;
+      p_offer_dinner: boolean;
+      p_default_eating?: boolean;
+      p_breakfast_cutoff_time?: string;
+      p_breakfast_cutoff_prev_day?: boolean;
+      p_lunch_cutoff_time?: string;
+      p_lunch_cutoff_prev_day?: boolean;
+      p_dinner_cutoff_time?: string;
+      p_dinner_cutoff_prev_day?: boolean;
+    };
+    Returns: Json;
+  };
+  meal_survey_slot_writable: {
+    Args: {
+      p_org: string;
+      p_meal_date: string;
+      p_meal_slot: string;
+      p_now?: string;
+    };
+    Returns: boolean;
+  };
+  bulk_skip_meal_survey_range: {
+    Args: { p_organization_id: string; p_from: string; p_to: string };
+    Returns: Json;
+  };
+  set_volunteer_signup_checkin: {
+    Args: {
+      p_organization_id: string;
+      p_activity_id: string;
+      p_member_id: string;
+      p_checked_in: boolean;
+    };
+    Returns: Json;
+  };
+  upsert_meal_survey_response: {
+    Args: {
+      p_organization_id: string;
+      p_meal_date: string;
+      p_meal_slot: string;
+      p_status: string;
+    };
+    Returns: Json;
+  };
+  clear_meal_survey_response: {
+    Args: {
+      p_organization_id: string;
+      p_meal_date: string;
+      p_meal_slot: string;
+    };
+    Returns: Json;
+  };
+  list_meal_survey_overview: {
+    Args: {
+      p_organization_id: string;
+      p_from: string;
+      p_to: string;
+    };
+    Returns: Json;
+  };
+  join_waitlist: {
+    Args: {
+      p_organization_id: string;
+      p_target_type: string;
+      p_target_id: string;
+      p_customer_id: string;
+      p_schedule_id?: string | null;
+      p_requested_time?: string | null;
+      p_booking_id?: string | null;
+      p_reservation_id?: string | null;
+      p_metadata?: Json;
+    };
+    Returns: Json;
+  };
+  cancel_waitlist: {
+    Args: { p_organization_id: string; p_entry_id: string };
+    Returns: Json;
+  };
+  expire_waitlist: {
+    Args: { p_organization_id: string; p_entry_id: string };
+    Returns: Json;
+  };
+  notify_waitlist: {
+    Args: { p_organization_id: string; p_entry_id: string };
+    Returns: Json;
+  };
+  claim_waitlist_vacancy: {
+    Args: {
+      p_organization_id: string;
+      p_target_type: string;
+      p_target_id: string;
+      p_booking_id?: string | null;
+      p_reservation_id?: string | null;
+    };
+    Returns: Json;
+  };
+  upsert_checklist_template: {
+    Args: {
+      p_organization_id: string;
+      p_name: string;
+      p_items?: Json;
+      p_id?: string | null;
+      p_target_type?: string | null;
+      p_purpose?: string | null;
+      p_metadata?: Json;
+    };
+    Returns: Json;
+  };
+  deactivate_checklist_template: {
+    Args: { p_organization_id: string; p_template_id: string };
+    Returns: Json;
+  };
+  create_ops_task: {
+    Args: {
+      p_organization_id: string;
+      p_target_type: string;
+      p_target_id: string;
+      p_template_id?: string | null;
+      p_assigned_staff_id?: string | null;
+      p_priority?: OpsTaskPriority;
+      p_due_at?: string | null;
+      p_issue_id?: string | null;
+      p_metadata?: Json;
+    };
+    Returns: Json;
+  };
+  assign_ops_task: {
+    Args: { p_organization_id: string; p_task_id: string; p_staff_id: string };
+    Returns: Json;
+  };
+  set_ops_task_status: {
+    Args: { p_organization_id: string; p_task_id: string; p_status: OpsTaskStatus };
+    Returns: Json;
+  };
+  set_ops_task_check: {
+    Args: {
+      p_organization_id: string;
+      p_task_id: string;
+      p_check_id: string;
+      p_completed: boolean;
+    };
+    Returns: Json;
+  };
+  report_maintenance_issue: {
+    Args: {
+      p_organization_id: string;
+      p_target_type: string;
+      p_target_id: string;
+      p_reported_by: string;
+      p_description: string;
+      p_metadata?: Json;
+    };
+    Returns: Json;
+  };
+  set_maintenance_issue_status: {
+    Args: {
+      p_organization_id: string;
+      p_issue_id: string;
+      p_status: OpsIssueStatus;
+      p_resolution?: string | null;
+    };
+    Returns: Json;
+  };
+  ensure_default_organization_location: {
+    Args: { p_organization_id: string };
+    Returns: string;
+  };
+  upsert_location: {
+    Args: {
+      p_organization_id: string;
+      p_name: string;
+      p_code?: string | null;
+      p_slug?: string | null;
+      p_address?: string | null;
+      p_phone?: string | null;
+      p_timezone?: string | null;
+      p_id?: string | null;
+      p_metadata?: Json;
+    };
+    Returns: Json;
+  };
+  set_location_active: {
+    Args: { p_organization_id: string; p_location_id: string; p_active: boolean };
+    Returns: Json;
+  };
+  is_super_admin: {
+    Args: Record<string, never>;
+    Returns: boolean;
+  };
+  admin_list_tenants: {
+    Args: Record<string, never>;
+    Returns: Json;
+  };
+  admin_get_tenant_for_impersonation: {
+    Args: { p_organization_id: string };
+    Returns: Json;
+  };
+  admin_toggle_tenant_status: {
+    Args: { p_organization_id: string; p_is_active: boolean };
+    Returns: Json;
+  };
+  admin_update_tenant_subscription: {
+    Args: {
+      p_organization_id: string;
+      p_plan?: string | null;
+      p_expires_at?: string | null;
+      p_status?: string | null;
+      p_payment_log?: Json | null;
+      p_activate?: boolean | null;
+    };
+    Returns: Json;
+  };
+  admin_update_tenant_addons: {
+    Args: {
+      p_organization_id: string;
+      p_custom_addons: Json;
+      p_addon_billing: Json;
+    };
+    Returns: Json;
+  };
+  
+}
+
+export type CoreEnums = {
+  member_role: MemberRole;
+  schedule_status: ScheduleStatus;
+  reservation_status: ReservationStatus;
+  payment_status: PaymentStatus;
+  payment_method: PaymentMethod;
+  sale_status: SaleStatus;
+  point_transaction_type: PointTransactionType;
+  notification_status: NotificationStatus;
+  notification_channel: NotificationChannel;
+  stock_movement_type: 'inbound' | 'sale' | 'return' | 'adjustment' | 'transfer';
+  customer_session_status: CustomerSessionStatus;
+  waitlist_status: WaitlistStatus;
+  ops_task_status: OpsTaskStatus;
+  ops_task_priority: OpsTaskPriority;
+  ops_issue_status: OpsIssueStatus;
+}
