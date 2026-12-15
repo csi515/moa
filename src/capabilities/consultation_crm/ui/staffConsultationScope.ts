@@ -1,6 +1,15 @@
 import type { CustomerJoinRequest } from '@/core/customer/joinTypes';
 import type { ReservationDetail } from '@/core/schedules/types';
-import type { Student } from '@/types/customer';
+export interface ConsultationCustomer {
+  id: string;
+  name: string;
+  phone?: string;
+  parentName?: string;
+  parentPhone?: string;
+  emergencyContact?: string;
+  teacherId?: string;
+  status?: string;
+}
 
 function digits(value?: string | null): string {
   return (value || '').replace(/\D/g, '');
@@ -10,7 +19,7 @@ function compactName(value?: string | null): string {
   return (value || '').replace(/\s/g, '').toLowerCase();
 }
 
-export function assignedStudentKeys(students: Student[]) {
+export function assignedStudentKeys(students: ConsultationCustomer[]) {
   const names = new Set<string>();
   const phones = new Set<string>();
   for (const student of students) {
@@ -54,7 +63,7 @@ function metadataCounselorId(metadata: Record<string, unknown> | null | undefine
 export function reservationBelongsToStaff(
   row: ReservationDetail,
   staffId: string,
-  students: Student[],
+  students: ConsultationCustomer[],
   scheduleIds: Set<string>
 ): boolean {
   if (scheduleIds.has(row.schedule_id)) return true;
@@ -70,7 +79,7 @@ export function reservationBelongsToStaff(
 export function inquiryBelongsToStaff(
   row: CustomerJoinRequest,
   staffId: string,
-  students: Student[]
+  students: ConsultationCustomer[]
 ): boolean {
   if (metadataCounselorId(row.customer_metadata) === staffId) return true;
   const { names, phones } = assignedStudentKeys(students);

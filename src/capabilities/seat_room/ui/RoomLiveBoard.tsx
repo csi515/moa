@@ -1,5 +1,7 @@
+import { Button } from '@/shared/components/ui/Button';
+import { Input } from '@/shared/components/ui/Input';
 import { EmptyState, StatusBadge } from '@/shared/components';
-import { useState, useEffect, useMemo, type FC, type FormEvent } from 'react';
+import { useState, useEffect, useMemo, type FC, type FormEvent, type ReactNode } from 'react';
 import {
   DoorOpen,
   Clock,
@@ -11,14 +13,7 @@ import {
   ArrowRight,
   LogOut,
   Timer,
-  Wrench,
 } from 'lucide-react';
-import { PianoRoomTuningModal } from './PianoRoomTuningModal';
-import {
-  getRoomTuningRecord,
-  calculateTuningDDay,
-  type RoomTuningRecord,
-} from './pianoTuningHelpers';
 import { Modal, FormField, FORM_CONTROL_CLASS } from '@/shared/components';
 import type {
   PracticeRoomRow,
@@ -31,14 +26,17 @@ import {
   calculateSlotRange,
   getBookingDisplayName,
   type RoomLiveInfo,
-} from './practiceRoomLiveUtils';
-import { addMinutesToClock } from '../../config/pianoLessonMinutes';
+} from './roomLiveUtils';
+import { addMinutesToClock } from './roomClockUtils';
 
-export interface PracticeRoomLiveBoardProps {
+export interface RoomLiveBoardProps {
   rooms: PracticeRoomRow[];
   bookings: RoomReservationRow[];
   students: Array<{ id: string; name: string; phone?: string }>;
   loading?: boolean;
+  presetMemos?: readonly string[];
+  defaultMemo?: string;
+  renderRoomMeta?: (room: PracticeRoomRow) => ReactNode;
   onCheckIn: (params: {
     roomId: string;
     studentId?: string;
@@ -53,13 +51,16 @@ export interface PracticeRoomLiveBoardProps {
 }
 
 const PRESET_DURATIONS = [30, 40, 50, 60] as const;
-const PRESET_MEMOS = ['바이엘/체르니', '작품곡 연습', '콩쿠르 대비', '자유 연습', '레슨 전 대기'];
+const DEFAULT_PRESET_MEMOS = ['자유 이용', '개인 연습', '예약 이용'] as const;
 
-export const PracticeRoomLiveBoard: FC<PracticeRoomLiveBoardProps> = ({
+export const RoomLiveBoard: FC<RoomLiveBoardProps> = ({
   rooms,
   bookings,
   students,
   loading = false,
+  presetMemos = DEFAULT_PRESET_MEMOS,
+  defaultMemo = '자유 이용',
+  renderRoomMeta,
   onCheckIn,
   onCheckout,
   onExtend,
@@ -83,9 +84,8 @@ export const PracticeRoomLiveBoard: FC<PracticeRoomLiveBoardProps> = ({
   const [durationMinutes, setDurationMinutes] = useState<number>(50);
   const [startTime, setStartTime] = useState<string>('14:00');
   const [endTime, setEndTime] = useState<string>('14:50');
-  const [memo, setMemo] = useState<string>('자유 연습');
+  const [memo, setMemo] = useState<string>(defaultMemo);
   const [submitting, setSubmitting] = useState(false);
-  const [tuningModalRecord, setTuningModalRecord] = useState<RoomTuningRecord | null>(null);
 
   // 각 방의 실시간 점유 상태 매핑
   const roomLiveMap = useMemo(() => {
@@ -201,7 +201,7 @@ export const PracticeRoomLiveBoard: FC<PracticeRoomLiveBoardProps> = ({
           <span className="font-mono tabular-nums text-slate-600 font-medium">
             {formattedClock} 기준
           </span>
-          <button
+          <Button variant="ghost"
             type="button"
             onClick={onReload}
             disabled={loading}
@@ -209,7 +209,7 @@ export const PracticeRoomLiveBoard: FC<PracticeRoomLiveBoardProps> = ({
             className="p-1 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition cursor-pointer"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} strokeWidth={1.5} />
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -311,34 +311,12 @@ export const PracticeRoomLiveBoard: FC<PracticeRoomLiveBoardProps> = ({
                     )}
                   </div>
 
-                  {/* 2행: 방 이름 아래 서브 텍스트 줄 (설비/점검 태그 등) */}
-                  <div className="mt-1 flex items-center gap-1.5 flex-wrap">
-                    {(() => {
-                      const tuningRecord = getRoomTuningRecord(room.id, room.name);
-                      const tuning = calculateTuningDDay(tuningRecord.lastTunedAt, tuningRecord.tuningCycleMonths);
-                      const hasIssue = Boolean(tuningRecord.issueNotes?.trim());
-                      return (
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setTuningModalRecord(tuningRecord);
-                          }}
-                          title="피아노 조율 및 건반 상태 점검"
-                          className={`px-1.5 py-0.5 rounded text-[10px] font-medium border transition-colors cursor-pointer shrink-0 inline-flex items-center gap-1 ${
-                            hasIssue
-                              ? 'bg-rose-50 border-rose-300 text-rose-700 font-bold animate-pulse'
-                              : tuning.status === 'overdue'
-                              ? 'bg-amber-50 border-amber-300 text-amber-700 font-medium'
-                              : 'bg-slate-50 border-slate-200 text-slate-500 hover:text-slate-800 hover:bg-slate-100'
-                          }`}
-                        >
-                          <Wrench className="w-2.5 h-2.5 text-slate-400" strokeWidth={1.5} />
-                          <span>{hasIssue ? '⚠️ 점검 필요' : `조율 D-${Math.max(0, tuning.daysRemaining)}`}</span>
-                        </button>
-                      );
-                    })()}
-                  </div>
+                  {/* 2행: 방 이름 아래 서브 텍스트 줄 (업종별 설비/점검 태그 슬롯) */}
+                  {renderRoomMeta && (
+                    <div className="mt-1 flex items-center gap-1.5 flex-wrap">
+                      {renderRoomMeta(room)}
+                    </div>
+                  )}
                 </div>
 
                 {/* 본문 영역 */}
@@ -431,7 +409,7 @@ export const PracticeRoomLiveBoard: FC<PracticeRoomLiveBoardProps> = ({
                 <div className="p-2.5 bg-slate-50/60 border-t border-slate-100 flex items-center gap-1.5">
                   {isOccupied && info.currentReservation ? (
                     <>
-                      <button
+                      <Button variant="ghost"
                         type="button"
                         onClick={() => {
                           if (info.currentReservation) {
@@ -442,10 +420,10 @@ export const PracticeRoomLiveBoard: FC<PracticeRoomLiveBoardProps> = ({
                       >
                         <LogOut className="w-3.5 h-3.5 text-slate-400" strokeWidth={1.5} />
                         <span>퇴실 완료</span>
-                      </button>
+                      </Button>
 
                       {onExtend && (
-                        <button
+                        <Button variant="ghost"
                           type="button"
                           onClick={() => {
                             if (info.currentReservation) {
@@ -457,18 +435,18 @@ export const PracticeRoomLiveBoard: FC<PracticeRoomLiveBoardProps> = ({
                         >
                           <Plus className="w-3 h-3 text-slate-500" strokeWidth={1.5} />
                           <span>+10분</span>
-                        </button>
+                        </Button>
                       )}
                     </>
                   ) : (
-                    <button
+                    <Button variant="ghost"
                       type="button"
                       onClick={() => handleOpenQuickCheckIn(room.id)}
                       className="w-full inline-flex items-center justify-center gap-1 py-1.5 px-3 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 hover:text-slate-900 text-xs font-medium transition-colors shadow-2xs cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5 text-slate-400" strokeWidth={1.5} />
                       <span>배정하기</span>
-                    </button>
+                    </Button>
                   )}
                 </div>
               </div>
@@ -521,7 +499,7 @@ export const PracticeRoomLiveBoard: FC<PracticeRoomLiveBoardProps> = ({
             </label>
             <div className="grid grid-cols-4 gap-2">
               {PRESET_DURATIONS.map((mins) => (
-                <button
+                <Button variant="ghost"
                   key={mins}
                   type="button"
                   onClick={() => handleSelectDuration(mins)}
@@ -532,7 +510,7 @@ export const PracticeRoomLiveBoard: FC<PracticeRoomLiveBoardProps> = ({
                   }`}
                 >
                   {mins}분
-                </button>
+                </Button>
               ))}
             </div>
           </div>
@@ -540,7 +518,7 @@ export const PracticeRoomLiveBoard: FC<PracticeRoomLiveBoardProps> = ({
           {/* 시작 / 종료 시각 직접 조정 */}
           <div className="grid grid-cols-2 gap-3">
             <FormField label="시작 시각">
-              <input
+              <Input
                 type="time"
                 value={startTime}
                 onChange={(e) => handleStartTimeChange(e.target.value)}
@@ -548,7 +526,7 @@ export const PracticeRoomLiveBoard: FC<PracticeRoomLiveBoardProps> = ({
               />
             </FormField>
             <FormField label="종료 예정 시각">
-              <input
+              <Input
                 type="time"
                 value={endTime}
                 onChange={(e) => setEndTime(e.target.value)}
@@ -560,7 +538,7 @@ export const PracticeRoomLiveBoard: FC<PracticeRoomLiveBoardProps> = ({
           {/* 목적 메모 및 간편 칩 */}
           <div>
             <FormField label="이용 목적 / 연습 내용">
-              <input
+              <Input
                 type="text"
                 value={memo}
                 onChange={(e) => setMemo(e.target.value)}
@@ -569,49 +547,37 @@ export const PracticeRoomLiveBoard: FC<PracticeRoomLiveBoardProps> = ({
               />
             </FormField>
             <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar mt-2">
-              {PRESET_MEMOS.map((p) => (
-                <button
+              {presetMemos.map((p) => (
+                <Button variant="ghost"
                   key={p}
                   type="button"
                   onClick={() => setMemo(p)}
                   className="px-2.5 py-1 text-[11px] rounded-md bg-slate-100 hover:bg-slate-200 text-slate-600 font-medium whitespace-nowrap transition cursor-pointer"
                 >
                   {p}
-                </button>
+                </Button>
               ))}
             </div>
           </div>
 
           <div className="pt-2 flex items-center justify-end gap-2 border-t border-slate-100">
-            <button
+            <Button variant="ghost"
               type="button"
               onClick={() => setQuickModalOpen(false)}
               className="px-4 py-2 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 transition cursor-pointer"
             >
               취소
-            </button>
-            <button
+            </Button>
+            <Button variant="ghost"
               type="submit"
               disabled={submitting}
               className="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition cursor-pointer disabled:opacity-50"
             >
               {submitting ? '배정 중...' : '즉시 배정 완료'}
-            </button>
+            </Button>
           </div>
         </form>
       </Modal>
-
-      {/* 4. 조율/점검 관리 모달 */}
-      {tuningModalRecord && (
-        <PianoRoomTuningModal
-          isOpen={Boolean(tuningModalRecord)}
-          onClose={() => setTuningModalRecord(null)}
-          record={tuningModalRecord}
-          onSaved={() => {
-            setTuningModalRecord(null);
-          }}
-        />
-      )}
     </div>
   );
 };

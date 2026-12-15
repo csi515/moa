@@ -39,7 +39,7 @@ import {
   rangeForMode,
   shiftCalendarPeriod,
   startOfWeekSunday,
-} from './components/practiceRooms/practiceRoomCalendarUtils';
+} from '@/capabilities/seat_room';
 import viewMap from './viewMap';
 
 const preset = getIndustryPreset('piano');

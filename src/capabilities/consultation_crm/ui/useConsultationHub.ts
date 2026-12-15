@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useList } from '@refinedev/core';
-import { useApp } from '@/context/AppContext';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { coreScheduleService, reservationService } from '@/core/schedules';
 import { customerJoinService } from '@/core/customer/services/customerJoinService';
@@ -9,13 +8,14 @@ import {
   consumeOpenConsultationReservations,
 } from '@/core/customer/studentJoinInbox';
 import { useStaffScope } from '@/hooks';
-import { StorageService } from '@/services/storage';
 import { todayIsoLocal } from '@/shared/utils/localDate';
 import type { CustomerJoinRequest } from '@/core/customer/joinTypes';
 import type { ReservationDetail } from '@/core/schedules/types';
-import type { Consultation } from '@/capabilities/consultation/types';
-import type { Student } from '@/types/customer';
-import { inquiryBelongsToStaff, reservationBelongsToStaff } from './staffConsultationScope';
+import {
+  inquiryBelongsToStaff,
+  reservationBelongsToStaff,
+  type ConsultationCustomer,
+} from './staffConsultationScope';
 import {
   TODAY_RESERVATION_PAGE_SIZE,
   localDayReservationWindow,
@@ -78,7 +78,7 @@ export interface UnifiedConsultationRow {
   id: string;
   sourceType: 'inquiry' | 'reservation' | 'record';
   originalId: string;
-  sourceData: CustomerJoinRequest | ReservationDetail | Consultation;
+  sourceData: CustomerJoinRequest | ReservationDetail | ConsultationRecordItem;
 
   scheduledAt: string; // ISO 문자열 또는 YYYY-MM-DD
   status: ConsultationUnifiedStatus;
@@ -93,7 +93,7 @@ export interface UnifiedConsultationRow {
   coursePreference: string;
   notes?: string;
 
-  consultationRecord?: Consultation;
+  consultationRecord?: ConsultationRecordItem;
   hasRecord: boolean;
 
   isRegisteredStudent: boolean;
@@ -163,20 +163,45 @@ export function getUnifiedStatusBadge(status: ConsultationUnifiedStatus): {
   }
 }
 
-export function usePianoConsultationHub() {
-  const { showToast, setActiveTab } = useApp();
+export interface ConsultationRecordItem {
+  id: string;
+  studentId?: string;
+  studentName?: string;
+  parentName?: string;
+  phone?: string;
+  date: string;
+  type: string;
+  content: string;
+  result?: string;
+  nextDate?: string;
+  nextAction?: string;
+}
+
+export interface ConsultationHubToast {
+  (message: string, type?: 'success' | 'error' | 'info' | 'warning'): void;
+  error: (err: unknown, fallback?: string) => void;
+}
+
+export interface ConsultationHubDeps {
+  showToast: ConsultationHubToast;
+  setActiveTab?: (tab: string) => void;
+  getConsultations: () => ConsultationRecordItem[];
+}
+
+export function useConsultationHub(deps: ConsultationHubDeps) {
+  const { showToast, setActiveTab, getConsultations } = deps;
   const { currentOrganization } = useOrganization();
   const { isScoped, staffId, scopeStudents } = useStaffScope();
 
-  /** Refine으로 학생 목록 조회 */
-  const studentsList = useList<Student>({
+  /** Refine으로 고객 목록 조회 */
+  const studentsList = useList<ConsultationCustomer>({
     resource: 'customers',
     filters: [{ field: 'status', operator: 'eq', value: 'active' }],
     queryOptions: { enabled: !!currentOrganization?.id },
   });
-  const allStudents = (studentsList.query?.data?.data as Student[]) || [];
+  const allStudents = (studentsList.query?.data?.data as ConsultationCustomer[]) || [];
   const assignedStudents = useMemo(
-    () => scopeStudents(allStudents),
+    () => scopeStudents(allStudents as Parameters<typeof scopeStudents>[0]) as ConsultationCustomer[],
     [scopeStudents, allStudents]
   );
 
@@ -190,7 +215,7 @@ export function usePianoConsultationHub() {
   /** 전체 통합 상담 상태 */
   const [rawInquiries, setRawInquiries] = useState<CustomerJoinRequest[]>([]);
   const [rawReservations, setRawReservations] = useState<ReservationDetail[]>([]);
-  const [rawConsultations, setRawConsultations] = useState<Consultation[]>([]);
+  const [rawConsultations, setRawConsultations] = useState<ConsultationRecordItem[]>([]);
   const [loadingAll, setLoadingAll] = useState(false);
   const [filterStatus, setFilterStatus] = useState<ConsultationFilterStatus>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
@@ -297,7 +322,7 @@ export function usePianoConsultationHub() {
         showToast('일부 상담 내역을 불러오지 못했습니다.', 'error');
       }
 
-      const consultations = StorageService.getConsultations();
+      const consultations = getConsultations();
 
       setRawInquiries(inquiries);
       setRawReservations(reservations);
@@ -311,7 +336,7 @@ export function usePianoConsultationHub() {
     } finally {
       setLoadingAll(false);
     }
-  }, [currentOrganization?.id, isScoped, keepInquiry]);
+  }, [currentOrganization?.id, getConsultations, isScoped, keepInquiry, showToast]);
 
   useEffect(() => {
     void loadToday();
@@ -457,7 +482,7 @@ export function usePianoConsultationHub() {
         c.type === 'parent'
           ? '학부모 상담'
           : c.type === 'student'
-          ? '원생 상담'
+          ? '고객 상담'
           : c.type === 'career'
           ? '진로/입시'
           : '학습/진도';

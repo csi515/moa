@@ -1,4 +1,6 @@
-import { useState, useMemo, useEffect, type FC } from 'react';
+import { Button } from '@/shared/components/ui/Button';
+import { Input } from '@/shared/components/ui/Input';
+import { useState, useMemo, useEffect, type FC, type ReactNode } from 'react';
 import { cn } from '@/shared/lib/utils';
 import { DESKTOP_CONTAINERS } from '@/shared/styles/density';
 import {
@@ -23,30 +25,47 @@ import { PageHeader, PaginationBar, StandardDataTable, PageListSkeleton } from '
 import { MasterDetailLayout } from '@/shared/components/layout/MasterDetailLayout';
 import { X } from 'lucide-react';
 import { Modal } from '@/shared/components/ui/Modal';
-import { AvailabilitySettingsView } from '@/capabilities/scheduling/availability';
 import { useTerminology } from '@/core/terminology';
 import { ConsultationQrModal } from '@/core/schedules/components/ConsultationQrModal';
 import { CreateConsultationScheduleModal } from '@/core/schedules/components/CreateConsultationScheduleModal';
-import { ConsultationRecordModal } from '@/capabilities/consultation';
-import { StudentFormModal } from '@/capabilities/roster';
-import type { Student } from '@/types/customer';
-import { mapConsultationToStudentDraft } from '@/capabilities/consultation/utils/consultationStudentMapper';
 import {
-  usePianoConsultationHub,
+  useConsultationHub,
   formatConsultationSchedule,
   getUnifiedStatusBadge,
   type ConsultationFilterStatus,
+  type ConsultationHubDeps,
   type UnifiedConsultationRow,
-} from './usePianoConsultationHub';
+} from './useConsultationHub';
 
 /**
  * 피아노 통합 상담 대장 테이블 뷰 (Unified Consultation Table)
  * - 4개 파편화 탭 폐지 -> 단일 통합 상담 대장
- * - 원스톱 모달 상담 일지 기록 및 원생 전환 지원
+ * - 원스톱 모달 상담 일지 기록 및 고객 전환 지원
  */
-export const PianoConsultationHubView: FC = () => {
+export interface ConsultationHubViewProps {
+  deps: ConsultationHubDeps;
+  renderAvailabilitySettings?: (onClose: () => void) => ReactNode;
+  renderRecordModal?: (params: {
+    row: UnifiedConsultationRow;
+    onClose: () => void;
+    onSaved: () => void;
+    onPromoteToCustomer: (draft: Record<string, unknown>) => void;
+  }) => ReactNode;
+  renderRegisterModal?: (params: {
+    row: UnifiedConsultationRow | Record<string, unknown>;
+    onClose: () => void;
+    onSaved: () => void;
+  }) => ReactNode;
+}
+
+export const ConsultationHubView: FC<ConsultationHubViewProps> = ({
+  deps,
+  renderAvailabilitySettings,
+  renderRecordModal,
+  renderRegisterModal,
+}) => {
   const { t } = useTerminology();
-  const customerWord = t('customer.singular', '원생');
+  const customerWord = t('customer.singular', '고객');
 
   const [showQr, setShowQr] = useState(false);
   const [showCreateSchedule, setShowCreateSchedule] = useState(false);
@@ -56,8 +75,8 @@ export const PianoConsultationHubView: FC = () => {
   const [selectedConsultationRow, setSelectedConsultationRow] = useState<UnifiedConsultationRow | null>(null);
   const [recordModalRow, setRecordModalRow] = useState<UnifiedConsultationRow | null>(null);
 
-  // 원생 등록 모달 상태
-  const [registeringRow, setRegisteringRow] = useState<UnifiedConsultationRow | Partial<Student> | null>(null);
+  // 고객 등록 모달 상태
+  const [registeringRow, setRegisteringRow] = useState<UnifiedConsultationRow | Record<string, unknown> | null>(null);
 
   const {
     currentOrganization,
@@ -72,7 +91,7 @@ export const PianoConsultationHubView: FC = () => {
     confirmRow,
     isConfirmingId,
     refreshConsultations,
-  } = usePianoConsultationHub();
+  } = useConsultationHub(deps);
 
   const orgName = currentOrganization?.name || '사업장';
   const publicCode = currentOrganization?.public_code;
@@ -117,7 +136,7 @@ export const PianoConsultationHubView: FC = () => {
         actions={
           showOwnerTools && (
             <div className="flex items-center gap-2 flex-wrap">
-              <button
+              <Button variant="ghost"
                 type="button"
                 onClick={() => setShowAvailabilityModal(true)}
                 className="min-h-[36px] px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 hover:bg-slate-50 transition-colors shadow-2xs cursor-pointer"
@@ -126,8 +145,8 @@ export const PianoConsultationHubView: FC = () => {
                 <Clock className="w-3.5 h-3.5 text-slate-500" />
                 <span className="hidden sm:inline">예약 가능 시간대</span>
                 <span className="sm:hidden">가능시간</span>
-              </button>
-              <button
+              </Button>
+              <Button variant="ghost"
                 type="button"
                 onClick={() => setShowQr(true)}
                 className="min-h-[36px] px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 hover:bg-slate-50 transition-colors shadow-2xs cursor-pointer"
@@ -136,15 +155,15 @@ export const PianoConsultationHubView: FC = () => {
                 <QrCode className="w-3.5 h-3.5 text-slate-500" />
                 <span className="hidden sm:inline">학부모 예약 링크·QR</span>
                 <span className="sm:hidden">예약 링크·QR</span>
-              </button>
-              <button
+              </Button>
+              <Button variant="ghost"
                 type="button"
                 onClick={() => setShowCreateSchedule(true)}
                 className="min-h-[36px] px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer"
               >
                 <CalendarPlus className="w-3.5 h-3.5" />
                 <span>직접 상담 등록</span>
-              </button>
+              </Button>
             </div>
           )
         }
@@ -152,7 +171,7 @@ export const PianoConsultationHubView: FC = () => {
 
       {/* 2. 상단 요약 뱃지 칩 (원클릭 필터 전환) */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-        <button
+        <Button variant="ghost"
           type="button"
           onClick={() => setFilterStatus(filterStatus === 'TODAY' ? 'ALL' : 'TODAY')}
           className={`p-3 rounded-2xl border text-left transition-all cursor-pointer ${
@@ -182,9 +201,9 @@ export const PianoConsultationHubView: FC = () => {
             {summaryCounts.todayCount}
             <span className="text-xs font-medium ml-1">건</span>
           </div>
-        </button>
+        </Button>
 
-        <button
+        <Button variant="ghost"
           type="button"
           onClick={() => setFilterStatus(filterStatus === 'PENDING' ? 'ALL' : 'PENDING')}
           className={`p-3 rounded-2xl border text-left transition-all cursor-pointer ${
@@ -216,9 +235,9 @@ export const PianoConsultationHubView: FC = () => {
             {summaryCounts.pendingCount}
             <span className="text-xs font-medium ml-1">건</span>
           </div>
-        </button>
+        </Button>
 
-        <button
+        <Button variant="ghost"
           type="button"
           onClick={() => setFilterStatus(filterStatus === 'CONFIRMED' ? 'ALL' : 'CONFIRMED')}
           className={`p-3 rounded-2xl border text-left transition-all cursor-pointer ${
@@ -241,9 +260,9 @@ export const PianoConsultationHubView: FC = () => {
             {summaryCounts.confirmedCount}
             <span className="text-xs font-medium ml-1">건</span>
           </div>
-        </button>
+        </Button>
 
-        <button
+        <Button variant="ghost"
           type="button"
           onClick={() => setFilterStatus(filterStatus === 'COMPLETED' ? 'ALL' : 'COMPLETED')}
           className={`p-3 rounded-2xl border text-left transition-all cursor-pointer ${
@@ -266,7 +285,7 @@ export const PianoConsultationHubView: FC = () => {
             {summaryCounts.completedCount}
             <span className="text-xs font-medium ml-1">건</span>
           </div>
-        </button>
+        </Button>
       </div>
 
       {/* 3. 검색 및 필터 바 */}
@@ -274,7 +293,7 @@ export const PianoConsultationHubView: FC = () => {
         <div className="flex items-center gap-2 flex-1">
           <div className="relative flex-1">
             <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-            <input
+            <Input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -321,7 +340,7 @@ export const PianoConsultationHubView: FC = () => {
               </p>
             </div>
             {(searchQuery || filterStatus !== 'ALL') && (
-              <button
+              <Button variant="ghost"
                 type="button"
                 onClick={() => {
                   setFilterStatus('ALL');
@@ -330,7 +349,7 @@ export const PianoConsultationHubView: FC = () => {
                 className="text-xs font-bold text-slate-800 hover:text-slate-700 underline cursor-pointer"
               >
                 전체 목록 보기
-              </button>
+              </Button>
             )}
           </div>
         ) : (
@@ -448,23 +467,23 @@ export const PianoConsultationHubView: FC = () => {
                 render: (row) => (
                   <div onClick={(e) => e.stopPropagation()}>
                     {row.hasRecord ? (
-                      <button
+                      <Button variant="ghost"
                         type="button"
                         onClick={() => handleOpenRecord(row)}
                         className="min-h-[36px] px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 font-bold text-xs inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                       >
                         <FileText className="w-3.5 h-3.5 text-slate-800" />
                         <span>기록 보기/수정</span>
-                      </button>
+                      </Button>
                     ) : (
-                      <button
+                      <Button variant="ghost"
                         type="button"
                         onClick={() => handleOpenRecord(row)}
                         className="min-h-[36px] px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:border-slate-300 hover:text-slate-800 text-slate-600 font-bold text-xs inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
                       >
                         <Plus className="w-3.5 h-3.5 text-slate-800" />
                         <span>기록 작성</span>
-                      </button>
+                      </Button>
                     )}
                   </div>
                 ),
@@ -479,7 +498,7 @@ export const PianoConsultationHubView: FC = () => {
                   return (
                     <div className="flex items-center justify-end gap-1.5" onClick={(e) => e.stopPropagation()}>
                       {row.status === 'pending' && (
-                        <button
+                        <Button variant="ghost"
                           type="button"
                           disabled={isConfirming}
                           onClick={() => confirmRow(row)}
@@ -487,11 +506,11 @@ export const PianoConsultationHubView: FC = () => {
                         >
                           <CheckCircle2 className="w-3.5 h-3.5" />
                           <span>{isConfirming ? '처리 중' : '확정'}</span>
-                        </button>
+                        </Button>
                       )}
 
                       {!row.isRegisteredStudent ? (
-                        <button
+                        <Button variant="ghost"
                           type="button"
                           onClick={() => handleOpenRegister(row)}
                           className="px-2.5 py-1.5 min-h-[36px] rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs inline-flex items-center gap-1 transition-colors cursor-pointer"
@@ -499,7 +518,7 @@ export const PianoConsultationHubView: FC = () => {
                         >
                           <UserPlus className="w-3.5 h-3.5" />
                           <span>{customerWord} 등록</span>
-                        </button>
+                        </Button>
                       ) : (
                         <span className="text-[11px] text-slate-400 font-medium px-2 py-1">
                           등록 완료
@@ -593,7 +612,7 @@ export const PianoConsultationHubView: FC = () => {
                         <span>전화</span>
                       </a>
                     )}
-                    <button
+                    <Button variant="ghost"
                       type="button"
                       onClick={() => handleOpenRecord(row)}
                       className={`min-h-[44px] px-3 rounded-xl border font-bold text-xs inline-flex items-center justify-center gap-1.5 flex-1 transition-colors ${
@@ -604,9 +623,9 @@ export const PianoConsultationHubView: FC = () => {
                     >
                       {row.hasRecord ? <FileText className="w-3.5 h-3.5 text-slate-800" /> : <Plus className="w-3.5 h-3.5 text-slate-800" />}
                       <span>{row.hasRecord ? '기록 보기' : '+ 일지 기록'}</span>
-                    </button>
+                    </Button>
                     {row.status === 'pending' && (
-                      <button
+                      <Button variant="ghost"
                         type="button"
                         disabled={isConfirming}
                         onClick={() => confirmRow(row)}
@@ -614,17 +633,17 @@ export const PianoConsultationHubView: FC = () => {
                       >
                         <CheckCircle2 className="w-3.5 h-3.5" />
                         <span>{isConfirming ? '처리 중' : '확정'}</span>
-                      </button>
+                      </Button>
                     )}
                     {!row.isRegisteredStudent ? (
-                      <button
+                      <Button variant="ghost"
                         type="button"
                         onClick={() => handleOpenRegister(row)}
                         className="min-h-[44px] px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs inline-flex items-center justify-center gap-1 flex-1 shadow-2xs cursor-pointer"
                       >
                         <UserPlus className="w-3.5 h-3.5" />
                         <span>{customerWord} 등록</span>
-                      </button>
+                      </Button>
                     ) : (
                       <span className="text-[11px] text-slate-400 font-medium px-2 py-1 text-center flex-1">
                         등록 완료
@@ -651,54 +670,28 @@ export const PianoConsultationHubView: FC = () => {
       />
 
       {/* 상담 기록 팝업 모달 (Task 3) */}
-      {recordModalRow && (
-        <ConsultationRecordModal
-          isOpen={Boolean(recordModalRow)}
-          onClose={handleCloseRecord}
-          onSaved={() => {
+      {recordModalRow &&
+        renderRecordModal?.({
+          row: recordModalRow,
+          onClose: handleCloseRecord,
+          onSaved: () => {
             void refreshConsultations();
-          }}
-          onPromoteToStudent={(draft) => {
-            setRegisteringRow(draft as Partial<Student>);
-          }}
-          initialData={{
-            id: recordModalRow.consultationRecord?.id,
-            studentId: recordModalRow.registeredStudentId,
-            studentName: recordModalRow.studentName || recordModalRow.applicantName,
-            parentName: recordModalRow.applicantName,
-            phone: recordModalRow.phone,
-            date: recordModalRow.consultationRecord?.date || recordModalRow.scheduledAt?.slice(0, 10),
-            type: recordModalRow.consultationRecord?.type,
-            content: recordModalRow.consultationRecord?.content || recordModalRow.notes,
-            result: recordModalRow.consultationRecord?.result,
-            nextDate: recordModalRow.consultationRecord?.nextDate,
-          }}
-        />
-      )}
+          },
+          onPromoteToCustomer: (draft) => {
+            setRegisteringRow(draft);
+          },
+        })}
 
-      {/* 원생 등록 모달 */}
-      {registeringRow && (
-        <StudentFormModal
-          isOpen={Boolean(registeringRow)}
-          onClose={handleCloseRegister}
-          student={
-            'specialNotes' in (registeringRow as object)
-              ? (registeringRow as unknown as Student)
-              : (mapConsultationToStudentDraft({
-                  consultationId: (registeringRow as UnifiedConsultationRow).id,
-                  studentName: (registeringRow as UnifiedConsultationRow).studentName,
-                  parentName: (registeringRow as UnifiedConsultationRow).applicantName,
-                  phone: (registeringRow as UnifiedConsultationRow).phone,
-                  coursePreference: (registeringRow as UnifiedConsultationRow).coursePreference,
-                  notes: (registeringRow as UnifiedConsultationRow).notes,
-                }) as unknown as Student)
-          }
-          onSaved={() => {
+      {/* 고객 등록 모달 */}
+      {registeringRow &&
+        renderRegisterModal?.({
+          row: registeringRow,
+          onClose: handleCloseRegister,
+          onSaved: () => {
             void refreshConsultations();
             handleCloseRegister();
-          }}
-        />
-      )}
+          },
+        })}
 
       {/* 원장 상담 도구 모달 */}
       {showQr && (
@@ -727,13 +720,7 @@ export const PianoConsultationHubView: FC = () => {
           maxWidth="2xl"
         >
           <div className="p-4 sm:p-6">
-            <AvailabilitySettingsView
-              embedded
-              title="상담 가능시간"
-              defaultSlotTitle="상담"
-              defaultSlotMinutes={30}
-              onClose={() => setShowAvailabilityModal(false)}
-            />
+            {renderAvailabilitySettings?.(() => setShowAvailabilityModal(false))}
           </div>
         </Modal>
       )}

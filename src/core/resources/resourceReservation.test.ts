@@ -109,7 +109,7 @@ function run() {
   assert.match(catalog, /list_org_bookable_resources/);
   assert.match(catalog, /upsert_practice_room/);
 
-  const pianoView = readSrc('src/industries/piano/components/practiceRooms/PracticeRoomBookingView.tsx');
+  const pianoView = readSrc('src/capabilities/seat_room/ui/RoomBookingView.tsx');
   assert.match(pianoView, /practiceRoomReservationService/);
 
   const bathDir = join(root, 'src/industries/bath');

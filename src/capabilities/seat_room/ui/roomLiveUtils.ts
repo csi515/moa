@@ -153,7 +153,7 @@ export function calculateSlotRange(
  * 예약 행으로부터 학생 표시 이름을 추출합니다.
  */
 export function getBookingDisplayName(reservation?: RoomReservationRow): string {
-  if (!reservation) return '원생 미지정';
+  if (!reservation) return '고객 미지정';
   if (reservation.customers?.name) return `${reservation.customers.name} 학생`;
   if (reservation.memo) return reservation.memo;
   return '이용 중';

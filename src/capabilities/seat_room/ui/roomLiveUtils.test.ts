@@ -4,7 +4,7 @@ import {
   resolveRoomLiveInfo,
   calculateSlotRange,
   getBookingDisplayName,
-} from './practiceRoomLiveUtils';
+} from './roomLiveUtils';
 import type { RoomReservationRow } from '@/core/customer/services/practiceRoomReservationService';
 
 describe('practiceRoomLiveUtils', () => {

@@ -3,3 +3,4 @@ export { consultation_crmCapability as consultationCrmCapability } from './manif
 export * from './domain/consultationCrmEngine';
 export { consultationCrmSetupSchema } from './setupSchema';
 export { consultationCrmResources } from './resources';
+export * from './ui';

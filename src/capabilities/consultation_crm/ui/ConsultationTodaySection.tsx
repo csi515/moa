@@ -1,8 +1,9 @@
+import { Button } from '@/shared/components/ui/Button';
 import { EmptyState } from '@/shared/components';
 import type { FC } from 'react';
 import { Calendar, Clock, Loader2, Phone, User } from 'lucide-react';
 import type { ReservationDetail } from '@/core/schedules/types';
-import { consultationStatusLabel, formatConsultationTime } from './usePianoConsultationHub';
+import { consultationStatusLabel, formatConsultationTime } from './useConsultationHub';
 
 /** 상담 허브 「오늘」세그먼트 — loading / error / empty 일관 처리 */
 export const ConsultationTodaySection: FC<{
@@ -34,13 +35,13 @@ export const ConsultationTodaySection: FC<{
       <div className="rounded-2xl border border-dashed border-rose-200 bg-rose-50/60 px-4 py-8 text-center space-y-2">
         <p className="text-sm font-bold text-rose-800">오늘 상담을 불러오지 못했습니다</p>
         {onRetry && (
-          <button
+          <Button variant="ghost"
             type="button"
             onClick={onRetry}
             className="min-h-[44px] px-3 text-xs font-bold text-slate-800"
           >
             다시 시도
-          </button>
+          </Button>
         )}
       </div>
     ) : rows.length === 0 ? (
@@ -83,13 +84,13 @@ export const ConsultationTodaySection: FC<{
                   </p>
                 )}
               </div>
-              <button
+              <Button variant="ghost"
                 type="button"
                 onClick={onOpenReservations}
                 className="text-xs font-bold text-slate-800 min-h-[44px] px-2 self-start sm:self-center"
               >
                 예약에서 보기
-              </button>
+              </Button>
             </li>
           );
         })}
@@ -97,23 +98,23 @@ export const ConsultationTodaySection: FC<{
     )}
 
     {pendingInquiryCount > 0 && (
-      <button
+      <Button variant="ghost"
         type="button"
         onClick={onOpenInquiries}
         className="w-full min-h-[44px] rounded-xl border border-violet-200 bg-violet-50 text-sm font-bold text-violet-800"
       >
         상담 문의 {pendingInquiryCount}건
-      </button>
+      </Button>
     )}
 
     <div className="pt-2">
-      <button
+      <Button variant="ghost"
         type="button"
         onClick={onOpenReservations}
         className="w-full min-h-[44px] rounded-xl border border-slate-200 text-sm font-bold text-slate-700 hover:bg-slate-50"
       >
         전체 상담 신청 보기
-      </button>
+      </Button>
     </div>
   </section>
 );

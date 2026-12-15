@@ -1,3 +1,4 @@
+import { Button } from '@/shared/components/ui/Button';
 import React, { useMemo, type FC } from 'react';
 import { DoorOpen, Plus, Clock, CheckCircle2, AlertCircle } from 'lucide-react';
 import { EmptyState, PageListSkeleton } from '@/shared/components';
@@ -14,7 +15,7 @@ import {
   type PracticeRoomCalendarMode,
   weekDates,
   weekdayLabel,
-} from './practiceRoomCalendarUtils';
+} from './roomCalendarUtils';
 
 interface SlotPick {
   roomId?: string;
@@ -57,7 +58,7 @@ function addMinutesToTime(time: string, minutes: number): string {
   return `${String(nextH).padStart(2, '0')}:${String(nextM).padStart(2, '0')}`;
 }
 
-export const PracticeRoomCalendarPanel: FC<Props> = ({
+export const RoomCalendarPanel: FC<Props> = ({
   mode,
   selectedDate,
   rooms,
@@ -199,7 +200,7 @@ export const PracticeRoomCalendarPanel: FC<Props> = ({
                           className="p-1 border-r border-slate-200 last:border-r-0"
                           role="gridcell"
                         >
-                          <button
+                          <Button variant="ghost"
                             type="button"
                             onClick={() =>
                               onSelectSlot({
@@ -214,7 +215,7 @@ export const PracticeRoomCalendarPanel: FC<Props> = ({
                             title={`${room.name} ${slotTime} 예약하기`}
                           >
                             <Plus className="w-3.5 h-3.5" />
-                          </button>
+                          </Button>
                         </div>
                       );
                     })}
@@ -352,7 +353,7 @@ export const PracticeRoomCalendarPanel: FC<Props> = ({
                           className="p-0.5 border-r border-slate-200 last:border-r-0"
                           role="gridcell"
                         >
-                          <button
+                          <Button variant="ghost"
                             type="button"
                             onClick={() =>
                               onSelectSlot({
@@ -365,7 +366,7 @@ export const PracticeRoomCalendarPanel: FC<Props> = ({
                             title={`${date} ${slotTime} 예약하기`}
                           >
                             <Plus className="w-3 h-3" />
-                          </button>
+                          </Button>
                         </div>
                       );
                     })}
@@ -481,7 +482,7 @@ export const PracticeRoomCalendarPanel: FC<Props> = ({
               </div>
 
               <div className="mt-1 flex justify-end">
-                <button
+                <Button variant="ghost"
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
@@ -496,7 +497,7 @@ export const PracticeRoomCalendarPanel: FC<Props> = ({
                 >
                   <Plus className="w-3 h-3" />
                   <span>예약</span>
-                </button>
+                </Button>
               </div>
             </div>
           );

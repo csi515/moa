@@ -11,7 +11,7 @@ import {
   isReservationOnLocalDay,
   localDayReservationWindow,
   shouldFetchNextReservationPage,
-} from './consultationTodayQuery';
+} from '@/capabilities/consultation_crm';
 
 function run() {
   const now = new Date('2026-09-24T10:00:00+09:00');
@@ -31,7 +31,10 @@ function run() {
   assert.equal(TODAY_RESERVATION_PAGE_SIZE, 100);
 
   const here = dirname(fileURLToPath(import.meta.url));
-  const hub = readFileSync(join(here, 'usePianoConsultationHub.ts'), 'utf8');
+  const hub = readFileSync(
+    join(here, '../../../../capabilities/consultation_crm/ui/useConsultationHub.ts'),
+    'utf8'
+  );
   assert.match(hub, /localDayReservationWindow/);
   assert.match(hub, /shouldFetchNextReservationPage/);
   assert.match(hub, /TODAY_RESERVATION_PAGE_SIZE/);
