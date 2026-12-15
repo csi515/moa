@@ -48,19 +48,17 @@ export const StudentShowPage: React.FC = () => {
 
   const handleDelete = () => {
     if (!student) return;
-    if (true) { // 삭제 진행
-      deleteOne(
-        {
-          resource: "customers",
-          id: student.id,
+    deleteOne(
+      {
+        resource: "customers",
+        id: student.id,
+      },
+      {
+        onSuccess: () => {
+          list("customers");
         },
-        {
-          onSuccess: () => {
-            list("customers");
-          },
-        }
-      );
-    }
+      }
+    );
   };
 
   if (isCheckingAuth) {

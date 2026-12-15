@@ -66,7 +66,7 @@ function mapTxRow(row: Record<string, unknown>): WalletTransaction {
   };
 }
 
-function useServerLedger(): boolean {
+function shouldUseServerLedger(): boolean {
   return isSupabaseConfigured();
 }
 
@@ -75,7 +75,7 @@ export const creditWalletService = {
     if (!organizationId || !customerId) {
       return emptyWallet(customerId);
     }
-    if (!useServerLedger()) {
+    if (!shouldUseServerLedger()) {
       return creditWalletStorage.getWallet(organizationId, customerId);
     }
 
@@ -114,7 +114,7 @@ export const creditWalletService = {
     const ids = [...new Set(customerIds.filter(Boolean))];
     if (!organizationId || ids.length === 0) return result;
 
-    if (!useServerLedger()) {
+    if (!shouldUseServerLedger()) {
       for (const id of ids) {
         const w = creditWalletStorage.getWallet(organizationId, id);
         if (w.totalBalance > 0) result.set(id, w.totalBalance);
@@ -165,7 +165,7 @@ export const creditWalletService = {
       calculatedBonus = calculateBonusCredit(amount, bonusTiers).bonusAmount;
     }
 
-    if (!useServerLedger()) {
+    if (!shouldUseServerLedger()) {
       const res = creditWalletStorage.applyTx(organizationId, customerId, {
         type: 'CHARGE',
         amount,
@@ -241,7 +241,7 @@ export const creditWalletService = {
       };
     }
 
-    if (!useServerLedger()) {
+    if (!shouldUseServerLedger()) {
       const current = await this.getWallet(organizationId, customerId);
       if (current.totalBalance < amount) {
         return {
@@ -310,7 +310,7 @@ export const creditWalletService = {
   }> {
     const { organizationId, customerId, amount, description, reason } = input;
 
-    if (!useServerLedger()) {
+    if (!shouldUseServerLedger()) {
       const res = creditWalletStorage.applyTx(organizationId, customerId, {
         type: 'REFUND',
         amount,
@@ -353,7 +353,7 @@ export const creditWalletService = {
   },
 
   async listTransactions(organizationId: string, customerId: string): Promise<WalletTransaction[]> {
-    if (!useServerLedger()) {
+    if (!shouldUseServerLedger()) {
       return creditWalletStorage.listTransactions(organizationId, customerId);
     }
 

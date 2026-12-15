@@ -100,6 +100,8 @@ export const ResourceMasterSettingsModal: React.FC<ResourceMasterSettingsModalPr
     initialData?.metadata?.approver_name || ''
   );
 
+  useEscapeKey(onClose, isOpen);
+
   // 카테고리별 동적 메타데이터
   const [plateNumber, setPlateNumber] = useState<string>(
     initialData?.metadata?.plate_number || ''
@@ -251,8 +253,6 @@ export const ResourceMasterSettingsModal: React.FC<ResourceMasterSettingsModalPr
       setIsSubmitting(false);
     }
   };
-
-  useEscapeKey(onClose);
 
   return (
     <Modal

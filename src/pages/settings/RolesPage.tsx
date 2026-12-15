@@ -272,19 +272,17 @@ export const RolesPage: React.FC = () => {
   };
 
   const handleDelete = (role: TenantRoleRecord) => {
-    if (true) { // 삭제 즉시 진행
-      deleteRole({
-        resource: "tenant_roles",
-        id: role.id,
-        meta: {
-          schema: "core",
-        },
-      }, {
-        onSuccess: () => {
-          tableQuery.refetch();
-        },
-      });
-    }
+    deleteRole({
+      resource: "tenant_roles",
+      id: role.id,
+      meta: {
+        schema: "core",
+      },
+    }, {
+      onSuccess: () => {
+        tableQuery.refetch();
+      },
+    });
   };
 
   return (

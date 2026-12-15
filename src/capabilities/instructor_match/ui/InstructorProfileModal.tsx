@@ -16,8 +16,6 @@ export const InstructorProfileModal: React.FC<InstructorProfileModalProps> = ({
   onClose,
   onSave,
 }) => {
-  if (!isOpen) return null;
-
   const [staffName, setStaffName] = useState(initialProfile?.staffName || '');
   const [headlineTitle, setHeadlineTitle] = useState(initialProfile?.headlineTitle || '');
   const [academicBackground, setAcademicBackground] = useState(initialProfile?.academicBackground || '');
@@ -45,6 +43,8 @@ export const InstructorProfileModal: React.FC<InstructorProfileModalProps> = ({
   );
 
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  if (!isOpen) return null;
 
   const handleAddCourse = () => {
     setCourses([

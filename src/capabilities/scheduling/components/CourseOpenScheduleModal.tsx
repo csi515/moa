@@ -64,8 +64,6 @@ export const CourseOpenScheduleModal: React.FC<CourseOpenScheduleModalProps> = (
   onSave,
   existingCourses = [],
 }) => {
-  if (!isOpen) return null;
-
   const [courseName, setCourseName] = useState('');
   const [roomId, setRoomId] = useState(DEFAULT_ROOMS[0].id);
   const [instructorId, setInstructorId] = useState(DEFAULT_INSTRUCTORS[0].id);
@@ -77,6 +75,8 @@ export const CourseOpenScheduleModal: React.FC<CourseOpenScheduleModalProps> = (
   const [capacity, setCapacity] = useState(16);
   const [tuitionFee, setTuitionFee] = useState(240000);
   const [materialFee, setMaterialFee] = useState(50000);
+
+  if (!isOpen) return null;
 
   const selectedRoom = DEFAULT_ROOMS.find((r) => r.id === roomId) || DEFAULT_ROOMS[0];
   const selectedInstructor = DEFAULT_INSTRUCTORS.find((i) => i.id === instructorId) || DEFAULT_INSTRUCTORS[0];

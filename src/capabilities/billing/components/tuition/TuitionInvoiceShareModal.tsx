@@ -5,7 +5,7 @@
  * 클립보드 복사 및 외부 앱 공유를 원클릭으로 지원합니다.
  */
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Modal } from '@/shared/components/ui/Modal';
 import { Button } from '@/shared/components/ui/Button';
 import { Copy, Share2, Check, MessageSquare } from 'lucide-react';
@@ -66,20 +66,26 @@ export const TuitionInvoiceShareModal: React.FC<TuitionInvoiceShareModalProps> =
 }) => {
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
-  if (!invoice) return null;
-
-  const defaultMessage = buildTuitionNoticeMessage({
-    academyName,
-    studentName: invoice.studentName,
-    guardianName,
-    yearMonth: invoice.yearMonth,
-    totalAmount: invoice.totalAmount,
-    unpaidAmount: invoice.unpaidAmount,
-    dueDate: invoice.dueDate,
-    bankAccountText,
-  });
+  const defaultMessage = invoice
+    ? buildTuitionNoticeMessage({
+        academyName,
+        studentName: invoice.studentName,
+        guardianName,
+        yearMonth: invoice.yearMonth,
+        totalAmount: invoice.totalAmount,
+        unpaidAmount: invoice.unpaidAmount,
+        dueDate: invoice.dueDate,
+        bankAccountText,
+      })
+    : '';
 
   const [message, setMessage] = useState(defaultMessage);
+
+  useEffect(() => {
+    setMessage(defaultMessage);
+  }, [defaultMessage]);
+
+  if (!invoice) return null;
 
   const handleCopyText = async () => {
     try {

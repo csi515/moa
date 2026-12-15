@@ -247,6 +247,23 @@ export function StandardListView<T>({
     downloadCsv(filename, rows);
   };
 
+  // 인터랙티브 컬럼 정렬 바인딩 (조기 return 이전에 위치)
+  const currentSortCol = sorting[0];
+  const interactiveColumns = useMemo(() => {
+    return columns.map((col) => {
+      if (col.sortable) {
+        const isSorted = currentSortCol?.id === col.key;
+        const order: 'asc' | 'desc' | undefined = isSorted ? (currentSortCol.desc ? 'desc' : 'asc') : undefined;
+        return {
+          ...col,
+          sortOrder: order,
+          onSort: () => handleSort(col.key),
+        };
+      }
+      return col;
+    });
+  }, [columns, currentSortCol]);
+
   // 8. 에러 상태 처리
   if (error) {
     return (
@@ -310,23 +327,6 @@ export function StandardListView<T>({
       </div>
     );
   };
-
-  // 11. 인터랙티브 컬럼 정렬 바인딩
-  const currentSortCol = sorting[0];
-  const interactiveColumns = useMemo(() => {
-    return columns.map((col) => {
-      if (col.sortable) {
-        const isSorted = currentSortCol?.id === col.key;
-        const order: 'asc' | 'desc' | undefined = isSorted ? (currentSortCol.desc ? 'desc' : 'asc') : undefined;
-        return {
-          ...col,
-          sortOrder: order,
-          onSort: () => handleSort(col.key),
-        };
-      }
-      return col;
-    });
-  }, [columns, currentSortCol]);
 
   return (
     <div className={`space-y-4 ${className}`} data-testid="standard-list-view">

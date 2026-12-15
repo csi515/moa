@@ -82,8 +82,8 @@ console.log('=== [3] Approval Step Transition (Sequential & Final) ===');
         status: 'waiting',
       },
     ],
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
+    createdAt: '2026-09-01T00:00:00.000Z',
+    updatedAt: '2026-09-01T00:00:00.000Z',
   };
 
   // 1단계 팀장 검토 승인
@@ -146,8 +146,8 @@ console.log('=== [4] Approval Rejection Transition ===');
         status: 'waiting',
       },
     ],
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
+    createdAt: '2026-09-01T00:00:00.000Z',
+    updatedAt: '2026-09-01T00:00:00.000Z',
   };
 
   // 1단계 팀장 반려 → 초안으로 돌아가 수정·재상신
@@ -164,7 +164,7 @@ console.log('=== [4] Approval Rejection Transition ===');
   assert.equal(rejectRes.updatedRequest?.rejectionReason, '예산 초과로 견적 재조정 요망');
   assert.equal(
     Array.isArray(rejectRes.updatedRequest?.content.rejectionHistory) &&
-      (rejectRes.updatedRequest?.content.rejectionHistory as unknown[]).length,
+      (rejectRes.updatedRequest.content.rejectionHistory as unknown[]).length,
     1
   );
   assert.equal(transitionApprovalStep(mockRequest, 'step-1', 'reject', '  ').success, false);

@@ -84,6 +84,8 @@ export const ResourceReservationRequestModal: React.FC<ResourceReservationReques
     '로그인 사용자';
   const departmentLabel = requesterDepartmentName?.trim() || '세션 부서 자동 적용';
 
+  useEscapeKey(onClose, isOpen && Boolean(resource));
+
   if (!isOpen || !resource) return null;
 
   const metadata = (resource.metadata || {}) as Record<string, any>;
@@ -192,8 +194,6 @@ export const ResourceReservationRequestModal: React.FC<ResourceReservationReques
       setIsSubmitting(false);
     }
   };
-
-  useEscapeKey(onClose);
 
   return (
     <Modal

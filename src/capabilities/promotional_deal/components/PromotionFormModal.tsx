@@ -33,6 +33,8 @@ export const PromotionFormModal: React.FC<PromotionFormModalProps> = ({
   const [limitedQuantity, setLimitedQuantity] = useState<number | ''>('');
   const [formError, setFormError] = useState<string | null>(null);
 
+  useEscapeKey(onClose, isOpen);
+
   if (!isOpen) return null;
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -93,8 +95,6 @@ export const PromotionFormModal: React.FC<PromotionFormModalProps> = ({
   const spec = Number(specialPrice) || 0;
   const calculatedDiscountRate =
     orig > 0 && spec < orig ? Math.round(((orig - spec) / orig) * 100) : 0;
-
-  useEscapeKey(onClose);
 
   return (
     <Modal

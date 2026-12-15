@@ -38,9 +38,9 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
 export const useTenant = (): TenantContextType => {
   const context = useContext(TenantContext);
+  const { selectOrganization, currentOrganization } = useOrganization();
   if (!context) {
     // Fallback: Directly delegate to useOrganization
-    const { selectOrganization, currentOrganization } = useOrganization();
     return {
       switchTenant: async (tenantId: string) => {
         await switchOrganization();

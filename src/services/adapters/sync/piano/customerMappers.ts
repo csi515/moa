@@ -87,7 +87,7 @@ export function mergeStudentWithPiano(
     school: row.school || base.school,
     grade: row.grade || base.grade,
     level: (row.level as Student['level']) || base.level,
-    tuitionFee: Number(row.tuition_fee) ?? base.tuitionFee,
+    tuitionFee: row.tuition_fee != null ? Number(row.tuition_fee) : base.tuitionFee,
     paymentDay: row.payment_day ?? base.paymentDay,
     teacherId: row.teacher_id || base.teacherId,
     teacherName: teacherName || base.teacherName,

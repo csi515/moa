@@ -33,6 +33,10 @@ export function DevToolsSandboxBar() {
   if (!import.meta.env.DEV) {
     return null;
   }
+  return <DevToolsSandboxBarInner />;
+}
+
+function DevToolsSandboxBarInner() {
 
   const {
     currentOrganization,
