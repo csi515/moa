@@ -14,9 +14,15 @@ import type { DetailTabConfigItem, DetailTabCounts } from '@/capabilities/roster
 import { PERFORMANCE_VIDEO_TYPE_LABEL } from '@/industries/piano/config/eventLabels';
 import { applySessionPassForAttendance } from '@/core/schedules/attendancePassAtomic';
 import { RecitalService } from '@/industries/piano/services/recitalService';
-import { NewSaleModal } from '@/industries/piano/components/textbooks/NewSaleModal';
-import { TextbookPaymentModal } from '@/industries/piano/components/textbooks/TextbookPaymentModal';
-import { TextbookReceiptModal } from '@/industries/piano/components/textbooks/TextbookReceiptModal';
+import {
+  NewSaleModal,
+  TextbookPaymentModal,
+  TextbookReceiptModal,
+  type CommerceAcademySettings,
+  type CommercePaymentMethod,
+} from '@/capabilities/commerce';
+import { StorageService } from '@/services/storage';
+import type { PaymentMethod } from '@/capabilities/billing/finance/billingLedgerTypes';
 import { TeacherDirectPassModal } from '@/industries/piano/components/songProgress';
 
 import { StudentDetailTextbooksTab } from './components/students/detail/StudentDetailTextbooksTab';
@@ -59,12 +65,28 @@ function PianoStudentDetailModals({
   triggerRefresh,
   onCloseDetail,
 }: StudentDetailModalsProps) {
-  const { setActiveTab } = useApp();
+  const { showToast, setActiveTab, academySettings } = useApp() as ReturnType<typeof useApp> & {
+    academySettings?: CommerceAcademySettings;
+  };
 
   return (
     <>
       {textbooks.isStudentSaleModalOpen && (
         <NewSaleModal
+          deps={{
+            showToast,
+            setActiveTab,
+            getCustomers: () => StorageService.getStudents(),
+            getActiveItems: () =>
+              StorageService.getActiveTextbooks
+                ? StorageService.getActiveTextbooks()
+                : StorageService.getTextbooks().filter((t) => t.isForSale !== false),
+            createSale: (params) =>
+              StorageService.createSale({
+                ...params,
+                paymentMethod: (params.paymentMethod ?? null) as PaymentMethod | null,
+              }),
+          }}
           initialStudentId={student.id}
           onSuccess={() => {
             textbooks.setIsStudentSaleModalOpen(false);
@@ -80,6 +102,17 @@ function PianoStudentDetailModals({
       )}
       {textbooks.isStudentTbPaymentModalOpen && textbooks.selectedStudentSaleForPay && (
         <TextbookPaymentModal
+          deps={{
+            showToast,
+            recordPayment: (saleId, amount, method: CommercePaymentMethod, date, memo) =>
+              StorageService.recordTextbookPayment(
+                saleId,
+                amount,
+                method as Parameters<typeof StorageService.recordTextbookPayment>[2],
+                date,
+                memo
+              ),
+          }}
           sale={textbooks.selectedStudentSaleForPay}
           onSuccess={() => {
             textbooks.setIsStudentTbPaymentModalOpen(false);
@@ -90,6 +123,7 @@ function PianoStudentDetailModals({
       )}
       {textbooks.isTbReceiptOpen && textbooks.tbReceiptSale && (
         <TextbookReceiptModal
+          academySettings={academySettings}
           sale={textbooks.tbReceiptSale}
           onClose={() => textbooks.setIsTbReceiptOpen(false)}
         />

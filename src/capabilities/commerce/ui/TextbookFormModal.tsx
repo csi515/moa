@@ -1,11 +1,14 @@
+import { Button } from '@/shared/components/ui/Button';
+import { Input } from '@/shared/components/ui/Input';
 import React, { useState, useRef } from 'react';
-import { useApp } from '@/context/AppContext';
 import type { Textbook } from '@/capabilities/commerce/textbookTypes';
 import { AlertCircle, Save, Check } from 'lucide-react';
 import { CurrencyInput } from '@/shared/components/CurrencyInput';
 import { Modal } from '@/shared/components/ui';
+import type { CommerceCatalogToast } from './commerceCatalogDeps';
 
-interface TextbookFormModalProps {
+export interface TextbookFormModalProps {
+  showToast: CommerceCatalogToast;
   textbook?: Textbook | null;
   onSave: (data: Partial<Textbook> & { title: string }) => void;
   onClose: () => void;
@@ -15,11 +18,11 @@ const COMMON_PUBLISHERS = ['세광음악출판사', '삼호ETM', '상지원', '�
 const COMMON_LEVELS = ['기초/유치부', '바이엘 기초', '바이엘 상/하', '체르니 100', '체르니 30', '체르니 40/50', '중급/소나티네', '고급/명곡', '성인/실용음악', '전 레벨 공통'];
 
 export const TextbookFormModal: React.FC<TextbookFormModalProps> = ({
+  showToast,
   textbook,
   onSave,
   onClose
 }) => {
-  const { showToast } = useApp();
   const isEditing = !!textbook;
   const titleInputRef = useRef<HTMLInputElement>(null);
 
@@ -91,7 +94,7 @@ export const TextbookFormModal: React.FC<TextbookFormModalProps> = ({
       isOpen={true}
       onClose={onClose}
       title={isEditing ? '교재 정보 수정' : '신규 교재 등록'}
-      description={isEditing ? '교재 정보 및 재고 기준을 수정합니다.' : '학원에서 원생에게 지급할 새 교재와 초기 재고를 등록합니다.'}
+      description={isEditing ? '교재 정보 및 재고 기준을 수정합니다.' : '학원에서 고객에게 지급할 새 교재와 초기 재고를 등록합니다.'}
       maxWidth="xl"
     >
         {/* Form Body */}
@@ -101,7 +104,7 @@ export const TextbookFormModal: React.FC<TextbookFormModalProps> = ({
             <label className="block text-slate-700 font-semibold mb-1">
               교재명 <span className="text-rose-500">*</span>
             </label>
-            <input
+            <Input
               ref={titleInputRef}
               type="text"
               value={title}
@@ -131,7 +134,7 @@ export const TextbookFormModal: React.FC<TextbookFormModalProps> = ({
                 <option value="직접입력">직접 입력...</option>
               </select>
               {publisher === '직접입력' && (
-                <input
+                <Input
                   type="text"
                   autoFocus
                   value={customPublisher}
@@ -144,7 +147,7 @@ export const TextbookFormModal: React.FC<TextbookFormModalProps> = ({
 
             <div>
               <label className="block text-slate-700 font-semibold mb-1">저자</label>
-              <input
+              <Input
                 type="text"
                 value={author}
                 onChange={(e) => setAuthor(e.target.value)}
@@ -158,7 +161,7 @@ export const TextbookFormModal: React.FC<TextbookFormModalProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-slate-700 font-semibold mb-1">ISBN</label>
-              <input
+              <Input
                 type="text"
                 value={isbn}
                 onChange={(e) => setIsbn(e.target.value)}
@@ -218,7 +221,7 @@ export const TextbookFormModal: React.FC<TextbookFormModalProps> = ({
               <label className="block text-slate-700 font-semibold mb-1">
                 {isEditing ? '현재 재고' : '입고 수량'}
               </label>
-              <input
+              <Input
                 type="number"
                 min="0"
                 value={stock}
@@ -231,7 +234,7 @@ export const TextbookFormModal: React.FC<TextbookFormModalProps> = ({
               <label className="block text-slate-700 font-semibold mb-1">
                 부족 알림 기준
               </label>
-              <input
+              <Input
                 type="number"
                 min="0"
                 value={minStock}
@@ -274,20 +277,20 @@ export const TextbookFormModal: React.FC<TextbookFormModalProps> = ({
 
           {/* Footer Buttons */}
           <div className="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
-            <button
+            <Button variant="ghost"
               type="button"
               onClick={onClose}
               className="px-4 py-2 text-xs font-medium text-slate-600 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors"
             >
               취소
-            </button>
-            <button
+            </Button>
+            <Button variant="ghost"
               type="submit"
               className="inline-flex items-center gap-1.5 px-5 py-2 text-xs font-semibold rounded-xl bg-slate-900 text-white hover:bg-slate-800 transition-colors shadow-xs"
             >
               <Save className="w-4 h-4" />
               {isEditing ? '변경사항 저장' : '교재 등록 완료'}
-            </button>
+            </Button>
           </div>
         </form>
     </Modal>

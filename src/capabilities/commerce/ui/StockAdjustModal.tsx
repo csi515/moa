@@ -1,23 +1,36 @@
+import { Button } from '@/shared/components/ui/Button';
+import { Input } from '@/shared/components/ui/Input';
 import React, { useState } from 'react';
 import type { Textbook } from '@/capabilities/commerce/textbookTypes';
-import { StorageService } from '@/services/storage';
-import { useApp } from '@/context/AppContext';
 import { PackagePlus, ArrowRight, Save, RotateCcw, SlidersHorizontal } from 'lucide-react';
 import { Modal } from '@/shared/components/ui';
 import { formatCurrency } from '@/utils/formatters';
+import type { CommerceCatalogToast } from './commerceCatalogDeps';
 
-interface StockAdjustModalProps {
+export interface StockAdjustModalDeps {
+  showToast: CommerceCatalogToast;
+  adjustStock: (
+    itemId: string,
+    delta: number,
+    type: 'inbound' | 'adjust' | 'return',
+    memo: string
+  ) => Promise<{ textbook: Textbook } | null>;
+}
+
+export interface StockAdjustModalProps {
+  deps: StockAdjustModalDeps;
   textbook: Textbook;
   onSuccess: () => void;
   onClose: () => void;
 }
 
 export const StockAdjustModal: React.FC<StockAdjustModalProps> = ({
+  deps,
   textbook,
   onSuccess,
   onClose
 }) => {
-  const { showToast } = useApp();
+  const { showToast, adjustStock } = deps;
   const [transactionType, setTransactionType] = useState<'inbound' | 'adjust' | 'return'>('inbound');
   const [deltaQuantity, setDeltaQuantity] = useState<number>(10);
   const [memo, setMemo] = useState('');
@@ -44,7 +57,7 @@ export const StockAdjustModal: React.FC<StockAdjustModalProps> = ({
 
     setIsSubmitting(true);
     try {
-      const res = await StorageService.adjustStock(
+      const res = await adjustStock(
         textbook.id,
         deltaQuantity,
         transactionType,
@@ -91,7 +104,7 @@ export const StockAdjustModal: React.FC<StockAdjustModalProps> = ({
           <div>
             <label className="block text-slate-700 font-semibold mb-1">작업 유형</label>
             <div className="grid grid-cols-3 gap-2">
-              <button
+              <Button variant="ghost"
                 type="button"
                 onClick={() => {
                   setTransactionType('inbound');
@@ -105,9 +118,9 @@ export const StockAdjustModal: React.FC<StockAdjustModalProps> = ({
               >
                 <PackagePlus className="w-3.5 h-3.5" />
                 신규 입고
-              </button>
+              </Button>
 
-              <button
+              <Button variant="ghost"
                 type="button"
                 onClick={() => setTransactionType('adjust')}
                 className={`py-2 px-2 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1 transition-all ${
@@ -118,9 +131,9 @@ export const StockAdjustModal: React.FC<StockAdjustModalProps> = ({
               >
                 <SlidersHorizontal className="w-3.5 h-3.5" />
                 수동 조정
-              </button>
+              </Button>
 
-              <button
+              <Button variant="ghost"
                 type="button"
                 onClick={() => {
                   setTransactionType('return');
@@ -134,7 +147,7 @@ export const StockAdjustModal: React.FC<StockAdjustModalProps> = ({
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 반품 입고
-              </button>
+              </Button>
             </div>
           </div>
 
@@ -148,7 +161,7 @@ export const StockAdjustModal: React.FC<StockAdjustModalProps> = ({
                 {transactionType === 'adjust' ? '음수(-) 입력 시 차감' : '양수(+) 입력'}
               </span>
             </div>
-            <input
+            <Input
               type="number"
               value={deltaQuantity}
               onChange={(e) => setDeltaQuantity(Number(e.target.value))}
@@ -157,14 +170,14 @@ export const StockAdjustModal: React.FC<StockAdjustModalProps> = ({
             {/* Quick buttons */}
             <div className="flex gap-1.5 mt-2">
               {[5, 10, 20, 30].map((num) => (
-                <button
+                <Button variant="ghost"
                   key={num}
                   type="button"
                   onClick={() => setDeltaQuantity(num)}
                   className="flex-1 py-1 text-[11px] font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition-colors"
                 >
                   +{num}
-                </button>
+                </Button>
               ))}
             </div>
           </div>
@@ -172,7 +185,7 @@ export const StockAdjustModal: React.FC<StockAdjustModalProps> = ({
           {/* Reason / Memo */}
           <div>
             <label className="block text-slate-700 font-semibold mb-1">입고 / 조정 사유</label>
-            <input
+            <Input
               type="text"
               value={memo}
               onChange={(e) => setMemo(e.target.value)}
@@ -200,21 +213,21 @@ export const StockAdjustModal: React.FC<StockAdjustModalProps> = ({
 
           {/* Footer Buttons */}
           <div className="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
-            <button
+            <Button variant="ghost"
               type="button"
               onClick={onClose}
               className="px-4 py-2 text-xs font-medium text-slate-600 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors"
             >
               취소
-            </button>
-            <button
+            </Button>
+            <Button variant="ghost"
               type="submit"
               disabled={isSubmitting}
               className="inline-flex items-center gap-1.5 px-5 py-2 text-xs font-semibold rounded-xl bg-slate-900 text-white hover:bg-slate-800 transition-colors shadow-xs disabled:opacity-50"
             >
               <Save className="w-4 h-4" />
               재고 변동 적용
-            </button>
+            </Button>
           </div>
         </form>
     </Modal>

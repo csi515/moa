@@ -1,17 +1,39 @@
+import { Button } from '@/shared/components/ui/Button';
+import { Input } from '@/shared/components/ui/Input';
 import React, { useState, useEffect } from 'react';
 
-import type { Student } from '@/types/customer';
 import type { Textbook } from '@/capabilities/commerce/textbookTypes';
-import type { PaymentMethod } from '@/capabilities/billing/finance/billingLedgerTypes';
-import { StorageService } from '@/services/storage';
-import { useApp } from '@/context/AppContext';
 import { ShoppingBag, AlertTriangle, BookOpen, CheckCircle2, Calculator } from 'lucide-react';
 import { CurrencyInput } from '@/shared/components/CurrencyInput';
 import { todayIsoLocal } from '@/shared/utils/localDate';
 import { Modal } from '@/shared/components/ui';
 import { formatCurrency } from '@/utils/formatters';
+import type {
+  CommerceCatalogToast,
+  CommerceCustomerSummary,
+  CommercePaymentMethod,
+} from './commerceCatalogDeps';
 
-interface NewSaleModalProps {
+export interface NewSaleModalDeps {
+  showToast: CommerceCatalogToast;
+  setActiveTab?: (tab: string) => void;
+  getCustomers: () => CommerceCustomerSummary[];
+  getActiveItems: () => Textbook[];
+  createSale: (params: {
+    studentId: string;
+    textbookId: string;
+    quantity: number;
+    unitPrice: number;
+    discount: number;
+    initialPaymentAmount: number;
+    paymentMethod: CommercePaymentMethod | null;
+    saleDate: string;
+    memo: string;
+  }) => Promise<{ sale: { id: string } }>;
+}
+
+export interface NewSaleModalProps {
+  deps: NewSaleModalDeps;
   initialStudentId?: string;
   initialTextbookId?: string;
   onSuccess: (saleId: string) => void;
@@ -21,17 +43,16 @@ interface NewSaleModalProps {
 }
 
 export const NewSaleModal: React.FC<NewSaleModalProps> = ({
+  deps,
   initialStudentId,
   initialTextbookId,
   onSuccess,
   onClose,
   onRegisterTextbooks,
 }) => {
-  const { showToast, setActiveTab } = useApp();
-  const students = StorageService.getStudents().filter((s) => s.status === 'active');
-  const textbooks = StorageService.getActiveTextbooks
-    ? StorageService.getActiveTextbooks()
-    : StorageService.getTextbooks().filter((t) => t.isForSale !== false);
+  const { showToast, setActiveTab, getCustomers, getActiveItems, createSale } = deps;
+  const students = getCustomers().filter((s) => !s.status || s.status === 'active');
+  const textbooks = getActiveItems();
 
   const [selectedStudentId, setSelectedStudentId] = useState(initialStudentId || (students[0]?.id || ''));
   const [selectedTextbookId, setSelectedTextbookId] = useState(
@@ -45,7 +66,7 @@ export const NewSaleModal: React.FC<NewSaleModalProps> = ({
   const [discount, setDiscount] = useState<number>(0);
   const [initialPaymentType, setInitialPaymentType] = useState<'full' | 'partial' | 'unpaid'>('full');
   const [customPaidAmount, setCustomPaidAmount] = useState<number>(0);
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('card');
+  const [paymentMethod, setCommercePaymentMethod] = useState<CommercePaymentMethod>('card');
   const [memo, setMemo] = useState('');
   const [studentSearch, setStudentSearch] = useState('');
   const [textbookSearch, setTextbookSearch] = useState('');
@@ -100,7 +121,7 @@ export const NewSaleModal: React.FC<NewSaleModalProps> = ({
 
     setIsSubmitting(true);
     try {
-      const res = await StorageService.createSale({
+      const res = await createSale({
         studentId: selectedStudentId,
         textbookId: selectedTextbookId,
         quantity,
@@ -153,7 +174,7 @@ export const NewSaleModal: React.FC<NewSaleModalProps> = ({
                   학생 선택 <span className="text-rose-500">*</span>
                 </label>
                 {students.length > 5 && (
-                  <input
+                  <Input
                     type="text"
                     placeholder="학생 검색..."
                     value={studentSearch}
@@ -185,7 +206,7 @@ export const NewSaleModal: React.FC<NewSaleModalProps> = ({
               <label className="block text-slate-700 font-semibold mb-1">
                 지급일 <span className="text-rose-500">*</span>
               </label>
-              <input
+              <Input
                 type="date"
                 value={saleDate}
                 onChange={(e) => setSaleDate(e.target.value)}
@@ -202,10 +223,10 @@ export const NewSaleModal: React.FC<NewSaleModalProps> = ({
                 <div>
                   <p className="text-sm font-bold text-slate-800">등록된 교재가 없습니다</p>
                   <p className="text-xs text-slate-500 mt-1">
-                    교재를 먼저 등록한 뒤 원생에게 지급할 수 있습니다.
+                    교재를 먼저 등록한 뒤 고객에게 지급할 수 있습니다.
                   </p>
                 </div>
-                <button
+                <Button variant="ghost"
                   type="button"
                   onClick={() => {
                     onClose();
@@ -215,7 +236,7 @@ export const NewSaleModal: React.FC<NewSaleModalProps> = ({
                   className="inline-flex items-center justify-center px-4 py-2.5 min-h-[44px] text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-xl"
                 >
                   교재 등록하기
-                </button>
+                </Button>
               </div>
             ) : (
               <>
@@ -225,7 +246,7 @@ export const NewSaleModal: React.FC<NewSaleModalProps> = ({
                   지급할 교재 선택 <span className="text-rose-500">*</span>
                 </label>
                 {textbooks.length > 5 && (
-                  <input
+                  <Input
                     type="text"
                     placeholder="교재명/출판사 검색..."
                     value={textbookSearch}
@@ -274,7 +295,7 @@ export const NewSaleModal: React.FC<NewSaleModalProps> = ({
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-100">
             <div>
               <label className="block text-slate-700 font-semibold mb-1">수량</label>
-              <input
+              <Input
                 type="number"
                 min="1"
                 value={quantity}
@@ -312,7 +333,7 @@ export const NewSaleModal: React.FC<NewSaleModalProps> = ({
             <label className="block text-slate-800 font-bold">수납 방식</label>
             
             <div className="grid grid-cols-3 gap-2">
-              <button
+              <Button variant="ghost"
                 type="button"
                 onClick={() => setInitialPaymentType('full')}
                 className={`py-2 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all ${
@@ -323,9 +344,9 @@ export const NewSaleModal: React.FC<NewSaleModalProps> = ({
               >
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 오늘 즉시 수납
-              </button>
+              </Button>
 
-              <button
+              <Button variant="ghost"
                 type="button"
                 onClick={() => {
                   setInitialPaymentType('partial');
@@ -339,9 +360,9 @@ export const NewSaleModal: React.FC<NewSaleModalProps> = ({
               >
                 <Calculator className="w-3.5 h-3.5" />
                 일부만 수납
-              </button>
+              </Button>
 
-              <button
+              <Button variant="ghost"
                 type="button"
                 onClick={() => setInitialPaymentType('unpaid')}
                 className={`py-2 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all ${
@@ -352,7 +373,7 @@ export const NewSaleModal: React.FC<NewSaleModalProps> = ({
               >
                 <AlertTriangle className="w-3.5 h-3.5" />
                 다음 청구서에 합산
-              </button>
+              </Button>
             </div>
 
             {/* If partial payment, show amount input */}
@@ -378,11 +399,11 @@ export const NewSaleModal: React.FC<NewSaleModalProps> = ({
               <div className="pt-2 border-t border-slate-200 flex items-center gap-3">
                 <span className="text-slate-600 font-semibold shrink-0">결제 수단:</span>
                 <div className="flex gap-2 flex-1">
-                  {(['card', 'transfer', 'cash', 'other'] as PaymentMethod[]).map((method) => (
-                    <button
+                  {(['card', 'transfer', 'cash', 'other'] as CommercePaymentMethod[]).map((method) => (
+                    <Button variant="ghost"
                       key={method}
                       type="button"
-                      onClick={() => setPaymentMethod(method)}
+                      onClick={() => setCommercePaymentMethod(method)}
                       className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-medium border transition-colors ${
                         paymentMethod === method
                           ? 'bg-slate-900 text-white border-slate-900'
@@ -390,7 +411,7 @@ export const NewSaleModal: React.FC<NewSaleModalProps> = ({
                       }`}
                     >
                       {method === 'card' ? '신용카드' : method === 'transfer' ? '계좌이체' : method === 'cash' ? '현금' : '기타'}
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </div>
@@ -400,7 +421,7 @@ export const NewSaleModal: React.FC<NewSaleModalProps> = ({
           {/* 5. 메모 */}
           <div>
             <label className="block text-slate-700 font-semibold mb-1">지급 메모 / 비고</label>
-            <input
+            <Input
               type="text"
               value={memo}
               onChange={(e) => setMemo(e.target.value)}
@@ -428,21 +449,21 @@ export const NewSaleModal: React.FC<NewSaleModalProps> = ({
 
           {/* Footer Buttons */}
           <div className="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
-            <button
+            <Button variant="ghost"
               type="button"
               onClick={onClose}
               className="px-4 py-2 text-xs font-medium text-slate-600 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors"
             >
               취소
-            </button>
-            <button
+            </Button>
+            <Button variant="ghost"
               type="submit"
               disabled={isSubmitting || textbooks.length === 0}
               className="inline-flex items-center gap-1.5 px-5 py-2.5 min-h-[44px] text-xs font-semibold rounded-xl bg-slate-900 text-white hover:bg-slate-800 transition-colors shadow-xs disabled:opacity-50 disabled:pointer-events-none"
             >
               <ShoppingBag className="w-4 h-4" />
               교재 지급 및 수납 처리
-            </button>
+            </Button>
           </div>
         </form>
     </Modal>

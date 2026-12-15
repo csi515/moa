@@ -1,3 +1,5 @@
+import { Button } from '@/shared/components/ui/Button';
+import { Input } from '@/shared/components/ui/Input';
 import React, { useState, useMemo } from 'react';
 import type { TextbookSale } from '@/capabilities/commerce/textbookTypes';
 import { studentMatchesGuardianQuery } from '@/core/parent/guardianHelpers';
@@ -29,7 +31,7 @@ export const TextbookSalesTab: React.FC<TextbookSalesTabProps> = ({
   onCancelSale,
 }) => {
   const { t } = useTerminology();
-  const customerWord = t('customer.singular', '원생');
+  const customerWord = t('customer.singular', '고객');
   const [salesSearch, setSalesSearch] = useState('');
   const [salesStatusFilter, setSalesStatusFilter] = useState<SalesStatusFilter>('all');
 
@@ -141,14 +143,14 @@ export const TextbookSalesTab: React.FC<TextbookSalesTabProps> = ({
                       {formatCurrency(sale.unpaidAmount)}
                     </span>
                   </div>
-                  <button
+                  <Button variant="ghost"
                     type="button"
                     onClick={() => onOpenPaymentModal(sale)}
                     className="px-3 py-1.5 text-xs font-bold rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 transition-colors shadow-xs cursor-pointer flex items-center gap-1 active:scale-95"
                   >
                     <PlusCircle className="w-3.5 h-3.5" />
                     수납 처리
-                  </button>
+                  </Button>
                 </div>
               </div>
             ))}
@@ -162,7 +164,7 @@ export const TextbookSalesTab: React.FC<TextbookSalesTabProps> = ({
         <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/90 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="relative flex-1 max-w-md">
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input
+            <Input
               type="text"
               placeholder={`${customerWord}명, 학부모명, 교재명 검색...`}
               value={salesSearch}
@@ -180,7 +182,7 @@ export const TextbookSalesTab: React.FC<TextbookSalesTabProps> = ({
                 ['paid', `완납 (${counts.paid})`],
               ] as const
             ).map(([st, label]) => (
-              <button
+              <Button variant="ghost"
                 key={st}
                 type="button"
                 onClick={() => setSalesStatusFilter(st)}
@@ -191,7 +193,7 @@ export const TextbookSalesTab: React.FC<TextbookSalesTabProps> = ({
                 }`}
               >
                 {label}
-              </button>
+              </Button>
             ))}
           </div>
         </div>
@@ -289,35 +291,35 @@ export const TextbookSalesTab: React.FC<TextbookSalesTabProps> = ({
                 return (
                   <div className="flex items-center justify-center gap-1.5">
                     {isUnpaid && !sale.billingInvoiceId && (
-                      <button
+                      <Button variant="ghost"
                         type="button"
                         onClick={() => onOpenPaymentModal(sale)}
                         className="px-2.5 py-1 text-xs font-bold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 transition-colors shadow-xs cursor-pointer"
                       >
                         수납
-                      </button>
+                      </Button>
                     )}
 
                     {sale.paidAmount > 0 && (
-                      <button
+                      <Button variant="ghost"
                         type="button"
                         onClick={() => onOpenReceiptModal(sale)}
                         className="p-1.5 text-slate-500 hover:text-slate-800 hover:bg-slate-50 rounded-lg transition-colors cursor-pointer"
                         title="영수증 보기"
                       >
                         <FileText className="w-4 h-4" />
-                      </button>
+                      </Button>
                     )}
 
                     {sale.paidAmount === 0 && (
-                      <button
+                      <Button variant="ghost"
                         type="button"
                         onClick={() => onCancelSale(sale)}
                         className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
                         title="배부 취소 (재고 복구)"
                       >
                         <RotateCcw className="w-4 h-4" />
-                      </button>
+                      </Button>
                     )}
                   </div>
                 );
@@ -379,34 +381,34 @@ export const TextbookSalesTab: React.FC<TextbookSalesTabProps> = ({
 
                 <div className="flex items-center justify-end gap-2 pt-1 border-t border-slate-100">
                   {sale.paidAmount === 0 && (
-                    <button
+                    <Button variant="ghost"
                       type="button"
                       onClick={() => onCancelSale(sale)}
                       className="px-2.5 py-1.5 min-h-[44px] text-xs font-semibold text-slate-500 hover:text-rose-600 rounded-lg"
                     >
                       배부 취소
-                    </button>
+                    </Button>
                   )}
 
                   {sale.paidAmount > 0 && (
-                    <button
+                    <Button variant="ghost"
                       type="button"
                       onClick={() => onOpenReceiptModal(sale)}
                       className="px-3 py-1.5 min-h-[44px] text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl flex items-center gap-1"
                     >
                       <FileText className="w-3.5 h-3.5" />
                       영수증
-                    </button>
+                    </Button>
                   )}
 
                   {isUnpaid && !sale.billingInvoiceId && (
-                    <button
+                    <Button variant="ghost"
                       type="button"
                       onClick={() => onOpenPaymentModal(sale)}
                       className="px-3.5 py-1.5 min-h-[44px] text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-xs"
                     >
                       수납 처리
-                    </button>
+                    </Button>
                   )}
                 </div>
               </div>

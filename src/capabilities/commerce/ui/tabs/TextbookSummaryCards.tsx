@@ -50,7 +50,7 @@ export const TextbookSummaryCards: React.FC<TextbookSummaryCardsProps> = ({
         label="이번달 전달한 교재"
         value={`${stats.monthlyBooksSold}권`}
         variant="amber"
-        subtitle="원생 전달 완료"
+        subtitle="고객 전달 완료"
       />
       <SummaryMetricCard
         label="재고 부족 교재"

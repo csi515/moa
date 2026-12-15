@@ -1,3 +1,4 @@
+import { Button } from '@/shared/components/ui/Button';
 import React from 'react';
 import { Boxes, ShoppingBag, History } from 'lucide-react';
 import { SubTab } from '../textbookViewTypes';
@@ -58,7 +59,7 @@ export const TextbookSubTabNav: React.FC<TextbookSubTabNavProps> = ({
       {tabs.map((tab) => {
         const isActive = currentTab === tab.id;
         return (
-          <button
+          <Button variant="ghost"
             key={tab.id}
             type="button"
             onClick={() => onSubTabChange(tab.id)}
@@ -71,7 +72,7 @@ export const TextbookSubTabNav: React.FC<TextbookSubTabNavProps> = ({
             {tab.icon}
             <span>{tab.label}</span>
             {tab.badge}
-          </button>
+          </Button>
         );
       })}
     </div>

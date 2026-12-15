@@ -21,7 +21,7 @@ export interface PianoInvoiceSummary {
   studentId: string;
   studentName?: string;
   yearMonth: string;
-  title: string;
+  title?: string;
   totalAmount: number;
   paidAmount: number;
   unpaidAmount: number;
@@ -148,7 +148,7 @@ export function detectAndMergeFamilyGroups(
 }
 
 /**
- * 패밀리 그룹 상세 정보(소속 원생, 미납 청구서, 할인 계산) 집계
+ * 패밀리 그룹 상세 정보(소속 고객, 미납 청구서, 할인 계산) 집계
  */
 export function buildFamilyGroupDetail(
   group: FamilyGroup,
@@ -232,7 +232,7 @@ export function calculateFamilyBundlePayment(
 }
 
 /**
- * 특정 원생이 속한 패밀리 그룹 및 형제자매 목록을 반환
+ * 특정 고객이 속한 패밀리 그룹 및 형제자매 목록을 반환
  */
 export function findStudentFamilyInfo(
   studentId: string,

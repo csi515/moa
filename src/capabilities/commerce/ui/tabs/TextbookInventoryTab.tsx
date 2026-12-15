@@ -1,3 +1,5 @@
+import { Button } from '@/shared/components/ui/Button';
+import { Input } from '@/shared/components/ui/Input';
 import React, { useState, useEffect, useMemo } from 'react';
 import type { Textbook } from '@/capabilities/commerce/textbookTypes';
 import {
@@ -97,7 +99,7 @@ export const TextbookInventoryTab: React.FC<TextbookInventoryTabProps> = ({
       <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/90 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div className="relative flex-1 max-w-md">
           <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input
+          <Input
             type="text"
             placeholder="교재명, 저자, 출판사, ISBN 검색..."
             value={searchQuery}
@@ -155,7 +157,7 @@ export const TextbookInventoryTab: React.FC<TextbookInventoryTabProps> = ({
             <option value="price_asc">판매가 낮은순</option>
           </select>
 
-          <button
+          <Button variant="ghost"
             type="button"
             onClick={() => setOnlyLowStock(!onlyLowStock)}
             className={`px-3 py-2 min-h-[44px] rounded-xl border font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
@@ -166,7 +168,7 @@ export const TextbookInventoryTab: React.FC<TextbookInventoryTabProps> = ({
           >
             <AlertTriangle className="w-3.5 h-3.5" />
             재고 부족만 보기
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -293,7 +295,7 @@ export const TextbookInventoryTab: React.FC<TextbookInventoryTabProps> = ({
                 {/* 하단 액션 버튼 바 */}
                 <div className="pt-3 mt-3 border-t border-slate-100 flex items-center justify-between gap-1.5">
                   <div className="flex items-center gap-1">
-                    <button
+                    <Button variant="ghost"
                       type="button"
                       onClick={() => onOpenStockModal(tb)}
                       className="px-2.5 py-1.5 min-h-[40px] text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors flex items-center gap-1 cursor-pointer"
@@ -301,45 +303,45 @@ export const TextbookInventoryTab: React.FC<TextbookInventoryTabProps> = ({
                     >
                       <PackagePlus className="w-3.5 h-3.5 text-slate-800" />
                       입고/조정
-                    </button>
-                    <button
+                    </Button>
+                    <Button variant="ghost"
                       type="button"
                       onClick={() => onEditTextbook(tb)}
                       className="p-2 min-h-[40px] min-w-[40px] text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-xl transition-colors flex items-center justify-center cursor-pointer"
                       title="교재 정보 수정"
                     >
                       <Edit2 className="w-3.5 h-3.5" />
-                    </button>
+                    </Button>
                     {isActive ? (
-                      <button
+                      <Button variant="ghost"
                         type="button"
                         onClick={() => onDeactivateTextbook(tb.id, tb.title)}
                         className="p-2 min-h-[40px] min-w-[40px] text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors flex items-center justify-center cursor-pointer"
                         title="사용 중지"
                       >
                         <Ban className="w-3.5 h-3.5" />
-                      </button>
+                      </Button>
                     ) : (
-                      <button
+                      <Button variant="ghost"
                         type="button"
                         onClick={() => onReactivateTextbook(tb.id, tb.title)}
                         className="p-2 min-h-[40px] min-w-[40px] text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-xl transition-colors flex items-center justify-center cursor-pointer"
                         title="다시 사용"
                       >
                         <RotateCcw className="w-3.5 h-3.5" />
-                      </button>
+                      </Button>
                     )}
                   </div>
 
                   {isActive ? (
-                    <button
+                    <Button variant="ghost"
                       type="button"
                       onClick={() => onOpenSaleModal(tb.id)}
                       className="px-3 py-1.5 min-h-[40px] text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-xl transition-colors flex items-center gap-1.5 shadow-xs cursor-pointer active:scale-95"
                     >
                       <ShoppingBag className="w-3.5 h-3.5" />
                       교재 배부
-                    </button>
+                    </Button>
                   ) : (
                     <span className="text-[11px] font-semibold text-slate-400 px-2">지급 중단</span>
                   )}

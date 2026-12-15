@@ -1,9 +1,10 @@
+import { Button } from '@/shared/components/ui/Button';
 import React, { useState, useMemo, useEffect } from 'react';
 import {
   type FamilyGroupDetail,
   calculateFamilyBundlePayment,
   updateFamilyCreditBalance,
-} from './pianoFamilyDomain';
+} from './familyBundleDomain';
 import { showToast } from '@/shared/feedback/uiFeedback';
 import { formatCurrency } from '@/utils/formatters';
 
@@ -195,7 +196,7 @@ export const FamilyBundlePaymentModal: React.FC<FamilyBundlePaymentModalProps> =
               {detail.group.representativePhone})
             </p>
           </div>
-          <button
+          <Button variant="ghost"
             type="button"
             onClick={onClose}
             style={{
@@ -208,7 +209,7 @@ export const FamilyBundlePaymentModal: React.FC<FamilyBundlePaymentModalProps> =
             }}
           >
             ✕
-          </button>
+          </Button>
         </div>
 
         {/* 모달 본문 스크롤 영역 */}
@@ -220,7 +221,7 @@ export const FamilyBundlePaymentModal: React.FC<FamilyBundlePaymentModalProps> =
                 📋 수납 대상 청구서 ({selectedInvoices.length}/{unpaidInvoices.length}건 선택)
               </span>
               {unpaidInvoices.length > 1 && (
-                <button
+                <Button variant="ghost"
                   type="button"
                   onClick={handleSelectAll}
                   style={{
@@ -233,7 +234,7 @@ export const FamilyBundlePaymentModal: React.FC<FamilyBundlePaymentModalProps> =
                   }}
                 >
                   {selectedInvoiceIds.length === unpaidInvoices.length ? '전체 해제' : '전체 선택'}
-                </button>
+                </Button>
               )}
             </div>
 
@@ -280,7 +281,7 @@ export const FamilyBundlePaymentModal: React.FC<FamilyBundlePaymentModalProps> =
                         <div>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                             <strong style={{ fontSize: '14px', color: '#1e293b' }}>
-                              {student?.name || inv.studentName || '원생'}
+                              {student?.name || inv.studentName || '고객'}
                             </strong>
                             {student?.grade && (
                               <span style={{ fontSize: '11px', color: '#64748b', background: '#e2e8f0', padding: '1px 6px', borderRadius: '4px' }}>
@@ -312,7 +313,7 @@ export const FamilyBundlePaymentModal: React.FC<FamilyBundlePaymentModalProps> =
                 🏷️ 형제/자매 결합 할인율
               </span>
               <span style={{ fontSize: '12px', color: '#4f46e5', fontWeight: 600 }}>
-                {detail.students.length >= 2 ? `2인 이상 동시 재원 (${detail.students.length}명)` : '단일 원생'}
+                {detail.students.length >= 2 ? `2인 이상 동시 재원 (${detail.students.length}명)` : '단일 고객'}
               </span>
             </div>
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
@@ -322,7 +323,7 @@ export const FamilyBundlePaymentModal: React.FC<FamilyBundlePaymentModalProps> =
                 { label: '5%', value: 5 },
                 { label: '할인 없음 (0%)', value: 0 },
               ].map((opt) => (
-                <button
+                <Button variant="ghost"
                   key={opt.value}
                   type="button"
                   onClick={() => setDiscountRate(opt.value)}
@@ -338,7 +339,7 @@ export const FamilyBundlePaymentModal: React.FC<FamilyBundlePaymentModalProps> =
                   }}
                 >
                   {opt.label}
-                </button>
+                </Button>
               ))}
             </div>
           </div>
@@ -377,7 +378,7 @@ export const FamilyBundlePaymentModal: React.FC<FamilyBundlePaymentModalProps> =
                 { id: 'transfer', label: '계좌이체', icon: '🏦' },
                 { id: 'cash', label: '현금 수납', icon: '💵' },
               ].map((m) => (
-                <button
+                <Button variant="ghost"
                   key={m.id}
                   type="button"
                   onClick={() => setPaymentMethod(m.id as 'card' | 'transfer' | 'cash')}
@@ -398,7 +399,7 @@ export const FamilyBundlePaymentModal: React.FC<FamilyBundlePaymentModalProps> =
                 >
                   <span>{m.icon}</span>
                   <span>{m.label}</span>
-                </button>
+                </Button>
               ))}
             </div>
           </div>
@@ -462,7 +463,7 @@ export const FamilyBundlePaymentModal: React.FC<FamilyBundlePaymentModalProps> =
             gap: '10px',
           }}
         >
-          <button
+          <Button variant="ghost"
             type="button"
             onClick={onClose}
             disabled={isSubmitting}
@@ -478,8 +479,8 @@ export const FamilyBundlePaymentModal: React.FC<FamilyBundlePaymentModalProps> =
             }}
           >
             취소
-          </button>
-          <button
+          </Button>
+          <Button variant="ghost"
             type="button"
             disabled={isSubmitting || selectedInvoices.length === 0}
             onClick={handleExecutePayment}
@@ -498,7 +499,7 @@ export const FamilyBundlePaymentModal: React.FC<FamilyBundlePaymentModalProps> =
             {isSubmitting
               ? '수납 처리 중...'
               : `${formatCurrency(calc.finalOutOfPocketAmount)} 1클릭 묶음 수납 완료`}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

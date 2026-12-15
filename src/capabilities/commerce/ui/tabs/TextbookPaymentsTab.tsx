@@ -1,3 +1,4 @@
+import { Button } from '@/shared/components/ui/Button';
 import React from 'react';
 import type { TextbookSale, TextbookPayment } from '@/capabilities/commerce/textbookTypes';
 import { CreditCard } from 'lucide-react';
@@ -76,12 +77,12 @@ export const TextbookPaymentsTab: React.FC<TextbookPaymentsTabProps> = ({
                       {formatCurrency(sale.unpaidAmount)}
                     </span>
                   </div>
-                  <button
+                  <Button variant="ghost"
                     onClick={() => onOpenPaymentModal(sale)}
                     className="px-3 py-1.5 text-xs font-bold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 transition-colors shadow-xs"
                   >
                     분할/완납 수납
-                  </button>
+                  </Button>
                 </div>
               </div>
             ))
@@ -163,12 +164,12 @@ export const TextbookPaymentsTab: React.FC<TextbookPaymentsTabProps> = ({
               render: (p) => {
                 const relatedSale = sales.find((s) => s.id === p.textbookSaleId);
                 return relatedSale ? (
-                  <button
+                  <Button variant="ghost"
                     onClick={() => onOpenReceiptModal(relatedSale, p)}
                     className="px-2 py-0.5 text-[11px] rounded-md bg-slate-50 text-slate-700 hover:bg-slate-100 transition-colors"
                   >
                     인쇄
-                  </button>
+                  </Button>
                 ) : null;
               },
             },
@@ -196,12 +197,12 @@ export const TextbookPaymentsTab: React.FC<TextbookPaymentsTabProps> = ({
                 <p className="text-xs text-slate-600">{p.textbookTitle}</p>
                 {p.memo && <p className="text-[11px] text-slate-400">{p.memo}</p>}
                 {relatedSale && (
-                  <button
+                  <Button variant="ghost"
                     onClick={() => onOpenReceiptModal(relatedSale, p)}
                     className="w-full py-2.5 min-h-[44px] text-xs font-bold rounded-xl bg-slate-50 text-slate-700 hover:bg-slate-100 transition-colors"
                   >
                     영수증 인쇄
-                  </button>
+                  </Button>
                 )}
               </div>
             );

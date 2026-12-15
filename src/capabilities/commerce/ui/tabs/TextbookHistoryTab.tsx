@@ -1,3 +1,4 @@
+import { Button } from '@/shared/components/ui/Button';
 import React, { useState, useMemo } from 'react';
 import type { TextbookInventoryTransaction } from '@/capabilities/commerce/textbookTypes';
 import { HistoryFilterType } from '../textbookViewTypes';
@@ -35,7 +36,7 @@ export const TextbookHistoryTab: React.FC<TextbookHistoryTabProps> = ({ transact
           <span className="font-semibold text-slate-700">변동 유형 필터:</span>
           <div className="flex flex-wrap gap-1">
             {(['all', 'inbound', 'sale', 'adjust', 'return'] as const).map((t) => (
-              <button
+              <Button variant="ghost"
                 key={t}
                 onClick={() => setHistoryFilterType(t)}
                 className={`px-3 py-1.5 rounded-xl border text-xs font-semibold transition-colors ${
@@ -53,7 +54,7 @@ export const TextbookHistoryTab: React.FC<TextbookHistoryTabProps> = ({ transact
                   : t === 'adjust'
                   ? '수동조정'
                   : '반품/취소'}
-              </button>
+              </Button>
             ))}
           </div>
         </div>

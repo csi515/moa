@@ -1,35 +1,24 @@
 import React from 'react';
 import type { TextbookSale, TextbookPayment } from '@/capabilities/commerce/textbookTypes';
-import { useApp } from '@/context/AppContext';
 import { Printer } from 'lucide-react';
 import { formatIssuerLabel } from '@/shared/utils/formatIssuerLabel';
 import { Modal, Button, StandardDataTable } from '@/shared/components';
 import { formatCurrency } from '@/utils/formatters';
+import type { CommerceAcademySettings } from './commerceCatalogDeps';
 
-interface TextbookReceiptModalProps {
+export interface TextbookReceiptModalProps {
+  academySettings?: CommerceAcademySettings;
   sale: TextbookSale;
   payment?: TextbookPayment;
   onClose: () => void;
 }
 
 export const TextbookReceiptModal: React.FC<TextbookReceiptModalProps> = ({
+  academySettings,
   sale,
   payment,
   onClose
 }) => {
-  const { academySettings } = useApp() as unknown as {
-    academySettings?: {
-      name?: string;
-      phone?: string;
-      address?: string;
-      representative?: string;
-      directorName?: string;
-      sealUrl?: string;
-      stampImageUrl?: string;
-      businessNumber?: string;
-    };
-  };
-
   const handlePrint = () => {
     window.print();
   };

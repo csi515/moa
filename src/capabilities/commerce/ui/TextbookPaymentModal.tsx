@@ -1,28 +1,41 @@
+import { Button } from '@/shared/components/ui/Button';
+import { Input } from '@/shared/components/ui/Input';
 import React, { useState } from 'react';
 import type { TextbookSale } from '@/capabilities/commerce/textbookTypes';
-import type { PaymentMethod } from '@/capabilities/billing/finance/billingLedgerTypes';
-import { StorageService } from '@/services/storage';
-import { useApp } from '@/context/AppContext';
 import { CheckCircle2, ArrowRight } from 'lucide-react';
 import { CurrencyInput } from '@/shared/components/CurrencyInput';
 import { Modal } from '@/shared/components/ui';
 import { todayIsoLocal } from '@/shared/utils/localDate';
 import { formatCurrency } from '@/utils/formatters';
+import type { CommerceCatalogToast, CommercePaymentMethod } from './commerceCatalogDeps';
 
-interface TextbookPaymentModalProps {
+export interface TextbookPaymentModalDeps {
+  showToast: CommerceCatalogToast;
+  recordPayment: (
+    saleId: string,
+    amount: number,
+    method: CommercePaymentMethod,
+    date: string,
+    memo: string
+  ) => Promise<{ payment: { id: string }; updatedSale: { unpaidAmount: number } }>;
+}
+
+export interface TextbookPaymentModalProps {
+  deps: TextbookPaymentModalDeps;
   sale: TextbookSale;
   onSuccess: (paymentId: string) => void;
   onClose: () => void;
 }
 
 export const TextbookPaymentModal: React.FC<TextbookPaymentModalProps> = ({
+  deps,
   sale,
   onSuccess,
   onClose
 }) => {
-  const { showToast } = useApp();
+  const { showToast, recordPayment } = deps;
   const [payAmount, setPayAmount] = useState<number>(sale.unpaidAmount);
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('card');
+  const [paymentMethod, setCommercePaymentMethod] = useState<CommercePaymentMethod>('card');
   const [paymentDate, setPaymentDate] = useState(todayIsoLocal);
   const [memo, setMemo] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -45,7 +58,7 @@ export const TextbookPaymentModal: React.FC<TextbookPaymentModalProps> = ({
 
     setIsSubmitting(true);
     try {
-      const res = await StorageService.recordTextbookPayment(
+      const res = await recordPayment(
         sale.id,
         validAmount,
         paymentMethod,
@@ -70,7 +83,7 @@ export const TextbookPaymentModal: React.FC<TextbookPaymentModalProps> = ({
       isOpen={true}
       onClose={onClose}
       title="교재비 결제"
-      description="원생의 교재비 미납 금액을 수납합니다."
+      description="고객의 교재비 미납 금액을 수납합니다."
       maxWidth="lg"
     >
         {/* Body */}
@@ -78,7 +91,7 @@ export const TextbookPaymentModal: React.FC<TextbookPaymentModalProps> = ({
           {/* Summary Banner */}
           <div className="bg-slate-50 p-4 rounded-xl border border-slate-100 space-y-2">
             <div className="flex justify-between items-center text-xs">
-              <span className="text-slate-500">원생 이름:</span>
+              <span className="text-slate-500">고객 이름:</span>
               <span className="font-bold text-slate-900 text-sm">{sale.studentName}</span>
             </div>
             <div className="flex justify-between items-center text-xs">
@@ -101,13 +114,13 @@ export const TextbookPaymentModal: React.FC<TextbookPaymentModalProps> = ({
               <label className="block text-slate-700 font-semibold">
                 이번 납부할 금액 (₩) <span className="text-rose-500">*</span>
               </label>
-              <button
+              <Button variant="ghost"
                 type="button"
                 onClick={() => setPayAmount(sale.unpaidAmount)}
                 className="text-[11px] font-semibold text-slate-800 hover:text-slate-700 hover:underline cursor-pointer tabular-nums"
               >
                 전액 완납({formatCurrency(sale.unpaidAmount)}) 적용
-              </button>
+              </Button>
             </div>
             <CurrencyInput
               value={payAmount}
@@ -124,7 +137,7 @@ export const TextbookPaymentModal: React.FC<TextbookPaymentModalProps> = ({
               <label className="block text-slate-700 font-semibold mb-1">결제 방법</label>
               <select
                 value={paymentMethod}
-                onChange={(e) => setPaymentMethod(e.target.value as PaymentMethod)}
+                onChange={(e) => setCommercePaymentMethod(e.target.value as CommercePaymentMethod)}
                 className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-900 font-medium focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
               >
                 <option value="card">신용 / 체크카드</option>
@@ -136,7 +149,7 @@ export const TextbookPaymentModal: React.FC<TextbookPaymentModalProps> = ({
 
             <div>
               <label className="block text-slate-700 font-semibold mb-1">납부 일자</label>
-              <input
+              <Input
                 type="date"
                 value={paymentDate}
                 onChange={(e) => setPaymentDate(e.target.value)}
@@ -148,7 +161,7 @@ export const TextbookPaymentModal: React.FC<TextbookPaymentModalProps> = ({
           {/* Memo */}
           <div>
             <label className="block text-slate-700 font-semibold mb-1">수납 메모</label>
-            <input
+            <Input
               type="text"
               value={memo}
               onChange={(e) => setMemo(e.target.value)}
@@ -178,21 +191,21 @@ export const TextbookPaymentModal: React.FC<TextbookPaymentModalProps> = ({
 
           {/* Footer Buttons */}
           <div className="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
-            <button
+            <Button variant="ghost"
               type="button"
               onClick={onClose}
               className="px-4 py-2 text-xs font-medium text-slate-600 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors"
             >
               취소
-            </button>
-            <button
+            </Button>
+            <Button variant="ghost"
               type="submit"
               disabled={isSubmitting}
               className="inline-flex items-center gap-1.5 px-5 py-2 text-xs font-semibold rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 transition-colors shadow-xs tabular-nums disabled:opacity-50"
             >
               <CheckCircle2 className="w-4 h-4" />
               {formatCurrency(validAmount)} 수납 처리
-            </button>
+            </Button>
           </div>
         </form>
     </Modal>

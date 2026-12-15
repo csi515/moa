@@ -86,7 +86,7 @@ function run() {
     '../../../src/industries/piano/components/lessons/LessonRecordsView.tsx',
     '../../../src/industries/piano/components/practice/PracticeRecordsView.tsx',
     '../../../src/industries/piano/components/makeup/MakeupManagementView.tsx',
-    '../../../src/industries/piano/components/textbooks/TextbookPaymentModal.tsx',
+    '../../../src/capabilities/commerce/ui/TextbookPaymentModal.tsx',
     '../../../src/industries/piano/services/textbookSaleService.ts',
     '../../../src/capabilities/billing/finance/services/tuitionService.ts',
     '../../../src/capabilities/billing/finance/services/invoicePaymentService.ts',

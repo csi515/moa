@@ -9,7 +9,7 @@ import {
   type PianoStudentSummary,
   type PianoInvoiceSummary,
   type FamilyGroup,
-} from './pianoFamilyDomain';
+} from './familyBundleDomain';
 
 describe('pianoFamilyDomain', () => {
   const mockStudents: PianoStudentSummary[] = [
