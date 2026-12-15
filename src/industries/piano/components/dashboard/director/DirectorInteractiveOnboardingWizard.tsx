@@ -1,7 +1,7 @@
 import { useEscapeKey } from '@/shared/hooks/useMoaHotkeys';
 
 import React, { useEffect, useState } from 'react';
-import { Modal } from '@/shared/components/ui/Modal';
+import { OnboardingWizardShell } from '@/shared/components/onboarding';
 import { formatCurrency } from '@/utils/formatters';
 import {
   type OnboardingOperatingHours,
@@ -176,112 +176,120 @@ export const DirectorInteractiveOnboardingWizard: React.FC<DirectorInteractiveOn
 
   return (
     <>
-      <Modal
+      <OnboardingWizardShell
         isOpen={isOpen}
         onClose={onClose}
         title="3분 만에 끝내는 피아노 학원 기본 세팅"
-        maxWidth="2xl"
-        hideHeader={true}
-      >
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            overflow: 'hidden',
-            fontFamily: 'system-ui, -apple-system, sans-serif',
-          }}
-        >
-          {/* 상단 헤더 */}
-          <div
-            style={{
-              padding: '20px 24px',
-              borderBottom: '1px solid #e2e8f0',
-              background: 'linear-gradient(to right, #4f46e5, #6366f1)',
-              color: '#ffffff',
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-            }}
-          >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <span style={{ fontSize: '24px' }}>🎹</span>
-            <div>
-              <h2 style={{ fontSize: '18px', fontWeight: 800, margin: 0, letterSpacing: '-0.02em' }}>
-                3분 만에 끝내는 피아노 학원 기본 세팅
-              </h2>
-              <p style={{ margin: '2px 0 0 0', fontSize: '12px', color: '#e0e7ff' }}>
-                운영 시간, 첫 원생, 시간표 배치까지 3단계로 간편하게 완성합니다.
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="닫기"
-            title="닫기"
-            style={{
-              border: 'none',
-              background: 'rgba(255, 255, 255, 0.15)',
-              borderRadius: '8px',
-              padding: '6px',
-              color: '#ffffff',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-
-        {/* 4단계 스텝 프로그레스 바 */}
-        <div style={{ background: '#f8fafc', padding: '12px 24px', borderBottom: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between' }}>
-          {[
-            { num: 1, label: '운영시간·레슨', icon: Clock },
-            { num: 2, label: '첫 원생 등록', icon: UserPlus },
-            { num: 3, label: '시간표 첫 배치', icon: Calendar },
-            { num: 4, label: '준비 완료!', icon: Sparkles },
-          ].map((s) => {
-            const isCurrent = step === s.num;
-            const isPassed = step > s.num;
-            const IconComp = s.icon;
-            return (
-              <div
-                key={s.num}
+        subtitle="운영 시간, 첫 원생, 시간표 배치까지 3단계로 간편하게 완성합니다."
+        iconEmoji="🎹"
+        steps={[
+          { num: 1, label: '운영시간·레슨' },
+          { num: 2, label: '첫 원생 등록' },
+          { num: 3, label: '시간표 첫 배치' },
+          { num: 4, label: '준비 완료!' },
+        ]}
+        currentStep={step}
+        onPrev={step > 1 && step < 4 ? () => setStep((prev) => (prev - 1) as 1 | 2 | 3) : undefined}
+        dismissLabel={step === 4 ? '' : '나중에 설정하기'}
+        footerAction={
+          <>
+            {step === 1 && (
+              <button
+                type="button"
+                onClick={handleStep1Next}
                 style={{
                   display: 'flex',
                   alignItems: 'center',
                   gap: '6px',
-                  fontSize: '12px',
-                  fontWeight: isCurrent ? 700 : 500,
-                  color: isCurrent ? '#4f46e5' : isPassed ? '#10b981' : '#94a3b8',
+                  padding: '10px 20px',
+                  borderRadius: '8px',
+                  border: 'none',
+                  background: '#4f46e5',
+                  color: '#ffffff',
+                  fontSize: '14px',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  boxShadow: '0 2px 4px rgba(79, 70, 229, 0.3)',
                 }}
               >
-                <div
-                  style={{
-                    width: '22px',
-                    height: '22px',
-                    borderRadius: '50%',
-                    background: isCurrent ? '#4f46e5' : isPassed ? '#d1fae5' : '#e2e8f0',
-                    color: isCurrent ? '#ffffff' : isPassed ? '#059669' : '#64748b',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    fontSize: '11px',
-                    fontWeight: 700,
-                  }}
-                >
-                  {isPassed ? '✓' : s.num}
-                </div>
-                <span>{s.label}</span>
-              </div>
-            );
-          })}
-        </div>
+                <span>다음: 첫 원생 등록하기</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            )}
 
-        {/* 스텝별 본문 */}
-        <div style={{ padding: '24px', overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: '20px' }}>
+            {step === 2 && (
+              <button
+                type="button"
+                onClick={handleStep2Next}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '10px 20px',
+                  borderRadius: '8px',
+                  border: 'none',
+                  background: '#4f46e5',
+                  color: '#ffffff',
+                  fontSize: '14px',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  boxShadow: '0 2px 4px rgba(79, 70, 229, 0.3)',
+                }}
+              >
+                <span>다음: 시간표에 배치하기</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            )}
+
+            {step === 3 && (
+              <button
+                type="button"
+                onClick={handleStep3Next}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '10px 20px',
+                  borderRadius: '8px',
+                  border: 'none',
+                  background: '#16a34a',
+                  color: '#ffffff',
+                  fontSize: '14px',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  boxShadow: '0 2px 4px rgba(22, 163, 74, 0.3)',
+                }}
+              >
+                <span>시간표에 배정 완료 </span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            )}
+
+            {step === 4 && (
+              <button
+                type="button"
+                onClick={handleFinish}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '12px 28px',
+                  borderRadius: '10px',
+                  border: 'none',
+                  background: '#4f46e5',
+                  color: '#ffffff',
+                  fontSize: '15px',
+                  fontWeight: 800,
+                  cursor: 'pointer',
+                  boxShadow: '0 4px 6px -1px rgba(79, 70, 229, 0.4)',
+                }}
+              >
+                <span>우리 학원 대시보드 시작하기 </span>
+              </button>
+            )}
+          </>
+        }
+      >
           {/* STEP 1: 운영시간 & 레슨 규격 */}
           {step === 1 && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
@@ -739,154 +747,9 @@ export const DirectorInteractiveOnboardingWizard: React.FC<DirectorInteractiveOn
               </div>
             </div>
           )}
-        </div>
 
         {/* 하단 네비게이션 액션 버튼 */}
-        <div
-          style={{
-            padding: '16px 24px',
-            borderTop: '1px solid #e2e8f0',
-            backgroundColor: '#f8fafc',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-          }}
-        >
-          {step > 1 && step < 4 ? (
-            <button
-              type="button"
-              onClick={() => setStep((prev) => (prev - 1) as 1 | 2 | 3)}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '10px 16px',
-                borderRadius: '8px',
-                border: '1px solid #cbd5e1',
-                background: '#ffffff',
-                color: '#475569',
-                fontSize: '13px',
-                fontWeight: 600,
-                cursor: 'pointer',
-              }}
-            >
-              <ArrowLeft className="w-4 h-4" />
-              <span>이전</span>
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={onClose}
-              style={{
-                border: 'none',
-                background: 'transparent',
-                color: '#94a3b8',
-                fontSize: '13px',
-                fontWeight: 500,
-                cursor: 'pointer',
-              }}
-            >
-              {step === 4 ? '' : '나중에 설정하기'}
-            </button>
-          )}
-
-          {step === 1 && (
-            <button
-              type="button"
-              onClick={handleStep1Next}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '10px 20px',
-                borderRadius: '8px',
-                border: 'none',
-                background: '#4f46e5',
-                color: '#ffffff',
-                fontSize: '14px',
-                fontWeight: 700,
-                cursor: 'pointer',
-                boxShadow: '0 2px 4px rgba(79, 70, 229, 0.3)',
-              }}
-            >
-              <span>다음: 첫 원생 등록하기</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          )}
-
-          {step === 2 && (
-            <button
-              type="button"
-              onClick={handleStep2Next}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '10px 20px',
-                borderRadius: '8px',
-                border: 'none',
-                background: '#4f46e5',
-                color: '#ffffff',
-                fontSize: '14px',
-                fontWeight: 700,
-                cursor: 'pointer',
-                boxShadow: '0 2px 4px rgba(79, 70, 229, 0.3)',
-              }}
-            >
-              <span>다음: 시간표에 배치하기</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          )}
-
-          {step === 3 && (
-            <button
-              type="button"
-              onClick={handleStep3Next}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '10px 20px',
-                borderRadius: '8px',
-                border: 'none',
-                background: '#16a34a',
-                color: '#ffffff',
-                fontSize: '14px',
-                fontWeight: 700,
-                cursor: 'pointer',
-                boxShadow: '0 2px 4px rgba(22, 163, 74, 0.3)',
-              }}
-            >
-              <span>시간표에 배정 완료 </span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          )}
-
-          {step === 4 && (
-            <button
-              type="button"
-              onClick={handleFinish}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '12px 28px',
-                borderRadius: '10px',
-                border: 'none',
-                background: '#4f46e5',
-                color: '#ffffff',
-                fontSize: '15px',
-                fontWeight: 800,
-                cursor: 'pointer',
-                boxShadow: '0 4px 6px -1px rgba(79, 70, 229, 0.4)',
-              }}
-            >
-              <span>우리 학원 대시보드 시작하기 </span>
-            </button>
-          )}
-        </div>
-        </div>
-      </Modal>
+      </OnboardingWizardShell>
 
       {/* 엑셀 복사/붙여넣기 대량 등록 모달 연동 */}
       {isBulkImportOpen && (
