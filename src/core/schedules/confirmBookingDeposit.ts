@@ -6,6 +6,7 @@ import {
 } from '@/capabilities/billing/finance/billingIncomeLink';
 import { ScheduleService } from '@/core/services/scheduleService';
 import { StorageService } from '@/services/storage';
+import { formatBusinessYmd } from '@/shared/utils/localDate';
 
 /** 예약금 입금 확인 → 예약 상태 + 재무 수입 연결 (중복 방지) */
 export function confirmBookingDeposit(booking: Booking): {
@@ -29,7 +30,7 @@ export function confirmBookingDeposit(booking: Booking): {
   const income = upsertLinkedIncome({
     sourceType: 'booking',
     paymentId: booking.id,
-    date: (booking.startsAt || new Date().toISOString()).slice(0, 10),
+    date: formatBusinessYmd(booking.startsAt || new Date()),
     amount,
     paymentMethod: 'transfer',
     description: `예약금 · ${booking.customerName}${

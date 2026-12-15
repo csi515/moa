@@ -282,10 +282,20 @@ export function usePianoConsultationHub() {
     if (!currentOrganization?.id) return;
     setLoadingAll(true);
     try {
+      let partialFailed = false;
       const [inquiries, reservations] = await Promise.all([
-        customerJoinService.getOrgJoinRequests(currentOrganization.id, undefined, 'consultation').catch(() => []),
-        reservationService.getOrganizationReservations(currentOrganization.id, undefined, undefined, 200, 0, undefined).catch(() => []),
+        customerJoinService.getOrgJoinRequests(currentOrganization.id, undefined, 'consultation').catch(() => {
+          partialFailed = true;
+          return [];
+        }),
+        reservationService.getOrganizationReservations(currentOrganization.id, undefined, undefined, 200, 0, undefined).catch(() => {
+          partialFailed = true;
+          return [];
+        }),
       ]);
+      if (partialFailed) {
+        showToast('일부 상담 내역을 불러오지 못했습니다.', 'error');
+      }
 
       const consultations = StorageService.getConsultations();
 
@@ -541,6 +551,7 @@ export function usePianoConsultationHub() {
   /** [확정] 액션 처리 */
   const confirmRow = useCallback(
     async (row: UnifiedConsultationRow) => {
+      if (isConfirmingId) return;
       setIsConfirmingId(row.id);
       try {
         if (row.sourceType === 'inquiry') {
@@ -558,7 +569,7 @@ export function usePianoConsultationHub() {
         setIsConfirmingId(null);
       }
     },
-    [loadAllData, loadToday, showToast]
+    [isConfirmingId, loadAllData, loadToday, showToast]
   );
 
   const pendingToday = todayRows.filter((r) => r.status === 'requested').length;

@@ -92,14 +92,6 @@ export const PianoLessonTimetableView: FC = () => {
     targetStartTime: string;
     isTemporary?: boolean;
   }) => {
-    const payload: DragPlacementPayload = {
-      studentId: placement.student.id,
-      day: (placement.classItem.daysOfWeek?.[0] || '월') as DayOfWeek,
-      startTime: placement.classItem.startTime || '14:00',
-      classId: placement.classItem.id,
-    };
-    movePlacement(payload, targetDay, targetStartTime as Parameters<typeof movePlacement>[2]);
-
     if (isTemporary) {
       saveTemporaryMove(
         createTemporaryMoveRecord({
@@ -115,12 +107,16 @@ export const PianoLessonTimetableView: FC = () => {
         `${placement.student.name} ${customerWord} 수업이 이번 주 ${targetDay}요일 ${targetStartTime}로 임시 보강 이동되었습니다.`,
         'success'
       );
-    } else {
-      showToast(
-        `${placement.student.name} ${customerWord} 정규 시간표가 ${targetDay}요일 ${targetStartTime}로 변경되었습니다.`,
-        'success'
-      );
+      return;
     }
+
+    const payload: DragPlacementPayload = {
+      studentId: placement.student.id,
+      day: (placement.classItem.daysOfWeek?.[0] || '월') as DayOfWeek,
+      startTime: placement.classItem.startTime || '14:00',
+      classId: placement.classItem.id,
+    };
+    movePlacement(payload, targetDay, targetStartTime as Parameters<typeof movePlacement>[2]);
   };
 
   const totalPianoRooms = useMemo(() => {

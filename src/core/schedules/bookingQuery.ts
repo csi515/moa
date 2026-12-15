@@ -3,13 +3,19 @@
  * Domain Service가 online DB / offline snapshot 결과를 이 API로 좁힌다.
  */
 import type { Booking } from '@/core/types/schedule';
+import { formatBusinessYmd } from '@/core/utils/businessDate';
 
-/** YYYY-MM-DD 접두로 startsAt 필터 (DB: starts_at >= date AND starts_at < date+1일 과 동치) */
+function parseStartsAtMs(iso: string): number {
+  const ms = new Date(iso).getTime();
+  return Number.isFinite(ms) ? ms : 0;
+}
+
+/** 사업장 타임존(Asia/Seoul) 기준 YYYY-MM-DD 로 startsAt 필터 */
 export function filterBookingsByDate(bookings: readonly Booking[], date: string): Booking[] {
   if (!date) return [];
   const out: Booking[] = [];
   for (const booking of bookings) {
-    if (booking.startsAt.startsWith(date)) out.push(booking);
+    if (formatBusinessYmd(booking.startsAt) === date) out.push(booking);
   }
   return out;
 }
@@ -23,18 +29,20 @@ export function selectUpcomingBookings(
   options?: { nowIso?: string; limit?: number }
 ): Booking[] {
   const nowIso = options?.nowIso ?? new Date().toISOString();
+  const nowMs = parseStartsAtMs(nowIso);
   const limit = Math.max(0, options?.limit ?? 10);
   if (limit === 0) return [];
 
   const top: Booking[] = [];
   for (const booking of bookings) {
-    if (booking.startsAt < nowIso || booking.status === 'cancelled') continue;
+    const bMs = parseStartsAtMs(booking.startsAt);
+    if (bMs < nowMs || booking.status === 'cancelled') continue;
 
     if (top.length < limit) {
       top.push(booking);
       // 삽입 정렬로 startsAt 오름차순 유지
       for (let i = top.length - 1; i > 0; i--) {
-        if (top[i].startsAt >= top[i - 1].startsAt) break;
+        if (parseStartsAtMs(top[i].startsAt) >= parseStartsAtMs(top[i - 1].startsAt)) break;
         const tmp = top[i - 1];
         top[i - 1] = top[i];
         top[i] = tmp;
@@ -43,10 +51,10 @@ export function selectUpcomingBookings(
     }
 
     const last = top[limit - 1];
-    if (booking.startsAt >= last.startsAt) continue;
+    if (bMs >= parseStartsAtMs(last.startsAt)) continue;
     top[limit - 1] = booking;
     for (let i = limit - 1; i > 0; i--) {
-      if (top[i].startsAt >= top[i - 1].startsAt) break;
+      if (parseStartsAtMs(top[i].startsAt) >= parseStartsAtMs(top[i - 1].startsAt)) break;
       const tmp = top[i - 1];
       top[i - 1] = top[i];
       top[i] = tmp;

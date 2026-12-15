@@ -147,7 +147,7 @@ export const PracticeRoomLiveBoard: FC<PracticeRoomLiveBoardProps> = ({
   // 퀵 배정 제출
   const handleQuickCheckInSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!selectedRoomId) return;
+    if (submitting || !selectedRoomId) return;
 
     setSubmitting(true);
     try {

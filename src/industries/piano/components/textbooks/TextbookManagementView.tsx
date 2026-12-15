@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { cn } from '@/shared/lib/utils';
 import { DESKTOP_CONTAINERS } from '@/shared/styles/density';
 import type { Textbook, TextbookSale, TextbookPayment, TextbookInventoryTransaction } from '@/capabilities/commerce/textbookTypes';
@@ -58,7 +58,10 @@ export const TextbookManagementView: React.FC = () => {
   const [receiptSale, setReceiptSale] = useState<TextbookSale | null>(null);
   const [receiptPayment, setReceiptPayment] = useState<TextbookPayment | undefined>();
 
+  const loadSeqRef = useRef(0);
+
   const loadData = async () => {
+    const seq = ++loadSeqRef.current;
     if (typeof StorageService.listTextbookStockHistory === 'function') {
       try {
         if (textbookCoreStock.isAvailable()) {
@@ -80,8 +83,10 @@ export const TextbookManagementView: React.FC = () => {
     setPayments(StorageService.getTextbookPayments());
     try {
       const history = await StorageService.listTextbookStockHistory();
+      if (seq !== loadSeqRef.current) return;
       setTransactions(history);
     } catch {
+      if (seq !== loadSeqRef.current) return;
       setTransactions(StorageService.getTextbookInventoryTransactions());
     }
   };

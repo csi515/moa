@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useApp } from '@/context/AppContext';
 import { usePermissions } from '@/core/auth/usePermissions';
 import { useStaffScope } from '@/hooks';
+import { useStorageRefresh } from '@/hooks/useStorageRefresh';
 import { StorageService } from '@/services/storage';
 import { PageHeader, FilterBar } from '@/shared/components';
 import { formatCurrency } from '@/utils/formatters';
@@ -39,13 +40,27 @@ function EducationSectionView({ section }: { section: EduSection }) {
   const { showToast, triggerRefresh, currentUser } = useApp();
   const { isAdmin } = usePermissions();
   const { scopeStudents } = useStaffScope();
-  const students = scopeStudents(StorageService.getStudents().filter((s) => s.status === 'active'));
+  const studentsRefreshKey = useStorageRefresh('students');
+  const students = useMemo(
+    () => scopeStudents(StorageService.getStudents().filter((s) => s.status === 'active')),
+    [scopeStudents, studentsRefreshKey]
+  );
 
   React.useEffect(() => {
     StorageService.seedDefaultCurriculum();
   }, []);
 
   const [selectedStudentId, setSelectedStudentId] = useState(students[0]?.id || '');
+
+  useEffect(() => {
+    if (students.length === 0) {
+      if (selectedStudentId !== '') setSelectedStudentId('');
+      return;
+    }
+    if (!selectedStudentId || !students.some((s) => s.id === selectedStudentId)) {
+      setSelectedStudentId(students[0].id);
+    }
+  }, [students, selectedStudentId]);
 
   const titles: Record<EduSection, string> = {
     curriculum: '커리큘럼·진도 관리',

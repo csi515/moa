@@ -1,4 +1,4 @@
-import { useState, useMemo, type FC } from 'react';
+import { useState, useMemo, useEffect, type FC } from 'react';
 import { ArrowRight, Calendar, Check, CheckCircle2, Clock, MoveRight, User, Users, X } from 'lucide-react';
 import { Modal } from '@/shared/components';
 import { MicroGuideTooltip } from '@/shared/components/ui';
@@ -37,18 +37,24 @@ export const StudentTimetableMoveModal: FC<StudentTimetableMoveModalProps> = ({
   const { t } = useTerminology();
   const customerWord = t('customer.singular', '원생');
 
-  if (!placement) return null;
-
-  const currentDay = (placement.classItem.daysOfWeek?.[0] || '월') as DayOfWeek;
-  const currentStartTime = placement.classItem.startTime || '14:00';
+  const currentDay = (placement?.classItem.daysOfWeek?.[0] || '월') as DayOfWeek;
+  const currentStartTime = placement?.classItem.startTime || '14:00';
 
   const [targetDay, setTargetDay] = useState<DayOfWeek>(currentDay);
   const [selectedSlot, setSelectedSlot] = useState<string>('');
   const [isTemporary, setIsTemporary] = useState<boolean>(false);
   const [submitting, setSubmitting] = useState<boolean>(false);
 
+  useEffect(() => {
+    if (!placement) return;
+    setTargetDay((placement.classItem.daysOfWeek?.[0] || '월') as DayOfWeek);
+    setSelectedSlot('');
+    setIsTemporary(false);
+  }, [isOpen, placement]);
+
   // 대상 요일의 사용 가능한 시간대 슬롯들
   const slotOptions = useMemo(() => {
+    if (!placement) return [];
     return resolveAvailableMoveSlots({
       classes: classes as ClassItemLike[],
       students,
@@ -57,7 +63,9 @@ export const StudentTimetableMoveModal: FC<StudentTimetableMoveModalProps> = ({
       currentStartTime,
       currentStudentId: placement.student.id,
     });
-  }, [classes, students, targetDay, currentDay, currentStartTime, placement.student.id]);
+  }, [classes, students, targetDay, currentDay, currentStartTime, placement]);
+
+  if (!placement) return null;
 
   const handleDaySelect = (day: DayOfWeek) => {
     setTargetDay(day);

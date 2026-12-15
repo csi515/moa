@@ -37,6 +37,10 @@ export const StockAdjustModal: React.FC<StockAdjustModalProps> = ({
       showToast('수량 변동값을 입력해주세요.', 'warning');
       return;
     }
+    if ((transactionType === 'inbound' || transactionType === 'return') && deltaQuantity < 0) {
+      showToast('입고 및 반품 수량은 1 이상 양수로 입력해주세요.', 'warning');
+      return;
+    }
 
     setIsSubmitting(true);
     try {

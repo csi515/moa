@@ -41,6 +41,7 @@ import {
   applyBootstrapToSession,
   nextOrganizationLocalStateAction,
   STAFF_ROLES,
+  CUSTOMER_ROLES,
   type AppPortalMode,
   type MembershipSelectionResult,
 } from './resolveOrganizationContext';
@@ -558,6 +559,7 @@ export const OrganizationProvider: React.FC<{ children: ReactNode }> = ({ childr
     }
     commitPortalMode('parent');
     // 이중 역할: staff org 컨텍스트가 포털 푸시/스토리지에 남지 않도록 해제
+    StorageService.clearOrganization();
     orgService.clearStoredOrganizationId();
     applyMembershipSelection(memberships, null);
   }, [memberships, applyMembershipSelection, commitPortalMode, selectedMembership, currentOrganization]);
@@ -590,17 +592,21 @@ export const OrganizationProvider: React.FC<{ children: ReactNode }> = ({ childr
       }
     }
     const customerMembership =
-      memberships.find((m) => m.role === 'customer' && m.isCurrentContext) ||
-      memberships.find((m) => m.role === 'customer') ||
+      memberships.find((m) => CUSTOMER_ROLES.has(m.role) && m.isCurrentContext) ||
+      memberships.find((m) => CUSTOMER_ROLES.has(m.role)) ||
       null;
     if (customerMembership) {
       commitMembershipSelection({
         membership: customerMembership,
         storage: { action: 'store', organizationId: customerMembership.organizationId },
       });
+    } else {
+      StorageService.clearOrganization();
+      orgService.clearStoredOrganizationId();
+      applyMembershipSelection(memberships, null);
     }
     commitPortalMode('customer');
-  }, [commitPortalMode, commitMembershipSelection, memberships, selectedMembership, currentOrganization]);
+  }, [commitPortalMode, commitMembershipSelection, applyMembershipSelection, memberships, selectedMembership, currentOrganization]);
 
   const exitCustomerPortal = useCallback(() => {
     commitPortalMode('none');

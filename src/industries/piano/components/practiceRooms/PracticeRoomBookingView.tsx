@@ -139,7 +139,7 @@ export const PracticeRoomBookingView: FC = () => {
 
   const settings = useMemo(() => settingsStorage.getSettings(), [refreshKey]);
   const configuredRooms = useMemo(() => getConfiguredRooms(settings), [settings]);
-  const students = useMemo(() => StudentService.getActiveStudents(), []);
+  const students = useMemo(() => StudentService.getActiveStudents(), [refreshKey]);
   const classes = useMemo(() => rosterStorage.getClasses(), [refreshKey]);
   const makeups = useMemo(() => attendanceStorage.getMakeupItems(), [refreshKey]);
   const seedRoomNames = useMemo(
@@ -517,7 +517,8 @@ export const PracticeRoomBookingView: FC = () => {
                 memo: row.memo || undefined,
               });
             } catch {
-              // ignore rollback error
+              setBookings((prev) => removeById(prev, row.id));
+              showToast('연장에 실패했고 기존 예약 복구도 완료되지 않았습니다. 예약을 다시 확인해 주세요.', 'error');
             }
             throw createErr;
           }

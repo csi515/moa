@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useCallback } from 'react';
+import { useStorageRefresh } from '@/hooks';
 import {
   type FamilyGroup,
   type FamilyGroupDetail,
@@ -34,6 +35,8 @@ import {
 
 export const PianoFamilyManagementView: React.FC = () => {
   const [refreshKey, setRefreshKey] = useState(0);
+  const studentRefresh = useStorageRefresh('students');
+  const invoiceRefresh = useStorageRefresh('finance');
   const reload = useCallback(() => setRefreshKey((k) => k + 1), []);
 
   // 1. 실제 학생 데이터 로드 및 PianoStudentSummary로 정규화
@@ -54,7 +57,7 @@ export const PianoFamilyManagementView: React.FC = () => {
     } catch {
       return [];
     }
-  }, [refreshKey]);
+  }, [refreshKey, studentRefresh]);
 
   // 2. 실제 청구서 데이터 로드 및 PianoInvoiceSummary로 정규화
   const invoices = useMemo<PianoInvoiceSummary[]>(() => {
@@ -75,7 +78,7 @@ export const PianoFamilyManagementView: React.FC = () => {
     } catch {
       return [];
     }
-  }, [refreshKey]);
+  }, [refreshKey, invoiceRefresh]);
 
   // 3. 커스텀 패밀리 그룹 및 크레딧 로드
   const customGroups = useMemo(() => loadCustomFamilyGroups(), [refreshKey]);
@@ -171,6 +174,7 @@ export const PianoFamilyManagementView: React.FC = () => {
       const rawInv = billingStorage.getInvoices().find((i) => i.id === invoiceId);
       if (!rawInv) return false;
 
+      let discounted = false;
       if (rawInv.unpaidAmount > amount) {
         const siblingDiscount = rawInv.unpaidAmount - amount;
         const nextTotal = Math.max(rawInv.paidAmount, rawInv.totalAmount - siblingDiscount);
@@ -180,14 +184,22 @@ export const PianoFamilyManagementView: React.FC = () => {
           totalAmount: nextTotal,
           unpaidAmount: nextUnpaid,
         });
+        discounted = true;
       }
-      billingStorage.recordPayment(
-        invoiceId,
-        amount,
-        method as Parameters<typeof billingStorage.recordPayment>[2],
-        memo || '패밀리 묶음 수납 자동 분할',
-        todayIsoLocal()
-      );
+      try {
+        billingStorage.recordPayment(
+          invoiceId,
+          amount,
+          method as Parameters<typeof billingStorage.recordPayment>[2],
+          memo || '패밀리 묶음 수납 자동 분할',
+          todayIsoLocal()
+        );
+      } catch (err) {
+        if (discounted) {
+          billingStorage.saveInvoice(rawInv);
+        }
+        throw err;
+      }
       return true;
     } catch {
       return false;

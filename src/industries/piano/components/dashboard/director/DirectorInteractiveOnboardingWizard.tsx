@@ -75,24 +75,30 @@ export const DirectorInteractiveOnboardingWizard: React.FC<DirectorInteractiveOn
     }
 
     try {
+      const activeTeacher = rosterStorage.getTeachers().find((t) => t.status === 'active');
+      const existingStudent = savedStudentId
+        ? rosterStorage.getStudentById(savedStudentId)
+        : undefined;
       const saved = rosterStorage.saveStudent({
-        studentNumber: '',
+        ...(existingStudent ?? {}),
+        ...(savedStudentId ? { id: savedStudentId } : {}),
+        studentNumber: existingStudent?.studentNumber ?? '',
         name: student.name.trim(),
-        gender: 'M',
-        birthDate: '2016-05-15',
-        school: '초등학교',
+        gender: existingStudent?.gender ?? 'M',
+        birthDate: existingStudent?.birthDate ?? '2016-05-15',
+        school: existingStudent?.school ?? '초등학교',
         grade: student.grade || '초2',
         parentName: student.parentName || `${student.name} 학부모`,
         parentPhone: student.parentPhone.trim(),
         phone: student.parentPhone.trim(),
-        joinDate: todayIsoLocal(),
-        status: 'active',
-        teacherId: 't-director',
-        teacherName: '원장님',
-        classIds: [],
+        joinDate: existingStudent?.joinDate ?? todayIsoLocal(),
+        status: existingStudent?.status ?? 'active',
+        teacherId: existingStudent?.teacherId ?? activeTeacher?.id ?? 't-director',
+        teacherName: existingStudent?.teacherName ?? activeTeacher?.name ?? '원장님',
+        classIds: existingStudent?.classIds ?? [],
         level: student.courseSubject || '바이엘',
         tuitionFee: student.tuitionFee || 180000,
-        paymentDay: 1,
+        paymentDay: existingStudent?.paymentDay ?? 1,
       });
 
       setSavedStudentId(saved.id);
@@ -118,16 +124,19 @@ export const DirectorInteractiveOnboardingWizard: React.FC<DirectorInteractiveOn
       const endM = endTotalMin % 60;
       const endTime = `${String(endH).padStart(2, '0')}:${String(endM).padStart(2, '0')}`;
 
+      const activeTeacher = rosterStorage.getTeachers().find((t) => t.status === 'active');
+      const configuredRoom = StorageService.getSettings().rooms?.[0]?.name;
+
       // 수업(Class) 생성
       const createdClass = StorageService.saveClass({
         name: `${placement.dayOfWeek}요일 ${placement.startTime} ${student.courseSubject || '레슨'}`,
-        teacherId: 't-director',
-        teacherName: placement.teacherName || '원장님',
+        teacherId: activeTeacher?.id ?? 't-director',
+        teacherName: placement.teacherName || activeTeacher?.name || '원장님',
         daysOfWeek: [placement.dayOfWeek as DayOfWeek],
         startTime: placement.startTime,
         endTime,
         capacity: 4,
-        room: '1번 레슨실',
+        room: configuredRoom || '1번 레슨실',
         level: student.courseSubject || '바이엘',
       });
 

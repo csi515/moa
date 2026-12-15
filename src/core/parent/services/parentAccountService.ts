@@ -139,6 +139,13 @@ export async function syncAllParentStudentLinks(organizationId: string): Promise
 
   const links = StorageService.getParentStudentLinks();
 
+  // 비원자적 delete → insert 실패 시 복구할 수 있도록 기존 DB 행 스냅샷 확보
+  const { data: existingRows, error: snapshotError } = await client
+    .from('parent_student_links')
+    .select('*')
+    .eq('organization_id', organizationId);
+  if (snapshotError) throw snapshotError;
+
   const { error: deleteError } = await client
     .from('parent_student_links')
     .delete()
@@ -148,7 +155,17 @@ export async function syncAllParentStudentLinks(organizationId: string): Promise
   if (links.length > 0) {
     const rows = links.map((l) => linkToRow(l, organizationId));
     const { error } = await client.from('parent_student_links').insert(rows);
-    if (error) throw error;
+    if (error) {
+      if (existingRows && existingRows.length > 0) {
+        const { error: restoreError } = await client
+          .from('parent_student_links')
+          .insert(existingRows);
+        if (restoreError) {
+          console.error('Failed to restore parent_student_links after insert failure:', restoreError.message);
+        }
+      }
+      throw error;
+    }
   }
 
   // 링크 삽입 순서/타이밍 이슈 대비 org 단위 브리지 동기화

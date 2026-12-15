@@ -11,7 +11,7 @@ import {
   createTemporaryMoveRecord,
   saveTemporaryMove,
 } from '../schedule/studentTemporaryMoveHelpers';
-import { weekdayFromDate } from '@/shared/utils/weekdayKo';
+import { weekdayFromIsoDate } from '@/shared/utils/weekdayKo';
 import type { DayOfWeek } from '@/core/staff/workWindow';
 
 export interface PendingMakeupRequestsModalProps {
@@ -45,7 +45,7 @@ export const PendingMakeupRequestsModal: React.FC<PendingMakeupRequestsModalProp
 
       // 2. 해당 날짜 시간표에 1회 임시 보강 자동 배정
       try {
-        const targetDayKo = weekdayFromDate(new Date(req.preferredDate)) as DayOfWeek;
+        const targetDayKo = weekdayFromIsoDate(req.preferredDate) as DayOfWeek;
         const tempRecord = createTemporaryMoveRecord({
           studentId: req.studentId,
           studentName: req.studentName,

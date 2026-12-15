@@ -25,7 +25,13 @@ export function evaluateParentBookingCancel(
   if (booking.status !== 'scheduled') {
     return { ok: false, reason: 'not_scheduled' };
   }
-  if (booking.startsAt < nowIso) {
+  const startsMs = new Date(booking.startsAt).getTime();
+  const nowMs = new Date(nowIso).getTime();
+  const isPast =
+    Number.isFinite(startsMs) && Number.isFinite(nowMs)
+      ? startsMs < nowMs
+      : booking.startsAt < nowIso;
+  if (isPast) {
     return { ok: false, reason: 'window_expired' };
   }
   return { ok: true, action: 'cancel' };

@@ -3,6 +3,7 @@ import * as authService from './authService';
 import * as orgService from '@/core/organizations/services/organizationService';
 import { clearLocalPushTokensForUser, resetAppPushRegistrationContext } from '@/core/push';
 import { isSupabaseConfigured } from '@/lib/supabase/client';
+import { stopImpersonation } from '@/core/auth/impersonationCoordinator';
 import type { ConfirmDialogOptions } from '@/shared/feedback/confirmTypes';
 import { createLogger } from '@/core/logging';
 
@@ -91,7 +92,12 @@ export async function completeSignOut(options?: { discardUnsynced?: boolean }): 
     logger.warn('push registration reset warning:', err);
   }
 
-  // 2. Organization 컨텍스트 정리
+  // 2. Organization 및 대리접속 컨텍스트 정리
+  try {
+    stopImpersonation();
+  } catch (err) {
+    logger.warn('stopImpersonation warning:', err);
+  }
   try {
     StorageService.clearOrganization();
   } catch (err) {
