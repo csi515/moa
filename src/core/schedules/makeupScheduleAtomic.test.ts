@@ -120,7 +120,7 @@ function run() {
   assert.match(sql, /Organization mismatch/);
 
   const view = readFileSync(
-    join(here, '../../industries/piano/components/makeup/MakeupManagementView.tsx'),
+    join(here, '../../capabilities/makeup_lesson_pass/ui/MakeupScheduleManagementView.tsx'),
     'utf8'
   );
   assert.match(view, /scheduleMakeupAtomic/);

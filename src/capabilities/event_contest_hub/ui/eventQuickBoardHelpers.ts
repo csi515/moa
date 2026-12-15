@@ -1,7 +1,7 @@
 /**
  * Piano Recital & Competition Quick Participation Board Helpers
  *
- * 정기 연주회 및 콩쿠르 신청 기간에 원생별 참가 상태(참가/고민중/불참),
+ * 정기 연주회 및 콩쿠르 신청 기간에 고객별 참가 상태(참가/고민중/불참),
  * 참가곡명, 참가비 납부 여부를 실시간으로 1터치 취합하는 도메인 헬퍼.
  */
 
@@ -95,7 +95,7 @@ export function calculateRecitalBoardStats(entries: RecitalQuickEntry[]): Recita
 }
 
 /**
- * 로컬스토리지에서 특정 행사의 원생 취합 엔트리 맵 로드
+ * 로컬스토리지에서 특정 행사의 고객 취합 엔트리 맵 로드
  */
 export function loadRecitalStoredMap(
   eventId: string,
@@ -113,7 +113,7 @@ export function loadRecitalStoredMap(
 }
 
 /**
- * 전체 재원생 목록과 행사 참가자 ID를 조합하여 일괄 취합 엔트리 리스트 생성
+ * 전체 재고객 목록과 행사 참가자 ID를 조합하여 일괄 취합 엔트리 리스트 생성
  */
 export function buildRecitalQuickEntries(
   eventId: string,
@@ -148,7 +148,7 @@ export function buildRecitalQuickEntries(
 }
 
 /**
- * 단일 원생의 상태/곡명/참가비 변경 사항 저장
+ * 단일 고객의 상태/곡명/참가비 변경 사항 저장
  */
 export function saveRecitalQuickEntry(
   eventId: string,

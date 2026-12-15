@@ -6,7 +6,7 @@
  */
 
 import type { DayOfWeek } from '@/core/staff/workWindow';
-import { todayIsoLocal } from '@/shared/utils/localDate';
+import { todayIsoLocal, nowIsoLocal } from '@/shared/utils/localDate';
 import { resolveStorageKey } from '@/services/adapters';
 
 export interface TemporaryMoveRecord {
@@ -73,7 +73,7 @@ export function createTemporaryMoveRecord(params: {
     targetStartTime: params.targetStartTime,
     targetDate,
     weekStartDate: weekStart,
-    createdAt: new Date().toISOString(),
+    createdAt: nowIsoLocal(),
     memo: params.memo,
     isSwap: params.isSwap,
     handoverNotes: params.handoverNotes,

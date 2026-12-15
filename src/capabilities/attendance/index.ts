@@ -30,3 +30,5 @@ export {
 export * from './domain/unifiedAttendancePipeline';
 export * from './application/attendanceEventPublisher';
 export * from './notifications';
+export * from './domain/attendanceTimeline';
+export * from './domain/expectedAttendance';

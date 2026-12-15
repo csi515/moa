@@ -8,7 +8,7 @@ import {
   loadRecitalStoredMap,
   RecitalQuickEntry,
   STORAGE_KEY_RECITAL_BOARD_PREFIX,
-} from './recitalQuickBoardHelpers';
+} from './eventQuickBoardHelpers';
 
 // Node 환경에서 window.localStorage mock
 const mockStorage: Record<string, string> = {};

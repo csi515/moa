@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { ClassItem, MakeupItem, Student } from '@/types';
-import { getExpectedStudentsOnDate } from './pianoExpectedAttendance';
+import { getExpectedStudentsOnDate } from './expectedAttendance';
 
 function student(partial: Partial<Student> & Pick<Student, 'id' | 'name'>): Student {
   return {
@@ -71,14 +71,17 @@ function run() {
   assert.equal(holidayStillShowsRegular.length, 1);
 
   const classType = readFileSync(
-    join(dirname(fileURLToPath(import.meta.url)), '../../../../types/index.ts'),
+    join(dirname(fileURLToPath(import.meta.url)), '../../../types/index.ts'),
     'utf8'
   );
   assert.equal(classType.includes('cancelledDates'), false);
   assert.equal(classType.includes('timeOverrides'), false);
 
   const here = dirname(fileURLToPath(import.meta.url));
-  const hook = readFileSync(join(here, 'usePianoExpectedDay.ts'), 'utf8');
+  const hook = readFileSync(
+    join(here, '../../../industries/piano/components/attendance/usePianoExpectedDay.ts'),
+    'utf8'
+  );
   assert.match(hook, /getMakeupItems/);
 
   console.log('pianoExpectedAttendance.test.ts: ok');

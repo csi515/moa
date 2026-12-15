@@ -22,7 +22,7 @@ import type { LessonRecord } from '@/core/lessons/types';
 import type { Student } from '@/types/customer';
 import type { DayOfWeek } from '@/core/staff/workWindow';
 import type { StudentUnpaidBadgeInfo } from '@/capabilities/billing/studentBillingStatusHelpers';
-import type { TemporaryMoveRecord } from '../schedule/studentTemporaryMoveHelpers';
+import type { TemporaryMoveRecord } from '@/capabilities/scheduling';
 
 const STATUS_LABEL: Record<AttendanceStatus, string> = {
   present: '출석',

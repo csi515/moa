@@ -9,7 +9,7 @@ import {
   saveTemporaryMove,
   swapTemporaryMoves,
   TemporaryMoveRecord,
-} from './studentTemporaryMoveHelpers';
+} from './temporaryMoveHelpers';
 
 test('createTemporaryMoveRecord: 임시 이동 객체 정상 생성 및 targetDate 바인딩 (엣지 8번)', () => {
   const record = createTemporaryMoveRecord({

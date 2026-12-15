@@ -15,7 +15,7 @@ import {
   type KioskAttendanceResult,
   type KioskStudentMatch,
 } from './kioskPinEngine';
-import { getActiveTemporaryMovesForDate } from '../schedule/studentTemporaryMoveHelpers';
+import { getActiveTemporaryMovesForDate } from '@/capabilities/scheduling';
 import { todayIsoLocal } from '@/shared/utils/localDate';
 import { syncDayAttendanceFromPinCheckIn } from '../../services/pinDayAttendanceSync';
 

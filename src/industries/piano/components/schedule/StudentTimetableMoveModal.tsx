@@ -10,7 +10,7 @@ import {
   type MoveSlotOption,
   type StudentLike,
   type ClassItemLike,
-} from './studentTimetableMoveHelpers';
+} from '@/capabilities/scheduling';
 
 export interface StudentTimetableMoveModalProps {
   isOpen: boolean;

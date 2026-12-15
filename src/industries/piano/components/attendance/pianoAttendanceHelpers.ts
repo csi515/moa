@@ -1,5 +1,9 @@
 import type { AttendanceRecord, AttendanceStatus } from '@/capabilities/attendance/domain/types';
 import type { Student } from '@/types/customer';
+import type { ClassItem } from '@/types/classItem';
+import type { ExpectedStudentOnDate as BaseExpectedStudentOnDate } from '@/capabilities/attendance';
+
+export type ExpectedStudentOnDate = BaseExpectedStudentOnDate<Student, ClassItem>;
 import type { AttendanceSession } from '@/capabilities/attendance';
 import { StorageService } from '@/services/storage';
 import { saveAttendanceWithPass } from '@/core/schedules/attendancePassAtomic';
@@ -17,14 +21,14 @@ export { todayIsoLocal, shiftDateIso } from '@/shared/utils/localDate';
 export {
   getExpectedStudentsOnDate,
   formatExpectedScheduleLabel,
-  type ExpectedStudentOnDate,
-} from './pianoExpectedAttendance';
+  type ExpectedStudentOnDate as _UnusedExpectedStudentOnDate,
+} from '@/capabilities/attendance';
 
 export {
   type PianoTimelineGroup,
   isSlotCurrent,
   groupAttendanceRowsByTime,
-} from './pianoAttendanceTimeline';
+} from '@/capabilities/attendance';
 
 export type DayStatus = 'unchecked' | 'present' | 'absent' | 'late';
 export type StatusFilter = 'ALL' | DayStatus;

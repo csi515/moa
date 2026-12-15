@@ -23,7 +23,7 @@ export function isSlotCurrent(
   const minutes =
     nowMinutes !== undefined
       ? nowMinutes
-      : new Date().getHours() * 60 + new Date().getMinutes();
+      : new Date(Date.now()).getHours() * 60 + new Date(Date.now()).getMinutes();
 
   const [hStr, mStr] = timeKey.split(':');
   const h = parseInt(hStr, 10);

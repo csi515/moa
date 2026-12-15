@@ -3,7 +3,7 @@ import test from 'node:test';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { ClassItem, Student } from '@/types';
-import type { TemporaryMoveRecord } from '../schedule/studentTemporaryMoveHelpers';
+import type { TemporaryMoveRecord } from '@/capabilities/scheduling';
 import { TodayLessonClassList } from './TodayLessonClassList';
 
 test('TodayLessonClassList: 임시 이동 학생 목록 분류 로직 검증 (엣지 7 & 8번)', () => {

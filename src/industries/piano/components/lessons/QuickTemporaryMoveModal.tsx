@@ -19,7 +19,7 @@ import {
   saveTemporaryMove,
   createTemporaryMoveRecord,
   type TemporaryMoveRecord,
-} from '../schedule/studentTemporaryMoveHelpers';
+} from '@/capabilities/scheduling';
 
 export interface MoveStudentTarget {
   id: string;

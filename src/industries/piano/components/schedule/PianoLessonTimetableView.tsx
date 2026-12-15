@@ -27,7 +27,7 @@ import {
 import {
   createTemporaryMoveRecord,
   saveTemporaryMove,
-} from './studentTemporaryMoveHelpers';
+} from '@/capabilities/scheduling';
 
 /**
  * 피아노 수업 시간표 — 요일·시간대에 「누가 오는지」 배치·이동.

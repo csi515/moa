@@ -4,3 +4,10 @@ export * from './setupSchema';
 export * from './resources';
 export * from './components/CurriculumProgressManagementView';
 export { CurriculumProgressManagementView as default } from './components/CurriculumProgressManagementView';
+export {
+  CurriculumEducationView,
+  type CurriculumEducationDeps,
+  type AchievementType,
+  type AssignmentStatus,
+  type CurriculumProgressStatus,
+} from './ui/CurriculumEducationView';

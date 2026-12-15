@@ -1,12 +1,27 @@
-import type { ClassItem } from '@/types/classItem';
-import type { MakeupItem } from '@/capabilities/attendance/domain/types';
-import type { Student } from '@/types/customer';
+import type { MakeupItem } from './types';
+export interface ExpectedCustomerRef {
+  id: string;
+  name: string;
+  status?: string;
+  classIds?: string[];
+}
+
+export interface ExpectedClassRef {
+  id: string;
+  name?: string;
+  startTime?: string;
+  endTime?: string;
+  daysOfWeek: string[];
+}
 import { weekdayFromIsoDate } from '@/shared/utils/weekdayKo';
 
-export interface ExpectedStudentOnDate {
-  student: Student;
+export interface ExpectedStudentOnDate<
+  TStudent extends ExpectedCustomerRef = ExpectedCustomerRef,
+  TClass extends ExpectedClassRef = ExpectedClassRef,
+> {
+  student: TStudent;
   /** 해당 요일에 배정된 반(시간표) + 당일 예약된 보강 */
-  classes: ClassItem[];
+  classes: TClass[];
   /** 가장 빠른 시작 시각 (정렬·표시용) */
   earliestStart: string;
 }
@@ -15,19 +30,22 @@ export interface ExpectedStudentOnDate {
  * ClassItem에는 특정일 휴강/시간변경/학생 단독 예외 필드가 없다.
  * 지원하는 one-off는 보강(MakeupItem.scheduled)뿐이며, 정규 요일 반복은 그대로 사용한다.
  */
-export function getExpectedStudentsOnDate(
+export function getExpectedStudentsOnDate<
+  TStudent extends ExpectedCustomerRef,
+  TClass extends ExpectedClassRef,
+>(
   dateIso: string,
-  students: Student[],
-  classes: ClassItem[],
+  students: TStudent[],
+  classes: TClass[],
   options?: { makeups?: MakeupItem[] }
-): ExpectedStudentOnDate[] {
+): ExpectedStudentOnDate<TStudent, TClass>[] {
   const day = weekdayFromIsoDate(dateIso);
   const classById = new Map(classes.map((c) => [c.id, c]));
-  const byStudent = new Map<string, ExpectedStudentOnDate>();
+  const byStudent = new Map<string, ExpectedStudentOnDate<TStudent, TClass>>();
 
   for (const student of students) {
     if (student.status !== 'active') continue;
-    const matched: ClassItem[] = [];
+    const matched: TClass[] = [];
     for (const classId of student.classIds || []) {
       const cls = classById.get(classId);
       if (!cls) continue;
@@ -48,7 +66,7 @@ export function getExpectedStudentsOnDate(
     if (makeup.status !== 'scheduled' || makeup.makeUpDate !== dateIso) continue;
     const student = studentById.get(makeup.studentId);
     if (!student || student.status !== 'active') continue;
-    const slot = makeupAsClass(makeup);
+    const slot = makeupAsClass(makeup) as unknown as TClass;
     const existing = byStudent.get(student.id);
     if (existing) {
       if (existing.classes.some((c) => c.id === slot.id)) continue;
@@ -72,7 +90,12 @@ export function getExpectedStudentsOnDate(
   });
 }
 
-export function makeupAsClass(makeup: MakeupItem): ClassItem {
+export function makeupAsClass(makeup: MakeupItem): ExpectedClassRef & {
+  teacherId: string;
+  teacherName: string;
+  capacity: number;
+  room: string;
+} {
   return {
     id: `makeup:${makeup.attendanceId}`,
     name: makeup.className ? `보강 · ${makeup.className}` : '보강',
@@ -87,7 +110,7 @@ export function makeupAsClass(makeup: MakeupItem): ClassItem {
 }
 
 /** 출결 행 부제 — 시간·반 이름 */
-export function formatExpectedScheduleLabel(classes: ClassItem[]): string {
+export function formatExpectedScheduleLabel(classes: ExpectedClassRef[]): string {
   if (classes.length === 0) return '';
   return classes
     .map((c) => {

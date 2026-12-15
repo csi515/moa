@@ -10,7 +10,7 @@ import {
 import {
   createTemporaryMoveRecord,
   saveTemporaryMove,
-} from '../schedule/studentTemporaryMoveHelpers';
+} from '@/capabilities/scheduling';
 import { weekdayFromIsoDate } from '@/shared/utils/weekdayKo';
 import type { DayOfWeek } from '@/core/staff/workWindow';
 

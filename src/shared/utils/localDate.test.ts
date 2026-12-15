@@ -85,7 +85,7 @@ function run() {
   const pianoFiles = [
     '../../../src/industries/piano/components/lessons/LessonRecordsView.tsx',
     '../../../src/industries/piano/components/practice/PracticeRecordsView.tsx',
-    '../../../src/industries/piano/components/makeup/MakeupManagementView.tsx',
+    '../../../src/capabilities/makeup_lesson_pass/ui/MakeupScheduleManagementView.tsx',
     '../../../src/capabilities/commerce/ui/TextbookPaymentModal.tsx',
     '../../../src/industries/piano/services/textbookSaleService.ts',
     '../../../src/capabilities/billing/finance/services/tuitionService.ts',
@@ -98,7 +98,7 @@ function run() {
     '../../../src/modules/parent/components/ParentMakeupRequestModal.tsx',
     '../../../src/industries/piano/components/practiceRooms/PianoRoomTuningModal.tsx',
     '../../../src/industries/piano/components/practiceRooms/pianoTuningHelpers.ts',
-    '../../../src/industries/piano/components/schedule/studentTemporaryMoveHelpers.ts',
+    '../../../src/capabilities/scheduling/domain/temporaryMoveHelpers.ts',
     '../../../src/capabilities/attendance/domain/pinAttendanceValidation.ts',
     '../../../src/capabilities/attendance/ui/AttendanceManagementView.tsx',
     '../../../src/modules/parent/views/industryHomeWidgets.tsx',

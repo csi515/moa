@@ -9,3 +9,5 @@ export * from './domain/calendarConstraintEngine';
 export * from './domain/calendarRecurringEngine';
 export * from './domain/timelineGridEngine';
 export * from './domain/timetablePlacementEngine';
+export * from './domain/temporaryMoveHelpers';
+export * from './domain/timetableMoveHelpers';

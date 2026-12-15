@@ -3,7 +3,7 @@ import {
   groupAttendanceRowsByTime,
   isSlotCurrent,
   type DayStatus,
-} from './pianoAttendanceTimeline';
+} from './attendanceTimeline';
 
 interface DummyRow {
   student: { id: string; name: string };

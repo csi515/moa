@@ -1,3 +1,5 @@
+import { Button } from '@/shared/components/ui/Button';
+import { Input } from '@/shared/components/ui/Input';
 import React, { useState, useMemo, useEffect } from 'react';
 import {
   RecitalQuickEntry,
@@ -7,7 +9,7 @@ import {
   buildRecitalQuickEntries,
   saveRecitalQuickEntry,
   filterRecitalEntries,
-} from './recitalQuickBoardHelpers';
+} from './eventQuickBoardHelpers';
 import type { AcademyEvent } from '@/core/events';
 import {
   CheckCircle2,
@@ -21,14 +23,14 @@ import {
   Music,
 } from 'lucide-react';
 
-interface PianoRecitalQuickBoardProps {
+export interface EventQuickBoardProps {
   event: AcademyEvent;
   students: Array<{ id: string; name: string; grade?: string; level?: string }>;
   onSyncParticipants: (studentIds: string[]) => void;
   className?: string;
 }
 
-export const PianoRecitalQuickBoard: React.FC<PianoRecitalQuickBoardProps> = ({
+export const EventQuickBoard: React.FC<EventQuickBoardProps> = ({
   event,
   students,
   onSyncParticipants,
@@ -129,7 +131,7 @@ export const PianoRecitalQuickBoard: React.FC<PianoRecitalQuickBoardProps> = ({
             </p>
           </div>
 
-          <button
+          <Button variant="ghost"
             type="button"
             onClick={handleSyncToEvent}
             className={`min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all shadow-xs ${
@@ -140,7 +142,7 @@ export const PianoRecitalQuickBoard: React.FC<PianoRecitalQuickBoardProps> = ({
           >
             <RefreshCw className="w-3.5 h-3.5" />
             참가 확정자({stats.participatingCount}명) 행사 동기화
-          </button>
+          </Button>
         </div>
 
         {/* 참가율 프로그레스 & 4대 통계 칩 */}
@@ -148,7 +150,7 @@ export const PianoRecitalQuickBoard: React.FC<PianoRecitalQuickBoardProps> = ({
           <div className="flex items-center justify-between text-xs">
             <span className="font-bold text-slate-700 flex items-center gap-1.5">
               <Users className="w-3.5 h-3.5 text-slate-800" />
-              전체 재원생 참가 신청률
+              전체 재고객 참가 신청률
             </span>
             <span className="font-black text-slate-700 text-sm">
               {stats.participationRate}%{' '}
@@ -213,7 +215,7 @@ export const PianoRecitalQuickBoard: React.FC<PianoRecitalQuickBoardProps> = ({
       {/* 필터 탭 & 검색바 */}
       <div className="p-3 sm:px-5 sm:py-3 border-b border-slate-100 bg-slate-50/50 flex flex-col sm:flex-row items-center justify-between gap-2.5">
         <div className="flex items-center gap-1 overflow-x-auto w-full sm:w-auto pb-1 sm:pb-0">
-          <button
+          <Button variant="ghost"
             type="button"
             onClick={() => setFilter('all')}
             className={`min-h-[34px] px-3 py-1 text-xs font-bold rounded-lg transition-all ${
@@ -223,8 +225,8 @@ export const PianoRecitalQuickBoard: React.FC<PianoRecitalQuickBoardProps> = ({
             }`}
           >
             전체 ({entries.length})
-          </button>
-          <button
+          </Button>
+          <Button variant="ghost"
             type="button"
             onClick={() => setFilter('participating')}
             className={`min-h-[34px] px-3 py-1 text-xs font-bold rounded-lg transition-all flex items-center gap-1 ${
@@ -234,8 +236,8 @@ export const PianoRecitalQuickBoard: React.FC<PianoRecitalQuickBoardProps> = ({
             }`}
           >
             <span>🟢</span> 참가 ({stats.participatingCount})
-          </button>
-          <button
+          </Button>
+          <Button variant="ghost"
             type="button"
             onClick={() => setFilter('pending')}
             className={`min-h-[34px] px-3 py-1 text-xs font-bold rounded-lg transition-all flex items-center gap-1 ${
@@ -245,8 +247,8 @@ export const PianoRecitalQuickBoard: React.FC<PianoRecitalQuickBoardProps> = ({
             }`}
           >
             <span>🟡</span> 고민중 ({stats.pendingCount})
-          </button>
-          <button
+          </Button>
+          <Button variant="ghost"
             type="button"
             onClick={() => setFilter('declined')}
             className={`min-h-[34px] px-3 py-1 text-xs font-bold rounded-lg transition-all flex items-center gap-1 ${
@@ -256,12 +258,12 @@ export const PianoRecitalQuickBoard: React.FC<PianoRecitalQuickBoardProps> = ({
             }`}
           >
             <span>⚪</span> 불참 ({stats.declinedCount})
-          </button>
+          </Button>
         </div>
 
         <div className="relative w-full sm:w-60">
           <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input
+          <Input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
@@ -271,11 +273,11 @@ export const PianoRecitalQuickBoard: React.FC<PianoRecitalQuickBoardProps> = ({
         </div>
       </div>
 
-      {/* 원생 취합 리스트 */}
+      {/* 고객 취합 리스트 */}
       <div className="divide-y divide-slate-100 max-h-[460px] overflow-y-auto">
         {filtered.length === 0 ? (
           <div className="py-12 text-center text-xs text-slate-400">
-            해당 조건의 원생이 없습니다.
+            해당 조건의 고객이 없습니다.
           </div>
         ) : (
           filtered.map((entry) => {
@@ -315,7 +317,7 @@ export const PianoRecitalQuickBoard: React.FC<PianoRecitalQuickBoardProps> = ({
 
                 {/* 원터치 상태 선택 3버튼 */}
                 <div className="flex items-center gap-1.5">
-                  <button
+                  <Button variant="ghost"
                     type="button"
                     onClick={() => handleStatusChange(entry.studentId, 'participating')}
                     className={`min-h-[32px] px-2.5 py-1 text-xs font-bold rounded-lg transition-all ${
@@ -325,8 +327,8 @@ export const PianoRecitalQuickBoard: React.FC<PianoRecitalQuickBoardProps> = ({
                     }`}
                   >
                     🟢 참가
-                  </button>
-                  <button
+                  </Button>
+                  <Button variant="ghost"
                     type="button"
                     onClick={() => handleStatusChange(entry.studentId, 'pending')}
                     className={`min-h-[32px] px-2.5 py-1 text-xs font-bold rounded-lg transition-all ${
@@ -336,8 +338,8 @@ export const PianoRecitalQuickBoard: React.FC<PianoRecitalQuickBoardProps> = ({
                     }`}
                   >
                     🟡 고민중
-                  </button>
-                  <button
+                  </Button>
+                  <Button variant="ghost"
                     type="button"
                     onClick={() => handleStatusChange(entry.studentId, 'declined')}
                     className={`min-h-[32px] px-2.5 py-1 text-xs font-bold rounded-lg transition-all ${
@@ -347,14 +349,14 @@ export const PianoRecitalQuickBoard: React.FC<PianoRecitalQuickBoardProps> = ({
                     }`}
                   >
                     ⚪ 불참
-                  </button>
+                  </Button>
                 </div>
 
                 {/* 연주곡 및 참가비 입력 (참가/고민중인 경우 강조) */}
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 flex-1 md:max-w-md">
                   <div className="relative flex-1">
                     <Music className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
-                    <input
+                    <Input
                       type="text"
                       value={entry.pieceTitle}
                       onChange={(e) => handlePieceChange(entry.studentId, e.target.value)}
@@ -365,7 +367,7 @@ export const PianoRecitalQuickBoard: React.FC<PianoRecitalQuickBoardProps> = ({
                     />
                   </div>
 
-                  <button
+                  <Button variant="ghost"
                     type="button"
                     onClick={() => handleFeePaidToggle(entry.studentId)}
                     disabled={!isParticipating}
@@ -379,7 +381,7 @@ export const PianoRecitalQuickBoard: React.FC<PianoRecitalQuickBoardProps> = ({
                   >
                     <Coins className="w-3.5 h-3.5" />
                     {entry.feePaid ? '참가비 완납' : '참가비 미납'}
-                  </button>
+                  </Button>
                 </div>
               </div>
             );

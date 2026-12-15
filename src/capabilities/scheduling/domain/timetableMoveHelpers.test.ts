@@ -4,7 +4,7 @@ import {
   resolveAvailableMoveSlots,
   formatMoveConfirmationMessage,
   type ClassItemLike,
-} from './studentTimetableMoveHelpers';
+} from './timetableMoveHelpers';
 
 describe('studentTimetableMoveHelpers', () => {
   const dummyClasses: ClassItemLike[] = [

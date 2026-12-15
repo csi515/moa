@@ -38,7 +38,7 @@ import {
   saveTemporaryMove,
   swapTemporaryMoves,
   type TemporaryMoveRecord,
-} from '../schedule/studentTemporaryMoveHelpers';
+} from '@/capabilities/scheduling';
 import { QuickTemporaryMoveModal } from './QuickTemporaryMoveModal';
 import { IssueMakeupTokenModal } from '@/capabilities/makeup_lesson_pass/components/IssueMakeupTokenModal';
 import {
