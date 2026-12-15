@@ -471,11 +471,15 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
       const guardianInputs = isAdultSelf ? [] : buildGuardianInputs();
 
       if (isEdit && student?.id) {
+        const wasMonthly = student.billingMode !== 'session_pass';
         const { student: saved } = await updateStudentWithParent(
           { ...payload, id: student.id },
           { guardians: guardianInputs, organizationId }
         );
         showToast(`${saved.name} ${customerLabel} 정보가 수정되었습니다.`, 'success');
+        if (wasMonthly && payload.billingMode === 'session_pass') {
+          showToast('회차권으로 전환되었습니다. 이번 달 미수납 월회비 청구서가 있다면 수납 화면에서 정리해 주세요.', 'info');
+        }
         onSaved(saved);
         onClose();
         return;

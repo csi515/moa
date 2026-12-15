@@ -6,7 +6,7 @@ import { findExistingStudentMonthInvoice } from './invoiceDedupe';
 /** 원장 업무용 월회비 납부 판정. 원장 status(partial/overdue)는 유지하고 여기선 묶는다. */
 export type MonthlyTuitionWorkStatus = 'paid' | 'unpaid' | 'no_invoice';
 
-type MonthlyBillingStudent = Pick<Student, 'id' | 'billingMode'>;
+type MonthlyBillingStudent = Pick<Student, 'id' | 'billingMode'> & { status?: string };
 
 function isCancelledInvoice(invoice: TuitionInvoice): boolean {
   return invoice.status === 'cancelled';
@@ -38,7 +38,10 @@ export function resolveMonthlyTuitionWorkStatus(
   if (!isMonthlyBillingStudent(student)) return null;
 
   const invoice = findMonthlyTuitionInvoice(invoices, student.id, yearMonth);
-  if (!invoice) return 'no_invoice';
+  if (!invoice) {
+    if (student.status && student.status !== 'active') return null;
+    return 'no_invoice';
+  }
 
   const unpaidAmount = Number(invoice.unpaidAmount);
   if (Number.isFinite(unpaidAmount) && unpaidAmount <= 0) return 'paid';

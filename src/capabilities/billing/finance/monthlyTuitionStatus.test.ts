@@ -236,6 +236,24 @@ function run() {
     false
   );
 
+  // 11. 휴원·퇴원 원생은 청구서 없으면 미청구 목록에서 제외, 기존 미납 청구서가 있으면 유지
+  assert.equal(
+    resolveMonthlyTuitionWorkStatus({ id: 'paused-1', billingMode: 'monthly', status: 'paused' }, invoices, september),
+    null
+  );
+  assert.equal(
+    resolveMonthlyTuitionWorkStatus({ id: 'withdrawn-1', billingMode: 'monthly', status: 'withdrawn' }, invoices, september),
+    null
+  );
+  assert.equal(
+    resolveMonthlyTuitionWorkStatus(
+      { id: 'withdrawn-unpaid', billingMode: 'monthly', status: 'withdrawn' },
+      [invoice({ id: 'wu-1', studentId: 'withdrawn-unpaid', yearMonth: september, paidAmount: 0, unpaidAmount: 100000 })],
+      september
+    ),
+    'unpaid'
+  );
+
   console.log('monthlyTuitionStatus.test.ts: ok');
 }
 

@@ -282,6 +282,18 @@ function run() {
     assert.equal(store.sales[0].billingInvoiceId, undefined);
   }
 
+  // 0원 청구서는 자동 생성하지 않음
+  {
+    const { store, service } = createMemoryStore();
+    const zeroCreated = service.createInvoiceForStudent(
+      student({ id: 'stu-zero', name: '영원', tuitionFee: 0 }),
+      '2026-09',
+      { includeExtras: false }
+    );
+    assert.equal(zeroCreated, null);
+    assert.equal(store.invoices.length, 0);
+  }
+
   console.log('invoicePaymentService.test.ts: ok');
 }
 

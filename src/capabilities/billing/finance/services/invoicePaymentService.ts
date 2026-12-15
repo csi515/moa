@@ -242,6 +242,10 @@ export function createInvoicePaymentService(api: StorageApi) {
         extraFee,
       });
 
+      if (totalAmount <= 0) {
+        return null;
+      }
+
       const saved = store.saveInvoice({
         id: crypto.randomUUID(),
         studentId: student.id,
