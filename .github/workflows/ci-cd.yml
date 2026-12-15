@@ -25,6 +25,14 @@ jobs:
         run: npm run lint
       - name: Test business invariants
         run: npm run test:business-invariants
+      - name: Setup Python for Semgrep
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Semgrep SAST scan (community rules)
+        run: |
+          python -m pip install --quiet semgrep
+          semgrep scan --config p/typescript --config p/react --config p/security-audit src/
 
 
   build-e2e:

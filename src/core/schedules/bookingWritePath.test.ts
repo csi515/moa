@@ -83,10 +83,10 @@ function run() {
     `production이 StorageService.updateBookingStatus를 직접 호출하면 안 됩니다: ${storageStatusCallers.join(', ')}`
   );
 
-  const calendar = readFileSync(
-    join(srcRoot, 'capabilities/booking/ui/BookingCalendarView.tsx'),
-    'utf8'
-  );
+  const calendar =
+    readFileSync(join(srcRoot, 'capabilities/booking/ui/BookingCalendarView.tsx'), 'utf8') +
+    '\n' +
+    readFileSync(join(srcRoot, 'capabilities/booking/ui/useBookingCalendarActions.ts'), 'utf8');
   assert.match(calendar, /ScheduleService\.updateBookingStatus/);
   assert.doesNotMatch(calendar, /StorageService\.updateBookingStatus/);
   assert.doesNotMatch(calendar, /update_booking_status_with_pass/);

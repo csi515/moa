@@ -169,7 +169,7 @@
     "test:textbook-payment-atomic": "tsx src/industries/piano/services/textbookPaymentAtomic.test.ts",
     "test:piano-academy": "tsx --import ./scripts/tsx-css-stub.mjs src/industries/piano/pianoAcademyCompleteness.test.ts",
     "test:timetable-placement": "tsx --import ./scripts/tsx-css-stub.mjs src/industries/piano/components/schedule/pianoTimetablePlacement.test.ts",
-    "test:piano-expected-attendance": "tsx --import ./scripts/tsx-css-stub.mjs src/industries/piano/components/attendance/pianoExpectedAttendance.test.ts",
+    "test:piano-expected-attendance": "tsx --import ./scripts/tsx-css-stub.mjs src/capabilities/attendance/domain/expectedAttendance.test.ts",
     "test:consultation-today": "tsx --import ./scripts/tsx-css-stub.mjs src/industries/piano/components/consultations/consultationTodayQuery.test.ts",
     "test:lesson-homework-sync": "tsx --import ./scripts/tsx-css-stub.mjs src/industries/piano/services/lessonHomeworkSync.test.ts",
     "test:today-lesson-teacher": "tsx --import ./scripts/tsx-css-stub.mjs src/industries/piano/components/lessons/todayLessonSaveTeacherId.test.ts",

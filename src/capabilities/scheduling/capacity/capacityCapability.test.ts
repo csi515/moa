@@ -211,7 +211,7 @@ function run() {
   assert.match(bookingCapShim, /@deprecated 신규 코드는/);
   assert.match(bookingCapShim, /@\/capabilities\/scheduling/);
 
-  const coreCapacity = walkTs(join(root, 'src/core/capacity'))
+  const coreCapacity = walkTs(join(root, 'src/capabilities/scheduling/capacity'))
     .map((file) => readFileSync(file, 'utf8'))
     .join('\n');
   assert.doesNotMatch(coreCapacity, /sauna_jjimjilbang/);
