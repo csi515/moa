@@ -1,4 +1,4 @@
-# Moa-v2 Design System (`DESIGN.md`)
+# Moa Design System (`DESIGN.md`)
 
 > 본 문서는 [`src/index.css`](src/index.css), [`src/shared/styles/density.ts`](src/shared/styles/density.ts), [`src/shared/components/ui/Button.tsx`](src/shared/components/ui/Button.tsx), [`docs/rules/4_DESIGN_AND_MOTION.md`](docs/rules/4_DESIGN_AND_MOTION.md)에서 추출한 **실제 프로덕션 디자인 토큰 및 UI 규격 SSOT**입니다. (Stitch `design-md` 규격 호환)
 

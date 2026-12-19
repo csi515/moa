@@ -1,5 +1,5 @@
 /**
- * Moa-v2 초경량 Git Pre-commit 훅 설치기 (Zero-Dependency Hook Setup)
+ * Moa 초경량 Git Pre-commit 훅 설치기 (Zero-Dependency Hook Setup)
  *
  * 외부 무거운 패키지(husky 등) 없이 순수 Git 훅 디렉토리(.git/hooks/pre-commit)에
  * 초고속 증분 감사기(check-incremental.mjs --staged)를 1초 만에 설치/해제합니다.
@@ -17,14 +17,14 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..');
 const hookPath = join(root, '.git', 'hooks', 'pre-commit');
 
-const HOOK_MARKER = '# MOA_V2_FAST_GUARD_PRE_COMMIT';
+const HOOK_MARKER = '# MOA_FAST_GUARD_PRE_COMMIT';
 
 const HOOK_SCRIPT = `#!/bin/sh
 ${HOOK_MARKER}
-# Moa-v2 Fast Incremental Pre-Commit Guard
+# Moa Fast Incremental Pre-Commit Guard
 # 커밋 시 변경(staged)된 파일만 0.2초 만에 검사하여 아키텍처/품질 위반을 차단합니다.
 
-echo "⚡ [PRE-COMMIT] Moa-v2 초고속 증분 가드레일 실행 중..."
+echo "⚡ [PRE-COMMIT] Moa 초고속 증분 가드레일 실행 중..."
 node scripts/check-incremental.mjs --staged
 EXIT_CODE=$?
 
@@ -49,11 +49,11 @@ export function setupHooks(action = 'install') {
       const existing = readFileSync(hookPath, 'utf8');
       if (existing.includes(HOOK_MARKER)) {
         unlinkSync(hookPath);
-        console.log('🗑️ [HOOK-SETUP] Moa-v2 pre-commit 훅이 성공적으로 제거되었습니다.');
+        console.log('🗑️ [HOOK-SETUP] Moa pre-commit 훅이 성공적으로 제거되었습니다.');
         return true;
       }
     }
-    console.log('ℹ️ [HOOK-SETUP] 제거할 Moa-v2 pre-commit 훅이 존재하지 않습니다.');
+    console.log('ℹ️ [HOOK-SETUP] 제거할 Moa pre-commit 훅이 존재하지 않습니다.');
     return true;
   }
 
@@ -65,7 +65,7 @@ export function setupHooks(action = 'install') {
     // Windows chmod 무시
   }
 
-  console.log('✨ [HOOK-SETUP] Moa-v2 초경량 Git pre-commit 훅이 성공적으로 설치되었습니다!');
+  console.log('✨ [HOOK-SETUP] Moa 초경량 Git pre-commit 훅이 성공적으로 설치되었습니다!');
   console.log(`   위치: ${hookPath}`);
   console.log('   효과: git commit 실행 시 0.2초 만에 Staged 파일 대상 아키텍처/품질 감사 수행.');
   return true;

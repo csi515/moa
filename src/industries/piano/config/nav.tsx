@@ -8,6 +8,7 @@ import { buildNavSection } from '@/core/auth/navBuilders';
 import {
   BarChart3,
   CalendarDays,
+  CheckCircle2,
   CreditCard,
   GraduationCap,
   LayoutDashboard,
@@ -53,6 +54,11 @@ function getPianoCoreNavItems(labels: ModuleLabels, size: 'sm' | 'md'): NavMenuI
       tab: 'timetable',
       label: '수업 시간표',
       icon: icon(<CalendarDays className={cls} />),
+    },
+    {
+      tab: 'attendance',
+      label: '출결',
+      icon: icon(<CheckCircle2 className={cls} />),
     },
     {
       tab: 'consultations',

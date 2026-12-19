@@ -137,7 +137,6 @@ export const GenericIndustryShell: FC<{
           sections={filteredSections}
           activeTab={activeTab}
           onNavigate={setActiveTab}
-          quickItems={corporateMainTabs.length > 0 ? corporateMainTabs : undefined}
           showProfileFooter={false}
         />
       }

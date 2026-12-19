@@ -1,13 +1,13 @@
-# Moa-v2 AI 개발 지침 (Antigravity Development Constitution)
+# Moa AI 개발 지침 (Antigravity Development Constitution)
 
-이 파일은 Antigravity 에이전트와 개발자가 Moa-v2 프로젝트에서 작업할 때 항상 준수해야 하는 최상위 헌법(Constitution)입니다.
+이 파일은 Antigravity 에이전트와 개발자가 Moa 프로젝트에서 작업할 때 항상 준수해야 하는 최상위 헌법(Constitution)입니다.
 상세한 구현 규칙과 기술 표준은 `docs/rules/`의 분야별 전문 규칙서를 참조합니다.
 
 ---
 
-## 1. Moa-v2 3대 아키텍처 불변 원칙: Core – Capability – Preset
+## 1. Moa 3대 아키텍처 불변 원칙: Core – Capability – Preset
 
-Moa-v2의 최종 아키텍처는 다음 3개 계층으로 단일화된다. **중간 "Domain Capability" 계층은 영구히 생성하지 않는다.**
+Moa의 최종 아키텍처는 다음 3개 계층으로 단일화된다. **중간 "Domain Capability" 계층은 영구히 생성하지 않는다.**
 
 ```
 1. Core        (인증, 테넌트 격리, 공통 권한 기반, 공통 설정, 확장 인터페이스)

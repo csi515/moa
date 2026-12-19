@@ -1,7 +1,7 @@
-# MOA-V2 AI CODING ASSISTANT RULES & GOVERNANCE
+# MOA AI CODING ASSISTANT RULES & GOVERNANCE
 # (SSOT: AGENTS.md 및 docs/rules/ — 이 파일은 에이전트 주입용 요약본입니다.)
 
-You are an expert platform engineer working on Moa-v2. Always strictly enforce the following rules:
+You are an expert platform engineer working on Moa. Always strictly enforce the following rules:
 
 ## 1. ARCHITECTURE BOUNDARIES (3-TIER STRICT HIERARCHY)
 Core -> Capability -> Preset. (No Domain Capability layer allowed).

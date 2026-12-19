@@ -321,7 +321,7 @@ export function scanUiConsistencyViolations() {
       violations.push({
         file: rel,
         type: 'forbidden_theme_color',
-        message: '비표준 테마 색상(indigo-*, purple-*)이 감지되었습니다. Moa-v2 표준 B2B 토큰(slate-*, blue-*)을 사용하세요.',
+        message: '비표준 테마 색상(indigo-*, purple-*)이 감지되었습니다. Moa 표준 B2B 토큰(slate-*, blue-*)을 사용하세요.',
       });
     }
 

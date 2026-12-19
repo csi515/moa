@@ -1,11 +1,11 @@
 ---
 name: moa-regression-guard
-description: Moa-v2의 피아노 업종·Core·프리셋 변경 후 아키텍처, UI 일관성, 비즈니스 불변성, 번들 회귀를 빠르게 검증하는 프로젝트 전용 체크리스트 스킬.
+description: Moa의 피아노 업종·Core·프리셋 변경 후 아키텍처, UI 일관성, 비즈니스 불변성, 번들 회귀를 빠르게 검증하는 프로젝트 전용 체크리스트 스킬.
 ---
 
-# Moa-v2 Regression Guard
+# Moa Regression Guard
 
-Moa-v2에서 `src/industries/piano`, `src/core`, `src/capabilities`, `src/app/presets`를 수정한 뒤 실행하는 표준 검증 절차입니다.
+Moa에서 `src/industries/piano`, `src/core`, `src/capabilities`, `src/app/presets`를 수정한 뒤 실행하는 표준 검증 절차입니다.
 
 ## 1. 빠른 단위·계약 검증 (일상 개발)
 1. 타입 검사: `npm run lint` (`tsc --noEmit`)

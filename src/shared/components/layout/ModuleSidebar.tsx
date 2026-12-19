@@ -20,8 +20,6 @@ interface ModuleSidebarProps {
   onNavigate: (tab: NavTab) => void;
   theme: ModuleTheme;
   user?: ModuleSidebarUser;
-  /** 모바일 드로어 상단 '자주 쓰는 메뉴' 퀵 버튼 목록 (미지정 시 sections 상위 항목에서 자동 추출) */
-  quickItems?: NavMenuItem[];
   /** 기본: 모바일에서 숨김 */
   className?: string;
   /** 사이드바 하단 프로필 박스 노출 여부 (기본: 상단 헤더 프로필로 일원화하여 숨김) */
@@ -37,7 +35,6 @@ export function ModuleSidebar({
   onNavigate,
   theme,
   user,
-  quickItems,
   /** 데스크톱(≥1024)부터 사이드바 — 태블릿은 하단 독과 동일 셸 (3_COMMERCIAL_UX) */
   className = 'hidden lg:flex',
   showProfileFooter = false,
@@ -77,50 +74,12 @@ export function ModuleSidebar({
     identity?.name && !GENERIC_ROLE_NAMES.has(identity.name.trim()) ? identity.name : undefined;
   const displayName =
     preferredName || preferredIdentityName || identity?.email || user?.name || '사업자';
-  const resolvedQuickItems = isDrawer
-    ? (quickItems ?? sections.flatMap((s) => s.items)).slice(0, 4)
-    : [];
-  const quickTabSet = new Set(resolvedQuickItems.map((i) => i.tab));
 
   return (
     <aside className={asideLayoutClass}>
       <div className="flex-1 overflow-y-auto px-3.5 py-3 space-y-3">
-        {isDrawer && resolvedQuickItems.length > 0 && (
-          <div className="pb-2 border-b border-slate-100">
-            <p className="px-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">
-              자주 쓰는 메뉴
-            </p>
-            <div className="grid grid-cols-2 gap-1.5">
-              {resolvedQuickItems.map((item) => {
-                const isActive = isItemActive(item.tab, activeTab);
-                return (
-                  <button
-                    key={`quick-${item.tab}`}
-                    type="button"
-                    onClick={() => {
-                      onNavigate(item.tab);
-                      closeDrawer();
-                    }}
-                    className={`min-h-[44px] flex items-center gap-2 px-2.5 py-2 rounded-xl border text-xs transition-colors cursor-pointer text-left ${
-                      isActive
-                        ? `${t.sidebarActive} border-current/20`
-                        : 'bg-slate-50/80 border-slate-200/80 text-slate-700 hover:bg-slate-100 font-medium'
-                    }`}
-                  >
-                    <span className={isActive ? t.sidebarActiveIcon : 'text-slate-500 shrink-0'}>
-                      {item.icon}
-                    </span>
-                    <span className="truncate">{item.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
         {sections.map((section) => {
-          const visibleItems = isDrawer
-            ? section.items.filter((item) => !quickTabSet.has(item.tab))
-            : section.items;
+          const visibleItems = section.items;
           if (visibleItems.length === 0) return null;
           const isCollapsed = Boolean(collapsedSections[section.title]);
           return (

@@ -73,7 +73,7 @@ export const PresetCapabilityCatalogModal: React.FC<PresetCapabilityCatalogModal
       isOpen={isOpen}
       onClose={onClose}
       title="52개 업종별 권장 기능(Capability) 카탈로그"
-      description="Moa-v2의 표준 3계층(Core-Capability-Preset) 아키텍처에 의해 정의된 업종별 최적 기능 조합입니다."
+      description="Moa의 표준 3계층(Core-Capability-Preset) 아키텍처에 의해 정의된 업종별 최적 기능 조합입니다."
       maxWidth="4xl"
       intent="view"
     >
