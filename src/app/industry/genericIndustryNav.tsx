@@ -42,6 +42,8 @@ export function buildGenericNavSections(enabledCaps: string[], customerWord: str
 
   if (enabledCaps.includes('booking') || enabledCaps.includes('seat_room')) {
     items.push({ tab: 'bookings', label: '예약·공간', icon: <Calendar className="w-4 h-4" /> });
+  }
+  if (enabledCaps.includes('fleet')) {
     items.push({ tab: 'fleet', label: '공용자원 예약', icon: <Car className="w-4 h-4" /> });
   }
   if (enabledCaps.includes('attendance')) {

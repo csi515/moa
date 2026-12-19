@@ -88,7 +88,7 @@ export const PianoScheduleView: FC = () => {
               aria-label="일정 보기 전환"
               className="w-full sm:w-auto min-w-[280px]"
             />
-            {segment === 'timetable' && (
+            {(segment === 'timetable' || segment === 'calendar') && (
               <button
                 type="button"
                 onClick={() => setShowMakeupModal(true)}

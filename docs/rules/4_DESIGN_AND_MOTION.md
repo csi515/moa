@@ -41,4 +41,23 @@ Tier 4: 성취/마일스톤 축하 (400~1000ms) → canvas-confetti, 완성 팝�
      - `Danger`: Rose / Red (삭제, 퇴원, 에러)
      - `Neutral`: Slate (본문 및 기본 레이아웃)
 3. **모션 접근성 (Reduced Motion)**:
-   - OS 모션 줄이기(`prefers-reduced-motion`) 환경에서는 스케일/슬라이드 모션을 단순 페이드(`opacity`)로 완화한다.
+   - OS 모션 줄이기(`prefers-reduced-motion`) 환경에서는 스케일/슬라이드 모션을 단순 페이드(`opacity`) 또는 즉시 전환으로 완화한다.
+   - `src/index.css`의 `@media (prefers-reduced-motion: reduce)` 전역 규칙과 `App.tsx`의 `<MotionConfig reducedMotion="user">`를 통해 일괄 보장한다.
+
+---
+
+## 3. 인터랙션 엔지니어링 디테일 (Design Engineering Craft)
+
+1. **커스텀 이징 및 진입·퇴장 비대칭**:
+   - 기본 `linear`/`ease` 대신 자연스러운 감속 커브(`--ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1)`)를 사용한다.
+   - 오버레이(모달·드로어·토스트)는 진입보다 퇴장을 더 빠르게(예: 진입 200ms / 퇴장 150ms) 처리해 조작 지연감을 줄인다.
+2. **GPU 친화적 속성 제한 (`transition-all` 지양)**:
+   - `width`, `height`, `top`, `left` 등 레이아웃 재계산(Reflow)을 유발하는 속성 애니메이션을 금지하고, `transform`, `opacity`, 색상 속성 위주로 전환한다.
+3. **터치/호버 분리 (Sticky Hover 방지)**:
+   - 모바일·태블릿 터치 장치에서 `:hover` 효과가 탭 후 눌린 채로 남지 않도록, CSS `@custom-variant hover` / `@media (hover: hover)` 또는 명시적 `active:` 피드백과 조합해 사용한다.
+
+---
+
+## 4. UI 품질 감사 체크리스트
+
+- 신규 화면 개발 후 및 레거시(`LEGACY_*_BASELINE`) 이주 시 [UI_AUDIT_CHECKLIST.md](./UI_AUDIT_CHECKLIST.md)로 접근성·폼·오버플로우·모션 항목을 점검한다.

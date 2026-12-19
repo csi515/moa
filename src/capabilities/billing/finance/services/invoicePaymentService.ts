@@ -195,7 +195,13 @@ export function createInvoicePaymentService(api: StorageApi) {
     createInvoiceForStudent(
       student: Student,
       yearMonth?: string,
-      options?: { includeExtras?: boolean; extraFee?: number; extraFeeLabel?: string }
+      options?: {
+        includeExtras?: boolean;
+        extraFee?: number;
+        extraFeeLabel?: string;
+        discount?: number;
+        discountNote?: string;
+      }
     ): TuitionInvoice | null {
       if (!isMonthlyBillingStudent(student)) {
         return null;
@@ -234,7 +240,7 @@ export function createInvoicePaymentService(api: StorageApi) {
       }
 
       const baseFee = student.tuitionFee || 0;
-      const discount = 0;
+      const discount = Math.max(0, Math.min(baseFee, Math.round(Number(options?.discount) || 0)));
       const totalAmount = computeInvoiceTotal({
         baseFee,
         discount,
@@ -263,11 +269,12 @@ export function createInvoicePaymentService(api: StorageApi) {
         unpaidAmount: totalAmount,
         dueDate,
         status: totalAmount <= 0 ? 'paid' : 'unpaid',
-        notes: buildInvoiceNotes({
-          yearMonth: ym,
-          textbookCount: linkedTextbookSaleIds.length,
-          extraItems: linkedExtraItems || [],
-        }),
+        notes: [
+          options?.discountNote,
+          buildInvoiceNotes({ yearMonth: ym, textbookCount: linkedTextbookSaleIds.length, extraItems: linkedExtraItems || [] }),
+        ]
+          .filter(Boolean)
+          .join(' · '),
         includeExtras,
         linkedTextbookSaleIds:
           linkedTextbookSaleIds.length > 0 ? linkedTextbookSaleIds : undefined,

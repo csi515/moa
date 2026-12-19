@@ -91,11 +91,7 @@ export function loadTemporaryMoves(
 ): TemporaryMoveRecord[] {
   try {
     if (typeof window === 'undefined' || !window.localStorage) return [];
-    let raw = window.localStorage.getItem(storageKey);
-    if (!raw && storageKey !== STORAGE_KEY_TEMPORARY_MOVES) {
-      raw = window.localStorage.getItem(STORAGE_KEY_TEMPORARY_MOVES);
-      if (raw) window.localStorage.setItem(storageKey, raw);
-    }
+    const raw = window.localStorage.getItem(storageKey);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? parsed : [];
@@ -137,7 +133,7 @@ export function saveTemporaryMove(
     const existing = list.find(
       (r) =>
         r.studentId === record.studentId &&
-        (r.targetDate === record.targetDate || r.weekStartDate === record.weekStartDate)
+        r.targetDate === record.targetDate
     );
 
     let recordToSave = record;
@@ -232,4 +228,40 @@ export function deleteTemporaryMove(
   } catch {
     // ignore
   }
+}
+
+const WEEKDAY_KO_ORDER: DayOfWeek[] = ['월', '화', '수', '목', '금', '토', '일'];
+
+function toIsoDate(d: Date): string {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+/** 기준일(기본: 오늘)이 속한 월~일 주간에서 특정 요일의 ISO 날짜(YYYY-MM-DD)를 계산 */
+export function resolveWeekDateForDay(
+  targetDay: DayOfWeek,
+  baseDateIso = todayIsoLocal()
+): string {
+  const [y, m, d] = baseDateIso.split('-').map(Number);
+  const base = new Date(y, (m || 1) - 1, d || 1);
+  const mondayOffset = (base.getDay() + 6) % 7;
+  const monday = new Date(base);
+  monday.setDate(base.getDate() - mondayOffset);
+  const idx = WEEKDAY_KO_ORDER.indexOf(targetDay);
+  const target = new Date(monday);
+  target.setDate(monday.getDate() + (idx >= 0 ? idx : 0));
+  return toIsoDate(target);
+}
+
+/** 기준일이 속한 주간(월~일)의 시작/종료 ISO 날짜 반환 */
+export function getWeekBoundsIso(baseDateIso = todayIsoLocal()): {
+  start: string;
+  end: string;
+} {
+  return {
+    start: resolveWeekDateForDay('월', baseDateIso),
+    end: resolveWeekDateForDay('일', baseDateIso),
+  };
 }

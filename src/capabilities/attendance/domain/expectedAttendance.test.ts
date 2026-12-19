@@ -70,6 +70,28 @@ function run() {
   const holidayStillShowsRegular = getExpectedStudentsOnDate(monday, [regular], classes);
   assert.equal(holidayStillShowsRegular.length, 1);
 
+  const tempMove = {
+    id: 'tm-1',
+    studentId: 's-reg',
+    originalDay: '월',
+    originalStartTime: '16:00',
+    targetDay: '목',
+    targetStartTime: '17:00',
+    targetDate: thursday,
+    weekStartDate: monday,
+  };
+  const movedOutMonday = getExpectedStudentsOnDate(monday, [regular], classes, {
+    temporaryMoves: [tempMove],
+  });
+  assert.equal(movedOutMonday.length, 0);
+
+  const movedInThursday = getExpectedStudentsOnDate(thursday, [regular], classes, {
+    temporaryMoves: [tempMove],
+  });
+  assert.equal(movedInThursday.map((r) => r.student.id).join(','), 's-reg');
+  assert.equal(movedInThursday[0].earliestStart, '17:00');
+  assert.match(movedInThursday[0].classes[0].name || '', /임시이동/);
+
   const classType = readFileSync(
     join(dirname(fileURLToPath(import.meta.url)), '../../../types/index.ts'),
     'utf8'
@@ -83,6 +105,7 @@ function run() {
     'utf8'
   );
   assert.match(hook, /getMakeupItems/);
+  assert.match(hook, /loadTemporaryMoves/);
 
   console.log('pianoExpectedAttendance.test.ts: ok');
 }

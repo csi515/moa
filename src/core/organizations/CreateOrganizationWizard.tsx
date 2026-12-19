@@ -73,6 +73,7 @@ export const CreateOrganizationWizard: React.FC<CreateOrganizationWizardProps> =
   const [addressParts, setAddressParts] = useState<OrganizationAddressValue>(
     EMPTY_ORGANIZATION_ADDRESS
   );
+  const [roomsText, setRoomsText] = useState('');
 
   const placeLabel = getPlaceLabel(formData.industryType);
   const customerWord = isRetailIndustry(formData.industryType) ? '고객' : '회원';
@@ -115,6 +116,11 @@ export const CreateOrganizationWizard: React.FC<CreateOrganizationWizardProps> =
       } else {
         const directorName = StorageService.getActiveUser().name.trim();
         const addressDisplay = formatOrganizationAddress(addressParts);
+        const parsedRooms = roomsText
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean)
+          .map((name) => ({ name }));
         const seeded = await createOrganizationWithPresetSeed({
           orgName: formData.name.trim(),
           industry: formData.industryType,
@@ -122,7 +128,7 @@ export const CreateOrganizationWizard: React.FC<CreateOrganizationWizardProps> =
           addressParts,
           addressDisplay,
           formValues: {
-            rooms: [],
+            rooms: parsedRooms,
           },
         });
         orgId = seeded.organizationId;
@@ -324,6 +330,24 @@ export const CreateOrganizationWizard: React.FC<CreateOrganizationWizardProps> =
               onChange={setAddressParts}
               label={`${placeLabel} 주소 (선택 — 나중에 설정에서 입력 가능)`}
             />
+
+            {!isRetailIndustry(formData.industryType) && (
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  초기 공간·실 이름 (선택 — 쉼표로 구분해 한 번에 등록)
+                </label>
+                <Input
+                  type="text"
+                  data-testid="input-org-rooms"
+                  placeholder="예: 레슨실 1, 레슨실 2, 연습실 A"
+                  value={roomsText}
+                  onChange={(e) => setRoomsText(e.target.value)}
+                />
+                <p className="text-[11px] text-slate-500 mt-1">
+                  비워 두셔도 개설 후 설정 화면에서 언제든 추가할 수 있습니다.
+                </p>
+              </div>
+            )}
 
             {error && (
               <div ref={errorRef} data-testid="create-org-error">

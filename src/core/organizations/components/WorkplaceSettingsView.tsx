@@ -1,4 +1,4 @@
-import { useEffect, useState, type FC, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FC, type FormEvent } from 'react';
 import { cn } from '@/shared/lib/utils';
 import { DESKTOP_CONTAINERS } from '@/shared/styles/density';
 import { useWorkUi as useApp } from '@/shared/navigation/useWorkUi';
@@ -75,6 +75,8 @@ export const WorkplaceSettingsView: FC = () => {
   });
   const [isSaving, setIsSaving] = useState(false);
   const [initialSnapshot, setInitialSnapshot] = useState<string>('');
+  const latestStateRef = useRef({ settings, addressParts });
+  latestStateRef.current = { settings, addressParts };
 
   // 설정 원본 스냅샷 기록 (isDirty 추적용)
   useEffect(() => {
@@ -110,7 +112,7 @@ export const WorkplaceSettingsView: FC = () => {
         if (cancelled) return;
         const roadAddress =
           loaded.roadAddress.trim() || loaded.legacyAddress.trim() || '';
-        setAddressParts({
+        const nextAddressParts = {
           roadAddress,
           addressDetail: loaded.addressDetail,
           postal: loaded.postal,
@@ -118,7 +120,38 @@ export const WorkplaceSettingsView: FC = () => {
           sigungu: loaded.sigungu,
           dong: loaded.dong,
           jibun: loaded.jibun,
+        };
+        const nextAddressString =
+          roadAddress || loaded.addressDetail
+            ? formatOrganizationAddress({
+                roadAddress,
+                addressDetail: loaded.addressDetail,
+              }) ||
+              loaded.legacyAddress ||
+              latestStateRef.current.settings.address
+            : latestStateRef.current.settings.address;
+
+        // 사용자가 이미 편집을 시작했다면 비동기 주소 로드로 입력 내용을 덮어쓰지 않는다
+        const currentSerialized = JSON.stringify(latestStateRef.current);
+        let shouldApply = true;
+        setInitialSnapshot((prevSnap) => {
+          if (prevSnap && prevSnap !== currentSerialized) {
+            shouldApply = false;
+            return prevSnap;
+          }
+          if (!roadAddress && !loaded.addressDetail && latestStateRef.current.settings.address) {
+            shouldApply = false;
+            return prevSnap;
+          }
+          return JSON.stringify({
+            settings: { ...latestStateRef.current.settings, address: nextAddressString },
+            addressParts: nextAddressParts,
+          });
         });
+
+        if (!shouldApply) return;
+
+        setAddressParts(nextAddressParts);
         if (roadAddress || loaded.addressDetail) {
           setSettings((prev) => ({
             ...prev,
@@ -352,7 +385,7 @@ export const WorkplaceSettingsView: FC = () => {
 
       {/* 변경 사항 감지 시 떠오르는 모던 스티키 플로팅 저장 바 */}
       {isDirty && (
-        <div className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-40 w-[92%] max-w-2xl bg-slate-900/95 text-white backdrop-blur-md rounded-lg shadow-2xl p-3 sm:p-4 border border-slate-700/80 flex items-center justify-between gap-3 animate-in fade-in slide-in-from-bottom-4 duration-200">
+        <div className="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-40 w-[92%] max-w-2xl bg-slate-900/95 text-white backdrop-blur-md rounded-lg shadow-2xl p-3 sm:p-4 border border-slate-700/80 flex items-center justify-between gap-3 animate-in fade-in slide-in-from-bottom-4 duration-200">
           <div className="flex items-center gap-2.5 min-w-0">
             <span className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse shrink-0" />
             <div className="min-w-0">

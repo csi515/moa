@@ -18,7 +18,7 @@ export function AuthLayout({ mode, children }: AuthLayoutProps) {
         : '가입하신 이메일로 비밀번호 재설정 링크를 보내드립니다';
 
   return (
-    <div
+    <main
       className="min-h-screen bg-gradient-to-b from-slate-50 via-white to-slate-50 flex justify-center items-center p-4"
       data-testid="auth-page"
     >
@@ -43,6 +43,6 @@ export function AuthLayout({ mode, children }: AuthLayoutProps) {
           <LegalLinks />
         </div>
       </div>
-    </div>
+    </main>
   );
 }

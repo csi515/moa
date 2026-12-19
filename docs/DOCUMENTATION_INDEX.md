@@ -24,6 +24,7 @@ AI 개발 도구와 개발자는 새로운 업종이나 기능을 추가할 때 
 | [`docs/rules/2_DATA_AND_SECURITY.md`](rules/2_DATA_AND_SECURITY.md) | 멀티테넌트 RLS, 원자적 RPC, Refine 페칭, 캐시 동기화, 타임존 결정론 |
 | [`docs/rules/3_COMMERCIAL_UX.md`](rules/3_COMMERCIAL_UX.md) | 4-State UI, Honest UX, 공통 UI 프리미티브 SSOT, 모바일·태블릿·데스크톱 규격 |
 | [`docs/rules/4_DESIGN_AND_MOTION.md`](rules/4_DESIGN_AND_MOTION.md) | 4-Tier 모션 위계, 고정폭 숫자(`tabular-nums`), 시맨틱 컬러 토큰 |
+| [`docs/rules/UI_AUDIT_CHECKLIST.md`](rules/UI_AUDIT_CHECKLIST.md) | 접근성·폼·오버플로우·모션 실무 UI 품질 감사 체크리스트 |
 | [`docs/rules/5_EXTERNAL_INTEGRATION.md`](rules/5_EXTERNAL_INTEGRATION.md) | 포트-어댑터 패턴, PG·알림톡 등 외부 SDK 격리 |
 | [`docs/rules/6_PRESET_LIFECYCLE.md`](rules/6_PRESET_LIFECYCLE.md) | 비파괴 프리셋 전환, 온보딩 마법사 멱등성 |
 | [`docs/rules/7_AGNOSTIC_CONFIGURATION.md`](rules/7_AGNOSTIC_CONFIGURATION.md) | 업종 분기 금지, DB 기반 필드·정책 설정 엔진 |

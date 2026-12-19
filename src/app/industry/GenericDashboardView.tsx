@@ -5,6 +5,8 @@ import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { useTerminology } from '@/core/terminology';
 import { getIndustryLabel } from '@/core/industry/types';
 import { StorageService } from '@/services/storage';
+import { ScheduleService } from '@/core/services/scheduleService';
+import { yearMonthLocal } from '@/shared/utils/localDate';
 import { GettingStartedQuestWidget } from '@/app/onboarding/GettingStartedQuestWidget';
 import { BusinessHealthWidget } from '@/shared/components/diagnostics';
 import { ExecutiveRiskDashboardWidget } from '@/shared/components/ExecutiveRiskDashboardWidget';
@@ -32,6 +34,25 @@ export function GenericDashboardView({ onNavigate, enabledCaps = [] }: GenericDa
 
   const allCustomers = StorageService.getStudents();
   const activeCustomers = allCustomers.filter((c) => c.status === 'active');
+
+  const { expiringCount, reEnrolledCount } = useMemo(() => {
+    const ym = yearMonthLocal();
+    const passes = ScheduleService.getSessionPasses();
+    const expiringIds = new Set<string>();
+    const renewedIds = new Set<string>();
+    for (const p of passes) {
+      if (p.status === 'active' && p.expiresAt?.slice(0, 7) === ym) {
+        expiringIds.add(p.customerId);
+      }
+      if (p.purchasedAt?.slice(0, 7) === ym) {
+        renewedIds.add(p.customerId);
+      }
+    }
+    return {
+      expiringCount: expiringIds.size,
+      reEnrolledCount: renewedIds.size,
+    };
+  }, []);
 
   const showRiskWidget =
     enabledCaps.includes('facility_incident_report') ||
@@ -71,8 +92,8 @@ export function GenericDashboardView({ onNavigate, enabledCaps = [] }: GenericDa
         diagnosticInput={{
           totalCustomers: allCustomers.length,
           activeCustomers: activeCustomers.length,
-          expiringCustomersThisMonth: allCustomers.length === 0 ? 0 : Math.round(allCustomers.length * 0.15),
-          reEnrolledCustomersThisMonth: allCustomers.length === 0 ? 0 : Math.round(allCustomers.length * 0.12),
+          expiringCustomersThisMonth: expiringCount,
+          reEnrolledCustomersThisMonth: reEnrolledCount,
           inactiveTwoWeeksCount: Math.max(0, allCustomers.length - activeCustomers.length),
         }}
         onNavigate={onNavigate}

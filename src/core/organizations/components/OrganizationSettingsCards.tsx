@@ -161,6 +161,8 @@ export const OrganizationBackupCard: FC<OrganizationBackupCardProps> = ({
 }) => {
   const queryClient = useQueryClient();
   const { showToast, openConfirmDialog } = useApp();
+  const { role } = usePermissions();
+  const isOrgOwner = role === 'owner';
   const [isImporting, setIsImporting] = useState(false);
   const importInputRef = useRef<HTMLInputElement>(null);
   const pendingImportRef = useRef<File | null>(null);
@@ -207,15 +209,20 @@ export const OrganizationBackupCard: FC<OrganizationBackupCardProps> = ({
   };
 
   const handleFileSelect = (e: ChangeEvent<HTMLInputElement>) => {
+    if (!isOrgOwner) {
+      e.target.value = '';
+      showToast('로컬 캐시 복원은 원장/대표 계정만 실행할 수 있습니다.', 'error');
+      return;
+    }
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
 
     pendingImportRef.current = file;
     openConfirmDialog({
-      title: '백업 파일 복원',
+      title: '로컬 캐시 백업 복원',
       message:
-        '현재 저장된 모든 데이터가 백업 파일 내용으로 교체됩니다. 이 작업은 되돌릴 수 없습니다. 계속하시겠습니까?',
+        '현재 기기 브라우저에 캐시된 로컬 데이터가 선택한 JSON 파일 내용으로 덮어쓰여집니다. (클라우드 DB 원본은 직접 변경되지 않습니다.) 계속하시겠습니까?',
       isDestructive: true,
       confirmText: '복원',
       onConfirm: () => {
@@ -230,12 +237,12 @@ export const OrganizationBackupCard: FC<OrganizationBackupCardProps> = ({
 
   return (
     <SettingsCard
-      title="데이터 백업 및 복원"
+      title="로컬 데이터 백업 및 캐시 복원"
       icon={<ShieldCheck className="w-4 h-4 text-emerald-600" />}
     >
       <p className="text-xs text-slate-500 leading-relaxed">
-        {customerLabel}, 출결, {feeLabel} 등 {placeLabel} 데이터를 JSON 파일로 백업하거나, 다른 기기에서 복원할 수 있습니다.
-        정기적인 백업으로 데이터 손실을 예방하세요.
+        현재 기기 브라우저에 저장된 {customerLabel}·출결·{feeLabel} 캐시 데이터를 JSON 파일로 백업하거나 이 브라우저에 다시 불러옵니다.
+        정식 기록 내보내기는 아래 CSV 내보내기 센터를 이용해 주세요.
       </p>
 
       <div className="space-y-2 pt-2">

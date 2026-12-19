@@ -241,6 +241,22 @@ export async function persistParentStudentLinks(
     linkCompositeKey(r.parent_customer_id, r.student_customer_id)
   );
 
+  // parent_customer_id / student_customer_id FK 보장: customers에 아직 없는 ID가 있으면 먼저 persistCustomers 실행
+  if (rows.length > 0 && cache.has(STORAGE_KEYS.STUDENTS) && cache.has(STORAGE_KEYS.PARENTS)) {
+    const neededIds = Array.from(
+      new Set(rows.flatMap((r) => [r.parent_customer_id, r.student_customer_id]))
+    );
+    const { data: existingCusts } = await client
+      .from('customers')
+      .select('id')
+      .eq('organization_id', orgId)
+      .in('id', neededIds);
+    const existingSet = new Set((existingCusts || []).map((c) => c.id));
+    if (neededIds.some((id) => !existingSet.has(id))) {
+      await persistCustomers(client, orgId, cache, isAborted);
+    }
+  }
+
   // 명시적으로 삭제된 링크(id = parentId:studentId)만 원격 삭제
   const linkTombstones = new Set(pendingDeleteIds(STORAGE_KEYS.PARENT_STUDENT_LINKS, orgId));
 

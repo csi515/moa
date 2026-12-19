@@ -1,5 +1,6 @@
 import { type FC } from 'react';
 import { useWorkUi as useApp } from '@/shared/navigation/useWorkUi';
+import { usePermissions } from '@/core/auth/usePermissions';
 import type { NavTab } from '@/shared/navigation/navigationTypes';
 import { SettingsNavTile } from '@/shared/components/ui';
 import { RESPONSIVE_GRIDS } from '@/shared/styles/density';
@@ -34,8 +35,8 @@ interface ToolTileItem {
 const LESSON_MANAGEMENT_TOOLS: ToolTileItem[] = [
   {
     tab: 'practice-rooms',
-    label: '연습실 예약',
-    description: '원생 피아노 연습실 예약 현황 및 공실 확인',
+    label: '연습실·공간 예약',
+    description: '개인 연습실·공간 예약 현황 및 공실 확인',
     icon: DoorOpen,
   },
   {
@@ -68,13 +69,13 @@ const TEXTBOOK_CURRICULUM_TOOLS: ToolTileItem[] = [
   {
     tab: 'textbooks',
     label: '교재 관리',
-    description: '사용 중인 악보·피아노 교재 등록 및 판매가 관리',
+    description: '사용 중인 교재·악보 등록 및 판매가 관리',
     icon: BookOpen,
   },
   {
     tab: 'curriculum',
     label: '커리큘럼·진도',
-    description: '바이엘, 체르니, 작품집 등 단계별 표준 진도표',
+    description: '단계별 표준 진도표 및 학습 이수 관리',
     icon: GraduationCap,
   },
   {
@@ -182,6 +183,12 @@ export const LessonToolsSettingsView: FC<{
   extras?: { tab: NavTab; label: string }[];
 }> = ({ extras = [] }) => {
   const { setActiveTab } = useApp();
+  const { canAccess } = usePermissions();
+
+  const filterVisible = (list: ToolTileItem[]) => list.filter((t) => canAccess(t.tab));
+  const lessonTools = filterVisible(LESSON_MANAGEMENT_TOOLS);
+  const curriculumTools = filterVisible(TEXTBOOK_CURRICULUM_TOOLS);
+  const achievementTools = filterVisible(ACHIEVEMENT_MOTIVATION_TOOLS);
 
   const coreTabSet = new Set<string>([
     ...LESSON_MANAGEMENT_TOOLS.map((t) => t.tab),
@@ -189,7 +196,7 @@ export const LessonToolsSettingsView: FC<{
     ...ACHIEVEMENT_MOTIVATION_TOOLS.map((t) => t.tab),
   ]);
 
-  const additionalExtras = extras.filter((item) => !coreTabSet.has(item.tab));
+  const additionalExtras = extras.filter((item) => !coreTabSet.has(item.tab) && canAccess(item.tab));
 
   const extraTools: ToolTileItem[] = additionalExtras.map((item) => {
     const known = EXTRA_KNOWN_TOOLS[item.tab];
@@ -206,39 +213,45 @@ export const LessonToolsSettingsView: FC<{
       <div>
         <h3 className="text-sm font-bold text-slate-800">수업 및 레슨 운영 도구</h3>
         <p className="text-xs text-slate-500 mt-1">
-          레슨 일정, 교재, 연습실, 성취 스탬프 등 학원 수업 운영에 필요한 핵심 도구를 모아두었습니다.
+          레슨 일정, 교재, 연습실, 성취 스탬프 등 수업 운영에 필요한 핵심 도구를 모아두었습니다.
           원하는 카드를 클릭하면 해당 화면으로 즉시 이동합니다.
         </p>
       </div>
 
-      <ToolSection
-        title="레슨 & 연습실 관리"
-        description="피아노 연습실 공실 관리, 자율 연습 일지, 주간 과제 및 반 일정"
-        icon={Music}
-        tools={LESSON_MANAGEMENT_TOOLS}
-        onNavigate={setActiveTab}
-      />
+      {lessonTools.length > 0 && (
+        <ToolSection
+          title="레슨 & 공간 관리"
+          description="연습실 공실 관리, 자율 연습 일지, 주간 과제 및 반 일정"
+          icon={Music}
+          tools={lessonTools}
+          onNavigate={setActiveTab}
+        />
+      )}
 
-      <ToolSection
-        title="교재 & 진도 과정"
-        description="피아노 악보·교재 카탈로그, 단계별 커리큘럼 및 교육 자료실"
-        icon={BookOpen}
-        tools={TEXTBOOK_CURRICULUM_TOOLS}
-        onNavigate={setActiveTab}
-      />
+      {curriculumTools.length > 0 && (
+        <ToolSection
+          title="교재 & 진도 과정"
+          description="교재 카탈로그, 단계별 커리큘럼 및 교육 자료실"
+          icon={BookOpen}
+          tools={curriculumTools}
+          onNavigate={setActiveTab}
+        />
+      )}
 
-      <ToolSection
-        title="성취 & 동기부여"
-        description="곡 완성 스탬프 보상, 콩쿠르·정기 연주회 참가 및 월간 리포트"
-        icon={Trophy}
-        tools={ACHIEVEMENT_MOTIVATION_TOOLS}
-        onNavigate={setActiveTab}
-      />
+      {achievementTools.length > 0 && (
+        <ToolSection
+          title="성취 & 동기부여"
+          description="곡 완성 스탬프 보상, 연주회·콩쿠르 참가 및 월간 리포트"
+          icon={Trophy}
+          tools={achievementTools}
+          onNavigate={setActiveTab}
+        />
+      )}
 
       {extraTools.length > 0 ? (
         <ToolSection
           title="부가 운영 도구"
-          description="학원에서 활성화된 추가 확장 기능 바로가기"
+          description="사업장에서 활성화된 추가 확장 기능 바로가기"
           icon={Layers}
           tools={extraTools}
           onNavigate={setActiveTab}

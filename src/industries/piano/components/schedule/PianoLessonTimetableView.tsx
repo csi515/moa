@@ -26,6 +26,10 @@ import {
 } from './pianoCapacityGaugeHelpers';
 import {
   createTemporaryMoveRecord,
+  deleteTemporaryMove,
+  getWeekBoundsIso,
+  loadTemporaryMoves,
+  resolveWeekDateForDay,
   saveTemporaryMove,
 } from '@/capabilities/scheduling';
 
@@ -42,8 +46,10 @@ export const PianoLessonTimetableView: FC = () => {
   const [calendarView, setCalendarView] = useState<CalendarViewMode>('week');
   const [selectedDayFilter, setSelectedDayFilter] = useState<'ALL' | DayOfWeek>('ALL');
   const [moveTargetPlacement, setMoveTargetPlacement] = useState<SlotPlacement | null>(null);
+  const [moveTargetDay, setMoveTargetDay] = useState<DayOfWeek | undefined>(undefined);
   const [collapseEmptySlots, setCollapseEmptySlots] = useState(true);
   const [selectedStaffIds, setSelectedStaffIds] = useState<string[]>([]);
+  const [tempMovesVersion, setTempMovesVersion] = useState(0);
 
   const {
     useDragGrid,
@@ -81,6 +87,14 @@ export const PianoLessonTimetableView: FC = () => {
     placePending,
   } = usePianoLessonTimetable();
 
+  const weekTempMoves = useMemo(() => {
+    const { start, end } = getWeekBoundsIso();
+    return loadTemporaryMoves().filter((m) => {
+      const d = m.targetDate || m.weekStartDate || '';
+      return d >= start && d <= end;
+    });
+  }, [tempMovesVersion, students, visibleClasses]);
+
   const handleConfirmMoveFromModal = async ({
     placement,
     targetDay,
@@ -92,17 +106,22 @@ export const PianoLessonTimetableView: FC = () => {
     targetStartTime: string;
     isTemporary?: boolean;
   }) => {
+    const effectiveOriginalDay = moveTargetDay || ((placement.classItem.daysOfWeek?.[0] || '월') as DayOfWeek);
     if (isTemporary) {
       saveTemporaryMove(
         createTemporaryMoveRecord({
           studentId: placement.student.id,
           studentName: placement.student.name,
-          originalDay: (placement.classItem.daysOfWeek?.[0] || '월') as DayOfWeek,
+          originalDay: effectiveOriginalDay,
           originalStartTime: placement.classItem.startTime || '14:00',
           targetDay,
           targetStartTime,
+          targetDate: resolveWeekDateForDay(targetDay),
+          weekStartDate: resolveWeekDateForDay('월'),
         })
       );
+      setTempMovesVersion((v) => v + 1);
+      setMoveTargetDay(undefined);
       showToast(
         `${placement.student.name} ${customerWord} 수업이 이번 주 ${targetDay}요일 ${targetStartTime}로 임시 보강 이동되었습니다.`,
         'success'
@@ -112,7 +131,7 @@ export const PianoLessonTimetableView: FC = () => {
 
     const payload: DragPlacementPayload = {
       studentId: placement.student.id,
-      day: (placement.classItem.daysOfWeek?.[0] || '월') as DayOfWeek,
+      day: effectiveOriginalDay,
       startTime: placement.classItem.startTime || '14:00',
       classId: placement.classItem.id,
     };
@@ -154,6 +173,13 @@ export const PianoLessonTimetableView: FC = () => {
         for (const slot of slots) {
           const placements = getPlacementsForSlot(students, sectionClasses, day, slot);
           for (const p of placements) {
+            const movedOut = weekTempMoves.find(
+              (m) =>
+                m.studentId === p.student.id &&
+                m.originalDay === day &&
+                (!m.originalStartTime || m.originalStartTime === slot)
+            );
+            if (movedOut) continue;
             const displayTeacher =
               (p.classItem.teacherId && teacherNameById.get(p.classItem.teacherId)) ||
               p.classItem.teacherName ||
@@ -171,6 +197,36 @@ export const PianoLessonTimetableView: FC = () => {
             });
           }
         }
+      }
+
+      const sectionClassIds = new Set(sectionClasses.map((c) => c.id));
+      for (const m of weekTempMoves) {
+        const student = students.find((s) => s.id === m.studentId);
+        if (!student) continue;
+        const matchedCls = sectionClasses.find(
+          (c) =>
+            student.classIds?.includes(c.id) &&
+            sectionClassIds.has(c.id) &&
+            c.daysOfWeek?.includes(m.originalDay) &&
+            (!m.originalStartTime || c.startTime === m.originalStartTime)
+        );
+        if (!matchedCls) continue;
+        sectionEvents.push({
+          id: `temp_move_${m.id}`,
+          title: `${student.name} (임시이동)`,
+          subtitle: `${m.originalDay} ${m.originalStartTime} → 이동 (클릭 시 원복)`,
+          dayOfWeek: m.targetDay,
+          startTime: m.targetStartTime,
+          endTime: slotEndTime(m.targetStartTime),
+          colorTheme: 'amber',
+          isDraggable: false,
+          raw: {
+            student,
+            classItem: matchedCls,
+            editable: false,
+            __tempMoveId: m.id,
+          } as SlotPlacement & { __tempMoveId?: string },
+        });
       }
 
       return (
@@ -192,20 +248,35 @@ export const PianoLessonTimetableView: FC = () => {
             return true;
           }}
           renderEventCard={(event) => {
-            const p = event.raw;
+            const p = event.raw as SlotPlacement & { __tempMoveId?: string };
+            const tempMoveId = p.__tempMoveId;
             return (
               <div
                 className={`group h-full w-full flex flex-col justify-between overflow-hidden rounded-lg px-2 py-1 text-left text-white shadow-2xs ${
-                  p.editable ? 'cursor-pointer hover:ring-2 hover:ring-white/40' : 'cursor-default opacity-95'
+                  p.editable || tempMoveId ? 'cursor-pointer hover:ring-2 hover:ring-white/40' : 'cursor-default opacity-95'
                 }`}
-                style={{ backgroundColor: p.classItem.color || '#4f46e5' }}
+                style={{ backgroundColor: tempMoveId ? '#d97706' : p.classItem.color || '#4f46e5' }}
                 onClick={(e) => {
+                  if (tempMoveId) {
+                    e.stopPropagation();
+                    deleteTemporaryMove(tempMoveId);
+                    setTempMovesVersion((v) => v + 1);
+                    showToast(`${p.student.name} ${customerWord} 임시 이동을 원래 시간표로 복구했습니다.`, 'info');
+                    return;
+                  }
                   if (p.editable) {
                     e.stopPropagation();
+                    setMoveTargetDay(event.dayOfWeek);
                     setMoveTargetPlacement(p);
                   }
                 }}
-                title={p.editable ? `${p.student.name} ${customerWord} 탭하여 다른 시간대로 이동 (또는 드래그)` : undefined}
+                title={
+                  tempMoveId
+                    ? `${p.student.name} 임시 이동 (클릭 시 원래 시간표로 복구)`
+                    : p.editable
+                    ? `${p.student.name} ${customerWord} 탭하여 다른 시간대로 이동 (또는 드래그)`
+                    : undefined
+                }
               >
                 <div className="flex items-start justify-between gap-1 min-w-0">
                   <div className="min-w-0 flex-1">
@@ -638,7 +709,10 @@ export const PianoLessonTimetableView: FC = () => {
         placement={moveTargetPlacement}
         classes={visibleClasses}
         students={students}
-        onClose={() => setMoveTargetPlacement(null)}
+        onClose={() => {
+          setMoveTargetPlacement(null);
+          setMoveTargetDay(undefined);
+        }}
         onConfirmMove={handleConfirmMoveFromModal}
       />
     </div>

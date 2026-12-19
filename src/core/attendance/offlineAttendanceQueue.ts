@@ -54,14 +54,21 @@ export async function removeAttendance(id: string): Promise<void> {
 }
 
 export async function flushAttendanceQueue(
-  send: (record: OfflineAttendance) => Promise<void>
+  send: (record: OfflineAttendance) => Promise<void>,
+  organizationId?: string
 ): Promise<number> {
-  const rows = await readAttendanceQueue();
+  const rows = (await readAttendanceQueue()).filter(
+    (r) => !organizationId || r.organizationId === organizationId
+  );
   let sent = 0;
   for (const row of rows) {
-    await send(row);
-    await removeAttendance(row.id);
-    sent += 1;
+    try {
+      await send(row);
+      await removeAttendance(row.id);
+      sent += 1;
+    } catch {
+      // 개별 항목 전송 실패 시 큐에 남기고 나머지 정상 출결 전송 계속 진행
+    }
   }
   return sent;
 }

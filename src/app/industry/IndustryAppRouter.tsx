@@ -1,5 +1,6 @@
 import React, { Suspense, lazy, type ComponentType } from 'react';
 import '@/app/industry/loadIndustryModules';
+import '@/app/presets/presetManualEngine';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import {
   hasIndustryModule,

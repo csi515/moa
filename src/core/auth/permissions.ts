@@ -33,15 +33,20 @@ export type { AuthScope, AuthScopeType, Permission } from '@/core/authorization'
 
 /**
  * PIN 출결 꺼진 사업장에서 PIN 전용 탭만 숨김.
- * - check-in 탭이 있으면(피아노): check-in만 숨김 — attendance는 등원 출결
- * - check-in 없으면(체육관 등): attendance가 PIN 화면이므로 숨김
+ * - runsPinCheckInSideEffects === false (피아노 등 수동 출결부): check-in만 숨김 — attendance는 등원 출결
+ * - check-in 탭이 있으면: check-in만 숨김
+ * - 그 외(체육관 등): attendance가 PIN 화면이므로 숨김
  */
-function filterAttendancePinTab(tabs: NavTab[], attendanceEnabled: boolean): NavTab[] {
+function filterAttendancePinTab(
+  tabs: NavTab[],
+  attendanceEnabled: boolean,
+  runsPinCheckInSideEffects = true
+): NavTab[] {
   if (attendanceEnabled) return tabs;
   const hasSeparateCheckIn = tabs.includes('check-in');
   return tabs.filter((t) => {
     if (t === 'check-in') return false;
-    if (t === 'attendance' && !hasSeparateCheckIn) return false;
+    if (t === 'attendance' && runsPinCheckInSideEffects && !hasSeparateCheckIn) return false;
     return true;
   });
 }
@@ -84,13 +89,21 @@ export function getAllowedTabs(
       ? withOwnerFinanceTabs(plugin.adminTabs)
       : plugin.adminTabs.filter((tab) => !OWNER_ONLY_FINANCE_TABS.includes(tab));
     return appendAccountTab(
-      filterAttendancePinTab(filterIndustryNavTabs(base, industry), attendanceEnabled)
+      filterAttendancePinTab(
+        filterIndustryNavTabs(base, industry),
+        attendanceEnabled,
+        plugin.runsPinCheckInSideEffects
+      )
     );
   }
 
   if (kind === 'staff') {
     return appendAccountTab(
-      filterAttendancePinTab(filterIndustryNavTabs(plugin.staffTabs, industry), attendanceEnabled)
+      filterAttendancePinTab(
+        filterIndustryNavTabs(plugin.staffTabs, industry),
+        attendanceEnabled,
+        plugin.runsPinCheckInSideEffects
+      )
     );
   }
 

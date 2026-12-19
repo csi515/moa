@@ -1,4 +1,5 @@
 import React, { lazy, Suspense, useMemo } from "react";
+import { MotionConfig } from "motion/react";
 import { Refine, Authenticated } from "@refinedev/core";
 import routerBindings, {
   CatchAllNavigate,
@@ -20,7 +21,6 @@ import { SupabaseAppGate } from "@/SupabaseAppGate";
 import { AppBootstrapGate } from "@/core/application/AppBootstrapGate";
 const IndustryAppRouter = lazy(() => import("@/app/industry/IndustryAppRouter").then((m) => ({ default: m.IndustryAppRouter })));
 import { provisionIndustryResources } from "@/app/industry/resourceProvisioner";
-import "@/app/presets/presetManualEngine";
 import { registerQueryClientClear } from "@/core/auth/services/signOutCoordinator";
 import { setTenantQueryClient } from "@/core/query/tenantQueryKeys";
 import { setupStorageToQueryBridge } from "@/core/query/crossCacheBridge";
@@ -281,6 +281,7 @@ const RefineApp: React.FC = () => {
         syncWithLocation: true,
         warnWhenUnsavedChanges: true,
         liveMode: "auto",
+        disableTelemetry: true,
       }}
     >
       <Suspense fallback={<LoadingScreen />}>
@@ -425,23 +426,25 @@ export const App: React.FC = () => {
   }, []);
   return (
     <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
-        <AuthProvider>
-          <OrganizationProvider>
-            <AppProvider>
-              <OverlayProvider>
-                <GlobalNetworkStatusBar />
-                <SupabaseRoleSync />
-                <InPlaceReAuthModal />
-                <AppBootstrapGate>
-                  <RefineApp />
-                </AppBootstrapGate>
-                {/* DevToolsSandboxBar 마운트 비활성화 (사용자 요청) */}
-              </OverlayProvider>
-            </AppProvider>
-          </OrganizationProvider>
-        </AuthProvider>
-      </BrowserRouter>
+      <MotionConfig reducedMotion="user">
+        <BrowserRouter>
+          <AuthProvider>
+            <OrganizationProvider>
+              <AppProvider>
+                <OverlayProvider>
+                  <GlobalNetworkStatusBar />
+                  <SupabaseRoleSync />
+                  <InPlaceReAuthModal />
+                  <AppBootstrapGate>
+                    <RefineApp />
+                  </AppBootstrapGate>
+                  {/* DevToolsSandboxBar 마운트 비활성화 (사용자 요청) */}
+                </OverlayProvider>
+              </AppProvider>
+            </OrganizationProvider>
+          </AuthProvider>
+        </BrowserRouter>
+      </MotionConfig>
     </QueryClientProvider>
   );
 };

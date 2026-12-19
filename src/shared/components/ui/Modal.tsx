@@ -1,5 +1,6 @@
 import React, { ReactNode, useCallback, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { AnimatePresence, motion } from 'motion/react';
 import { X } from 'lucide-react';
 import { focusInitialElement, trapTabKey } from './modalFocus';
 import { openConfirmDialog } from '@/shared/feedback/uiFeedback';
@@ -95,10 +96,11 @@ export const Modal: React.FC<ModalProps> = ({
     const layer = openModalLayer;
     const active = document.activeElement;
     triggerRef.current = active instanceof HTMLElement ? active : null;
-    const root = dialogRef.current;
-    if (root) {
-      focusInitialElement(root);
-    }
+    const frame = window.requestAnimationFrame(() => {
+      if (dialogRef.current) {
+        focusInitialElement(dialogRef.current);
+      }
+    });
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (layer !== openModalLayer) return;
@@ -108,34 +110,50 @@ export const Modal: React.FC<ModalProps> = ({
         requestCloseRef.current();
         return;
       }
-      if (root) trapTabKey(event, root);
+      if (dialogRef.current) trapTabKey(event, dialogRef.current);
     };
     document.addEventListener('keydown', onKeyDown);
     return () => {
+      window.cancelAnimationFrame(frame);
       document.removeEventListener('keydown', onKeyDown);
       openModalLayer = Math.max(0, openModalLayer - 1);
       triggerRef.current?.focus?.();
     };
   }, [isOpen]);
 
-  if (!isOpen || !mounted || typeof document === 'undefined') return null;
+  if (!mounted || typeof document === 'undefined') return null;
 
-  const content = (
-    <div
-      className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200"
-      onClick={requestClose}
-      role="presentation"
-    >
-      <div
-        ref={dialogRef}
-        tabIndex={-1}
-        className={`bg-white rounded-t-3xl sm:rounded-xl shadow-2xl border border-slate-200 w-full ${MAX_WIDTH_CLASS[maxWidth]} max-h-[90dvh] flex flex-col overflow-hidden animate-in slide-in-from-bottom sm:zoom-in-95 duration-300 sm:duration-200`}
-        onClick={(e) => e.stopPropagation()}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        aria-describedby={description ? descriptionId : undefined}
-      >
+  return createPortal(
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0, transition: { duration: 0.14, ease: [0.4, 0, 1, 1] } }}
+          transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+          className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-sm"
+          onClick={requestClose}
+          role="presentation"
+        >
+          <motion.div
+            ref={dialogRef}
+            tabIndex={-1}
+            initial={{ opacity: 0, y: 16, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{
+              opacity: 0,
+              y: 12,
+              scale: 0.98,
+              transition: { duration: 0.14, ease: [0.4, 0, 1, 1] },
+            }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className={`bg-white rounded-t-3xl sm:rounded-xl shadow-2xl border border-slate-200 w-full ${MAX_WIDTH_CLASS[maxWidth]} max-h-[90dvh] flex flex-col overflow-hidden`}
+            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={titleId}
+            aria-describedby={description ? descriptionId : undefined}
+          >
         {!hideHeader && (
         <div className="px-6 py-4 border-b border-slate-100 bg-gradient-to-r from-slate-50 to-white flex items-center justify-between shrink-0 gap-2">
           <div className="min-w-0">
@@ -153,7 +171,7 @@ export const Modal: React.FC<ModalProps> = ({
             <button
               type="button"
               onClick={requestClose}
-              className="min-h-[44px] min-w-[44px] flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl transition-colors"
+              className="min-h-[44px] min-w-[44px] flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
               aria-label="닫기"
             >
               <X className="w-5 h-5" />
@@ -167,9 +185,10 @@ export const Modal: React.FC<ModalProps> = ({
             {footer}
           </div>
         ) : null}
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>,
+    document.body
   );
-
-  return createPortal(content, document.body);
 };

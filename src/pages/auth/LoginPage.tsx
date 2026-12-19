@@ -175,7 +175,8 @@ export const LoginPage: React.FC = () => {
       {/* =========================================================================
           데스크톱 좌측 영역 (lg:flex, w-1/2): 슬레이트 다크톤 전문 SaaS 연출
           ========================================================================= */}
-      <div
+      <aside
+        aria-label="서비스 소개"
         data-testid="desktop-brand-panel"
         className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-white p-12 lg:p-16 flex-col justify-between relative overflow-hidden"
       >
@@ -193,7 +194,7 @@ export const LoginPage: React.FC = () => {
               <span className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
                 {appBrand.acronym}
               </span>
-              <h2 className="text-xl font-extrabold tracking-tight">모아</h2>
+              <p className="text-xl font-extrabold tracking-tight">모아</p>
             </div>
           </div>
 
@@ -234,9 +235,9 @@ export const LoginPage: React.FC = () => {
             <div className="w-8 h-8 rounded-xl bg-slate-900/20 flex items-center justify-center text-slate-400 mb-2.5">
               <QrCode className="w-4 h-4" />
             </div>
-            <h4 className="text-xs font-bold text-slate-200 mb-1">
+            <h2 className="text-xs font-bold text-slate-200 mb-1">
               {isEn ? "No messaging fees" : "문자·알림 비용 0원"}
-            </h4>
+            </h2>
             <p className="text-xs text-slate-400 leading-relaxed">
               {isEn
                 ? "Attendance alerts and notices sent free without per-message fees."
@@ -248,9 +249,9 @@ export const LoginPage: React.FC = () => {
             <div className="w-8 h-8 rounded-xl bg-emerald-500/20 flex items-center justify-center text-emerald-300 mb-2.5">
               <Zap className="w-4 h-4" />
             </div>
-            <h4 className="text-xs font-bold text-slate-200 mb-1">
+            <h2 className="text-xs font-bold text-slate-200 mb-1">
               {isEn ? "Live sync" : "모든 기기 실시간 연동"}
-            </h4>
+            </h2>
             <p className="text-xs text-slate-400 leading-relaxed">
               {isEn
                 ? "PC, tablet, and smartphone stay instantly connected for attendance and billing."
@@ -270,19 +271,19 @@ export const LoginPage: React.FC = () => {
             <span>{isEn ? "Financial-grade security system" : "안심 금융급 보안 체계"}</span>
           </div>
         </div>
-      </div>
+      </aside>
 
       {/* =========================================================================
           우측 영역 (w-full lg:w-1/2): 중앙 정렬 로그인 폼 (모바일 단일 카드 뷰 전환)
           ========================================================================= */}
-      <div className="w-full lg:w-1/2 flex items-center justify-center p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-8 lg:p-12">
+      <main className="w-full lg:w-1/2 flex items-center justify-center p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-8 lg:p-12">
         <div className="w-full max-w-[420px] lg:max-w-md bg-white rounded-xl shadow-xl lg:shadow-none border border-slate-100 lg:border-none p-6 sm:p-10">
           {/* 모바일 전용 로고 헤더 (< lg) */}
           <div className="lg:hidden text-center mb-8">
             <div className="inline-flex items-center justify-center w-13 h-13 bg-slate-900 rounded-2xl text-white shadow-lg shadow-indigo-100 mb-3">
               <Layers className="w-7 h-7" />
             </div>
-            <h1 className="text-2xl font-bold text-slate-900">모아</h1>
+            <h2 className="text-2xl font-bold text-slate-900">모아</h2>
             <p className="text-xs text-slate-500 mt-1">
               {appBrand.description}
             </p>
@@ -356,7 +357,7 @@ export const LoginPage: React.FC = () => {
             onWorkplaceRoleChange={setWorkplaceRole}
           />
         </div>
-      </div>
+      </main>
     </div>
   );
 };

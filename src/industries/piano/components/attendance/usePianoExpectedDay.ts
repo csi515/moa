@@ -3,6 +3,7 @@ import { useStaffScope } from '@/hooks';
 import { StorageService } from '@/services/storage';
 import { StudentService } from '@/core/students';
 import { usePianoDayAttendanceMaps } from './usePianoDayAttendanceMaps';
+import { loadTemporaryMoves } from '@/capabilities/scheduling';
 import {
   formatExpectedScheduleLabel,
   getExpectedStudentsOnDate,
@@ -43,6 +44,7 @@ export function usePianoExpectedDay(dateIso: string) {
     () =>
       getExpectedStudentsOnDate(dateIso, students, classes, {
         makeups: StorageService.getMakeupItems(),
+        temporaryMoves: loadTemporaryMoves(),
       }),
     [dateIso, students, classes, refreshKey]
   );

@@ -150,7 +150,6 @@ export function createTextbookSalesStorage(api: StorageApi) {
         (inv) =>
           inv.studentId === studentId &&
           (!yearMonth || inv.yearMonth === ym) &&
-          inv.invoiceSent !== false &&
           inv.status !== 'cancelled'
       );
       const tuitionBilled = invoices.reduce((sum, inv) => sum + (inv.totalAmount || 0), 0);

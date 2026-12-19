@@ -78,7 +78,13 @@ export const TuitionService = {
   async createInvoiceForStudent(
     student: Student,
     yearMonth?: string,
-    options?: { includeExtras?: boolean; extraFee?: number; extraFeeLabel?: string }
+    options?: {
+      includeExtras?: boolean;
+      extraFee?: number;
+      extraFeeLabel?: string;
+      discount?: number;
+      discountNote?: string;
+    }
   ): Promise<TuitionInvoice | null> {
     const ym = yearMonth || yearMonthLocal();
     const existing = findMonthlyTuitionInvoice(this.getInvoices(), student.id, ym);
@@ -98,6 +104,7 @@ export const TuitionService = {
           studentName: student.name,
           yearMonth: local.yearMonth,
           baseFee: local.baseFee,
+          discount: local.discount,
           unpaidAmount: local.unpaidAmount,
           notes: local.notes,
           includeExtras: local.includeExtras,
@@ -152,12 +159,29 @@ export const TuitionService = {
       const invoices = this.getInvoices();
       const missing = listMonthlyTuitionMissingInvoices(students, invoices, yearMonth);
       const eligible = filterMonthlyTuitionAutoGenerateStudents(students, yearMonth);
+      const siblingCountByPhone = new Map<string, number>();
+      for (const s of eligible) {
+        const normPhone = (s.parentPhone || '').replace(/[^0-9]/g, '');
+        if (normPhone.length < 8) continue;
+        siblingCountByPhone.set(normPhone, (siblingCountByPhone.get(normPhone) || 0) + 1);
+      }
       let created = 0;
 
       for (const student of missing) {
         const before = findMonthlyTuitionInvoice(this.getInvoices(), student.id, yearMonth);
         if (before) continue;
-        const invoice = await this.createInvoiceForStudent(student, yearMonth);
+        const normPhone = (student.parentPhone || '').replace(/[^0-9]/g, '');
+        const siblingCount = normPhone.length >= 8 ? siblingCountByPhone.get(normPhone) || 1 : 1;
+        const rate = siblingCount >= 3 ? 15 : siblingCount === 2 ? 10 : 0;
+        const baseFee = student.tuitionFee || 0;
+        const discount = rate > 0 && baseFee > 0 ? Math.round((baseFee * rate) / 100) : 0;
+        const invoice = await this.createInvoiceForStudent(
+          student,
+          yearMonth,
+          discount > 0
+            ? { discount, discountNote: `형제자매 묶음 할인 ${rate}% 자동 적용` }
+            : undefined
+        );
         if (invoice) created += 1;
       }
 

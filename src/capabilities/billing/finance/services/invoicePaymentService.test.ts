@@ -294,6 +294,20 @@ function run() {
     assert.equal(store.invoices.length, 0);
   }
 
+  // 형제자매 할인 옵션 반영
+  {
+    const { service } = createMemoryStore();
+    const discounted = service.createInvoiceForStudent(
+      student({ id: 'stu-sib', name: '둘째', tuitionFee: 100000 }),
+      '2026-09',
+      { includeExtras: false, discount: 10000, discountNote: '형제자매 묶음 할인 10% 자동 적용' }
+    );
+    assert.ok(discounted);
+    assert.equal(discounted.discount, 10000);
+    assert.equal(discounted.totalAmount, 90000);
+    assert.match(discounted.notes || '', /형제자매 묶음 할인 10% 자동 적용/);
+  }
+
   console.log('invoicePaymentService.test.ts: ok');
 }
 

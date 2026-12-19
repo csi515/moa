@@ -176,11 +176,11 @@ export const OrganizationSelector: React.FC = () => {
                       <div className="flex items-center gap-1.5">
                         <h3 className="text-base font-bold text-slate-900">사업장으로 시작</h3>
                         <span className="text-xs px-2.5 py-0.5 rounded-full bg-slate-900 text-white font-extrabold">
-                          매장 운영·근무
+                          사업장 운영·근무
                         </span>
                       </div>
                       <p className="text-xs text-slate-500 mt-0.5">
-                        매장을 직접 개설·운영하거나, 직급/강사로 합류합니다
+                        사업장을 직접 개설·운영하거나, 직원/강사로 합류합니다
                       </p>
                     </div>
                   </div>
@@ -196,7 +196,7 @@ export const OrganizationSelector: React.FC = () => {
                         <span className="text-xs font-bold text-slate-900">사업주 · 대표님</span>
                       </div>
                       <p className="text-xs text-slate-500 leading-normal">
-                        새 매장을 개설하고 판매·재고·고객을 관리합니다
+                        새 사업장을 개설하고 고객·일정·수납을 관리합니다
                       </p>
                     </div>
                     <button
@@ -205,7 +205,7 @@ export const OrganizationSelector: React.FC = () => {
                       onClick={() => setShowWizard(true)}
                       className="mt-3 w-full inline-flex items-center justify-center gap-1 px-3 py-2 bg-slate-900 hover:bg-slate-800 active:bg-slate-900 text-white text-xs font-bold rounded-lg shadow-2xs transition-all min-h-[44px]"
                     >
-                      <span>새 매장 개설하기</span>
+                      <span>새 사업장 개설하기</span>
                       <ChevronRight className="w-3.5 h-3.5" />
                     </button>
                   </div>

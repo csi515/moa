@@ -93,7 +93,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         // 호출부가 이기도록 한다. 단순 문자열 연결은 CSS 생성 순서에 따라 무시되어
         // size="sm" + min-h-11 버튼이 모바일에서 36px 로 렌더링됐다.
         className={cn(
-          'inline-flex items-center justify-center whitespace-nowrap shrink-0 transition-all select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none active:scale-[0.99] cursor-pointer',
+          'inline-flex items-center justify-center whitespace-nowrap shrink-0 transition-[transform,background-color,border-color,color,box-shadow,opacity] duration-150 ease-[var(--ease-out-expo)] select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 cursor-pointer',
           VARIANT_CLASSES[variant],
           SIZE_CLASSES[size],
           className

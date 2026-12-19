@@ -119,8 +119,8 @@ export const TuitionInvoiceShareModal: React.FC<TuitionInvoiceShareModalProps> =
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="청구서 안내 메시지 발송"
-      description={`${invoice.studentName} 회원님의 ${invoice.yearMonth} 이용료/수강료 납부 안내 문구입니다.`}
+      title="청구서 안내 메시지 복사·공유"
+      description={`${invoice.studentName} 회원님의 ${invoice.yearMonth} 이용료/수강료 납부 안내 문구입니다. (외부 자동 발송은 지원되지 않으며, 복사 후 카카오톡·문자에 붙여넣어 전달해 주세요.)`}
       maxWidth="lg"
       footer={
         <div className="flex items-center justify-end gap-2 w-full">

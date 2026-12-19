@@ -86,9 +86,6 @@ export default defineConfig({
               return "react-vendor";
             }
           }
-          if (id.includes("/src/app/presets/")) {
-            return "presets-data";
-          }
         },
       },
     },

@@ -130,22 +130,22 @@ export async function createOrganizationWithPresetSeed(
           representativeName: input.directorName,
         } as never,
       });
-    } catch {
-      // 주소 패치 실패해도 org 생성은 유지
+    } catch (err) {
+      console.warn('[organizationPresetSeed] updateOrganization failed:', err instanceof Error ? err.message : 'unknown');
     }
   }
 
   try {
     await ensureOrganizationDefaultLocation(organizationId);
-  } catch {
-    // 기본 창고는 이후 설정에서 생성 가능
+  } catch (err) {
+    console.warn('[organizationPresetSeed] ensureOrganizationDefaultLocation failed:', err instanceof Error ? err.message : 'unknown');
   }
 
   if (input.seedFields !== false) {
     try {
       await seedFieldDefinitionsFromIndustry(organizationId, input.industry);
-    } catch {
-      // Phase 1 테이블 미배포 시 업종 폴백
+    } catch (err) {
+      console.warn('[organizationPresetSeed] seedFieldDefinitionsFromIndustry failed:', err instanceof Error ? err.message : 'unknown');
     }
   }
 

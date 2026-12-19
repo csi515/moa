@@ -166,8 +166,12 @@ export const TuitionCombinedBillingView: React.FC<TuitionCombinedBillingViewProp
         align: 'center',
         render: (student) => {
           const summary = TuitionService.getStudentBillingSummary(student.id, selectedMonth);
+          const totalBilled = summary.totalBilled || 0;
           const totalUnpaid = summary.totalUnpaid || 0;
           const totalPaid = summary.totalPaid || 0;
+          if (totalBilled === 0 && totalUnpaid === 0) {
+            return <span className="text-xs text-slate-400">청구 없음</span>;
+          }
           if (totalUnpaid === 0) return <StatusBadge semantic="완납" dot />;
           if (totalPaid > 0) return <StatusBadge semantic="일부미납" dot />;
           return <StatusBadge semantic="전액미납" dot />;
