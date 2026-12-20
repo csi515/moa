@@ -97,10 +97,11 @@ export function assignStudentToSlot(params: {
   preferredTeacherId?: string;
   preferredRoom?: string;
   createClassIfMissing?: boolean;
+  durationMinutes?: number;
 }): AssignStudentToSlotResult {
   return baseAssignStudentToSlot({
     ...params,
-    durationMinutes: resolvePianoLessonMinutes(),
+    durationMinutes: params.durationMinutes ?? resolvePianoLessonMinutes(),
     store: pianoPlacementStore,
   });
 }
@@ -135,11 +136,11 @@ export function moveStudentToSlot(params: {
 }
 
 export function assignStudentWithRecurrence(
-  params: AssignWithRecurrenceParams
+  params: AssignWithRecurrenceParams & { durationMinutes?: number }
 ): AssignWithRecurrenceResult {
   return baseAssignStudentWithRecurrence({
     ...params,
-    durationMinutes: resolvePianoLessonMinutes(),
+    durationMinutes: params.durationMinutes ?? resolvePianoLessonMinutes(),
     store: pianoPlacementStore,
   });
 }

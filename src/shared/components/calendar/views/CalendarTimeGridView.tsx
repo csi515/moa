@@ -482,7 +482,7 @@ export const CalendarTimeGridView: FC<CalendarTimeGridViewProps> = ({
     const startMin = snapOffsetYToMinutes(e.clientY - rect.top, rect.height, gridConfig, 'floor');
 
     // 터치/펜 또는 범위 드래그 미지원 시: pointerup 시 이동 거리 <= 8px인 순수 탭만 onSlotClick 호출
-    if (e.pointerType !== 'mouse' || !isDesktopLayout || !onRangeSelect) {
+    if (e.pointerType !== 'mouse' || !onRangeSelect) {
       const startX = e.clientX;
       const startY = e.clientY;
       let moved = false;
@@ -518,8 +518,10 @@ export const CalendarTimeGridView: FC<CalendarTimeGridViewProps> = ({
       return;
     }
 
-    let currentEndMin = Math.min(endHour * 60, startMin + slotInterval);
-    setRangeDrag({ col, startMin, endMin: currentEndMin });
+    e.preventDefault();
+    let latestStartMin = startMin;
+    let latestEndMin = Math.min(endHour * 60, startMin + slotInterval);
+    setRangeDrag({ col, startMin: latestStartMin, endMin: latestEndMin });
 
     const cleanupDrag = () => {
       window.removeEventListener('pointermove', onMove);
@@ -534,8 +536,15 @@ export const CalendarTimeGridView: FC<CalendarTimeGridViewProps> = ({
         gridConfig,
         'round'
       );
-      currentEndMin = Math.max(startMin + slotInterval, Math.min(endHour * 60, curMin));
-      setRangeDrag({ col, startMin, endMin: currentEndMin });
+      const clampedCur = Math.max(startHour * 60, Math.min(endHour * 60, curMin));
+      if (clampedCur < startMin) {
+        latestStartMin = clampedCur;
+        latestEndMin = Math.min(endHour * 60, startMin + slotInterval);
+      } else {
+        latestStartMin = startMin;
+        latestEndMin = Math.max(startMin + slotInterval, clampedCur);
+      }
+      setRangeDrag({ col, startMin: latestStartMin, endMin: latestEndMin });
     };
 
     const onCancel = () => {
@@ -547,12 +556,12 @@ export const CalendarTimeGridView: FC<CalendarTimeGridViewProps> = ({
       cleanupDrag();
       setRangeDrag(null);
 
-      if (currentEndMin - startMin > slotInterval) {
+      if (latestEndMin - latestStartMin > slotInterval) {
         onRangeSelect({
           startDate: col.date || '',
           endDate: col.date || '',
-          startTime: toHhmm(startMin),
-          endTime: toHhmm(currentEndMin),
+          startTime: toHhmm(latestStartMin),
+          endTime: toHhmm(latestEndMin),
         });
       } else {
         onSlotClick?.({

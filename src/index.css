@@ -9,6 +9,12 @@
     overscroll-behavior-x: none;
   }
 
+  select.appearance-none {
+    -webkit-appearance: none;
+    appearance: none;
+    background-image: none;
+  }
+
   :root {
     --background: 0 0% 100%;
     --foreground: 222.2 84% 4.9%;

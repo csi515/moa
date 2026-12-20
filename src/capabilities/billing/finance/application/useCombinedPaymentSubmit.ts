@@ -31,5 +31,19 @@ export function useCombinedPaymentSubmit(params: {
     }
   };
 
-  return { submit, submitting };
+  const notifySuccess = (amount: number) => {
+    showToast(
+      `${params.studentName} ${params.customerLabel} ₩${amount.toLocaleString()} 수납 처리되었습니다.`,
+      'success',
+    );
+    triggerRefresh();
+    params.onSuccess();
+  };
+
+  const notifyError = (err: unknown) => {
+    const message = err instanceof Error ? err.message : '수납 처리 중 오류가 발생했습니다.';
+    showToast(message, 'error');
+  };
+
+  return { submit, submitting, notifySuccess, notifyError };
 }

@@ -157,7 +157,7 @@ export const FinanceHubView: FC<{ showBilling?: boolean }> = ({ showBilling = tr
           description={
             booksArea?.hint
               ? `${booksArea.hint} 내역을 통합 관리`
-              : '수납 내역, 강사 급여 정산, 사업장 수입·지출 장부를 통합 관리'
+              : '수납 내역, 강사 급여 정산, 수입·지출 장부를 통합 관리'
           }
           actions={
             <SegmentedControl

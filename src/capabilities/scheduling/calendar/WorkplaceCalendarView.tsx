@@ -109,6 +109,19 @@ export const WorkplaceCalendarView: React.FC<WorkplaceCalendarViewProps> = ({
   participationFeeHint,
   filterVisibleEvents,
   hideBirthdays = false,
+  availableViews = ['month', 'week', '3day', 'day', 'agenda'],
+  defaultView = 'month',
+  extraEvents,
+  renderExtraPopover,
+  onSlotClickOverride,
+  onRangeSelectOverride,
+  headerControlsExtra,
+  hideEventItems = false,
+  hideSearchFilter = false,
+  hideVisibilityFilter = false,
+  defaultSidebarOpen = false,
+  extraStaffMembers,
+  onStaffFilterChange,
 }) => {
   const { showToast } = useApp();
   const { user } = useAuth();
@@ -152,10 +165,28 @@ export const WorkplaceCalendarView: React.FC<WorkplaceCalendarViewProps> = ({
     };
   }, [currentOrganization?.id]);
 
+  const mergedStaffMembers = useMemo(() => {
+    if (!extraStaffMembers || extraStaffMembers.length === 0) return staffMembers;
+    const existingIds = new Set(staffMembers.map((m) => m.userId));
+    const existingNames = new Set(staffMembers.map((m) => m.name.trim()));
+    const extras = extraStaffMembers.filter(
+      (m) => !existingIds.has(m.userId) && !existingNames.has(m.name.trim())
+    );
+    return [...staffMembers, ...extras];
+  }, [staffMembers, extraStaffMembers]);
+
   const staffById = useMemo(
-    () => new Map(staffMembers.map((m) => [m.userId, m])),
-    [staffMembers]
+    () => new Map(mergedStaffMembers.map((m) => [m.userId, m])),
+    [mergedStaffMembers]
   );
+
+  useEffect(() => {
+    onStaffFilterChange?.({
+      isAll: isAllStaffSelected,
+      selectedIds: selectedStaffIds,
+      members: mergedStaffMembers,
+    });
+  }, [isAllStaffSelected, selectedStaffIds, mergedStaffMembers, onStaffFilterChange]);
 
   const handleSelectAllStaff = useCallback(() => {
     setStaffQuery({ isAll: true, ids: [] });
@@ -168,7 +199,7 @@ export const WorkplaceCalendarView: React.FC<WorkplaceCalendarViewProps> = ({
 
   const handleToggleStaff = useCallback(
     (userId: string) => {
-      const allIds = staffMembers.map((m) => m.userId);
+      const allIds = mergedStaffMembers.map((m) => m.userId);
       const currentSet = isAllStaffSelected ? new Set(allIds) : new Set(selectedStaffIds);
       if (currentSet.has(userId)) {
         currentSet.delete(userId);
@@ -181,7 +212,7 @@ export const WorkplaceCalendarView: React.FC<WorkplaceCalendarViewProps> = ({
         setStaffQuery({ isAll: false, ids: Array.from(currentSet) });
       }
     },
-    [staffMembers, isAllStaffSelected, selectedStaffIds, setStaffQuery]
+    [mergedStaffMembers, isAllStaffSelected, selectedStaffIds, setStaffQuery]
   );
 
   const { withLock, isLocked: isMutating } = useAsyncLock();
@@ -307,6 +338,7 @@ export const WorkplaceCalendarView: React.FC<WorkplaceCalendarViewProps> = ({
   const [newEvent, setNewEvent] = useState<WorkplaceEventFormState>({
     title: '',
     startDate: todayIsoLocal(),
+    endDate: todayIsoLocal(),
     isAllDay: true,
     startTime: '09:00',
     endTime: '10:00',
@@ -341,70 +373,96 @@ export const WorkplaceCalendarView: React.FC<WorkplaceCalendarViewProps> = ({
   type WorkplaceCalendarItem =
     | { kind: 'event'; event: WorkplaceEventRecord }
     | { kind: 'birthday'; student: Student }
-    | { kind: 'holiday'; holiday: { date: string; name: string } };
+    | { kind: 'holiday'; holiday: { date: string; name: string } }
+    | { kind: 'extra'; extra: unknown };
 
   const calendarEvents: CalendarEventItem<WorkplaceCalendarItem>[] = useMemo(() => {
     const items: CalendarEventItem<WorkplaceCalendarItem>[] = [];
 
-    for (const h of publicHolidays) {
-      items.push({
-        id: `holiday-${h.date}-${h.name}`,
-        title: h.name,
-        date: h.date,
-        startTime: '00:00',
-        endTime: '23:59',
-        isAllDay: true,
-        colorTheme: 'rose',
-        badgeText: '공휴일',
-        isDraggable: false,
-        isResizable: false,
-        raw: { kind: 'holiday', holiday: h },
-      });
+    if (!hideEventItems) {
+      for (const h of publicHolidays) {
+        items.push({
+          id: `holiday-${h.date}-${h.name}`,
+          title: h.name,
+          date: h.date,
+          startTime: '00:00',
+          endTime: '23:59',
+          isAllDay: true,
+          colorTheme: 'rose',
+          badgeText: '공휴일',
+          isDraggable: false,
+          isResizable: false,
+          raw: { kind: 'holiday', holiday: h },
+        });
+      }
+
+      for (const s of birthdayCustomers) {
+        const bDay = s.birthDate.split('-')[2];
+        if (!bDay) continue;
+        items.push({
+          id: `bday-${s.id}`,
+          title: `${s.name} 생일`,
+          date: `${currentYearMonthStr}-${bDay.padStart(2, '0')}`,
+          startTime: '00:00',
+          endTime: '23:59',
+          isAllDay: true,
+          colorTheme: 'amber',
+          badgeText: '생일',
+          isDraggable: false,
+          isResizable: false,
+          raw: { kind: 'birthday', student: s },
+        });
+      }
+
+      for (const ev of filteredEvents) {
+        const ownerMember = ev.ownerUserId ? staffById.get(ev.ownerUserId) : undefined;
+        const manageable = canManageEvent(ev);
+        const isAllDay = ev.isAllDay !== false;
+        items.push({
+          id: ev.id,
+          title: ev.title,
+          subtitle: ev.description,
+          description: ev.description,
+          date: ev.startDate,
+          endDate: ev.endDate,
+          startTime: ev.startTime || '09:00',
+          endTime: ev.endTime || '10:00',
+          isAllDay,
+          staffName: ownerMember?.name,
+          customHexColor: ownerMember?.color || ev.color || '#0f172a',
+          badgeText: ev.visibility === 'private' ? '나만 보기' : '공개',
+          isDraggable: manageable,
+          isResizable: !isAllDay && manageable,
+          raw: { kind: 'event', event: ev },
+        });
+      }
     }
 
-    for (const s of birthdayCustomers) {
-      const bDay = s.birthDate.split('-')[2];
-      if (!bDay) continue;
-      items.push({
-        id: `bday-${s.id}`,
-        title: `${s.name} 생일`,
-        date: `${currentYearMonthStr}-${bDay.padStart(2, '0')}`,
-        startTime: '00:00',
-        endTime: '23:59',
-        isAllDay: true,
-        colorTheme: 'amber',
-        badgeText: '생일',
-        isDraggable: false,
-        isResizable: false,
-        raw: { kind: 'birthday', student: s },
-      });
-    }
-
-    for (const ev of filteredEvents) {
-      const ownerMember = ev.ownerUserId ? staffById.get(ev.ownerUserId) : undefined;
-      const manageable = canManageEvent(ev);
-      const isAllDay = ev.isAllDay !== false;
-      items.push({
-        id: ev.id,
-        title: ev.title,
-        subtitle: ev.description,
-        description: ev.description,
-        date: ev.startDate,
-        endDate: ev.endDate,
-        startTime: ev.startTime || '09:00',
-        endTime: ev.endTime || '10:00',
-        isAllDay,
-        staffName: ownerMember?.name,
-        customHexColor: ownerMember?.color || ev.color || '#0f172a',
-        badgeText: ev.visibility === 'private' ? '나만 보기' : '공개',
-        isDraggable: manageable,
-        isResizable: !isAllDay && manageable,
-        raw: { kind: 'event', event: ev },
-      });
+    if (extraEvents) {
+      const injected = extraEvents({ currentDate, currentYear, currentMonth });
+      for (const item of injected) {
+        items.push({
+          ...item,
+          raw: { kind: 'extra', extra: item.raw },
+        });
+      }
     }
 
     return items;
-  }, [publicHolidays, birthdayCustomers, currentYearMonthStr, filteredEvents, staffById, currentUserId, isAdmin]);
+  }, [
+    hideEventItems,
+    publicHolidays,
+    birthdayCustomers,
+    currentYearMonthStr,
+    filteredEvents,
+    staffById,
+    currentUserId,
+    isAdmin,
+    extraEvents,
+    currentDate,
+    currentYear,
+    currentMonth,
+  ]);
 
   const { mutateAsync: createEventAsync } = useCreate() as unknown as {
     mutateAsync: (args: unknown) => Promise<unknown>;
@@ -432,12 +490,21 @@ export const WorkplaceCalendarView: React.FC<WorkplaceCalendarViewProps> = ({
             ? Number(newEvent.participationFee) || undefined
             : undefined;
 
+        const effectiveEndDate =
+          newEvent.endDate && newEvent.endDate > newEvent.startDate
+            ? newEvent.endDate
+            : undefined;
         const nextMetadata: Record<string, unknown> = {
           ...(editingEvent?.rawMetadata ?? {}),
           isAllDay: newEvent.isAllDay,
           startTime: newEvent.isAllDay ? '09:00' : newEvent.startTime,
           endTime: newEvent.isAllDay ? '10:00' : newEvent.endTime,
         };
+        if (effectiveEndDate) {
+          nextMetadata.endDate = effectiveEndDate;
+        } else {
+          delete nextMetadata.endDate;
+        }
         if (participationFee !== undefined) {
           nextMetadata.participationFee = participationFee;
         } else {
@@ -452,6 +519,7 @@ export const WorkplaceCalendarView: React.FC<WorkplaceCalendarViewProps> = ({
             values: {
               title: newEvent.title.trim(),
               start_date: newEvent.startDate,
+              end_date: effectiveEndDate ?? null,
               event_type: newEvent.type,
               description: newEvent.description.trim() || null,
               color: newEvent.color,
@@ -468,6 +536,7 @@ export const WorkplaceCalendarView: React.FC<WorkplaceCalendarViewProps> = ({
               organization_id: currentOrganization.id,
               title: newEvent.title.trim(),
               start_date: newEvent.startDate,
+              end_date: effectiveEndDate ?? null,
               event_type: newEvent.type,
               description: newEvent.description.trim() || null,
               color: newEvent.color,
@@ -604,6 +673,7 @@ export const WorkplaceCalendarView: React.FC<WorkplaceCalendarViewProps> = ({
 
   const openCreateModal = (opts?: {
     date?: string;
+    endDate?: string;
     startTime?: string;
     endTime?: string;
     isAllDay?: boolean;
@@ -614,12 +684,15 @@ export const WorkplaceCalendarView: React.FC<WorkplaceCalendarViewProps> = ({
         ? 'personal'
         : eventTypeOptions[0]?.value ?? defaultEventType;
     const hasExplicitTime = Boolean(opts?.startTime);
+    const startDate = opts?.date || `${currentYearMonthStr}-${dayStr}`;
+    const endDate = opts?.endDate || startDate;
     const startTime = opts?.startTime || '09:00';
     const endTime = opts?.endTime || addOneHourHhmm(startTime);
     setEditingEvent(null);
     setNewEvent({
       title: '',
-      startDate: opts?.date || `${currentYearMonthStr}-${dayStr}`,
+      startDate,
+      endDate,
       isAllDay: opts?.isAllDay ?? !hasExplicitTime,
       startTime,
       endTime,
@@ -638,6 +711,7 @@ export const WorkplaceCalendarView: React.FC<WorkplaceCalendarViewProps> = ({
     setNewEvent({
       title: ev.title,
       startDate: ev.startDate,
+      endDate: ev.endDate || ev.startDate,
       isAllDay: ev.isAllDay !== false,
       startTime: ev.startTime || '09:00',
       endTime: ev.endTime || '10:00',
@@ -745,11 +819,12 @@ export const WorkplaceCalendarView: React.FC<WorkplaceCalendarViewProps> = ({
       ) : (
         <UnifiedScheduleCalendar<WorkplaceCalendarItem>
           mode="appointment_timeline"
-          defaultView="month"
-          availableViews={['month', 'week', '3day', 'day', 'agenda']}
+          defaultView={defaultView}
+          availableViews={availableViews}
           currentDate={currentDate}
           onDateChange={setCurrentDate}
-          defaultSidebarOpen={false}
+          defaultSidebarOpen={defaultSidebarOpen}
+          timeConfig={{ slotInterval: 30 }}
           events={calendarEvents}
           onQuickCreate={(slot) =>
             openCreateModal({
@@ -759,41 +834,64 @@ export const WorkplaceCalendarView: React.FC<WorkplaceCalendarViewProps> = ({
             })
           }
           quickCreateLabel="일정 등록"
-          onSlotClick={(slot) =>
-            openCreateModal({
-              date: slot.date,
-              startTime: slot.startTime,
-              isAllDay: !slot.startTime,
-            })
-          }
-          onRangeSelect={(range) =>
-            openCreateModal({
-              date: range.startDate,
-              startTime: range.startTime,
-              endTime: range.endTime,
-              isAllDay: false,
-            })
-          }
+          onSlotClick={(slot) => {
+            const defaultHandler = () =>
+              openCreateModal({
+                date: slot.date,
+                startTime: slot.startTime,
+                isAllDay: !slot.startTime,
+              });
+            if (onSlotClickOverride) {
+              onSlotClickOverride(slot, defaultHandler);
+            } else {
+              defaultHandler();
+            }
+          }}
+          onRangeSelect={(range) => {
+            const isAllDayDrag = !range.startTime || !range.endTime;
+            const defaultHandler = () =>
+              openCreateModal({
+                date: range.startDate,
+                endDate: range.endDate,
+                startTime: range.startTime,
+                endTime: range.endTime,
+                isAllDay: isAllDayDrag,
+              });
+            if (onRangeSelectOverride) {
+              onRangeSelectOverride(range, defaultHandler);
+            } else {
+              defaultHandler();
+            }
+          }}
           onEventMove={handleEventMove}
           onEventResize={handleEventResize}
           headerExtra={
             <div className="flex flex-wrap items-center gap-2">
-              <div className="relative w-44 sm:w-52">
-                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <Input
-                  type="search"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="일정 검색..."
-                  aria-label="일정 검색"
-                  className="pl-8 h-9 min-h-[36px] text-xs"
-                />
-              </div>
-              <FilterTabs
-                tabs={filterOptions}
-                active={visibilityFilter}
-                onChange={(v: VisibilityFilter) => setVisibilityFilter(v)}
-              />
+              {headerControlsExtra}
+              {!hideEventItems && (!hideSearchFilter || !hideVisibilityFilter) && (
+                <>
+                  {!hideSearchFilter && (
+                    <div className="relative w-40 sm:w-48">
+                      <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <Input
+                        type="search"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        placeholder="일정 검색..."
+                        aria-label="일정 검색"
+                        className="pl-8 h-9 min-h-[36px] text-xs"
+                      />
+                    </div>
+                  )}
+                  {!hideVisibilityFilter && (
+                    <FilterTabs
+                      tabs={filterOptions}
+                      active={visibilityFilter}
+                      onChange={(v: VisibilityFilter) => setVisibilityFilter(v)}
+                    />
+                  )}
+                </>
+              )}
               {embedded && (
                 <Button
                   type="button"
@@ -808,6 +906,12 @@ export const WorkplaceCalendarView: React.FC<WorkplaceCalendarViewProps> = ({
             </div>
           }
           renderEventPopover={(calEv, close) => {
+            if (calEv.raw.kind === 'extra' && renderExtraPopover) {
+              return renderExtraPopover(
+                { ...calEv, raw: calEv.raw.extra } as CalendarEventItem<unknown>,
+                close
+              );
+            }
             if (calEv.raw.kind !== 'event') return null;
             return renderEventActions(calEv.raw.event, close);
           }}
@@ -818,7 +922,7 @@ export const WorkplaceCalendarView: React.FC<WorkplaceCalendarViewProps> = ({
           sidebarContent={
             <div className="space-y-4">
               <StaffFilterContent
-                members={staffMembers}
+                members={mergedStaffMembers}
                 currentUserId={currentUserId}
                 selectedStaffIds={selectedStaffIds}
                 isAllSelected={isAllStaffSelected}

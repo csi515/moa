@@ -1,6 +1,5 @@
 import React from 'react';
 import { Globe, Lock } from 'lucide-react';
-import type { AcademyEventType } from '@/core/events';
 import { Button, Input, Modal } from '@/shared/components';
 import {
   COLOR_SWATCHES,
@@ -26,7 +25,6 @@ export const WorkplaceEventModal: React.FC<WorkplaceEventModalProps> = ({
   isEditing,
   isMutating,
   form,
-  eventTypeOptions,
   enableParticipationFee,
   participationFeeHint,
   onChange,
@@ -56,14 +54,9 @@ export const WorkplaceEventModal: React.FC<WorkplaceEventModalProps> = ({
             leftIcon={<Globe className="w-3.5 h-3.5" />}
             className={`min-h-[44px] ${form.visibility === 'public' ? 'bg-teal-600 border-teal-600 hover:bg-teal-700' : ''}`}
           >
-            사업장 전체 공개
+            전체 공개
           </Button>
         </div>
-        <p className="text-[11px] text-slate-500 mt-1">
-          {form.visibility === 'private'
-            ? '비공개 일정은 본인만 볼 수 있으며, 등록 후에도 언제든 공개로 전환할 수 있습니다.'
-            : '공개 일정은 같은 사업장의 모든 멤버가 캘린더에서 함께 확인할 수 있습니다.'}
-        </p>
       </div>
 
       <div>
@@ -80,31 +73,39 @@ export const WorkplaceEventModal: React.FC<WorkplaceEventModalProps> = ({
         />
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className={form.isAllDay ? 'grid grid-cols-2 gap-3' : ''}>
         <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1">일정 일자</label>
+          <label className="block text-xs font-semibold text-slate-700 mb-1">
+            {form.isAllDay ? '시작일' : '일정 일자'}
+          </label>
           <Input
             type="date"
             required
             value={form.startDate}
-            onChange={(e) => onChange({ ...form, startDate: e.target.value })}
+            onChange={(e) => {
+              const nextStart = e.target.value;
+              onChange({
+                ...form,
+                startDate: nextStart,
+                endDate: form.endDate < nextStart ? nextStart : form.endDate,
+              });
+            }}
             className="bg-slate-50 focus:bg-white min-h-[44px]"
           />
         </div>
-        <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1">분류 유형</label>
-          <select
-            value={form.type}
-            onChange={(e) => onChange({ ...form, type: e.target.value as AcademyEventType })}
-            className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none min-h-[44px]"
-          >
-            {eventTypeOptions.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
-        </div>
+        {form.isAllDay && (
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">종료일</label>
+            <Input
+              type="date"
+              required
+              min={form.startDate}
+              value={form.endDate || form.startDate}
+              onChange={(e) => onChange({ ...form, endDate: e.target.value })}
+              className="bg-slate-50 focus:bg-white min-h-[44px]"
+            />
+          </div>
+        )}
       </div>
 
       <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-2.5">

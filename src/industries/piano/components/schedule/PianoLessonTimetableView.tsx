@@ -80,6 +80,7 @@ export const PianoLessonTimetableView: FC = () => {
     placeStudent,
     placeStudentWithRecurrence,
     movePlacement,
+    confirmLessonMove,
     handleDropStudent,
     handleRemove,
     openPickerForSlot,
@@ -106,36 +107,18 @@ export const PianoLessonTimetableView: FC = () => {
     targetStartTime: string;
     isTemporary?: boolean;
   }) => {
-    const effectiveOriginalDay = moveTargetDay || ((placement.classItem.daysOfWeek?.[0] || '월') as DayOfWeek);
-    if (isTemporary) {
-      saveTemporaryMove(
-        createTemporaryMoveRecord({
-          studentId: placement.student.id,
-          studentName: placement.student.name,
-          originalDay: effectiveOriginalDay,
-          originalStartTime: placement.classItem.startTime || '14:00',
-          targetDay,
-          targetStartTime,
-          targetDate: resolveWeekDateForDay(targetDay),
-          weekStartDate: resolveWeekDateForDay('월'),
-        })
-      );
-      setTempMovesVersion((v) => v + 1);
-      setMoveTargetDay(undefined);
-      showToast(
-        `${placement.student.name} ${customerWord} 수업이 이번 주 ${targetDay}요일 ${targetStartTime}로 임시 보강 이동되었습니다.`,
-        'success'
-      );
-      return;
-    }
-
-    const payload: DragPlacementPayload = {
-      studentId: placement.student.id,
-      day: effectiveOriginalDay,
-      startTime: placement.classItem.startTime || '14:00',
-      classId: placement.classItem.id,
-    };
-    movePlacement(payload, targetDay, targetStartTime as Parameters<typeof movePlacement>[2]);
+    await confirmLessonMove({
+      placement,
+      targetDay,
+      targetStartTime,
+      isTemporary,
+      originalDayOverride: moveTargetDay,
+      customerLabel: customerWord,
+      onTemporaryMoved: () => {
+        setTempMovesVersion((v) => v + 1);
+        setMoveTargetDay(undefined);
+      },
+    });
   };
 
   const totalPianoRooms = useMemo(() => {

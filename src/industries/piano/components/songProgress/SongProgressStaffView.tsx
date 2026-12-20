@@ -88,7 +88,7 @@ export const SongProgressStaffView: FC = () => {
   if (!orgId) {
     return (
       <div className="text-center py-12">
-        <p className="text-sm font-bold text-slate-500">사업장을 먼저 선택해 주세요.</p>
+        <p className="text-sm font-bold text-slate-500">학원을 먼저 선택해 주세요.</p>
       </div>
     );
   }

@@ -82,7 +82,6 @@ export const SettingsHubView: FC<SettingsHubViewProps> = ({
         density="compact"
         icon={<Settings className="w-5 h-5 text-slate-700" strokeWidth={1.5} />}
         title={`${workplaceLabel} 운영 설정`}
-        description="사업장 기본 정보, 공간 및 연습실 등록, 수납 정책 및 데이터 관리"
         actions={
           <div className="w-full min-w-0 max-w-full overflow-x-auto no-scrollbar py-0.5">
             <SegmentedControl

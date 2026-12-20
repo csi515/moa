@@ -206,7 +206,7 @@ export const ExpenseManagementView: React.FC<{ embedded?: boolean }> = ({ embedd
               지출 관리
             </h2>
             <p className="text-xs sm:text-sm text-slate-500 mt-1">
-              임대료, 인건비, 운영비 등 사업장 지출을 기록합니다.
+              임대료, 인건비, 운영비 등 지출을 기록합니다.
             </p>
           </div>
         )}

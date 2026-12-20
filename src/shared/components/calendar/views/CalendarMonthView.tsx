@@ -1,7 +1,7 @@
-import React, { useMemo, useState, type FC, type ReactNode } from 'react';
+import React, { useEffect, useMemo, useRef, useState, type FC, type ReactNode } from 'react';
 import { CalendarDays, Clock, Plus } from 'lucide-react';
 import { Button, EmptyStateHero, Modal, StatusBadge } from '@/shared/components/ui';
-import type { CalendarEventItem, CalendarSlotTarget } from '../types';
+import type { CalendarEventItem, CalendarRangeTarget, CalendarSlotTarget } from '../types';
 import {
   formatDateIso,
   getMonthGridDays,
@@ -17,6 +17,7 @@ export interface CalendarMonthViewProps<T = any> {
   onSelectDate: (date: Date) => void;
   onDrillDownDay?: (date: Date) => void;
   onSlotClick?: (slot: CalendarSlotTarget) => void;
+  onRangeSelect?: (range: CalendarRangeTarget) => void;
   onEventClick?: (event: CalendarEventItem<T>) => void;
   renderEventCard?: (event: CalendarEventItem<T>, view: 'month') => ReactNode;
   renderAgendaEventExtra?: (event: CalendarEventItem<T>) => ReactNode;
@@ -30,6 +31,7 @@ export const CalendarMonthView: FC<CalendarMonthViewProps> = ({
   onSelectDate,
   onDrillDownDay,
   onSlotClick,
+  onRangeSelect,
   onEventClick,
   renderEventCard,
   renderAgendaEventExtra,
@@ -41,20 +43,42 @@ export const CalendarMonthView: FC<CalendarMonthViewProps> = ({
   const selectedDateStr = formatDateIso(currentDate);
 
   const [overflowDay, setOverflowDay] = useState<MonthDayInfo | null>(null);
+  const [dragRange, setDragRange] = useState<{ anchorDate: string; hoverDate: string } | null>(null);
+  const dragRangeRef = useRef(dragRange);
+  dragRangeRef.current = dragRange;
+  const suppressNextClickRef = useRef(false);
 
   const days: MonthDayInfo[] = useMemo(
     () => getMonthGridDays(year, month),
     [year, month]
   );
 
-  // 날짜별 이벤트 그룹핑 (종일 우선 + 시작 시각 오름차순)
+  // 날짜별 이벤트 그룹핑 (종일 우선 + 시작 시각 오름차순, 다일 일정은 범위 내 모든 날짜에 표시)
   const eventsByDate = useMemo(() => {
     const map = new Map<string, CalendarEventItem[]>();
+    const gridMin = days[0]?.date ?? '';
+    const gridMax = days[days.length - 1]?.date ?? '';
+
+    const pushToDate = (dateKey: string, ev: CalendarEventItem) => {
+      const list = map.get(dateKey) ?? [];
+      list.push(ev);
+      map.set(dateKey, list);
+    };
+
     for (const ev of events) {
       if (!ev.date) continue;
-      const list = map.get(ev.date) ?? [];
-      list.push(ev);
-      map.set(ev.date, list);
+      if (ev.endDate && ev.endDate > ev.date) {
+        const startStr = ev.date < gridMin ? gridMin : ev.date;
+        const endStr = ev.endDate > gridMax ? gridMax : ev.endDate;
+        const cursor = parseDateIso(startStr);
+        const endDt = parseDateIso(endStr);
+        while (cursor <= endDt) {
+          pushToDate(formatDateIso(cursor), ev);
+          cursor.setDate(cursor.getDate() + 1);
+        }
+      } else {
+        pushToDate(ev.date, ev);
+      }
     }
     for (const [key, list] of map.entries()) {
       list.sort((a, b) => {
@@ -64,7 +88,28 @@ export const CalendarMonthView: FC<CalendarMonthViewProps> = ({
       map.set(key, list);
     }
     return map;
-  }, [events]);
+  }, [events, days]);
+
+  useEffect(() => {
+    if (!dragRange) return;
+    const handlePointerUp = () => {
+      const current = dragRangeRef.current;
+      setDragRange(null);
+      if (!current || !onRangeSelect) return;
+      const startDate = current.anchorDate <= current.hoverDate ? current.anchorDate : current.hoverDate;
+      const endDate = current.anchorDate <= current.hoverDate ? current.hoverDate : current.anchorDate;
+      if (startDate !== endDate) {
+        suppressNextClickRef.current = true;
+        onRangeSelect({ startDate, endDate });
+      }
+    };
+    window.addEventListener('pointerup', handlePointerUp);
+    window.addEventListener('pointercancel', handlePointerUp);
+    return () => {
+      window.removeEventListener('pointerup', handlePointerUp);
+      window.removeEventListener('pointercancel', handlePointerUp);
+    };
+  }, [dragRange, onRangeSelect]);
 
   const selectedDayEvents = useMemo(
     () => eventsByDate.get(selectedDateStr) ?? [],
@@ -77,6 +122,10 @@ export const CalendarMonthView: FC<CalendarMonthViewProps> = ({
   })`;
 
   const handleCellClick = (day: MonthDayInfo) => {
+    if (suppressNextClickRef.current) {
+      suppressNextClickRef.current = false;
+      return;
+    }
     const [y, m, d] = day.date.split('-').map(Number);
     const clicked = new Date(y, m - 1, d);
     onSelectDate(clicked);
@@ -84,6 +133,17 @@ export const CalendarMonthView: FC<CalendarMonthViewProps> = ({
       onSlotClick?.({ date: day.date, dayOfWeek: day.dayOfWeek, startTime: '09:00' });
     }
   };
+
+  const dragMinDate = dragRange
+    ? dragRange.anchorDate <= dragRange.hoverDate
+      ? dragRange.anchorDate
+      : dragRange.hoverDate
+    : null;
+  const dragMaxDate = dragRange
+    ? dragRange.anchorDate <= dragRange.hoverDate
+      ? dragRange.hoverDate
+      : dragRange.anchorDate
+    : null;
 
   const overflowEvents = overflowDay ? eventsByDate.get(overflowDay.date) ?? [] : [];
 
@@ -111,15 +171,32 @@ export const CalendarMonthView: FC<CalendarMonthViewProps> = ({
             const isSun = day.dayOfWeek === '일';
             const isSat = day.dayOfWeek === '토';
             const isSelected = day.date === selectedDateStr;
+            const isInDragRange =
+              Boolean(dragMinDate && dragMaxDate && day.date >= dragMinDate && day.date <= dragMaxDate);
 
             return (
               <div
                 key={day.date}
+                onPointerDown={(e) => {
+                  if (readOnly || !onRangeSelect || e.pointerType !== 'mouse' || e.button !== 0) return;
+                  if ((e.target as HTMLElement).closest('button')) return;
+                  e.preventDefault();
+                  setDragRange({ anchorDate: day.date, hoverDate: day.date });
+                }}
+                onPointerEnter={() => {
+                  if (dragRange) {
+                    setDragRange((prev) => (prev ? { ...prev, hoverDate: day.date } : null));
+                  }
+                }}
                 onClick={() => handleCellClick(day)}
-                className={`flex flex-col transition-colors cursor-pointer group ${
+                className={`flex flex-col transition-colors cursor-pointer select-none group ${
                   isPhone ? 'min-h-[56px] p-1 items-center' : 'min-h-[104px] p-1.5 hover:bg-slate-50/40'
                 } ${!day.isCurrentMonth ? 'bg-slate-50/50 text-slate-300' : 'bg-white'} ${
-                  isSelected && !day.isToday ? 'bg-blue-50/40 ring-1 ring-blue-300 ring-inset' : ''
+                  isInDragRange
+                    ? 'bg-blue-50/80 ring-1 ring-blue-400 ring-inset'
+                    : isSelected && !day.isToday
+                      ? 'bg-blue-50/40 ring-1 ring-blue-300 ring-inset'
+                      : ''
                 }`}
               >
                 {/* 날짜 번호 */}

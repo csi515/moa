@@ -325,20 +325,12 @@ export const TuitionManagementView: React.FC<{ embedded?: boolean }> = ({ embedd
       )}
 
       {payModalInvoice && (
-        <TuitionPaymentModal
-          invoice={payModalInvoice}
-          payAmount={payAmount}
-          onPayAmountChange={setPayAmount}
-          payMethod={payMethod}
-          onPayMethodChange={setPayMethod}
-          payMemo={payMemo}
-          onPayMemoChange={setPayMemo}
-          payDate={payDate}
-          onPayDateChange={setPayDate}
-          cashReceiptIssued={cashReceiptIssued}
-          onCashReceiptIssuedChange={setCashReceiptIssued}
-          submitting={invoicePaymentSubmitting}
-          onSubmit={handleProcessPayment}
+        <CombinedPaymentModal
+          customerLabel={customerLabel}
+          student={{ id: payModalInvoice.studentId, name: payModalInvoice.studentName }}
+          yearMonth={payModalInvoice.yearMonth}
+          initialInvoiceId={payModalInvoice.id}
+          onSuccess={() => setPayModalInvoice(null)}
           onClose={() => setPayModalInvoice(null)}
         />
       )}

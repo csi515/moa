@@ -1,5 +1,6 @@
 import { Modal } from '@/shared/components/ui/Modal';
 import { Button } from '@/shared/components/ui';
+import { renderCombinedPaymentModal } from '@/shared/billing/combinedPaymentPort';
 
 import React, { useMemo, useState, useEffect } from 'react';
 import type { Student } from '@/types/customer';
@@ -71,11 +72,15 @@ const StudentDetailModalContent: React.FC<
   // 수납·즉시 수납은 사업주 전용 (강사 grants.tuition 미사용)
   const canTuition = isOwner;
   const [showMoreTabs, setShowMoreTabs] = useState(false);
+  const [quickPayInvoice, setQuickPayInvoice] = useState<{ id: string; yearMonth: string } | null>(null);
 
   const primaryTabs = useMemo(
     () =>
       modal.tabConfig.filter(
-        (tab) => tab.group === 'primary' && (tab.id !== 'tuition' || canTuition)
+        (tab) =>
+          tab.group === 'primary' &&
+          tab.id !== 'attendance' &&
+          (tab.id !== 'tuition' || canTuition)
       ),
     [modal.tabConfig, canTuition],
   );
@@ -94,7 +99,6 @@ const StudentDetailModalContent: React.FC<
 
   const summaryItems = [
     { label: `다음 ${lessonTerm}`, value: modal.summary.nextClass },
-    ...(caps.has('attendance') ? [{ label: '최근 출결', value: modal.summary.recentAttendance }] : []),
     ...(canTuition ? [{ label: `${passTerm} 현황`, value: modal.summary.tuition }] : []),
     { label: contactLabel, value: modal.summary.guardian },
   ];
@@ -139,7 +143,7 @@ const StudentDetailModalContent: React.FC<
     if (modal.allInvoices.length > 0) {
       const unpaidInv = modal.allInvoices.find((inv) => inv.unpaidAmount > 0) || modal.allInvoices[0];
       if (unpaidInv) {
-        modal.tuition.onOpenPayModal(unpaidInv);
+        setQuickPayInvoice(unpaidInv);
       }
     }
   };
@@ -198,24 +202,6 @@ const StudentDetailModalContent: React.FC<
 
               {/* 360도 올인원 원터치 퀵 액션 바 */}
               <div className="flex items-center gap-2 mt-2.5 flex-wrap">
-                {modal.attendanceEnabled && (
-                  todayAtt.isChecked ? (
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold shadow-2xs">
-                      <span>✅</span>
-                      <span>{todayAtt.label}</span>
-                    </span>
-                  ) : (
-                    <Button
-                      type="button"
-                      variant="primary" size="sm" onClick={handleQuickCheckIn}
-                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all shadow-xs cursor-pointer active:scale-95"
-                    >
-                      <span>🟢</span>
-                      <span>오늘 출석 체크</span>
-                    </Button>
-                  )
-                )}
-
                 {canTuition && (
                   (tuitionStatus.hasUnpaid || modal.allInvoices.some((inv) => inv.status !== 'cancelled' && (inv.unpaidAmount || 0) > 0)) ? (
                     <Button
@@ -375,10 +361,10 @@ const StudentDetailModalContent: React.FC<
                     key={tab.id}
                     type="button"
                     variant={isActive ? 'primary' : 'ghost'} size="sm" leftIcon={tab.icon} onClick={() => selectPrimaryTab(tab.id)}
-                    className={`py-3 px-3.5 text-xs font-bold flex items-center gap-1.5 border-b-2 whitespace-nowrap transition-all cursor-pointer ${
+                    className={`py-2 px-3.5 text-xs font-bold flex items-center gap-1.5 whitespace-nowrap transition-all cursor-pointer ${
                       isActive
-                        ? 'border-slate-900 text-slate-800'
-                        : 'border-transparent text-slate-500 hover:text-slate-900'
+                        ? 'text-white shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
                     {/* icon via leftIcon */}
@@ -390,10 +376,10 @@ const StudentDetailModalContent: React.FC<
                 <Button
                   type="button"
                   variant={showMoreSection ? 'primary' : 'ghost'} size="sm" onClick={() => setShowMoreTabs((prev) => !prev)}
-                  className={`py-3 px-3.5 text-xs font-bold flex items-center gap-1 border-b-2 whitespace-nowrap transition-all cursor-pointer ${
+                  className={`py-2 px-3.5 text-xs font-bold flex items-center gap-1 whitespace-nowrap transition-all cursor-pointer ${
                     showMoreSection
-                      ? 'border-slate-900 text-slate-800'
-                      : 'border-transparent text-slate-500 hover:text-slate-900'
+                      ? 'text-white shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900'
                   }`}
                   aria-expanded={showMoreSection}
                 >
@@ -412,10 +398,10 @@ const StudentDetailModalContent: React.FC<
                       key={tab.id}
                       type="button"
                       variant={isActive ? 'primary' : 'ghost'} size="sm" leftIcon={tab.icon} onClick={() => modal.setCurrentTab(tab.id)}
-                      className={`py-2.5 px-3 text-xs font-bold flex items-center gap-1.5 border-b-2 whitespace-nowrap transition-all cursor-pointer ${
+                      className={`py-2 px-3 text-xs font-bold flex items-center gap-1.5 whitespace-nowrap transition-all cursor-pointer ${
                         isActive
-                          ? 'border-slate-900 text-slate-800'
-                          : 'border-transparent text-slate-500 hover:text-slate-900'
+                          ? 'text-white shadow-xs'
+                          : 'text-slate-600 hover:text-slate-900'
                       }`}
                     >
                       {/* icon via leftIcon */}
@@ -483,7 +469,7 @@ const StudentDetailModalContent: React.FC<
                   setPayMethod={modal.tuition.setPayMethod}
                   payMemo={modal.tuition.payMemo}
                   setPayMemo={modal.tuition.setPayMemo}
-                  onOpenPayModal={modal.tuition.onOpenPayModal}
+                  onOpenPayModal={(inv) => setQuickPayInvoice(inv)}
                   onProcessPayment={modal.tuition.onProcessPayment}
                   onOpenTextbookSale={() => modal.textbooks.setIsStudentSaleModalOpen(true)}
                   onOpenTextbookTab={() => modal.setCurrentTab('textbooks')}
@@ -539,6 +525,18 @@ const StudentDetailModalContent: React.FC<
         onClose={() => setIsReportModalOpen(false)}
         student={student}
       />
+
+      {quickPayInvoice &&
+        renderCombinedPaymentModal({
+          student: { id: student.id, name: student.name },
+          yearMonth: quickPayInvoice.yearMonth,
+          initialInvoiceId: quickPayInvoice.id,
+          onSuccess: () => {
+            setQuickPayInvoice(null);
+            modal.triggerRefresh();
+          },
+          onClose: () => setQuickPayInvoice(null),
+        })}
     </>
   );
 };

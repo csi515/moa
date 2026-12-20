@@ -83,7 +83,7 @@ export const TuitionCombinedBillingView: React.FC<TuitionCombinedBillingViewProp
             >
               {student.name}
             </Button>
-            <span className="text-[11px] text-slate-400">
+            <span className="block text-[11px] text-slate-400 truncate max-w-[190px]">
               {student.parentPhone ? `${student.parentName} (${student.parentPhone})` : student.parentName}
             </span>
           </div>
@@ -140,7 +140,7 @@ export const TuitionCombinedBillingView: React.FC<TuitionCombinedBillingViewProp
         key: 'totalBilled',
         header: '합산 총 청구액',
         align: 'right',
-        className: 'font-extrabold text-slate-900 tabular-nums',
+        className: 'font-extrabold text-slate-900 tabular-nums hidden lg:table-cell',
         render: (student) => {
           const summary = TuitionService.getStudentBillingSummary(student.id, selectedMonth);
           return formatCurrency(summary.totalBilled || 0);
@@ -313,6 +313,7 @@ export const TuitionCombinedBillingView: React.FC<TuitionCombinedBillingViewProp
       <StandardDataTable
         data={paginatedStudents}
         columns={columns}
+        density="compact"
         keyExtractor={(student) => student.id}
         emptyTitle={
           statusFilter === 'unpaid'

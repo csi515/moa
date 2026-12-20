@@ -1,5 +1,13 @@
+import type { ReactNode } from 'react';
 import type { AcademyEvent, AcademyEventType, EventVisibility } from '@/core/events';
+import type {
+  CalendarEventItem,
+  CalendarRangeTarget,
+  CalendarSlotTarget,
+  CalendarViewMode,
+} from '@/shared/components/calendar';
 import type { Student } from '@/types/customer';
+import type { CalendarStaffMember } from './calendarMembersService';
 
 export interface CalendarEventTypeOption {
   value: AcademyEventType;
@@ -18,6 +26,43 @@ export interface WorkplaceCalendarViewProps {
     isScoped: boolean
   ) => AcademyEvent[];
   hideBirthdays?: boolean;
+  /** 표시할 달력 뷰 목록 (예: ['month', 'week', 'day']) */
+  availableViews?: CalendarViewMode[];
+  /** 초기 달력 뷰 */
+  defaultView?: CalendarViewMode;
+  /** 사업장 일정 외 추가 이벤트(예: 정규 레슨/보강) 주입 */
+  extraEvents?: (ctx: {
+    currentDate: Date;
+    currentYear: number;
+    currentMonth: number;
+  }) => CalendarEventItem<unknown>[];
+  /** 추가 이벤트 클릭 시 팝오버 액션 렌더러 */
+  renderExtraPopover?: (event: CalendarEventItem<unknown>, close: () => void) => ReactNode;
+  /** 빈 슬롯 클릭 동작 커스터마이징 */
+  onSlotClickOverride?: (slot: CalendarSlotTarget, defaultOpenEventModal: () => void) => void;
+  /** 시간 범위 드래그 선택 동작 커스터마이징 */
+  onRangeSelectOverride?: (
+    range: CalendarRangeTarget,
+    defaultOpenEventModal: () => void
+  ) => void;
+  /** 상단 필터/액션 영역에 추가 컨트롤 삽입 */
+  headerControlsExtra?: ReactNode;
+  /** true이면 사업장 일정/공휴일/생일 숨김 (레이어 필터용) */
+  hideEventItems?: boolean;
+  /** 상단 일정 검색 입력창 숨김 */
+  hideSearchFilter?: boolean;
+  /** 상단 공개 범위 필터(전체 일정/학원 공개/내 개인 일정) 숨김 */
+  hideVisibilityFilter?: boolean;
+  /** 데스크톱 좌측 사이드바 기본 열림 여부 */
+  defaultSidebarOpen?: boolean;
+  /** 조직 멤버 외 추가 직원/강사 목록 (미연동 강사 등) */
+  extraStaffMembers?: CalendarStaffMember[];
+  /** 사이드바 직원 체크박스 변경 콜백 */
+  onStaffFilterChange?: (ctx: {
+    isAll: boolean;
+    selectedIds: string[];
+    members: CalendarStaffMember[];
+  }) => void;
 }
 
 export type VisibilityFilter = 'all' | 'public' | 'private';
@@ -32,6 +77,7 @@ export interface WorkplaceEventRecord extends AcademyEvent {
 export interface WorkplaceEventFormState {
   title: string;
   startDate: string;
+  endDate: string;
   isAllDay: boolean;
   startTime: string;
   endTime: string;

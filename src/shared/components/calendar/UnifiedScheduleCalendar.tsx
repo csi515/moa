@@ -344,6 +344,7 @@ export function UnifiedScheduleCalendar<T = any>({
                 availableViews.includes('day') ? handleMonthDrillDown : undefined
               }
               onSlotClick={onSlotClick}
+              onRangeSelect={onRangeSelect}
               onEventClick={handleEventClickInternal}
               renderEventCard={
                 renderEventCard ? (ev) => renderEventCard(ev, 'month') : undefined
@@ -371,8 +372,8 @@ export function UnifiedScheduleCalendar<T = any>({
               onEventResize={onEventResize}
               onExternalDrop={onExternalDrop}
               onSlotClick={onSlotClick}
-              onEventClick={handleEventClickInternal}
               onRangeSelect={onRangeSelect}
+              onEventClick={handleEventClickInternal}
               renderEventCard={
                 renderEventCard ? (ev, v) => renderEventCard(ev, v) : undefined
               }

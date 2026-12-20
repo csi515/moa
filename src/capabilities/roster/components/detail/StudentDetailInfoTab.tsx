@@ -92,8 +92,10 @@ export const StudentDetailInfoTab: React.FC<StudentDetailInfoTabProps> = ({
               {canEditStudent && (
                 <Button
                   type="button"
+                  variant="ghost"
+                  size="sm"
                   onClick={() => onEdit(student)}
-                  className="text-[10px] font-bold text-slate-800 hover:underline min-h-[44px] px-2"
+                  className="text-xs font-bold text-slate-700 hover:text-slate-900 hover:underline px-2"
                 >
                   {contactLabel} 추가/수정
                 </Button>

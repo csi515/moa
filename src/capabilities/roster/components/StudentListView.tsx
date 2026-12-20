@@ -611,7 +611,7 @@ export const StudentListView: React.FC<{ embedded?: boolean }> = ({ embedded = f
               {
                 key: 'teacherName',
                 header: '담당',
-                className: 'text-slate-600 font-medium',
+                className: 'text-slate-600 font-medium whitespace-nowrap hidden lg:table-cell',
                 render: (st) => st.teacherName || '-',
               },
               ...(showSessionColumns
@@ -619,6 +619,7 @@ export const StudentListView: React.FC<{ embedded?: boolean }> = ({ embedded = f
                     {
                       key: 'billingMode',
                       header: enrollmentModeLabel(industry),
+                      className: 'hidden lg:table-cell whitespace-nowrap',
                       render: (st: Student) => {
                         const billingModeLabel = getSessionBillingModeLabel(st);
                         return (
@@ -649,14 +650,6 @@ export const StudentListView: React.FC<{ embedded?: boolean }> = ({ embedded = f
                   ]
                 : []),
               {
-                key: 'attendance',
-                header: '오늘 출결',
-                render: (st) => {
-                  const att = getTodayAttendanceSignal(st.id, todayAttendanceByStudent);
-                  return <span className={`font-bold ${signalClass(att.tone)}`}>{att.label}</span>;
-                },
-              },
-              {
                 key: 'billing',
                 header: '이번 달 수납',
                 render: (st) => {
@@ -670,17 +663,19 @@ export const StudentListView: React.FC<{ embedded?: boolean }> = ({ embedded = f
                 align: 'right',
                 render: (st) => (
                   <div className="flex items-center justify-end gap-1" onClick={(e) => e.stopPropagation()}>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon-sm"
-                      onClick={(e) => handleOpenInviteShare(st, e)}
-                      className="rounded-lg text-slate-400 hover:text-slate-800 hover:bg-slate-50"
-                      title="학부모 앱 초대장 복사/공유"
-                      aria-label="학부모 초대"
-                    >
-                      <Share2 className="w-3.5 h-3.5" />
-                    </Button>
+                    {false && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-sm"
+                        onClick={(e) => handleOpenInviteShare(st, e)}
+                        className="rounded-lg text-slate-400 hover:text-slate-800 hover:bg-slate-50"
+                        title="학부모 앱 초대장 복사/공유"
+                        aria-label="학부모 초대"
+                      >
+                        <Share2 className="w-3.5 h-3.5" />
+                      </Button>
+                    )}
                     <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-slate-800 inline-block" />
                   </div>
                 ),
@@ -745,23 +740,24 @@ export const StudentListView: React.FC<{ embedded?: boolean }> = ({ embedded = f
                       </div>
                     </div>
                     <div className="flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon-md"
-                        onClick={(e) => handleOpenInviteShare(st, e)}
-                        className="rounded-lg text-slate-400 hover:text-slate-800 hover:bg-slate-50"
-                        title="학부모 앱 초대장 복사/공유"
-                        aria-label="학부모 초대"
-                      >
-                        <Share2 className="w-3.5 h-3.5" />
-                      </Button>
+                      {false && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon-md"
+                          onClick={(e) => handleOpenInviteShare(st, e)}
+                          className="rounded-lg text-slate-400 hover:text-slate-800 hover:bg-slate-50"
+                          title="학부모 앱 초대장 복사/공유"
+                          aria-label="학부모 초대"
+                        >
+                          <Share2 className="w-3.5 h-3.5" />
+                        </Button>
+                      )}
                       <ChevronRight className="w-4 h-4 text-slate-300 shrink-0" />
                     </div>
                   </div>
 
                   <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 text-[11px] font-bold">
-                    <span className={signalClass(att.tone)}>출결 {att.label}</span>
                     {showSessionColumns && (
                       <span
                         className={
@@ -832,15 +828,6 @@ export const StudentListView: React.FC<{ embedded?: boolean }> = ({ embedded = f
         itemName={labels.customer.singular}
         onClearSelection={() => setSelectedIds([])}
         actions={[
-          {
-            key: 'parent_invite',
-            label: '선택 학부모 초대장 생성',
-            icon: <Share2 className="w-4 h-4" />,
-            onClick: () => {
-              setInviteTargetStudents(selectedStudentsForBulk);
-              setIsInviteShareModalOpen(true);
-            },
-          },
           {
             key: 'schedule_assign',
             label: '시간표 일괄 배정',

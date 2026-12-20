@@ -88,7 +88,7 @@ export const TuitionFilterBar: React.FC<TuitionFilterBarProps> = ({
           <select
             value={selectedMonth}
             onChange={(e) => onSelectedMonthChange(e.target.value)}
-            className="min-h-[44px] lg:min-h-0 px-2.5 py-1.5 text-xs font-semibold rounded-md border border-slate-200 bg-white text-slate-800 focus:border-slate-400 focus:outline-none shrink-0"
+            className="h-9 px-2.5 py-0 leading-9 text-xs font-semibold rounded-md border border-slate-200 bg-white text-slate-800 focus:border-slate-400 focus:outline-none shrink-0"
           >
             {monthOptions.map((opt) => (
               <option key={opt.value} value={opt.value}>

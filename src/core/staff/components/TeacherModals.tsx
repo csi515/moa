@@ -185,7 +185,7 @@ export const TeacherFormModal: React.FC<TeacherFormModalProps> = ({
           </div>
         )}
         <p className="text-[11px] text-slate-500 leading-relaxed">
-          학원 장부 &gt; 강사 정산에서 월별 실적을 확인하고 정산 확정·지출 등록을 진행합니다.
+          학원 장부(지출 · 강사료/정산)에서 월별 실적을 확인하고 지출 등록을 진행합니다.
         </p>
       </div>
 

@@ -73,6 +73,7 @@ export const StaffFilterContent: React.FC<StaffFilterContentProps> = ({
           size="sm"
           disabled={!currentUserId}
           onClick={onSelectMineOnly}
+          className={isMineOnly ? 'text-white' : 'text-slate-700'}
         >
           내 일정만
         </Button>
@@ -81,7 +82,11 @@ export const StaffFilterContent: React.FC<StaffFilterContentProps> = ({
           variant={isAllSelected ? 'primary' : 'outline'}
           size="sm"
           onClick={onSelectAll}
-          className={isAllSelected ? 'bg-teal-600 border-teal-600 hover:bg-teal-700' : ''}
+          className={
+            isAllSelected
+              ? 'bg-teal-600 border-teal-600 hover:bg-teal-700 text-white'
+              : 'text-slate-700'
+          }
         >
           전체 선택
         </Button>

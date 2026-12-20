@@ -37,8 +37,19 @@ import { LoadingScreen } from "@/shared/components/LoadingScreen";
 import { OverlayProvider } from "@/shared/overlay";
 
 import { FinanceRouteGate } from "@/pages/settings/DynamicRoleSettingsPage";
+import { registerCombinedPaymentModal } from "@/shared/billing/combinedPaymentPort";
 const DynamicRoleSettingsPage = lazy(() => import("@/pages/settings/DynamicRoleSettingsPage").then((m) => ({ default: m.DynamicRoleSettingsPage })));
 const ConsentSignatureModal = lazy(() => import("@/capabilities/safety_consent/ui/ConsentSignatureModal").then((m) => ({ default: m.ConsentSignatureModal })));
+const LazyCombinedPaymentModal = lazy(() =>
+  import("@/capabilities/billing/components/tuition/CombinedPaymentModal").then((m) => ({
+    default: m.CombinedPaymentModal,
+  })),
+);
+registerCombinedPaymentModal((props) => (
+  <Suspense fallback={null}>
+    <LazyCombinedPaymentModal {...props} />
+  </Suspense>
+));
 
 import { Header } from "./components/layout/Header";
 import { Layout } from "./components/layout/Layout";

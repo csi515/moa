@@ -1,16 +1,10 @@
 import { useState, useMemo, useEffect, useRef, type FC } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
-import { Check, Repeat, Search, Sparkles, UserCheck, UserPlus, X, Calendar } from 'lucide-react';
+import { Check, Repeat, Search, UserCheck, UserPlus } from 'lucide-react';
 import type { DayOfWeek } from '@/core/staff/workWindow';
 import type { Student } from '@/types/customer';
-import type { MakeupItem } from '@/capabilities/attendance/domain/types';
 import type { Teacher } from '@/types/teacher';
-import { StorageService } from '@/services/storage';
-import { scheduleMakeupAtomic } from '@/core/schedules/makeupScheduleAtomic';
-import { useApp } from '@/context/AppContext';
 import { useTerminology } from '@/core/terminology';
-import { todayIsoLocal } from '@/shared/utils/localDate';
-import { resolvePianoLessonMinutes, addMinutesToClock } from '../../config/pianoLessonMinutes';
 import { TIMETABLE_DAYS } from './pianoTimetablePlacement';
 import { Modal } from '@/shared/components/ui';
 
@@ -85,12 +79,9 @@ export const PianoTimetableStudentPicker: FC<PianoTimetableStudentPickerProps> =
   initialDay,
   startTime,
   onConfirmRecurrence,
-  onMakeupScheduled,
 }) => {
-  const { showToast, triggerRefresh } = useApp();
   const { t } = useTerminology();
   const customerWord = t('customer.singular', '원생');
-  const [pickerMode, setPickerMode] = useState<'regular' | 'makeup'>('regular');
   const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
   const [selectedTeacherId, setSelectedTeacherId] = useState<string>(defaultTeacherId || '');
   const [selectedRoom, setSelectedRoom] = useState<string>(defaultRoom || '');
@@ -105,33 +96,6 @@ export const PianoTimetableStudentPicker: FC<PianoTimetableStudentPickerProps> =
       setSelectedRoom(defaultRoom || '');
     }
   }, [isOpen, defaultTeacherId, defaultRoom]);
-
-  const pendingMakeups = useMemo(() => {
-    if (!isOpen) return [];
-    return StorageService.getMakeupItems().filter((m) => m.status === 'pending');
-  }, [isOpen]);
-
-  const handleScheduleMakeup = async (item: MakeupItem) => {
-    if (!startTime) return;
-    const duration = resolvePianoLessonMinutes(StorageService.getSettings().defaultLessonMinutes);
-    const endTime = addMinutesToClock(startTime, duration);
-    const result = await scheduleMakeupAtomic({
-      attendanceId: item.attendanceId,
-      makeup: {
-        date: todayIsoLocal(),
-        startTime,
-        endTime,
-      },
-    });
-
-    if (result.ok) {
-      showToast(`${item.studentName} 학생의 보강 레슨이 ${startTime}에 배정되었습니다.`, 'success');
-      triggerRefresh();
-      onClose();
-    } else {
-      showToast(result.warning || '보강 배정에 실패했습니다.', 'warning');
-    }
-  };
 
   useEffect(() => {
     if (isOpen) {
@@ -204,79 +168,6 @@ export const PianoTimetableStudentPicker: FC<PianoTimetableStudentPickerProps> =
       description={subtitle}
       maxWidth="lg"
     >
-
-        {/* 탭: 정기 배치 vs 결석 보강 배정 */}
-        <div className="flex border-b border-slate-200 bg-slate-50/70 p-1.5 gap-1 shrink-0">
-          <button
-            type="button"
-            onClick={() => setPickerMode('regular')}
-            className={`flex-1 py-2 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 min-h-[40px] cursor-pointer ${
-              pickerMode === 'regular'
-                ? 'bg-white text-slate-800 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            <UserPlus className="w-3.5 h-3.5" />
-            <span>정기 레슨 배치</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setPickerMode('makeup')}
-            className={`flex-1 py-2 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 min-h-[40px] cursor-pointer ${
-              pickerMode === 'makeup'
-                ? 'bg-white text-slate-700 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            <Sparkles className="w-3.5 h-3.5 text-slate-800" />
-            <span>결석 보강 배정</span>
-            {pendingMakeups.length > 0 && (
-              <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-slate-100 text-slate-700 font-extrabold">
-                {pendingMakeups.length}
-              </span>
-            )}
-          </button>
-        </div>
-
-        {pickerMode === 'makeup' ? (
-          <div className="flex-1 overflow-y-auto p-4 space-y-2.5">
-            {pendingMakeups.length === 0 ? (
-              <div className="py-12 text-center text-slate-400">
-                <Sparkles className="w-8 h-8 mx-auto text-slate-300 mb-2" />
-                <p className="text-sm font-semibold">미보강 대기 원생이 없습니다.</p>
-                <p className="text-xs text-slate-400 mt-1">모든 결석 원생의 보강이 완료되었거나 예약되었습니다.</p>
-              </div>
-            ) : (
-              <div className="space-y-2">
-                <p className="text-xs font-bold text-slate-600 mb-2">보강 대기 중인 원생을 선택하세요:</p>
-                {pendingMakeups.map((item) => (
-                  <div
-                    key={item.id}
-                    className="flex items-center justify-between p-3.5 bg-slate-50 hover:bg-slate-50/60 border border-slate-200 hover:border-slate-200 rounded-2xl transition"
-                  >
-                    <div>
-                      <h4 className="font-bold text-sm text-slate-900">{item.studentName}</h4>
-                      <p className="text-xs text-slate-500 mt-0.5">
-                        결석일: {item.date} {item.className ? `· ${item.className}` : ''}
-                      </p>
-                      {item.reason && (
-                        <p className="text-[11px] text-slate-700 mt-1 font-medium">사유: {item.reason}</p>
-                      )}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => handleScheduleMakeup(item)}
-                      className="px-3 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold shadow-xs transition shrink-0 min-h-[40px]"
-                    >
-                      이 시간에 배정
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        ) : (
-          <>
         {/* 검색 인풋 */}
         <div className="px-4 py-3 border-b border-slate-100">
           <div className="relative">
@@ -480,8 +371,6 @@ export const PianoTimetableStudentPicker: FC<PianoTimetableStudentPickerProps> =
             )}
           </button>
         </div>
-        </>
-        )}
     </Modal>
   );
 };

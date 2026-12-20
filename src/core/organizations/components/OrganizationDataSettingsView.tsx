@@ -3,9 +3,8 @@ import { usePermissions } from '@/core/auth/usePermissions';
 import { useModuleLabels } from '@/core/labels';
 import { getPlaceLabel, getCustomerLabel, getFeeLabel } from '@/core/industry/industryUi';
 import { DataExportCenterCard } from './DataExportCenterCard';
-import { FieldDefinitionsSettingsCard } from './FieldDefinitionsSettingsCard';
-import { PolicySettingsCard } from './PolicySettingsCard';
-import { OrganizationBackupCard, OrganizationDangerZoneCard } from './OrganizationSettingsCards';
+import { OrganizationBackupCard } from './OrganizationSettingsCards';
+import { AccountDeletionCard } from '@/core/account/AccountDeletionCard';
 import { LegalLinks } from '@/core/legal';
 
 export const OrganizationDataSettingsView: FC = () => {
@@ -19,9 +18,6 @@ export const OrganizationDataSettingsView: FC = () => {
 
   return (
     <div className="space-y-6 max-w-4xl">
-      <FieldDefinitionsSettingsCard />
-      <PolicySettingsCard />
-
       {/* 1. 엑셀 데이터 내보내기 */}
       <DataExportCenterCard
         placeLabel={placeLabel}
@@ -36,19 +32,11 @@ export const OrganizationDataSettingsView: FC = () => {
         feeLabel={feeLabel}
       />
 
-      {/* 3. 사업장 데이터 영구 삭제 및 법적 안내 */}
+      {/* 3. 계정 탈퇴 및 법적 안내 */}
       <div className="pt-2">
-        <OrganizationDangerZoneCard
-          customerLabel={customerLabel}
-          contactLabel={contactLabel}
-          feeLabel={feeLabel}
-          staffLabel={staffLabel}
-        />
+        <AccountDeletionCard />
 
         <div className="pt-4 pb-2">
-          <p className="text-xs text-slate-400 text-center mb-2">
-            계정 탈퇴는 <strong>내 계정</strong> 메뉴에서 진행할 수 있습니다.
-          </p>
           <LegalLinks className="flex flex-wrap justify-center gap-x-3 gap-y-1 text-xs text-slate-400" />
         </div>
       </div>

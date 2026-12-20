@@ -39,6 +39,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
         <select
           ref={ref}
           disabled={disabled}
+          style={{ WebkitAppearance: 'none', appearance: 'none' }}
           className={`w-full appearance-none bg-slate-50 border rounded-xl text-slate-900 font-medium transition-all focus:bg-white focus:outline-none focus:ring-2 disabled:opacity-50 disabled:bg-slate-100 disabled:pointer-events-none ${
             hasError
               ? 'border-rose-300 bg-rose-50/20 focus:ring-rose-500 focus:border-rose-400'

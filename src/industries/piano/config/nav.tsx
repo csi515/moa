@@ -52,7 +52,7 @@ function getPianoCoreNavItems(labels: ModuleLabels, size: 'sm' | 'md'): NavMenuI
     },
     {
       tab: 'timetable',
-      label: '수업 시간표',
+      label: '캘린더',
       icon: icon(<CalendarDays className={cls} />),
     },
     {

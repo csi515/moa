@@ -1,4 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
+import {
+  createTemporaryMoveRecord,
+  resolveWeekDateForDay,
+  saveTemporaryMove,
+} from '@/capabilities/scheduling';
 import { useApp } from '@/context/AppContext';
 import { weekdayFromDate } from '@/shared/utils/weekdayKo';
 import { consumePlaceStudentOnTimetable, peekPlaceStudentOnTimetable } from '@/core/customer/studentJoinInbox';
@@ -183,7 +188,8 @@ export function usePianoLessonTimetable() {
     day: DayOfWeek,
     startTime: TimetableSlot,
     teacherId?: string,
-    room?: string
+    room?: string,
+    durationMinutes?: number
   ) => {
     const preferred = teacherId || preferredTeacherId;
     const roomParam = room || preferredRoom;
@@ -196,6 +202,7 @@ export function usePianoLessonTimetable() {
       preferredTeacherId: preferred,
       preferredRoom: roomParam,
       createClassIfMissing: false,
+      durationMinutes,
     });
     if (result.ok === true) {
       finishPlaceSuccess(student.name, day, startTime, result.createdClass);
@@ -215,6 +222,7 @@ export function usePianoLessonTimetable() {
             preferredTeacherId: preferred,
             preferredRoom: roomParam,
             createClassIfMissing: true,
+      durationMinutes,
           });
           if (created.ok === false) {
             showToast(created.message, 'warning');
@@ -233,7 +241,8 @@ export function usePianoLessonTimetable() {
     days: DayOfWeek[],
     startTime: TimetableSlot,
     teacherId?: string,
-    room?: string
+    room?: string,
+    durationMinutes?: number
   ) => {
     if (days.length === 0) {
       showToast('배치할 요일을 최소 1개 이상 선택해 주세요.', 'warning');
@@ -250,6 +259,7 @@ export function usePianoLessonTimetable() {
       preferredTeacherId: preferred,
       preferredRoom: roomParam,
       createClassIfMissing: false,
+      durationMinutes,
     });
     if (result.ok === true) {
       showToast(result.message, 'success');
@@ -277,6 +287,7 @@ export function usePianoLessonTimetable() {
             preferredTeacherId: preferred,
             preferredRoom: roomParam,
             createClassIfMissing: true,
+      durationMinutes,
           });
           if (created.ok === false) {
             showToast(created.message, 'warning');
@@ -366,6 +377,62 @@ export function usePianoLessonTimetable() {
     const student = students.find((s) => s.id === studentId);
     if (!student) return;
     placeStudent(student, day, startTime);
+  };
+
+  const removePlacementNow = (placement: SlotPlacement, day: DayOfWeek, startTime: TimetableSlot) => {
+    const result = removeStudentFromSlot({
+      student: placement.student,
+      classItem: placement.classItem,
+      day,
+      startTime,
+    });
+    if (result.ok === false) {
+      showToast(result.message, 'warning');
+      return;
+    }
+    showToast(`${placement.student.name} 학생 배치를 제거했습니다.`, 'info');
+    triggerRefresh();
+  };
+
+  const confirmLessonMove = async (params: {
+    placement: SlotPlacement;
+    targetDay: DayOfWeek;
+    targetStartTime: string;
+    isTemporary?: boolean;
+    originalDayOverride?: DayOfWeek;
+    customerLabel?: string;
+    onTemporaryMoved?: () => void;
+  }) => {
+    const effectiveOriginalDay =
+      params.originalDayOverride || ((params.placement.classItem.daysOfWeek?.[0] || '월') as DayOfWeek);
+    if (params.isTemporary) {
+      saveTemporaryMove(
+        createTemporaryMoveRecord({
+          studentId: params.placement.student.id,
+          studentName: params.placement.student.name,
+          originalDay: effectiveOriginalDay,
+          originalStartTime: params.placement.classItem.startTime || '14:00',
+          targetDay: params.targetDay,
+          targetStartTime: params.targetStartTime,
+          targetDate: resolveWeekDateForDay(params.targetDay),
+          weekStartDate: resolveWeekDateForDay('월'),
+        })
+      );
+      params.onTemporaryMoved?.();
+      showToast(
+        `${params.placement.student.name} ${params.customerLabel || '원생'} 수업이 이번 주 ${params.targetDay}요일 ${params.targetStartTime}로 임시 보강 이동되었습니다.`,
+        'success'
+      );
+      return;
+    }
+
+    const payload: DragPlacementPayload = {
+      studentId: params.placement.student.id,
+      day: effectiveOriginalDay,
+      startTime: params.placement.classItem.startTime || '14:00',
+      classId: params.placement.classItem.id,
+    };
+    movePlacement(payload, params.targetDay, params.targetStartTime as Parameters<typeof movePlacement>[2]);
   };
 
   const handleRemove = (placement: SlotPlacement, day: DayOfWeek, startTime: TimetableSlot) => {
@@ -481,8 +548,10 @@ export function usePianoLessonTimetable() {
     placeStudent,
     placeStudentWithRecurrence,
     movePlacement,
+    confirmLessonMove,
     handleDropStudent,
     handleRemove,
+    removePlacementNow,
     openPickerForSlot,
     startPlaceStudent,
     placePending,

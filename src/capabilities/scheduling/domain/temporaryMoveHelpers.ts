@@ -265,3 +265,67 @@ export function getWeekBoundsIso(baseDateIso = todayIsoLocal()): {
     end: resolveWeekDateForDay('일', baseDateIso),
   };
 }
+
+export interface LessonOccurrenceSkipRecord {
+  id: string;
+  studentId: string;
+  classId: string;
+  date: string; // ISO YYYY-MM-DD
+  startTime: string;
+  createdAt: string;
+}
+
+export const STORAGE_KEY_LESSON_SKIPS = 'moa_piano_lesson_skips';
+
+/** 특정 날짜의 단일 회차 레슨 제외(스킵) 목록 조회 */
+export function loadLessonSkips(
+  storageKey = resolveStorageKey(STORAGE_KEY_LESSON_SKIPS)
+): LessonOccurrenceSkipRecord[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = window.localStorage.getItem(storageKey);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as LessonOccurrenceSkipRecord[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+/** 특정 날짜의 단일 회차 레슨만 제외 저장 */
+export function saveLessonSkip(
+  params: {
+    studentId: string;
+    classId: string;
+    date: string;
+    startTime: string;
+  },
+  storageKey = resolveStorageKey(STORAGE_KEY_LESSON_SKIPS)
+): LessonOccurrenceSkipRecord {
+  const existing = loadLessonSkips(storageKey);
+  const found = existing.find(
+    (s) =>
+      s.studentId === params.studentId &&
+      s.classId === params.classId &&
+      s.date === params.date &&
+      s.startTime === params.startTime
+  );
+  if (found) return found;
+
+  const record: LessonOccurrenceSkipRecord = {
+    id: `skip_${params.studentId}_${params.date}_${Date.now()}`,
+    studentId: params.studentId,
+    classId: params.classId,
+    date: params.date,
+    startTime: params.startTime,
+    createdAt: nowIsoLocal(),
+  };
+  if (typeof window !== 'undefined') {
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify([...existing, record]));
+    } catch {
+      // ignore storage quota errors
+    }
+  }
+  return record;
+}
