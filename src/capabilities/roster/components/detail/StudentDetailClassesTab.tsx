@@ -12,6 +12,7 @@ export const StudentDetailClassesTab: React.FC<StudentDetailClassesTabProps> = (
   const { setActiveTab } = useApp();
   const labels = useModuleLabels();
   const serviceLabel = labels.service.singular;
+  const customerLabel = labels.customer.singular;
 
   return (
     <div className="space-y-4">
@@ -19,8 +20,10 @@ export const StudentDetailClassesTab: React.FC<StudentDetailClassesTabProps> = (
         <h4 className="text-sm font-bold text-slate-900">정규 수업 일정</h4>
         <Button
           type="button"
+          variant="outline"
+          size="sm"
           onClick={() => setActiveTab('makeups')}
-          className="text-xs font-bold text-slate-800 min-h-[44px] px-1"
+          className="text-xs font-bold text-slate-700"
         >
           보강 관리
         </Button>
@@ -28,12 +31,14 @@ export const StudentDetailClassesTab: React.FC<StudentDetailClassesTabProps> = (
       {enrolledClasses.length === 0 ? (
         <div className="text-center p-8 bg-slate-50 rounded-2xl space-y-2">
           <p className="text-xs text-slate-500">
-            배정된 {serviceLabel}이(가) 없습니다. 학생 정보에서 {serviceLabel}을(를) 선택하세요.
+            배정된 {serviceLabel}이 없습니다. {customerLabel} 정보에서 {serviceLabel}을 선택하세요.
           </p>
           <Button
             type="button"
+            variant="outline"
+            size="sm"
             onClick={() => setActiveTab('classes')}
-            className="text-xs font-bold text-slate-800 min-h-[44px]"
+            className="text-xs font-bold text-slate-700"
           >
             {serviceLabel} 관리로 이동
           </Button>

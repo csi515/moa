@@ -163,10 +163,43 @@ export const publicOrgService = {
 
     if (error) {
       console.error('Failed to submit consultation:', error);
+      if (error.message?.includes('ALREADY_BOOKED_CONSULTATION_SLOT')) {
+        throw new Error('이미 해당 시간에 상담 신청이 완료되었습니다. 다른 시간을 선택해 주세요.');
+      }
       throw new Error('상담 신청에 실패했습니다');
     }
 
     return data as string;
+  },
+
+  /**
+   * Get already booked consultation time slots (no PII exposed)
+   */
+  async getBookedConsultationSlots(
+    orgId: string,
+    signal?: AbortSignal
+  ): Promise<string[]> {
+    if (!isSupabaseConfigured()) {
+      return [];
+    }
+    const cleanId = orgId.trim();
+    if (!cleanId) return [];
+
+    try {
+      let query = getCoreClient().rpc('get_booked_consultation_slots', {
+        p_org_id: cleanId,
+      });
+      if (signal) {
+        query = query.abortSignal(signal);
+      }
+      const { data, error } = await query;
+      if (error || !Array.isArray(data)) return [];
+      return (data as Array<{ booked_slot?: string }>)
+        .map((row) => row.booked_slot?.trim())
+        .filter((v): v is string => Boolean(v));
+    } catch {
+      return [];
+    }
   },
 
   /**
@@ -214,4 +247,3 @@ export interface PublicOperatingHour {
   close_time: string;
   is_closed: boolean;
 }
-

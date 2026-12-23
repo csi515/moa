@@ -42,7 +42,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
 
   return (
     <div
-      className={`flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3 ${className}`}
+      className={`flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 sm:gap-2.5 ${className}`}
       data-testid="page-header"
     >
       <div className="min-w-0">

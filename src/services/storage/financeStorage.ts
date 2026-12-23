@@ -85,7 +85,7 @@ export function createFinanceStorage(api: StorageApi) {
     },
 
     saveExpense(exp: Omit<Expense, 'id'> & { id?: string }): Expense {
-      const list = (api.getExpenses as () => Expense[])();
+      const list = [...(api.getExpenses as () => Expense[])()];
       let saved: Expense;
       if (exp.id) {
         const idx = list.findIndex((e) => e.id === exp.id);
@@ -108,7 +108,7 @@ export function createFinanceStorage(api: StorageApi) {
     },
 
     deleteExpense(id: string): boolean {
-      const list = (api.getExpenses as () => Expense[])();
+      const list = [...(api.getExpenses as () => Expense[])()];
       const filtered = list.filter((e) => e.id !== id);
       if (filtered.length !== list.length) {
         setItem(STORAGE_KEYS.EXPENSES, filtered);
@@ -202,10 +202,13 @@ export function createFinanceStorage(api: StorageApi) {
 
     getUnpaidInvoices(): UnpaidInvoiceItem[] {
       const today = todayIsoLocal();
+      const currentYearMonth = today.slice(0, 7);
       return (api.getInvoices as () => TuitionInvoice[])()
         .filter((inv) => {
-          const unpaid = inv.unpaidAmount ?? Math.max(0, inv.totalAmount - inv.paidAmount);
           const status = (inv.status ?? '').toLowerCase().trim();
+          if (status === 'cancelled') return false;
+          if (inv.yearMonth && inv.yearMonth > currentYearMonth) return false;
+          const unpaid = inv.unpaidAmount ?? Math.max(0, inv.totalAmount - inv.paidAmount);
           return unpaid > 0 || status === 'unpaid' || status === 'partial' || status === 'overdue';
         })
         .map((inv) => {

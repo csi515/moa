@@ -5,7 +5,7 @@
 import type { CombinedPaymentRequest, PaymentMethod } from '@/capabilities/billing/finance/billingLedgerTypes';
 import { yearMonthLocal } from '@/shared/utils/localDate';
 
-export type PayableLine = { id: string; unpaidAmount: number };
+export type PayableLine = { id: string; unpaidAmount: number; yearMonth?: string };
 
 export function clampPayableAmount(value: number, unpaidAmount: number): number {
   const amount = Number.isFinite(value) ? value : 0;
@@ -17,7 +17,11 @@ export function unpaidCombinedBillingLines<T extends PayableLine, S extends Paya
   textbookSales?: S[];
 }): { invoices: T[]; sales: S[] } {
   return {
-    invoices: (params.invoices || []).filter((invoice) => invoice.unpaidAmount > 0),
+    invoices: (params.invoices || []).filter(
+      (invoice) =>
+        invoice.unpaidAmount > 0 &&
+        (!invoice.yearMonth || invoice.yearMonth <= yearMonthLocal())
+    ),
     sales: (params.textbookSales || []).filter((sale) => sale.unpaidAmount > 0),
   };
 }

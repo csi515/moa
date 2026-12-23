@@ -57,11 +57,11 @@ export function AuthFormCard({
   };
 
   const termsLabel = (
-    <span>
+    <span className="inline">
       <button
         type="button"
         onClick={(e) => openLegalModal('terms', e)}
-        className="text-slate-800 underline font-semibold hover:text-slate-900"
+        className="inline text-slate-800 underline font-semibold hover:text-slate-900"
       >
         이용약관
       </button>
@@ -69,7 +69,7 @@ export function AuthFormCard({
       <button
         type="button"
         onClick={(e) => openLegalModal('privacy', e)}
-        className="text-slate-800 underline font-semibold hover:text-slate-900"
+        className="inline text-slate-800 underline font-semibold hover:text-slate-900"
       >
         개인정보처리방침
       </button>

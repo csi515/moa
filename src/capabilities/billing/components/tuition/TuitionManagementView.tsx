@@ -9,8 +9,10 @@ import { useTuitionInvoicePayment } from '@/capabilities/billing/finance/applica
 import type { TuitionInvoice } from '@/capabilities/billing/finance/billingLedgerTypes';
 import type { PaymentMethod } from '@/capabilities/billing/finance/paymentMethod';
 import type { Student } from '@/types/customer';
-import { useStorageRefresh } from '@/hooks';
-import { buildYearMonthOptions } from '@/capabilities/billing/finance/categories';
+import { useStorageRefresh, STORAGE_REFRESH_DOMAINS } from '@/hooks';
+import { STORAGE_KEYS } from '@/services/adapters/storageKeys';
+import { StorageService } from '@/services/storage';
+import { buildYearMonthOptions, toLocalYearMonth } from '@/capabilities/billing/finance/categories';
 import { CreditCard, Building, AlertCircle, Copy, Check } from 'lucide-react';
 import { settingsStorage } from '@/services/storage/settingsStorage';
 import { formatBankAccountText } from '@/capabilities/billing/finance/paymentMethodLabels';
@@ -37,7 +39,11 @@ export const TuitionManagementView: React.FC<{ embedded?: boolean }> = ({ embedd
   const customerLabel = labels.customer.singular || getCustomerLabel(industry);
   const { submit: submitInvoicePayment, submitting: invoicePaymentSubmitting } =
     useTuitionInvoicePayment(customerLabel);
-  const refreshKey = useStorageRefresh('finance');
+  const refreshKey = useStorageRefresh([
+    ...STORAGE_REFRESH_DOMAINS.finance,
+    STORAGE_KEYS.TEXTBOOK_SALES,
+    STORAGE_KEYS.TEXTBOOK_PAYMENTS,
+  ]);
 
   const [selectedMonth, setSelectedMonth] = useState(getCurrentYearMonth);
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
@@ -86,6 +92,7 @@ export const TuitionManagementView: React.FC<{ embedded?: boolean }> = ({ embedd
 
   const invoices = useMemo(() => TuitionService.getInvoices(), [refreshKey]);
   const students = useMemo(() => StudentService.getStudents(), [refreshKey]);
+  const textbookSales = useMemo(() => StorageService.getTextbookSales(), [refreshKey]);
 
   const combinedStatusCounts = useMemo(
     () => countMonthlyTuitionWorkStatuses(students, invoices, selectedMonth),
@@ -96,11 +103,13 @@ export const TuitionManagementView: React.FC<{ embedded?: boolean }> = ({ embedd
     () =>
       buildYearMonthOptions({
         dataYearMonths: invoices.map((i) => i.yearMonth),
+        futureMonths: 0,
       }),
     [invoices]
   );
 
   useEffect(() => {
+    if (selectedMonth > toLocalYearMonth()) return;
     let cancelled = false;
     void TuitionService.ensureMonthlyInvoicesForMonth(selectedMonth).catch((err) => {
       if (cancelled) return;
@@ -121,14 +130,40 @@ export const TuitionManagementView: React.FC<{ embedded?: boolean }> = ({ embedd
 
   const stats = useMemo(() => {
     const monthInvoices = invoices.filter((i) => i.yearMonth === selectedMonth);
-    const totalBilled = monthInvoices.reduce((sum, i) => sum + i.totalAmount, 0);
-    const totalPaid = monthInvoices.reduce((sum, i) => sum + i.paidAmount, 0);
-    const totalUnpaid = monthInvoices.reduce((sum, i) => sum + i.unpaidAmount, 0);
-    const collectionRate = totalBilled > 0 ? Math.round((totalPaid / totalBilled) * 100) : 0;
-    const unpaidCount = monthInvoices.filter(hasOutstandingBalance).length;
+    const monthSales = textbookSales.filter(
+      (s) => s.saleDate?.startsWith(selectedMonth) && s.status !== 'refunded'
+    );
+    const invoiceBilled = monthInvoices.reduce((sum, i) => sum + i.totalAmount, 0);
+    const invoicePaid = monthInvoices.reduce((sum, i) => sum + i.paidAmount, 0);
+    const invoiceUnpaid = monthInvoices.reduce((sum, i) => sum + i.unpaidAmount, 0);
 
-    return { totalBilled, totalPaid, totalUnpaid, collectionRate, unpaidCount, totalCount: monthInvoices.length };
-  }, [invoices, selectedMonth]);
+    // invoice.textbookFee로 이미 청구서에 합산된 건은 제외해 이중 합산 방지
+    const invoicedTextbookSum = monthInvoices.reduce((sum, i) => sum + (i.textbookFee || 0), 0);
+    const salesBilled = Math.max(
+      0,
+      monthSales.reduce((sum, s) => sum + s.totalAmount, 0) - invoicedTextbookSum
+    );
+    const salesPaid = monthSales.reduce((sum, s) => sum + s.paidAmount, 0);
+    const salesUnpaid = monthSales.reduce((sum, s) => sum + s.unpaidAmount, 0);
+
+    const totalBilled = invoiceBilled + salesBilled;
+    const totalPaid = invoicePaid + salesPaid;
+    const totalUnpaid = invoiceUnpaid + salesUnpaid;
+    const collectionRate = totalBilled > 0 ? Math.round((totalPaid / totalBilled) * 100) : 0;
+    const unpaidStudentIds = new Set<string>([
+      ...monthInvoices.filter(hasOutstandingBalance).map((i) => i.studentId),
+      ...monthSales.filter((s) => s.unpaidAmount > 0).map((s) => s.studentId),
+    ]);
+
+    return {
+      totalBilled,
+      totalPaid,
+      totalUnpaid,
+      collectionRate,
+      unpaidCount: unpaidStudentIds.size,
+      totalCount: monthInvoices.length,
+    };
+  }, [invoices, textbookSales, selectedMonth]);
 
   const activeSummaryFilter: TuitionSummaryFilterType = useMemo(() => {
     if (viewMode === 'invoices') {

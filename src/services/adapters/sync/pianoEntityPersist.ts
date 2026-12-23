@@ -90,7 +90,7 @@ export async function persistPianoCustomers(
           client.from('class_members').upsert(row, {
             onConflict: 'service_id,customer_id',
           }),
-        (error) => console.error('Failed to upsert class member:', error)
+        (error) => console.error('Failed to upsert class member:', (error as { message?: string })?.message || error)
       ),
     fetchRemoteKeys: async () => {
       const { data: existingMembers, error } = await client
@@ -201,7 +201,11 @@ export async function persistPianoTable<T extends { id: string }>(
       rows,
       isAborted,
       upsertRow,
-      (error) => console.error(`Failed to upsert piano.${table}:`, error)
+      (error) =>
+        console.error(
+          `Failed to upsert piano.${table}:`,
+          (error as { message?: string })?.message || error
+        )
     );
     if (isAborted()) return false;
     writeLocal(storageKey, items);
@@ -218,7 +222,11 @@ export async function persistPianoTable<T extends { id: string }>(
         rows,
         isAborted,
         upsertRow,
-        (error) => console.error(`Failed to upsert piano.${table}:`, error)
+        (error) =>
+        console.error(
+          `Failed to upsert piano.${table}:`,
+          (error as { message?: string })?.message || error
+        )
       ),
     tombstoneIds: pendingDeleteIds(storageKey, orgId),
     deleteIds: async (ids) => {

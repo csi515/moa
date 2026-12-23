@@ -1,3 +1,5 @@
+import { parseChildEnrollmentMessage } from '@/core/public/childEnrollmentPayload';
+
 /**
  * 신규 상담(CRM Lead) 데이터를 원생 등록(Student Form) 초안으로 변환하는 순수 매퍼
  */
@@ -17,6 +19,10 @@ export interface ConsultationLeadData {
 export interface StudentDraftFromConsultation {
   id: '';
   name: string;
+  birthDate?: string;
+  gender?: 'M' | 'F' | '';
+  school?: string;
+  address?: string;
   phone: string;
   parentName: string;
   parentPhone: string;
@@ -48,14 +54,28 @@ export function inferStudentLevelFromCourse(course?: string, notes?: string): st
 export function mapConsultationToStudentDraft(
   lead: ConsultationLeadData
 ): StudentDraftFromConsultation {
-  const studentName = (lead.studentName || lead.parentName || '신규 고객').trim();
-  const parentName = (lead.parentName || lead.studentName || '').trim();
-  const phone = (lead.phone || '').trim();
-  const level = inferStudentLevelFromCourse(lead.coursePreference, lead.notes || lead.content);
+  const { payload, cleanText } = parseChildEnrollmentMessage(lead.notes || lead.content);
+  const studentName = (
+    payload?.studentName ||
+    lead.studentName ||
+    lead.parentName ||
+    '신규 고객'
+  ).trim();
+  const parentName = (
+    payload?.parentName ||
+    lead.parentName ||
+    lead.studentName ||
+    ''
+  ).trim();
+  const parentPhone = (payload?.parentPhone || lead.phone || '').trim();
+  const studentPhone = (payload?.studentPhone || '').trim();
+  const rawContent = cleanText || lead.content || lead.notes || '';
+  const level = inferStudentLevelFromCourse(lead.coursePreference, payload?.notes || rawContent);
 
   const notesText = [
     lead.coursePreference ? `• 희망 과정: ${lead.coursePreference}` : '',
-    lead.content || lead.notes ? `• 상담 내용: ${lead.content || lead.notes}` : '',
+    payload?.preferredTime ? `• 희망 시간: ${payload.preferredTime}` : '',
+    payload?.notes ? `• 특이사항: ${payload.notes}` : rawContent ? `• 상담 내용: ${rawContent}` : '',
   ]
     .filter(Boolean)
     .join('\n');
@@ -63,9 +83,13 @@ export function mapConsultationToStudentDraft(
   return {
     id: '',
     name: studentName,
-    phone: '', // 학생 본인 번호는 기본 공란 (보호자 번호와 분리)
+    birthDate: payload?.birthDate || '',
+    gender: payload?.gender || '',
+    school: payload?.school || '',
+    address: payload?.address || '',
+    phone: studentPhone,
     parentName,
-    parentPhone: phone,
+    parentPhone,
     level,
     specialNotes: notesText ? `[상담 연동]\n${notesText}` : '',
     memo: '',

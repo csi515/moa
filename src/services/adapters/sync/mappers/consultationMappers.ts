@@ -16,12 +16,14 @@ import type { PickupAddress } from '../../../../core/transport/types';
 
 // ─── Consultations ────────────────────────────────────────────────
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export function consultationToRow(cst: Consultation, organizationId: string) {
   return {
-    id: cst.id,
+    id: UUID_RE.test(cst.id) ? cst.id : crypto.randomUUID(),
     organization_id: organizationId,
-    customer_id: cst.studentId,
-    staff_id: cst.counselorId || null,
+    customer_id: cst.studentId && UUID_RE.test(cst.studentId) ? cst.studentId : null,
+    staff_id: cst.counselorId && UUID_RE.test(cst.counselorId) ? cst.counselorId : null,
     consultation_date: cst.date,
     type: cst.type,
     content: cst.content,

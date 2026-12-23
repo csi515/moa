@@ -5,6 +5,8 @@ import { showToast } from '@/shared/feedback/uiFeedback';
 import { useStorageRefresh } from '@/hooks';
 import { useTerminology } from '@/core/terminology';
 import { ScheduleService } from '@/core/services/scheduleService';
+import { StorageService } from '@/services/storage';
+import { STORAGE_KEYS } from '@/services/adapters/storageKeys';
 import { rosterStorage } from '@/capabilities/roster/infrastructure/rosterStorage';
 import { settingsStorage } from '@/services/storage/settingsStorage';
 import type { SessionPass, SessionPassStatus } from '@/core/types/schedule';
@@ -224,6 +226,7 @@ export const PassManagementView: React.FC<PassManagementViewProps> = (props) => 
       setIsModalOpen(false);
       setMemberId('');
       setMemo('');
+      StorageService.notify(STORAGE_KEYS.SESSION_PASSES);
     } finally {
       setIsSubmitting(false);
     }

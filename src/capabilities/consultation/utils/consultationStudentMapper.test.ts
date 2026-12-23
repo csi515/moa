@@ -3,6 +3,7 @@ import {
   mapConsultationToStudentDraft,
   inferStudentLevelFromCourse,
 } from './consultationStudentMapper';
+import { serializeChildEnrollmentMessage } from '@/core/public/childEnrollmentPayload';
 
 function testLevelInference() {
   assert.equal(inferStudentLevelFromCourse('체르니 100번'), '중급');
@@ -36,4 +37,34 @@ function testMapConsultationToStudentDraft() {
 
 testLevelInference();
 testMapConsultationToStudentDraft();
+
+const structuredMsg = serializeChildEnrollmentMessage({
+  studentName: '이서연',
+  birthDate: '2018-03-10',
+  gender: 'F',
+  school: '행복초등학교',
+  studentPhone: '010-1111-2222',
+  parentName: '이미영',
+  relationship: '어머니',
+  parentPhone: '010-3333-4444',
+  address: '서울시 강남구',
+  preferredTime: '월/수 15:00',
+  notes: '바이엘 1권 경험',
+});
+const mappedChild = mapConsultationToStudentDraft({
+  consultationId: 'lead-child',
+  parentName: '이미영',
+  phone: '010-3333-4444',
+  notes: structuredMsg,
+});
+assert.equal(mappedChild.name, '이서연');
+assert.equal(mappedChild.birthDate, '2018-03-10');
+assert.equal(mappedChild.gender, 'F');
+assert.equal(mappedChild.school, '행복초등학교');
+assert.equal(mappedChild.phone, '010-1111-2222');
+assert.equal(mappedChild.parentName, '이미영');
+assert.equal(mappedChild.parentPhone, '010-3333-4444');
+assert.equal(mappedChild.address, '서울시 강남구');
+assert.equal(mappedChild.level, '초급');
+
 console.log('consultationStudentMapper.test.ts: ok');

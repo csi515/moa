@@ -9,7 +9,12 @@ import { fileURLToPath } from 'node:url';
 import { readdirSync } from 'node:fs';
 import {
   businessDateInTimezone,
+  calculateFullAge,
+  dayOfMonthFromIso,
+  formatAgeBadge,
+  formatBirthDateWithAge,
   formatIsoDateLocal,
+  lastDayOfYearMonth,
   formatLocalDateTimeInput,
   formatKoreanDateLocal,
   instantFromBusinessLocal,
@@ -81,6 +86,27 @@ function run() {
 
   const here = dirname(fileURLToPath(import.meta.url));
   assert.equal(formatKoreanDateLocal('2026-09-24'), '2026년 9월 24일 (목)');
+
+  // 만 나이 및 생년월일 표기 검증
+  assert.equal(calculateFullAge('2016-05-15', '2026-05-14'), 9);
+  assert.equal(calculateFullAge('2016-05-15', '2026-05-15'), 10);
+  assert.equal(calculateFullAge('2016-05-15', '2026-12-20'), 10);
+  assert.equal(calculateFullAge('2026-12-21', '2026-12-20'), null);
+  assert.equal(calculateFullAge('2016-02-31', '2026-12-20'), null);
+  assert.equal(calculateFullAge('', '2026-12-20'), null);
+  assert.equal(formatBirthDateWithAge('2016-05-15', '2026-12-20'), '2016-05-15 (만 10세)');
+  assert.equal(formatBirthDateWithAge('', '2026-12-20'), '');
+  assert.equal(formatAgeBadge('2016-05-15', '2026-12-20'), '만 10세');
+  assert.equal(formatAgeBadge(null, '2026-12-20'), null);
+
+  // 일자 추출 및 월 말일 계산 검증
+  assert.equal(dayOfMonthFromIso('2026-12-20'), 20);
+  assert.equal(dayOfMonthFromIso('2026-02-31'), 31);
+  assert.equal(dayOfMonthFromIso('', 15), 15);
+  assert.equal(lastDayOfYearMonth('2026-02'), 28);
+  assert.equal(lastDayOfYearMonth('2024-02'), 29);
+  assert.equal(lastDayOfYearMonth('2026-04'), 30);
+  assert.equal(lastDayOfYearMonth('2026-12'), 31);
 
   const pianoFiles = [
     '../../../src/industries/piano/components/lessons/LessonRecordsView.tsx',

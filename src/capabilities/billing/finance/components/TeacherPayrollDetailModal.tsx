@@ -12,6 +12,7 @@ import {
   type TeacherPayrollRow,
 } from '@/capabilities/billing/finance/teacherPayroll';
 import { Modal, Button, Input } from '@/shared/components/ui';
+import { CurrencyInput } from '@/shared/components/CurrencyInput';
 
 interface TeacherPayrollDetailProps {
   row: TeacherPayrollRow;
@@ -160,13 +161,11 @@ export const TeacherPayrollDetailModal: React.FC<TeacherPayrollDetailProps> = ({
               <label className="block text-[11px] font-bold text-slate-500 mb-1">
                 조정 금액 (가감, 음수 가능)
               </label>
-              <Input
-                type="number"
-                inputSize="md"
-                step={1000}
+              <CurrencyInput
+                allowNegative
                 value={draftAdjustment}
-                onChange={(e) => onAdjustmentChange(Number(e.target.value) || 0)}
-                className="text-sm font-bold rounded-xl"
+                onChange={(val) => onAdjustmentChange(val)}
+                className="text-sm font-bold"
               />
             </div>
             <div>

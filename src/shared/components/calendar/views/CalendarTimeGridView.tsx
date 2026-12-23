@@ -859,14 +859,14 @@ export const CalendarTimeGridView: FC<CalendarTimeGridViewProps> = ({
                               className={`w-1 shrink-0 ${accentStyle ? '' : palette.accentBar}`}
                               style={accentStyle}
                             />
-                            <div className="flex-1 min-w-0 px-1.5 py-1 flex flex-col justify-start">
-                              <div className="flex items-center justify-between gap-1 leading-tight">
+                            <div className={`flex-1 min-w-0 px-1.5 flex ${isCompact ? 'py-0.5 flex-row items-center justify-between gap-1' : 'py-1 flex-col justify-start'}`}>
+                              <div className="flex items-center justify-between gap-1 leading-tight min-w-0">
                                 <span
                                   className={`text-[11px] font-extrabold truncate ${palette.text}`}
                                 >
                                   {ev.title}
                                 </span>
-                                {ev.capacity && (
+                                {ev.capacity && !isCompact && (
                                   <span className="text-[9px] font-bold px-1 rounded bg-white/85 text-slate-700 tabular-nums shrink-0">
                                     {ev.capacity.current}/{ev.capacity.max}
                                   </span>
@@ -875,7 +875,7 @@ export const CalendarTimeGridView: FC<CalendarTimeGridViewProps> = ({
 
                               {isCompact ? (
                                 <span
-                                  className={`text-[10px] font-mono truncate tabular-nums ${palette.subText}`}
+                                  className={`text-[10px] font-mono tabular-nums shrink-0 ${palette.subText}`}
                                 >
                                   {ev.startTime}
                                 </span>

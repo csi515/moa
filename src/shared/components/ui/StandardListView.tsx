@@ -329,10 +329,10 @@ export function StandardListView<T>({
   };
 
   return (
-    <div className={`space-y-4 ${className}`} data-testid="standard-list-view">
+    <div className={`space-y-2.5 sm:space-y-3 lg:space-y-[var(--moa-section-gap)] ${className}`} data-testid="standard-list-view">
       {/* 상단 툴바: 검색창, 엑셀 다운로드, 추가 액션 버튼 */}
       {(isSearchEnabled || isExportEnabled || headerActions) && (
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
           <div className="flex items-center gap-2 flex-1 max-w-md">
             {isSearchEnabled && (
               <SearchField

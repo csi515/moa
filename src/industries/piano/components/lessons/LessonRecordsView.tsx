@@ -28,6 +28,7 @@ import { StorageService } from '@/services/storage';
 import { StudentService } from '@/core/students';
 import { LessonService } from '@/core/lessons';
 import { PageHeader, FilterBar, SearchField, Modal, Button } from '@/shared/components';
+import { formatAgeBadge } from '@/shared/utils/localDate';
 import type { LessonRecord } from '@/core/lessons/types';
 import { removeById, upsertById } from '@/shared/utils/listUpdate';
 import {
@@ -344,11 +345,14 @@ export const LessonRecordsView: React.FC<{ embedded?: boolean }> = ({ embedded =
                     onChange={(e) => setFormData({ ...formData, studentId: e.target.value })}
                     className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none font-bold"
                   >
-                    {students.map((s) => (
-                      <option key={s.id} value={s.id}>
-                        {s.name} ({s.school} {s.grade})
-                      </option>
-                    ))}
+                    {students.map((s) => {
+                      const sub = [s.school, formatAgeBadge(s.birthDate)].filter(Boolean).join(' · ');
+                      return (
+                        <option key={s.id} value={s.id}>
+                          {sub ? `${s.name} (${sub})` : s.name}
+                        </option>
+                      );
+                    })}
                   </select>
                 </div>
                 <div>

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useLogout, useMenu } from "@refinedev/core";
 import { LayoutDashboard, LogOut } from "lucide-react";
 import { cn } from "@/shared/lib/utils";
@@ -10,6 +10,7 @@ import { KeyboardShortcutsModal } from "@/core/platform/KeyboardShortcutsModal";
 import { useOptionalOrganization } from "@/core/organizations/OrganizationProvider";
 import { shouldUseModuleChrome } from "@/app/industry/resolveModuleIndustry";
 import { getIndustryPreset } from "@/app/presets/presetRegistry";
+import { getCustomerLabel } from "@/core/industry/industryUi";
 
 const THEME_ACTIVE_NAV_STYLES: Record<string, { bg: string; icon: string }> = {
   emerald: { bg: "bg-emerald-50 text-emerald-800 font-semibold", icon: "text-emerald-600" },
@@ -127,12 +128,18 @@ export const Sidebar: React.FC<{ isDrawer?: boolean; onNavigate?: () => void }> 
 
 export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const location = useLocation();
+  const navigate = useNavigate();
   const org = useOptionalOrganization();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const industryType = org?.currentOrganization?.industry_type;
   const moduleChrome = shouldUseModuleChrome(
-    org?.currentOrganization?.industry_type,
+    industryType,
     location.pathname
   );
+  const customerRoutePrefix = moduleChrome
+    ? '/workspace/students?studentId='
+    : '/customers/';
+  const customerLabel = getCustomerLabel(industryType);
 
   useEffect(() => {
     if (moduleChrome) return;
@@ -150,7 +157,11 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
     return (
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
         {children}
-        <OmniSearchModal />
+        <OmniSearchModal
+          onNavigate={(route) => navigate(route)}
+          customerRoutePrefix={customerRoutePrefix}
+          customerLabel={customerLabel}
+        />
         <KeyboardShortcutsModal />
       </div>
     );

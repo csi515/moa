@@ -21,7 +21,7 @@ import { usePermissions } from '@/core/auth/usePermissions';
 import { useModuleLabels } from '@/core/labels';
 import { getResolvedPreset } from '@/core/presets/presetResolver';
 import { getTodayAttendanceStatus, getTuitionSummaryText } from './detail/student360Helpers';
-import { todayIsoLocal } from '@/shared/utils/localDate';
+import { todayIsoLocal, formatBirthDateWithAge, yearMonthLocal } from '@/shared/utils/localDate';
 import { showToast } from '@/shared/feedback/uiFeedback';
 
 
@@ -184,7 +184,7 @@ const StudentDetailModalContent: React.FC<
                 </span>
               </div>
               <p className="text-xs text-slate-500 mt-1">
-                {[[student.school, student.grade].filter(Boolean).join(' '), `${instructorTerm}: ${student.teacherName || '-'}`, student.birthDate ? `생년월일: ${student.birthDate}` : null].filter(Boolean).join(' | ')}
+                {[student.school, `${instructorTerm}: ${student.teacherName || '-'}`, student.birthDate ? `생년월일: ${formatBirthDateWithAge(student.birthDate)}` : null].filter(Boolean).join(' | ')}
               </p>
 
               {/* 슬림 핵심 요약 칩 바 (다음 수업 · 최근 출결 · 수납 현황 · 보호자) */}
@@ -203,7 +203,7 @@ const StudentDetailModalContent: React.FC<
               {/* 360도 올인원 원터치 퀵 액션 바 */}
               <div className="flex items-center gap-2 mt-2.5 flex-wrap">
                 {canTuition && (
-                  (tuitionStatus.hasUnpaid || modal.allInvoices.some((inv) => inv.status !== 'cancelled' && (inv.unpaidAmount || 0) > 0)) ? (
+                  (tuitionStatus.hasUnpaid || modal.allInvoices.some((inv) => inv.status !== 'cancelled' && (!inv.yearMonth || inv.yearMonth <= yearMonthLocal()) && (inv.unpaidAmount || 0) > 0)) ? (
                     <Button
                       type="button"
                       variant="danger" size="sm" onClick={handleQuickTuition}
@@ -241,7 +241,7 @@ const StudentDetailModalContent: React.FC<
             {canCall && modal.primaryGuardian?.parentPhone && (
               <a
                 href={`tel:${modal.primaryGuardian.parentPhone}`}
-                className="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-all shadow-xs flex items-center gap-1.5"
+                className="lg:hidden px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-all shadow-xs flex items-center gap-1.5"
               >
                 <Phone className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">{contactLabel}</span> 전화

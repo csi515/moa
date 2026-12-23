@@ -5,6 +5,7 @@ import {
   validateStudentDraft,
   validatePlacementDraft,
   generateAvailableLessonTimeSlots,
+  generateHalfHourTimeOptions,
   DEFAULT_OPERATING_HOURS,
   DEFAULT_STUDENT_DRAFT,
   DEFAULT_PLACEMENT_DRAFT,
@@ -34,16 +35,35 @@ describe('directorOnboardingHelpers', () => {
 
     const invalidPhone = { ...validStudent, parentPhone: '123' };
     assert.equal(validateStudentDraft(invalidPhone).isValid, false);
+
+    const invalidBirth = { ...validStudent, birthDate: '2016-02-31' };
+    assert.equal(validateStudentDraft(invalidBirth).isValid, false);
+
+    const validBirth = { ...validStudent, birthDate: '2016-05-15' };
+    assert.equal(validateStudentDraft(validBirth).isValid, true);
   });
 
   it('시간표 배치 정보 유효성 검사가 정상 작동해야 한다', () => {
     assert.equal(validatePlacementDraft(DEFAULT_PLACEMENT_DRAFT).isValid, true);
 
-    const noDay = { ...DEFAULT_PLACEMENT_DRAFT, dayOfWeek: '' };
+    const noDay = { ...DEFAULT_PLACEMENT_DRAFT, dayOfWeek: '', daysOfWeek: [] };
     assert.equal(validatePlacementDraft(noDay).isValid, false);
 
-    const noTime = { ...DEFAULT_PLACEMENT_DRAFT, startTime: '' };
+    const noTime = { ...DEFAULT_PLACEMENT_DRAFT, startTime: '', dayTimes: {} };
     assert.equal(validatePlacementDraft(noTime).isValid, false);
+
+    const multiDay = {
+      dayOfWeek: '월',
+      startTime: '14:00',
+      daysOfWeek: ['월', '수'],
+      dayTimes: { 월: '09:30', 수: '15:30' },
+    };
+    assert.equal(validatePlacementDraft(multiDay).isValid, true);
+  });
+
+  it('30분 단위 시각 옵션을 올바르게 생성해야 한다', () => {
+    const morningToNoon = generateHalfHourTimeOptions(8, 10);
+    assert.deepEqual(morningToNoon, ['08:00', '08:30', '09:00', '09:30', '10:00']);
   });
 
   it('운영 시간에 따른 레슨 시간 슬롯을 올바르게 생성해야 한다', () => {

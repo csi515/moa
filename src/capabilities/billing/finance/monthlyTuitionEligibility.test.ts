@@ -64,8 +64,9 @@ function run() {
     true
   );
 
-  // 미래 월: 현재 재원 스냅샷을 그대로 사용 (미래 상태 이력도 없음)
-  assert.equal(eligible(current, '2026-10'), true);
+  // 미래 월: 아직 도래하지 않은 시기는 미납 이력 자동 생성 차단
+  assert.equal(eligible(current, '2026-10'), false);
+  assert.equal(eligible(current, '2027-01'), false);
 
   // 미래 월이어도 입학 전이면 제외
   assert.equal(

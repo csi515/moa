@@ -177,7 +177,7 @@ export async function persistCustomers(
         const { error } = await client.from('customers').upsert(parentToCustomerRow(parent, orgId));
         if (error) {
           upsertOk = false;
-          console.error('Failed to upsert parent:', error);
+          console.error('Failed to upsert parent:', error.message || error);
         }
       }
       return upsertOk;
@@ -274,7 +274,7 @@ export async function persistParentStudentLinks(
           client.from('parent_student_links').upsert(row, {
             onConflict: 'organization_id,parent_customer_id,student_customer_id',
           }),
-        (error) => console.error('Failed to upsert parent_student_link:', error)
+        (error) => console.error('Failed to upsert parent_student_link:', (error as { message?: string })?.message || error)
       ),
     fetchRemoteKeys: async () => {
       const { data: existing, error } = await client

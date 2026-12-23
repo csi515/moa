@@ -158,6 +158,8 @@ export interface IndustryPluginManifest {
   usesClassBasedSchedule: boolean;
   customerListTab: NavTab;
   showSchoolFields: boolean;
+  /** 학년 입력 필드 표시 여부 (생략 시 true; 생년월일 기준 업종은 false) */
+  showGradeField?: boolean;
   /** 픽업·하원 셔틀 주소 관리 UI */
   showPickupFields: boolean;
   levelLabel: string;

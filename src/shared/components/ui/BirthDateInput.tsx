@@ -57,7 +57,7 @@ export const BirthDateInput: React.FC<Props> = ({
           type="button"
           onClick={openPicker}
           aria-label="달력에서 생년월일 선택"
-          className="absolute right-2 p-1.5 text-slate-400 hover:text-slate-900 rounded-lg hover:bg-white transition-colors"
+          className="absolute right-0 min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-400 hover:text-slate-900 rounded-lg hover:bg-white/80 transition-colors"
         >
           <Calendar className="w-5 h-5" />
         </button>

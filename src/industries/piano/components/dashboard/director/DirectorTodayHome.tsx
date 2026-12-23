@@ -13,6 +13,7 @@ import { useApp } from '@/context/AppContext';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { GettingStartedQuestWidget } from '@/app/onboarding/GettingStartedQuestWidget';
 import { usePermissions } from '@/core/auth/usePermissions';
+import { useUiDensity } from '@/shared/theme/uiDensity';
 import type { NavTab } from '@/context/AppContext';
 import { todayIsoLocal } from '../../attendance/pianoAttendanceHelpers';
 /** 원장 홈 — Getting Started → 오늘 일정 → 미납 */
@@ -53,10 +54,12 @@ export const DirectorTodayHome: FC = () => {
 
   const isEmpty = stats.activeStudents === 0;
   const [isOnboardingWizardOpen, setIsOnboardingWizardOpen] = useState(false);
+  const [uiDensity] = useUiDensity();
+  const maxWidthClass = uiDensity === 'comfortable' ? 'max-w-5xl' : 'max-w-6xl';
 
   return (
-    <div className="space-y-3 sm:space-y-4 pb-4 max-w-5xl mx-auto w-full" data-testid="director-home">
-      <section className="bg-white border border-slate-200 rounded-xl py-3.5 px-4 sm:p-5 shadow-xs">
+    <div className={`space-y-2.5 sm:space-y-3 lg:space-y-[var(--moa-section-gap)] pb-3 ${maxWidthClass} mx-auto w-full`} data-testid="director-home">
+      <section className="bg-white border border-slate-200 rounded-xl p-3 sm:p-4 shadow-xs">
         <p className="text-xs text-slate-400 font-medium">
           {formatKoreanDate(new Date().toISOString())}
         </p>
@@ -129,7 +132,7 @@ export const DirectorTodayHome: FC = () => {
         />
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5 sm:gap-3 lg:gap-[var(--moa-section-gap)]">
         <div className="lg:col-span-2">
           <DirectorTodayScheduleSection
             todayClasses={todayClasses}
@@ -154,7 +157,7 @@ export const DirectorTodayHome: FC = () => {
         onCompleted={() => {
           setIsOnboardingWizardOpen(false);
           queryClient.invalidateQueries();
-          StorageService.notifyListeners('*');
+          StorageService.notify('*');
         }}
       />
     </div>

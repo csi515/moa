@@ -209,3 +209,77 @@ export function instantFromBusinessLocal(
   }
   return new Date(utc);
 }
+
+/** YYYY-MM-DD 형식의 생년월일에서 만 나이를 계산한다 (기준일 미지정 시 로컬 오늘). */
+export function calculateFullAge(
+  birthDate?: string | null,
+  referenceDateIso?: string
+): number | null {
+  if (!birthDate) return null;
+  const ymd = birthDate.trim().slice(0, 10);
+  const bMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd);
+  if (!bMatch) return null;
+  const bYear = Number(bMatch[1]);
+  const bMonth = Number(bMatch[2]);
+  const bDay = Number(bMatch[3]);
+  const bDate = new Date(bYear, bMonth - 1, bDay);
+  if (
+    bDate.getFullYear() !== bYear ||
+    bDate.getMonth() !== bMonth - 1 ||
+    bDate.getDate() !== bDay
+  ) {
+    return null;
+  }
+
+  const refYmd = (referenceDateIso ?? todayIsoLocal()).trim().slice(0, 10);
+  const rMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(refYmd);
+  if (!rMatch) return null;
+  const rYear = Number(rMatch[1]);
+  const rMonth = Number(rMatch[2]);
+  const rDay = Number(rMatch[3]);
+
+  let age = rYear - bYear;
+  if (rMonth < bMonth || (rMonth === bMonth && rDay < bDay)) {
+    age -= 1;
+  }
+  return age >= 0 ? age : null;
+}
+
+/** 생년월일을 `YYYY-MM-DD (만 N세)` 형태로 포맷한다. */
+export function formatBirthDateWithAge(
+  birthDate?: string | null,
+  referenceDateIso?: string
+): string {
+  if (!birthDate || !birthDate.trim()) return '';
+  const trimmed = birthDate.trim();
+  const ymd = trimmed.slice(0, 10);
+  const age = calculateFullAge(ymd, referenceDateIso);
+  return age !== null ? `${ymd} (만 ${age}세)` : trimmed;
+}
+
+/** 생년월일에서 `만 N세` 배지 문자열을 반환한다. 유효하지 않으면 null. */
+export function formatAgeBadge(
+  birthDate?: string | null,
+  referenceDateIso?: string
+): string | null {
+  const age = calculateFullAge(birthDate, referenceDateIso);
+  return age !== null ? `만 ${age}세` : null;
+}
+
+/** YYYY-MM-DD 문자열에서 일자(1~31)를 추출한다. */
+export function dayOfMonthFromIso(dateIso?: string | null, fallback = 10): number {
+  const m = /^\d{4}-\d{2}-(\d{2})/.exec((dateIso || '').trim());
+  if (!m) return fallback;
+  const day = Number(m[1]);
+  return day >= 1 && day <= 31 ? day : fallback;
+}
+
+/** YYYY-MM 연월의 실제 말일(28~31)을 반환한다. */
+export function lastDayOfYearMonth(yearMonth: string): number {
+  const m = /^(\d{4})-(\d{2})$/.exec(yearMonth.trim());
+  if (!m) return 28;
+  const year = Number(m[1]);
+  const month = Number(m[2]);
+  if (month < 1 || month > 12) return 28;
+  return new Date(year, month, 0).getDate();
+}

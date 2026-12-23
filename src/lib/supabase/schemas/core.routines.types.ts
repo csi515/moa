@@ -1037,6 +1037,14 @@ export type CoreFunctions = {
     };
     Returns: boolean;
   };
+  get_booked_consultation_slots: {
+    Args: {
+      p_org_id: string;
+    };
+    Returns: {
+      booked_slot: string;
+    }[];
+  };
   submit_public_consultation: {
     Args: {
       p_org_id: string;

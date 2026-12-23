@@ -84,7 +84,7 @@ export const SummaryMetricCard: React.FC<SummaryMetricCardProps> = ({
             }
           : undefined
       }
-      className={`p-3.5 sm:p-4 rounded-2xl border shadow-2xs ${styles.container} ${
+      className={`p-2.5 sm:p-3 lg:p-[var(--moa-card-pad)] rounded-xl border shadow-2xs ${styles.container} ${
         onClick ? 'cursor-pointer hover:shadow-xs transition-shadow' : ''
       } ${className}`}
     >

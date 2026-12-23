@@ -73,7 +73,7 @@ export function ModuleAppShell({
         <main
           data-work-scroll-root
           data-testid="app-work-main"
-          className="max-w-full flex-1 overflow-x-hidden overflow-y-auto p-3 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-4 md:p-5 lg:pb-5"
+          className="max-w-full flex-1 overflow-x-hidden overflow-y-auto p-2.5 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-3 lg:p-[var(--moa-shell-pad)]"
         >
           {children}
         </main>

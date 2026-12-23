@@ -211,7 +211,12 @@ export function createInvoicePaymentService(api: StorageApi) {
       const existing = findMonthlyTuitionInvoice(store.getInvoices(), student.id, ym);
       if (existing) return existing;
 
-      const dueDate = defaultDueDateForMonth(ym, student.paymentDay || 10);
+      const rawDueDate = defaultDueDateForMonth(ym, student.paymentDay || 10);
+      const joinYmd = student.joinDate?.slice(0, 10);
+      const dueDate =
+        joinYmd && joinYmd.startsWith(ym) && rawDueDate < joinYmd
+          ? joinYmd
+          : rawDueDate;
       const settings = store.getSettings();
       const includeExtras = resolveIncludeExtras(settings, options?.includeExtras);
 

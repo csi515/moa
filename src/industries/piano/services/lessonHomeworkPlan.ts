@@ -37,7 +37,7 @@ export function planLessonHomeworkSync(params: {
   }
 
   items.push({
-    id: `ai-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    id: crypto.randomUUID(),
     assignmentId: items[0]?.assignmentId || '',
     songTitle,
     instructions: homework,

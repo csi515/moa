@@ -99,13 +99,13 @@ export function PublicBookingSection({
     return toDateKey(s.starts_at) === effectiveDateKey;
   });
 
-  if (!(bookableSchedules.length > 0 || isConsultationMode)) {
+  if (bookableSchedules.length === 0) {
     return null;
   }
 
   return (
     <>
-      <section className="bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-8">
+      <section className="bg-white rounded-2xl shadow-xs border border-slate-200 p-5 sm:p-6">
         <h2 className="text-xl font-bold text-slate-900 mb-2 flex items-center gap-2">
           <Calendar className="w-6 h-6 text-slate-800" />
           {isConsultationMode ? '희망 날짜 · 시간' : '예약 가능한 일정'}

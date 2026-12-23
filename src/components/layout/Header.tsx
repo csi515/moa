@@ -164,7 +164,7 @@ export const Header: React.FC = () => {
 
   return (
     <>
-      <header className="sticky top-0 z-30 flex h-14 w-full max-w-full min-w-0 items-center justify-between gap-2 border-b border-slate-200 bg-white/95 px-3 sm:px-6 backdrop-blur-sm overflow-x-clip">
+      <header className="sticky top-0 z-30 flex h-12 lg:h-[var(--moa-header-h)] w-full max-w-full min-w-0 items-center justify-between gap-2 border-b border-slate-200 bg-white/95 px-3 sm:px-4 backdrop-blur-sm overflow-x-clip">
         <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
           {!isCustomerView && currentOrganization && (
             <button
@@ -303,8 +303,9 @@ export const Header: React.FC = () => {
 
           <button
             type="button"
-            aria-label="검색"
-            className="flex min-h-12 min-w-12 items-center justify-center rounded-full text-slate-500 lg:hidden"
+            aria-label="통합 검색"
+            title="통합 검색 (Ctrl+K)"
+            className="relative flex min-h-[44px] min-w-[44px] lg:min-h-[36px] lg:min-w-[36px] items-center justify-center rounded-full p-2 lg:p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition-colors cursor-pointer"
             onClick={() => requestCommandPalette()}
           >
             <Search className="h-5 w-5" />
@@ -314,7 +315,7 @@ export const Header: React.FC = () => {
           <button
             type="button"
             onClick={handleBellClick}
-            className="relative rounded-full p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
+            className="relative rounded-full p-2 lg:p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition-colors min-h-[44px] min-w-[44px] lg:min-h-[36px] lg:min-w-[36px] flex items-center justify-center"
             title={isCustomerView ? "알림함" : "가입 승인 및 알림"}
             aria-label="알림"
           >
@@ -335,7 +336,7 @@ export const Header: React.FC = () => {
               type="button"
               onClick={handleSettingsClick}
               className={cn(
-                "hidden lg:flex rounded-full p-2 transition-colors min-h-[44px] min-w-[44px] items-center justify-center cursor-pointer",
+                "hidden lg:flex rounded-full p-1.5 transition-colors min-h-[36px] min-w-[36px] items-center justify-center cursor-pointer",
                 isSettingsActive
                   ? "bg-slate-100 text-slate-900 font-bold shadow-2xs"
                   : "text-slate-500 hover:bg-slate-100 hover:text-slate-700"

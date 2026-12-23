@@ -323,7 +323,7 @@ export const ParentManagementView: React.FC<{ embedded?: boolean }> = ({ embedde
                 </div>
                 <a
                   href={`tel:${parent.phone}`}
-                  className="p-2 rounded-xl bg-slate-100 hover:bg-emerald-50 text-slate-600"
+                  className="lg:hidden p-2 rounded-xl bg-slate-100 hover:bg-emerald-50 text-slate-600"
                 >
                   <Phone className="w-4 h-4" />
                 </a>

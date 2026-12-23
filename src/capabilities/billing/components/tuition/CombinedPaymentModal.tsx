@@ -17,6 +17,7 @@ import { StorageService } from '@/services/storage';
 import { useAsyncLock, useClipboard } from '@/shared/hooks';
 import { Modal } from '@/shared/components/ui/Modal';
 import { Button, Input, Select } from '@/shared/components/ui';
+import { CurrencyInput } from '@/shared/components/CurrencyInput';
 import { CreditCard, CheckSquare, Square, CheckCircle2, Plus, Trash2, Copy, Check } from 'lucide-react';
 import { formatCurrency } from '@/utils/formatters';
 import { ONSITE_PAYMENT_METHOD_OPTIONS } from '@/capabilities/billing/finance/paymentMethodLabels';
@@ -294,20 +295,19 @@ export const CombinedPaymentModal: React.FC<CombinedPaymentModalProps> = ({
                   {isChecked && (
                     <label className="block">
                       <span className="text-[11px] text-slate-500">이번 납부액</span>
-                      <Input
-                        type="number"
-                        inputSize="md"
-                        min={0}
-                        max={inv.unpaidAmount}
-                        value={invoiceAmounts[inv.id] ?? 0}
-                        onChange={(e) =>
-                          setInvoiceAmounts((prev) => ({
-                            ...prev,
-                            [inv.id]: clampPayableAmount(Number(e.target.value) || 0, inv.unpaidAmount),
-                          }))
-                        }
-                        className="mt-1 rounded-xl font-bold tabular-nums"
-                      />
+                      <div className="mt-1">
+                        <CurrencyInput
+                          value={invoiceAmounts[inv.id] ?? 0}
+                          max={inv.unpaidAmount}
+                          onChange={(val) =>
+                            setInvoiceAmounts((prev) => ({
+                              ...prev,
+                              [inv.id]: clampPayableAmount(val, inv.unpaidAmount),
+                            }))
+                          }
+                          className="font-bold"
+                        />
+                      </div>
                     </label>
                   )}
                 </div>
@@ -421,22 +421,21 @@ export const CombinedPaymentModal: React.FC<CombinedPaymentModalProps> = ({
                     </div>
                     <label className="block">
                       <span className="text-[11px] text-slate-500">이번 납부액</span>
-                      <Input
-                        type="number"
-                        inputSize="md"
-                        min={0}
-                        max={lineTotal}
-                        value={item.payAmount}
-                        onChange={(e) => {
-                          const next = clampPayableAmount(Number(e.target.value) || 0, lineTotal);
-                          setAddedTextbooks((prev) =>
-                            prev.map((row) =>
-                              row.tempId === item.tempId ? { ...row, payAmount: next } : row
-                            )
-                          );
-                        }}
-                        className="mt-1 rounded-xl font-bold tabular-nums bg-white"
-                      />
+                      <div className="mt-1">
+                        <CurrencyInput
+                          value={item.payAmount}
+                          max={lineTotal}
+                          onChange={(val) => {
+                            const next = clampPayableAmount(val, lineTotal);
+                            setAddedTextbooks((prev) =>
+                              prev.map((row) =>
+                                row.tempId === item.tempId ? { ...row, payAmount: next } : row
+                              )
+                            );
+                          }}
+                          className="font-bold bg-white"
+                        />
+                      </div>
                     </label>
                   </div>
                 );
@@ -473,20 +472,19 @@ export const CombinedPaymentModal: React.FC<CombinedPaymentModalProps> = ({
                     {isChecked && (
                       <label className="block">
                         <span className="text-[11px] text-slate-500">이번 납부액</span>
-                        <Input
-                          type="number"
-                          inputSize="md"
-                          min={0}
-                          max={sale.unpaidAmount}
-                          value={saleAmounts[sale.id] ?? 0}
-                          onChange={(e) =>
-                            setSaleAmounts((prev) => ({
-                              ...prev,
-                              [sale.id]: clampPayableAmount(Number(e.target.value) || 0, sale.unpaidAmount),
-                            }))
-                          }
-                          className="mt-1 rounded-xl font-bold tabular-nums"
-                        />
+                        <div className="mt-1">
+                          <CurrencyInput
+                            value={saleAmounts[sale.id] ?? 0}
+                            max={sale.unpaidAmount}
+                            onChange={(val) =>
+                              setSaleAmounts((prev) => ({
+                                ...prev,
+                                [sale.id]: clampPayableAmount(val, sale.unpaidAmount),
+                              }))
+                            }
+                            className="font-bold"
+                          />
+                        </div>
                       </label>
                     )}
                   </div>
@@ -555,17 +553,14 @@ export const CombinedPaymentModal: React.FC<CombinedPaymentModalProps> = ({
                     onChange={(e) => setFeeTitle(e.target.value)}
                   />
                 </div>
-                <div className="w-full sm:w-32">
+                <div className="w-full sm:w-36">
                   <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-                    금액 (₩)
+                    금액
                   </label>
-                  <Input
-                    type="number"
+                  <CurrencyInput
                     inputSize="sm"
-                    min={0}
-                    step={1000}
                     value={feeAmount}
-                    onChange={(e) => setFeeAmount(Math.max(0, Number(e.target.value) || 0))}
+                    onChange={(val) => setFeeAmount(Math.max(0, val))}
                   />
                 </div>
                 <Button

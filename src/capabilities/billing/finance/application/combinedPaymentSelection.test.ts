@@ -68,6 +68,7 @@ function run() {
     invoices: [
       { id: 'inv-paid', unpaidAmount: 0 },
       { id: 'inv-1', unpaidAmount: 100000 },
+      { id: 'inv-future', unpaidAmount: 180000, yearMonth: '2099-01' },
     ],
     textbookSales: [
       { id: 'sale-paid', unpaidAmount: 0 },

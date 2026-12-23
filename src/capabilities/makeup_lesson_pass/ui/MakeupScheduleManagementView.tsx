@@ -358,7 +358,7 @@ export const MakeupScheduleManagementView: React.FC<MakeupScheduleManagementView
                   {item.parentPhone && (
                     <a
                       href={`tel:${item.parentPhone}`}
-                      className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl bg-slate-100 hover:bg-emerald-50 text-slate-600"
+                      className="lg:hidden p-2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl bg-slate-100 hover:bg-emerald-50 text-slate-600"
                       title={formatPhone(item.parentPhone)}
                     >
                       <Phone className="w-4 h-4" />

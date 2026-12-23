@@ -9,6 +9,7 @@ import {
 } from '@/core/customer/studentJoinInbox';
 import { useStaffScope } from '@/hooks';
 import { todayIsoLocal } from '@/shared/utils/localDate';
+import { parseChildEnrollmentMessage } from '@/core/public/childEnrollmentPayload';
 import type { CustomerJoinRequest } from '@/core/customer/joinTypes';
 import type { ReservationDetail } from '@/core/schedules/types';
 import {
@@ -92,6 +93,8 @@ export interface UnifiedConsultationRow {
 
   coursePreference: string;
   notes?: string;
+  rawNotes?: string;
+  isEnrollmentRequest?: boolean;
 
   consultationRecord?: ConsultationRecordItem;
   hasRecord: boolean;
@@ -218,6 +221,7 @@ export function useConsultationHub(deps: ConsultationHubDeps) {
   const [rawConsultations, setRawConsultations] = useState<ConsultationRecordItem[]>([]);
   const [loadingAll, setLoadingAll] = useState(false);
   const [filterStatus, setFilterStatus] = useState<ConsultationFilterStatus>('ALL');
+  const [filterType, setFilterType] = useState<'ALL' | 'CONSULTATION' | 'ENROLLMENT'>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [isConfirmingId, setIsConfirmingId] = useState<string | null>(null);
 
@@ -416,8 +420,11 @@ export function useConsultationHub(deps: ConsultationHubDeps) {
       const studentName = (metadata.student_name || metadata.studentName) as string | undefined;
       const relationship = metadata.relationship as string | undefined;
       const desiredCourse = (metadata.desired_course || metadata.desiredCourse) as string | undefined;
-      const preferredSchedule = (metadata.preferred_schedule || metadata.preferredSchedule) as string | undefined;
-      const inquiryNotes = (metadata.notes as string) || q.message || undefined;
+      const preferredSchedule = (metadata.preferred_schedule || metadata.preferredSchedule || metadata.preferred_time) as string | undefined;
+      const rawMessage = (metadata.notes as string) || q.message || undefined;
+      const parsedEnrollment = parseChildEnrollmentMessage(rawMessage);
+      const isEnrollmentRequest = Boolean(parsedEnrollment.payload);
+      const inquiryNotes = parsedEnrollment.cleanText || undefined;
 
       const cleanPhone = (q.applicant_phone || '').replace(/[^0-9]/g, '');
       const matchedStudentId = cleanPhone ? studentPhoneMap.get(cleanPhone) : undefined;
@@ -461,8 +468,10 @@ export function useConsultationHub(deps: ConsultationHubDeps) {
         relationship,
         phone: q.applicant_phone || '',
         email: q.applicant_email || undefined,
-        coursePreference: desiredCourse || '상담 문의',
+        coursePreference: desiredCourse || (isEnrollmentRequest ? '입학 인적사항' : '상담 문의'),
         notes: inquiryNotes,
+        rawNotes: rawMessage,
+        isEnrollmentRequest,
         consultationRecord: matchedRecord,
         hasRecord: Boolean(matchedRecord),
         isRegisteredStudent: isRegistered,
@@ -526,6 +535,10 @@ export function useConsultationHub(deps: ConsultationHubDeps) {
         if (row.status !== 'completed') return false;
       }
 
+      // 1-2. 유형 필터 (상담 문의 vs 입학 인적사항)
+      if (filterType === 'ENROLLMENT' && !row.isEnrollmentRequest) return false;
+      if (filterType === 'CONSULTATION' && row.isEnrollmentRequest) return false;
+
       // 2. 검색어 필터
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
@@ -543,7 +556,7 @@ export function useConsultationHub(deps: ConsultationHubDeps) {
 
       return true;
     });
-  }, [consultationRows, filterStatus, searchQuery]);
+  }, [consultationRows, filterStatus, filterType, searchQuery]);
 
   /** 요약 통계 뱃지 칩 카운트 */
   const summaryCounts = useMemo(() => {
@@ -620,6 +633,8 @@ export function useConsultationHub(deps: ConsultationHubDeps) {
     loadingAll,
     filterStatus,
     setFilterStatus,
+    filterType,
+    setFilterType,
     searchQuery,
     setSearchQuery,
     summaryCounts,

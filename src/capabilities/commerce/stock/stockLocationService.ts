@@ -60,18 +60,34 @@ function withConfigured(
   return { ...(metadata ?? {}), ...extra, configured: true };
 }
 
+const centralLocationCache = new Map<string, Promise<string>>();
+
 /** 자재 창고(부서 연동) CRUD·스코프 필터 */
 export const stockLocationService = {
   async ensureCentral(organizationId: string): Promise<string> {
-    const client = ensureClient();
-    const { data, error } = await client.rpc(
-      'ensure_central_stock_location_id' as never,
-      { p_organization_id: organizationId } as never
-    );
-    if (error) throw error;
-    const id = typeof data === 'string' ? data : String(data ?? '');
-    if (!id) throw new Error('중앙 창고를 준비하지 못했습니다.');
-    return id;
+    const cached = centralLocationCache.get(organizationId);
+    if (cached) return cached;
+
+    const pending = (async () => {
+      const client = ensureClient();
+      const { data, error } = await client.rpc(
+        'ensure_central_stock_location_id' as never,
+        { p_organization_id: organizationId } as never
+      );
+      if (error) {
+        centralLocationCache.delete(organizationId);
+        throw error;
+      }
+      const id = typeof data === 'string' ? data : String(data ?? '');
+      if (!id) {
+        centralLocationCache.delete(organizationId);
+        throw new Error('중앙 창고를 준비하지 못했습니다.');
+      }
+      return id;
+    })();
+
+    centralLocationCache.set(organizationId, pending);
+    return pending;
   },
 
   async listLocations(

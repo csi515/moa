@@ -7,6 +7,7 @@ import type { Teacher } from '@/types/teacher';
 import { useTerminology } from '@/core/terminology';
 import { TIMETABLE_DAYS } from './pianoTimetablePlacement';
 import { Modal } from '@/shared/components/ui';
+import { formatBirthDateWithAge, formatAgeBadge } from '@/shared/utils/localDate';
 
 interface PianoTimetableStudentPickerProps {
   isOpen: boolean;
@@ -136,8 +137,9 @@ export const PianoTimetableStudentPicker: FC<PianoTimetableStudentPickerProps> =
       }
       const nameMatch = student.name.toLowerCase().includes(q);
       const schoolMatch = (student.school || '').toLowerCase().includes(q);
-      const gradeMatch = (student.grade || '').toLowerCase().includes(q);
-      return nameMatch || schoolMatch || gradeMatch;
+      const birthMatch = (student.birthDate || '').includes(q);
+      const ageMatch = (formatAgeBadge(student.birthDate) || '').toLowerCase().includes(q);
+      return nameMatch || schoolMatch || birthMatch || ageMatch;
     });
   }, [activeStudents, searchQuery]);
 
@@ -176,7 +178,7 @@ export const PianoTimetableStudentPicker: FC<PianoTimetableStudentPickerProps> =
               type="search"
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="학생 이름, 초성(ㄱㅁㅈ), 학교, 학년 검색"
+              placeholder="학생 이름, 초성(ㄱㅁㅈ), 학교, 생년월일 검색"
               className="w-full pl-9 pr-3 py-2.5 min-h-[44px] text-sm border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900"
               autoFocus
             />
@@ -245,7 +247,7 @@ export const PianoTimetableStudentPicker: FC<PianoTimetableStudentPickerProps> =
                             )}
                           </div>
                           <span className="block text-[11px] text-slate-400 truncate">
-                            {[student.school, student.grade].filter(Boolean).join(' · ') || '재원생'}
+                            {[student.school, formatBirthDateWithAge(student.birthDate)].filter(Boolean).join(' · ') || '재원생'}
                           </span>
                         </div>
                       </div>

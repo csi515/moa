@@ -284,9 +284,10 @@ export const TextbookFormModal: React.FC<TextbookFormModalProps> = ({
             >
               취소
             </Button>
-            <Button variant="ghost"
+            <Button
+              variant="primary"
               type="submit"
-              className="inline-flex items-center gap-1.5 px-5 py-2 text-xs font-semibold rounded-xl bg-slate-900 text-white hover:bg-slate-800 transition-colors shadow-xs"
+              className="inline-flex items-center gap-1.5 px-5 py-2 text-xs font-semibold rounded-xl shadow-xs"
             >
               <Save className="w-4 h-4" />
               {isEditing ? '변경사항 저장' : '교재 등록 완료'}

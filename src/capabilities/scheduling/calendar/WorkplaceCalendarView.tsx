@@ -16,7 +16,7 @@ import { usePermissions } from '@/core/auth/usePermissions';
 import type { AcademyEvent, AcademyEventType, EventVisibility } from '@/core/events';
 import { getPlaceLabel } from '@/core/industry/industryUi';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
-import { useStaffScope } from '@/hooks';
+import { useStaffScope, useStorageRefresh } from '@/hooks';
 import {
   Button,
   FilterTabs,
@@ -140,6 +140,7 @@ export const WorkplaceCalendarView: React.FC<WorkplaceCalendarViewProps> = ({
   const [staffMembers, setStaffMembers] = useState<CalendarStaffMember[]>([]);
   const [staffLoading, setStaffLoading] = useState(false);
 
+  const settingsRefreshKey = useStorageRefresh('settings');
   const { isAll: isAllStaffSelected, ids: selectedStaffIds, setStaffQuery } = useStaffUrlSync();
 
   useEffect(() => {
@@ -163,7 +164,7 @@ export const WorkplaceCalendarView: React.FC<WorkplaceCalendarViewProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [currentOrganization?.id]);
+  }, [currentOrganization?.id, settingsRefreshKey]);
 
   const mergedStaffMembers = useMemo(() => {
     if (!extraStaffMembers || extraStaffMembers.length === 0) return staffMembers;
@@ -554,6 +555,7 @@ export const WorkplaceCalendarView: React.FC<WorkplaceCalendarViewProps> = ({
         }
         setEditingEvent(null);
         setIsModalOpen(false);
+        void (eventsList as unknown as { refetch?: () => Promise<unknown> }).refetch?.();
       } catch {
         showToast(editingEvent ? '일정 수정에 실패했습니다.' : '일정 등록에 실패했습니다.', 'error');
       }

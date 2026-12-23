@@ -38,6 +38,26 @@ import { OverlayProvider } from "@/shared/overlay";
 
 import { FinanceRouteGate } from "@/pages/settings/DynamicRoleSettingsPage";
 import { registerCombinedPaymentModal } from "@/shared/billing/combinedPaymentPort";
+import { registerStudentInvoiceDueDateSync } from "@/shared/billing/tuitionDueDatePort";
+import { billingStorage } from "@/capabilities/billing/infrastructure/billingStorage";
+import { defaultDueDateForMonth } from "@/capabilities/billing/components/tuition/tuitionUtils";
+import { yearMonthLocal } from "@/shared/utils/localDate";
+
+registerStudentInvoiceDueDateSync((studentId, paymentDay) => {
+  const currentYm = yearMonthLocal();
+  const invoices = billingStorage.getInvoices();
+  const target = invoices.find(
+    (inv) =>
+      inv.studentId === studentId &&
+      inv.yearMonth === currentYm &&
+      inv.status === "unpaid" &&
+      (inv.paidAmount || 0) <= 0,
+  );
+  if (!target) return;
+  const nextDueDate = defaultDueDateForMonth(currentYm, paymentDay);
+  if (target.dueDate === nextDueDate) return;
+  billingStorage.saveInvoice({ ...target, dueDate: nextDueDate });
+});
 const DynamicRoleSettingsPage = lazy(() => import("@/pages/settings/DynamicRoleSettingsPage").then((m) => ({ default: m.DynamicRoleSettingsPage })));
 const ConsentSignatureModal = lazy(() => import("@/capabilities/safety_consent/ui/ConsentSignatureModal").then((m) => ({ default: m.ConsentSignatureModal })));
 const LazyCombinedPaymentModal = lazy(() =>

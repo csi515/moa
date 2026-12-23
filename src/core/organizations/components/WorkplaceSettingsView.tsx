@@ -10,9 +10,11 @@ import {
   Button,
   FORM_CONTROL_CLASS,
   FormModal,
+  SegmentedControl,
   Select,
   SettingsCard,
 } from '@/shared/components/ui';
+import { useUiDensity, type UiDensity } from '@/shared/theme/uiDensity';
 import type { AcademySettings, AcademyRoomKind } from '../settingsTypes';
 import {
   Building,
@@ -21,6 +23,7 @@ import {
   Plus,
   BookOpen,
   Pencil,
+  SlidersHorizontal,
 } from 'lucide-react';
 import {
   getIndustryAccent,
@@ -150,8 +153,9 @@ export const WorkplaceSettingsView: FC = () => {
   };
 
   const openRoomsModal = () => {
-    setDraftSettings(settings);
-    setDraftBaseline(JSON.stringify({ rooms: getConfiguredRooms(settings) }));
+    const initialRooms = getConfiguredRooms(settings);
+    setDraftSettings({ ...settings, rooms: initialRooms });
+    setDraftBaseline(JSON.stringify({ rooms: initialRooms }));
     setIsRoomsModalOpen(true);
   };
 
@@ -247,8 +251,40 @@ export const WorkplaceSettingsView: FC = () => {
     (settings as { stampImageUrl?: string })?.stampImageUrl ||
     null;
 
+  const [uiDensity, setUiDensity] = useUiDensity();
+
   return (
     <div className={cn(DESKTOP_CONTAINERS.content, 'space-y-6')}>
+      {/* 0. 화면 밀도 설정 */}
+      <SettingsCard
+        className="sm:p-6"
+        title="화면 밀도"
+        icon={<SlidersHorizontal className={`w-4 h-4 ${accentIcon}`} />}
+        action={
+          <SegmentedControl
+            value={uiDensity}
+            options={[
+              { value: 'compact', label: '오밀조밀' },
+              { value: 'comfortable', label: '여유롭게' },
+            ]}
+            onChange={(next) => {
+              setUiDensity(next as UiDensity);
+              showToast(
+                next === 'compact'
+                  ? '오밀조밀한 화면 밀도로 전환했습니다.'
+                  : '여유로운 화면 밀도로 전환했습니다.',
+                'success',
+              );
+            }}
+            aria-label="화면 밀도 선택"
+          />
+        }
+      >
+        <p className="text-xs text-slate-500">
+          데스크톱 화면의 헤더·사이드바·여백과 테이블 행 간격을 조절합니다.
+        </p>
+      </SettingsCard>
+
       {/* 1. 기본 정보 요약 카드 */}
       <SettingsCard
         className="sm:p-6"

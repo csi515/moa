@@ -18,6 +18,10 @@ import {
   type SearchResultItem,
 } from '../services/omniSearchService';
 import {
+  getOmniSearchMenus,
+  searchOmniMenus,
+} from '../services/omniSearchRegistry';
+import {
   getRecentItems,
   recordRecentItem,
   clearRecentItems,
@@ -29,12 +33,16 @@ export interface OmniSearchModalProps {
   isOpen?: boolean;
   onClose?: () => void;
   onNavigate?: (route: string) => void;
+  customerRoutePrefix?: string;
+  customerLabel?: string;
 }
 
 export const OmniSearchModal: React.FC<OmniSearchModalProps> = ({
   isOpen: controlledIsOpen,
   onClose: controlledOnClose,
   onNavigate,
+  customerRoutePrefix,
+  customerLabel = '고객',
 }) => {
   const [internalOpen, setInternalOpen] = useState(false);
   const isOpen = controlledIsOpen !== undefined ? controlledIsOpen : internalOpen;
@@ -100,11 +108,17 @@ export const OmniSearchModal: React.FC<OmniSearchModalProps> = ({
       return;
     }
 
+    const menuMatches = searchOmniMenus(query);
+    setResults(menuMatches);
+    setSelectedIndex(0);
+
     const timer = setTimeout(async () => {
       setIsLoading(true);
       try {
-        const list = await searchOmni(organizationId, query, supabaseClient);
-        setResults(list);
+        const list = await searchOmni(organizationId, query, supabaseClient, {
+          customerRoutePrefix,
+        });
+        setResults([...menuMatches, ...list]);
         setSelectedIndex(0);
       } finally {
         setIsLoading(false);
@@ -112,7 +126,7 @@ export const OmniSearchModal: React.FC<OmniSearchModalProps> = ({
     }, 200);
 
     return () => clearTimeout(timer);
-  }, [query, organizationId, supabaseClient]);
+  }, [query, organizationId, supabaseClient, customerRoutePrefix]);
 
   const handleClose = () => {
     setInternalOpen(false);
@@ -143,7 +157,12 @@ export const OmniSearchModal: React.FC<OmniSearchModalProps> = ({
     setRecentList([]);
   };
 
-  const activeItems = query.trim() ? results : recentList;
+  const quickMenus = getOmniSearchMenus();
+  const activeItems = query.trim()
+    ? results
+    : recentList.length > 0
+      ? recentList
+      : quickMenus;
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowDown') {
@@ -163,7 +182,7 @@ export const OmniSearchModal: React.FC<OmniSearchModalProps> = ({
   const getCategoryBadge = (category: string) => {
     switch (category) {
       case 'customer':
-        return <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] bg-blue-50 text-blue-700 font-semibold"><User className="w-2.5 h-2.5" />고객</span>;
+        return <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] bg-blue-50 text-blue-700 font-semibold"><User className="w-2.5 h-2.5" />{customerLabel}</span>;
       case 'product':
         return <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] bg-emerald-50 text-emerald-700 font-semibold"><Package className="w-2.5 h-2.5" />상품</span>;
       case 'pass':
@@ -183,7 +202,7 @@ export const OmniSearchModal: React.FC<OmniSearchModalProps> = ({
       hideHeader
       maxWidth="2xl"
     >
-      <div className="-m-5 sm:-m-6">
+      <div>
         {/* 검색 입력창 */}
         <div className="flex items-center px-4 py-3 border-b border-slate-200 gap-2 sm:gap-3">
           <Search className="w-5 h-5 text-slate-400 shrink-0" />
@@ -242,6 +261,35 @@ export const OmniSearchModal: React.FC<OmniSearchModalProps> = ({
                   </button>
                 </div>
                 {recentList.map((item, idx) => {
+                  const isSelected = idx === selectedIndex;
+                  return (
+                    <button
+                      key={item.id}
+                      onClick={() => handleSelect(item)}
+                      className={`w-full text-left px-3.5 py-2.5 rounded-xl flex items-center justify-between transition-colors ${
+                        isSelected
+                          ? 'bg-slate-50 border border-slate-200'
+                          : 'hover:bg-slate-50 border border-transparent'
+                      }`}
+                    >
+                      <div className="space-y-0.5">
+                        <div className="flex items-center gap-2">
+                          {getCategoryBadge(item.category)}
+                          <span className="text-xs font-bold text-slate-900">{item.title}</span>
+                        </div>
+                        <div className="text-[11px] text-slate-500 pl-0.5">{item.subtitle}</div>
+                      </div>
+                      <ArrowRight className={`w-3.5 h-3.5 transition-transform ${isSelected ? 'text-slate-800 translate-x-0.5' : 'text-slate-300'}`} />
+                    </button>
+                  );
+                })}
+              </div>
+            ) : quickMenus.length > 0 ? (
+              <div className="space-y-1">
+                <div className="px-3 py-1.5 text-[11px] font-semibold text-slate-400">
+                  바로가기 메뉴
+                </div>
+                {quickMenus.map((item, idx) => {
                   const isSelected = idx === selectedIndex;
                   return (
                     <button

@@ -32,7 +32,7 @@ export function isMonthlyTuitionAutoGenerateEligible(
   if (!isMonthlyBillingStudent(student)) return false;
   if (student.status !== 'active') return false;
   if (joinedAfterYearMonth(student.joinDate, yearMonth)) return false;
-  if (yearMonth < asOf) return false;
+  if (yearMonth !== asOf) return false;
   return true;
 }
 

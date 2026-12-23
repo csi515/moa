@@ -75,7 +75,7 @@ export const PianoConsultationHubView: FC = () => {
                       parentName: u.applicantName,
                       phone: u.phone,
                       coursePreference: u.coursePreference,
-                      notes: u.notes,
+                      notes: u.rawNotes || u.notes,
                     }) as unknown as Student)
               }
               onSaved={onSaved}

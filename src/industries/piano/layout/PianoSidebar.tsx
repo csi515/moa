@@ -1,4 +1,5 @@
-import type { FC } from 'react';
+import { useEffect, type FC } from 'react';
+import { registerOmniSearchMenus } from '@/core/search/services/omniSearchRegistry';
 import { useApp } from '@/context/AppContext';
 import { useModuleLabels } from '@/core/labels';
 import { usePermissions } from '@/core/auth/usePermissions';
@@ -15,6 +16,19 @@ export const PianoSidebar: FC = () => {
   const onNavigate = usePianoNavigate();
 
   const sections = filterNavSections(getPianoSidebarSections(labels), allowedTabs);
+
+  useEffect(() => {
+    const menuItems = sections.flatMap((section) =>
+      section.items.map((item) => ({
+        id: `menu-${item.tab}`,
+        category: 'menu' as const,
+        title: item.label,
+        subtitle: section.title,
+        route: item.tab === 'dashboard' ? '/workspace' : `/workspace/${item.tab}`,
+      })),
+    );
+    return registerOmniSearchMenus(menuItems);
+  }, [sections]);
 
   return (
     <ModuleSidebar

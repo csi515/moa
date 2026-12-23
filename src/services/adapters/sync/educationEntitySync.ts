@@ -158,15 +158,28 @@ export async function persistEducationEntity(
         (items) => (items as Achievement[]).map((a) => achievementToRow(a, organizationId)),
         isAborted
       );
-    case STORAGE_KEYS.LEARNING_REPORTS:
+    case STORAGE_KEYS.LEARNING_REPORTS: {
+      const validStaffIds = new Set(
+        ((cache.get(STORAGE_KEYS.TEACHERS) as Array<{ id?: string }> | undefined) || [])
+          .map((t) => t.id)
+          .filter((id): id is string => Boolean(id))
+      );
       return persistEducationTable(
         'learning_reports',
         organizationId,
         cache,
         STORAGE_KEYS.LEARNING_REPORTS,
-        (items) => (items as LearningReport[]).map((r) => learningReportToRow(r, organizationId)),
+        (items) =>
+          (items as LearningReport[]).map((r) => {
+            const row = learningReportToRow(r, organizationId);
+            return {
+              ...row,
+              staff_id: row.staff_id && validStaffIds.has(row.staff_id) ? row.staff_id : null,
+            };
+          }),
         isAborted
       );
+    }
     default:
       return true;
   }
@@ -201,8 +214,24 @@ async function persistEducationTable<T extends { id: string }>(
       runRowUpserts(
         rows,
         isAborted,
-        (row) => client.from(table).upsert(row as never),
-        (error) => console.error(`Failed to upsert piano.${table}:`, error)
+        (row) => {
+          if (table === 'student_curriculum_progress') {
+            return client
+              .from(table)
+              .upsert(row as never, { onConflict: 'customer_id,curriculum_item_id' });
+          }
+          if (table === 'learning_reports') {
+            return client
+              .from(table)
+              .upsert(row as never, { onConflict: 'customer_id,year_month' });
+          }
+          return client.from(table).upsert(row as never);
+        },
+        (error) =>
+          console.error(
+            `Failed to upsert piano.${table}:`,
+            (error as { message?: string })?.message || error
+          )
       ),
     tombstoneIds: pendingDeleteIds(storageKey, orgId),
     deleteIds: async (ids) => {
@@ -229,16 +258,24 @@ async function persistWeeklyAssignments(
   );
   if (!assignments) return false;
 
+  const uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const normalizedAssignments = assignments.map((a) => ({
+    ...a,
+    items: a.items.map((item) =>
+      uuidRe.test(item.id) ? item : { ...item, id: crypto.randomUUID() }
+    ),
+  }));
+
   const client = getPianoClient();
 
   const assignmentsOk = await upsertThenDiffDelete({
     context: 'education.weekly_assignments',
     cachePresent: true,
-    currentIds: assignments.map((a) => a.id),
+    currentIds: normalizedAssignments.map((a) => a.id),
     isAborted,
     upsertAll: () =>
       runRowUpserts(
-        assignments,
+        normalizedAssignments,
         isAborted,
         (assignment) =>
           client.from('weekly_assignments').upsert(weeklyAssignmentToRow(assignment, orgId)),
@@ -252,7 +289,7 @@ async function persistWeeklyAssignments(
   });
   if (!assignmentsOk || isAborted()) return false;
 
-  const allItems = assignments.flatMap((a) =>
+  const allItems = normalizedAssignments.flatMap((a) =>
     a.items.map((item) => assignmentItemToRow({ ...item, assignmentId: a.id }, orgId))
   );
 
@@ -289,7 +326,11 @@ async function persistWeeklyAssignments(
         allItems,
         isAborted,
         (row) => client.from('assignment_items').upsert(row),
-        (error) => console.error('Failed to upsert assignment_item:', error)
+        (error) =>
+          console.error(
+            'Failed to upsert assignment_item:',
+            (error as { message?: string })?.message || error
+          )
       ),
     tombstoneIds: itemTombstones,
     deleteIds: async (ids) => {
@@ -299,6 +340,6 @@ async function persistWeeklyAssignments(
   });
 
   if (isAborted()) return false;
-  writeLocal(STORAGE_KEYS.WEEKLY_ASSIGNMENTS, assignments);
+  writeLocal(STORAGE_KEYS.WEEKLY_ASSIGNMENTS, normalizedAssignments);
   return itemsOk;
 }

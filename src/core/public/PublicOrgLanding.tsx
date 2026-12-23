@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
   Building2, 
@@ -19,8 +19,9 @@ import { storePendingOrgPublicCode } from '@/core/parent/services/pendingOrgConn
 import { setParentPortalModeActive } from '@/core/parent/services/appModeService';
 import { usePublicOrganization } from './usePublicOrganization';
 import { ConsultationForm } from './ConsultationForm';
+import { PublicChildEnrollmentForm } from './PublicChildEnrollmentForm';
 import { PublicBookingSection } from './PublicBookingSection';
-import { AdSlotPlaceholder } from '@/components/ads/AdSlotPlaceholder';
+import { SegmentedControl } from '@/shared/components/ui';
 
 interface PublicOrgLandingProps {
   code: string;
@@ -35,8 +36,11 @@ export function PublicOrgLanding({ code, mode = 'default' }: PublicOrgLandingPro
     usePublicOrganization(code);
 
   const [showQR, setShowQR] = useState(false);
+  const [consultTab, setConsultTab] = useState<'consult' | 'enroll'>('consult');
   const [showConsultForm, setShowConsultForm] = useState(mode === 'consultation');
   const [consultSubmitted, setConsultSubmitted] = useState(false);
+  const consultSectionRef = useRef<HTMLDivElement>(null);
+  const displayPlaceLabel = placeLabel === '사업장' ? '학원' : placeLabel;
 
   const handleJoinRequest = () => {
     navigate('/signup/customer', {
@@ -95,31 +99,38 @@ export function PublicOrgLanding({ code, mode = 'default' }: PublicOrgLandingPro
         <div className="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
           <button
             onClick={() => navigate(isConsultationMode ? `/c/${code}` : '/')}
-            className="flex items-center gap-2 text-slate-600 hover:text-slate-900 transition-colors min-h-[44px]"
+            aria-label="뒤로 가기"
+            className="flex items-center justify-center sm:justify-start gap-2 text-slate-600 hover:text-slate-900 transition-colors min-w-[44px] min-h-[44px] -ml-2 px-2 rounded-lg"
           >
             <ArrowLeft className="w-5 h-5" />
             <span className="hidden sm:inline">뒤로 가기</span>
           </button>
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 bg-slate-900 rounded-lg flex items-center justify-center">
-              <Building2 className="w-5 h-5 text-white" />
-            </div>
-            <span className="font-medium text-slate-900">{appBrand.shortName}</span>
+          <div className="flex items-center gap-2 min-w-0">
+            {isConsultationMode ? (
+              <span className="font-bold text-sm sm:text-base text-slate-900 truncate">
+                {org.name}의 상담 신청
+              </span>
+            ) : (
+              <>
+                <div className="w-8 h-8 bg-slate-900 rounded-lg flex items-center justify-center shrink-0">
+                  <Building2 className="w-5 h-5 text-white" />
+                </div>
+                <span className="font-medium text-slate-900">{appBrand.shortName}</span>
+              </>
+            )}
           </div>
         </div>
       </header>
 
-      <main className="max-w-2xl mx-auto px-4 py-8 space-y-6">
-        <section className="bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-8">
-          <div className="flex items-start gap-4 mb-4">
-            <div className="w-14 h-14 sm:w-16 sm:h-16 bg-gradient-to-br from-slate-800 to-slate-900 rounded-2xl flex items-center justify-center flex-shrink-0">
-              <Building2 className="w-7 h-7 sm:w-8 sm:h-8 text-white" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-1">{org.name}</h1>
-              {isConsultationMode ? (
-                <p className="text-base font-semibold text-slate-800">상담 신청</p>
-              ) : (
+      <main className={`max-w-2xl mx-auto px-4 ${isConsultationMode ? 'py-4 sm:py-6 space-y-4' : 'py-8 space-y-6'}`}>
+        {!isConsultationMode && (
+          <section className="bg-white rounded-2xl shadow-xs border border-slate-200 p-6 sm:p-8">
+            <div className="flex items-start gap-4 mb-4">
+              <div className="w-14 h-14 sm:w-16 sm:h-16 bg-gradient-to-br from-slate-800 to-slate-900 rounded-2xl flex items-center justify-center flex-shrink-0">
+                <Building2 className="w-7 h-7 sm:w-8 sm:h-8 text-white" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-1">{org.name}</h1>
                 <p className="text-sm text-slate-600 inline-flex items-center gap-2 flex-wrap">
                   <span className="px-3 py-1 bg-slate-100 text-slate-800 rounded-full text-xs font-medium">
                     {getIndustryLabel(org.industry_type)}
@@ -128,15 +139,13 @@ export function PublicOrgLanding({ code, mode = 'default' }: PublicOrgLandingPro
                     {org.public_code}
                   </span>
                 </p>
-              )}
+              </div>
             </div>
-          </div>
 
-          {!isConsultationMode && org.description && (
-            <p className="text-slate-700 mb-6 leading-relaxed">{org.description}</p>
-          )}
+            {org.description && (
+              <p className="text-slate-700 mb-6 leading-relaxed">{org.description}</p>
+            )}
 
-          {!isConsultationMode && (
             <dl className="space-y-3">
               {org.address && (
                 <div className="flex items-start gap-3">
@@ -170,8 +179,8 @@ export function PublicOrgLanding({ code, mode = 'default' }: PublicOrgLandingPro
                 </div>
               )}
             </dl>
-          )}
-        </section>
+          </section>
+        )}
 
         {!isConsultationMode && (
           <section className="space-y-3">
@@ -201,10 +210,10 @@ export function PublicOrgLanding({ code, mode = 'default' }: PublicOrgLandingPro
                       }`}
                     >
                       <Link2 className="w-6 h-6" />
-                      학부모 · 우리 아이 {placeLabel} 연결
+                      학부모 · 우리 아이 {displayPlaceLabel} 연결
                     </button>
                     <p className="text-xs text-slate-500 text-center">
-                      자녀 프로필을 등록한 뒤 {placeLabel}에 연결 요청합니다 (본인 회원 가입 아님)
+                      자녀 프로필을 등록한 뒤 {displayPlaceLabel}에 연결 요청합니다 (본인 회원 가입 아님)
                     </p>
                   </div>
                 );
@@ -225,7 +234,7 @@ export function PublicOrgLanding({ code, mode = 'default' }: PublicOrgLandingPro
                       성인 수강생 · 회원 가입
                     </button>
                     <p className="text-xs text-slate-500 text-center">
-                      본인 MOA 계정으로 {placeLabel} 회원 가입을 신청합니다 (자녀 연결 아님)
+                      본인 MOA 계정으로 {displayPlaceLabel} 회원 가입을 신청합니다 (자녀 연결 아님)
                     </p>
                   </div>
                 );
@@ -237,6 +246,9 @@ export function PublicOrgLanding({ code, mode = 'default' }: PublicOrgLandingPro
                     onClick={() => {
                       setShowConsultForm(true);
                       setConsultSubmitted(false);
+                      requestAnimationFrame(() => {
+                        consultSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                      });
                     }}
                     className="w-full py-4 bg-white text-slate-800 border-2 border-slate-900 rounded-xl font-semibold text-lg hover:bg-slate-50 transition-all duration-200 active:scale-[0.98] flex items-center justify-center gap-2 min-h-[44px]"
                   >
@@ -249,22 +261,50 @@ export function PublicOrgLanding({ code, mode = 'default' }: PublicOrgLandingPro
           </section>
         )}
 
-        {/* 조직 확정 후에만 마운트 → 슬롯 API가 org 조회 전에 호출되지 않음 */}
-        <PublicBookingSection
-          organizationId={org.id}
-          isConsultationMode={isConsultationMode}
-          isAuthenticated={isAuthenticated}
-        />
+        {isConsultationMode && (
+          <SegmentedControl
+            value={consultTab}
+            onChange={(next) => setConsultTab(next as 'consult' | 'enroll')}
+            options={[
+              { value: 'consult', label: '상담 신청' },
+              { value: 'enroll', label: '입학 인적사항 등록' },
+            ]}
+            fullWidth
+            aria-label="상담 또는 입학 인적사항 등록 선택"
+          />
+        )}
 
-        {(showConsultForm || consultSubmitted) && (
-          <ConsultationForm
+        {!isConsultationMode && (
+          <PublicBookingSection
             organizationId={org.id}
             isConsultationMode={isConsultationMode}
-            showForm={showConsultForm}
-            submitted={consultSubmitted}
-            onSubmitted={() => setConsultSubmitted(true)}
-            onCloseSuccess={() => setShowConsultForm(false)}
+            isAuthenticated={isAuthenticated}
           />
+        )}
+
+        {isConsultationMode && consultTab === 'enroll' && (
+          <PublicChildEnrollmentForm
+            organizationId={org.id}
+            placeLabel={displayPlaceLabel}
+          />
+        )}
+
+        {(!isConsultationMode || consultTab === 'consult') && (showConsultForm || consultSubmitted) && (
+          <div ref={consultSectionRef} className="scroll-mt-20">
+            <ConsultationForm
+              organizationId={org.id}
+              isConsultationMode={isConsultationMode}
+              showForm={showConsultForm}
+              submitted={consultSubmitted}
+              onSubmitted={() => setConsultSubmitted(true)}
+              onCloseSuccess={() => {
+                setConsultSubmitted(false);
+                if (!isConsultationMode) {
+                  setShowConsultForm(false);
+                }
+              }}
+            />
+          </div>
         )}
 
         {!isConsultationMode && (
@@ -295,20 +335,24 @@ export function PublicOrgLanding({ code, mode = 'default' }: PublicOrgLandingPro
               onClick={() => navigate(`/c/${code}`)}
               className="text-sm font-bold text-slate-500 hover:text-slate-900 min-h-[44px]"
             >
-              {placeLabel} 소개 페이지로 이동
+              {displayPlaceLabel} 소개 페이지로 이동
             </button>
           </section>
         )}
 
-        <AdSlotPlaceholder slotId="landing-bottom-slot" />
-
-        <footer className="text-center text-xs text-slate-500 py-4 space-y-1">
-          <p>Powered by {appBrand.fullName}</p>
-          <p className="text-slate-400">
-            {appBrand.acronym} — {appBrand.acronymMeaning}
-          </p>
-          <p className="text-slate-400">{appBrand.tagline}</p>
-        </footer>
+        {isConsultationMode ? (
+          <footer className="text-center text-xs text-slate-400 py-2">
+            <p>{org.name}</p>
+          </footer>
+        ) : (
+          <footer className="text-center text-xs text-slate-500 py-4 space-y-1">
+            <p>Powered by {appBrand.fullName}</p>
+            <p className="text-slate-400">
+              {appBrand.acronym} — {appBrand.acronymMeaning}
+            </p>
+            <p className="text-slate-400">{appBrand.tagline}</p>
+          </footer>
+        )}
       </main>
     </div>
   );

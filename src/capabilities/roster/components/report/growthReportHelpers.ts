@@ -1,3 +1,5 @@
+import { formatBirthDateWithAge } from '@/shared/utils/localDate';
+
 export interface StudentReportTarget {
   id: string;
   name: string;
@@ -41,7 +43,7 @@ export function buildGrowthReportData(
 
   return {
     studentName: student.name,
-    birthDate: student.birthDate || '미등록',
+    birthDate: formatBirthDateWithAge(student.birthDate) || '미등록',
     period: options?.period || `${currentYear}년 ${currentMonth}월호`,
     instructorName: options?.instructorName || student.teacherName || '담당 강사',
     attendanceRate: 95,

@@ -2,6 +2,7 @@ import React from 'react';
 import { Skeleton } from './Skeleton';
 import { EmptyState } from './EmptyState';
 import { PaginationBar, type PaginationBarProps } from './PaginationBar';
+import { useUiDensity } from '@/shared/theme/uiDensity';
 
 export interface StandardColumn<T> {
   key: string;
@@ -62,9 +63,11 @@ export function StandardDataTable<T>({
   renderMobileCard,
   className = '',
   tableClassName = '',
-  density = 'normal',
+  density,
   stickyHeader = false,
 }: StandardDataTableProps<T>) {
+  const [uiDensity] = useUiDensity();
+  const resolvedDensity = density ?? (uiDensity === 'comfortable' ? 'normal' : 'compact');
   const getKey = (item: T, index: number): string | number => {
     if (keyExtractor) return keyExtractor(item, index);
     if (typeof item === 'object' && item !== null && 'id' in item) {
@@ -73,8 +76,8 @@ export function StandardDataTable<T>({
     return index;
   };
 
-  const padX = density === 'compact' ? 'px-4 py-2.5' : 'px-5 py-3.5';
-  const headerPad = density === 'compact' ? 'px-4 py-2.5' : 'px-5 py-3';
+  const padX = resolvedDensity === 'compact' ? 'px-3.5 py-2' : 'px-5 py-3.5';
+  const headerPad = resolvedDensity === 'compact' ? 'px-3.5 py-2' : 'px-5 py-3';
 
   // 1. Loading State
   if (isLoading) {

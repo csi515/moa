@@ -196,7 +196,7 @@ export const ShuttleRegisterView: React.FC = () => {
                     {tel ? (
                       <a
                         href={`tel:${tel}`}
-                        className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-xl bg-emerald-600 px-3 text-xs font-bold text-white"
+                        className="lg:hidden inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-xl bg-emerald-600 px-3 text-xs font-bold text-white"
                         aria-label={`${route.name} 기사에게 전화`}
                       >
                         <Phone className="h-4 w-4" aria-hidden />

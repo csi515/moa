@@ -12,11 +12,15 @@ import { sanitizePostgrestLike } from '@/shared/utils/postgrestFilter';
 
 export interface SearchResultItem {
   id: string;
-  category: 'customer' | 'product' | 'policy' | 'resource' | 'order';
+  category: 'customer' | 'product' | 'policy' | 'resource' | 'order' | 'menu';
   title: string;
   subtitle: string;
   route: string;
   metadata?: Record<string, any>;
+}
+
+export interface SearchOmniOptions {
+  customerRoutePrefix?: string;
 }
 
 /**
@@ -25,11 +29,13 @@ export interface SearchResultItem {
 export async function searchOmni(
   organizationId: string,
   query: string,
-  supabaseClient?: any
+  supabaseClient?: any,
+  options?: SearchOmniOptions,
 ): Promise<SearchResultItem[]> {
   const q = sanitizePostgrestLike(query);
   if (!q) return [];
 
+  const customerPrefix = options?.customerRoutePrefix ?? '/customers/';
   const results: SearchResultItem[] = [];
 
   // 1. Supabase DB 연결 환경: tsvector / ILIKE 복합 쿼리
@@ -50,7 +56,7 @@ export async function searchOmni(
             category: 'customer',
             title: c.name || '무명 고객',
             subtitle: `연락처: ${c.phone || '없음'}`,
-            route: `/customers/show/${c.id}`,
+            route: `${customerPrefix}${c.id}`,
             metadata: c.metadata,
           });
         });
@@ -59,9 +65,9 @@ export async function searchOmni(
       // 1-2. 상품/재고 검색
       const { data: products } = await supabaseClient
         .from('products')
-        .select('id, name, sku, price')
+        .select('id, name, price')
         .eq('organization_id', organizationId)
-        .or(`name.ilike.%${q}%,sku.ilike.%${q}%`)
+        .ilike('name', `%${q}%`)
         .limit(5);
 
       if (Array.isArray(products)) {
@@ -70,8 +76,8 @@ export async function searchOmni(
             id: p.id,
             category: 'product',
             title: p.name,
-            subtitle: `SKU: ${p.sku || '-'} | 가격: ${(p.price || 0).toLocaleString()}원`,
-            route: `/products/show/${p.id}`,
+            subtitle: `가격: ${(p.price || 0).toLocaleString()}원`,
+            route: `/products/${p.id}`,
           });
         });
       }

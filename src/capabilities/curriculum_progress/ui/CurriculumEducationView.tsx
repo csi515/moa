@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { usePermissions } from '@/core/auth/usePermissions';
+import { useTerminology } from '@/core/terminology';
 import { useStaffScope } from '@/hooks';
 import { useStorageRefresh } from '@/hooks/useStorageRefresh';
 import { PageHeader, FilterBar } from '@/shared/components';
@@ -145,10 +146,12 @@ export function CurriculumEducationView({ section, deps }: { section: EduSection
     reports: '학습 리포트',
   };
 
+  const { t } = useTerminology();
+  const customerWord = t('customer.singular', '고객');
   const sectionDescriptions: Record<EduSection, string> = {
-    curriculum: '고객별 교재와 진도 상태를 체계적으로 점검하고 관리합니다',
-    assignments: '고객에게 부여된 연습 과제와 제출 상태를 확인합니다',
-    achievements: '콩쿠르 입상, 급수 시험 등 고객의 교육 성과를 기록합니다',
+    curriculum: `${customerWord}별 교재와 진도 상태를 체계적으로 점검하고 관리합니다`,
+    assignments: `${customerWord}에게 부여된 연습 과제와 제출 상태를 확인합니다`,
+    achievements: `콩쿠르 입상, 급수 시험 등 ${customerWord}의 교육 성과를 기록합니다`,
     reports: '학부모에게 전달할 월별 교육 리포트를 작성하고 공유합니다',
   };
 
@@ -293,7 +296,7 @@ function AssignmentsPanel({
     }
     const items = existing?.items || [];
     const newItem = {
-      id: `ai-${Date.now()}`,
+      id: crypto.randomUUID(),
       assignmentId: existing?.id || '',
       songTitle: songTitle.trim(),
       instructions: instructions.trim() || `${songTitle} 연습`,
@@ -452,6 +455,9 @@ function ReportsPanel({
       improvements,
       goalsNextMonth: goals,
     });
+    setStrengths('');
+    setImprovements('');
+    setGoals('');
     showToast('리포트 초안이 생성되었습니다.', 'success');
     onRefresh();
   };
@@ -469,7 +475,7 @@ function ReportsPanel({
         <textarea value={strengths} onChange={(e) => setStrengths(e.target.value)} placeholder="잘한 점" className="w-full px-3 py-2 text-sm border rounded-xl h-16" />
         <textarea value={improvements} onChange={(e) => setImprovements(e.target.value)} placeholder="보완점" className="w-full px-3 py-2 text-sm border rounded-xl h-16" />
         <textarea value={goals} onChange={(e) => setGoals(e.target.value)} placeholder="다음 달 목표" className="w-full px-3 py-2 text-sm border rounded-xl h-16" />
-        <Button variant="ghost" onClick={handleGenerate} className="px-4 py-2 bg-slate-900 text-white text-xs font-bold rounded-xl flex items-center gap-1">
+        <Button variant="primary" onClick={handleGenerate} className="px-4 py-2 text-xs font-bold rounded-xl flex items-center gap-1">
           <Plus className="w-4 h-4" /> 리포트 생성
         </Button>
       </div>

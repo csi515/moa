@@ -38,6 +38,22 @@
     --radius: 0.5rem;
     --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
     --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+
+    --moa-header-h: 3rem;
+    --moa-sidebar-w: 13.5rem;
+    --moa-shell-pad: 1rem;
+    --moa-card-pad: 0.75rem;
+    --moa-section-gap: 0.75rem;
+    --moa-nav-h: 2.25rem;
+  }
+
+  :root[data-density="comfortable"] {
+    --moa-header-h: 3.5rem;
+    --moa-sidebar-w: 16rem;
+    --moa-shell-pad: 1.5rem;
+    --moa-card-pad: 1rem;
+    --moa-section-gap: 1rem;
+    --moa-nav-h: 2.75rem;
   }
 }
 

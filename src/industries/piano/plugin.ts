@@ -32,6 +32,7 @@ export const pianoPluginManifest: IndustryPluginManifest = {
   usesClassBasedSchedule: true,
   customerListTab: 'students',
   showSchoolFields: true,
+  showGradeField: false,
   showPickupFields: false,
   syncCapabilities: ['piano', 'education'],
   levelLabel: '레벨',

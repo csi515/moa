@@ -1,6 +1,6 @@
 import { Button } from '@/shared/components/ui/Button';
 import { Input } from '@/shared/components/ui/Input';
-import { useMemo, useState, useEffect, useCallback, type FC, type FormEvent, type ReactNode } from 'react';
+import { useMemo, useRef, useState, useEffect, useCallback, type FC, type FormEvent, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Plus, DoorOpen } from 'lucide-react';
 import type { ConfirmDialogOptions } from '@/shared/feedback/confirmTypes';
@@ -154,10 +154,15 @@ export const RoomBookingView: FC<RoomBookingViewProps> = ({
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
-  const settings = useMemo(() => getSettings(), [getSettings, refreshKey]);
+  const getSettingsRef = useRef(getSettings);
+  getSettingsRef.current = getSettings;
+  const getClassesRef = useRef(getClasses);
+  getClassesRef.current = getClasses;
+
+  const settings = useMemo(() => getSettingsRef.current(), [refreshKey]);
   const configuredRooms = useMemo(() => getConfiguredRooms(settings), [settings]);
   const students = useMemo(() => StudentService.getActiveStudents(), [refreshKey]);
-  const classes = useMemo(() => (getClasses ? getClasses() : []), [getClasses, refreshKey]);
+  const classes = useMemo(() => (getClassesRef.current ? getClassesRef.current() : []), [refreshKey]);
   const seedRoomNames = useMemo(
     () => getPracticeRoomNames({ settings, classes }),
     [settings, classes]

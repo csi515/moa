@@ -22,3 +22,8 @@ export function getStudentLevelLabel(
 export function showSchoolFields(industry: IndustryType | string | null | undefined): boolean {
   return getIndustryPlugin(industry).showSchoolFields;
 }
+
+/** 학년 입력 필드 표시 여부 (생년월일 중심 업종은 false) */
+export function showGradeField(industry: IndustryType | string | null | undefined): boolean {
+  return getIndustryPlugin(industry).showGradeField ?? true;
+}

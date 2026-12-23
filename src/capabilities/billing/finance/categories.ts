@@ -139,6 +139,7 @@ export function buildYearMonthOptions(params?: {
   const paddedEnd = shiftYearMonth(nowYm, Math.max(futureMonths, 0));
   if (paddedStart < start) start = paddedStart;
   if (paddedEnd > end) end = paddedEnd;
+  if (futureMonths === 0 && end > nowYm) end = nowYm;
   if (nowYm < start) start = nowYm;
   if (nowYm > end) end = nowYm;
 

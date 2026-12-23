@@ -1,6 +1,7 @@
 import React, { useState, useEffect, type FC } from 'react';
 import { Wrench, CheckCircle2, AlertTriangle, X, Clock, Calendar, Sparkles } from 'lucide-react';
 import { Modal } from '@/shared/components/ui/Modal';
+import { Button } from '@/shared/components/ui';
 import { todayIsoLocal } from '@/shared/utils/localDate';
 import {
   type RoomTuningRecord,
@@ -97,13 +98,15 @@ export const PianoRoomTuningModal: FC<PianoRoomTuningModalProps> = ({
               </p>
             </div>
           </div>
-          <button
+          <Button
             type="button"
+            variant="secondary"
+            size="sm"
             onClick={handleMarkTunedToday}
-            className="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 font-black text-xs transition-colors shadow-2xs shrink-0 cursor-pointer"
+            className="bg-white shrink-0"
           >
             오늘 조율 완료
-          </button>
+          </Button>
         </div>
 
         {/* 1. 피아노 악기 종류 선택 */}
@@ -199,19 +202,21 @@ export const PianoRoomTuningModal: FC<PianoRoomTuningModalProps> = ({
 
         {/* 풋터 버튼 */}
         <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
-          <button
+          <Button
             type="button"
+            variant="ghost"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-100 transition-colors cursor-pointer"
+            className="min-h-[44px]"
           >
             닫기
-          </button>
-          <button
+          </Button>
+          <Button
             type="submit"
-            className="px-5 py-2 rounded-xl text-xs font-black text-white bg-slate-900 hover:bg-slate-800 shadow-xs transition-colors cursor-pointer"
+            variant="primary"
+            className="min-h-[44px]"
           >
             저장하기
-          </button>
+          </Button>
         </div>
       </form>
     </Modal>

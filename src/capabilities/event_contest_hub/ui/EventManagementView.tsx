@@ -304,9 +304,19 @@ export const EventManagementView: React.FC<EventManagementViewProps> = ({
                         >
                           {eventTypeLabels[ev.type]}
                         </span>
-                        {ev.startDate >= today && (
-                          <StatusBadge status="success" size="sm">D-day</StatusBadge>
-                        )}
+                        {ev.startDate >= today && (() => {
+                          const [ty, tm, td] = today.split('-').map(Number);
+                          const [ey, em, ed] = ev.startDate.split('-').map(Number);
+                          const diffDays = Math.round(
+                            (new Date(ey, em - 1, ed).getTime() - new Date(ty, tm - 1, td).getTime()) /
+                              86400000
+                          );
+                          return (
+                            <StatusBadge status="success" size="sm">
+                              {diffDays === 0 ? 'D-day' : `D-${diffDays}`}
+                            </StatusBadge>
+                          );
+                        })()}
                       </div>
                       <p className="font-bold text-slate-900 mt-1 text-sm">{ev.title}</p>
                       <p className="text-xs text-slate-500 mt-0.5 flex items-center gap-1">

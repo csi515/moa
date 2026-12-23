@@ -8,7 +8,8 @@ import {
 import { usePermissions } from '@/core/auth/usePermissions';
 import { useModuleLabels } from '@/core/labels';
 import { getStudentLevelLabel, getStudentLevelOptions } from '@/core/students/levelOptions';
-import { Button, FORM_CONTROL_CLASS, Input } from '@/shared/components/ui';
+import { Button, FORM_CONTROL_CLASS, Input, Select } from '@/shared/components/ui';
+import { dayOfMonthFromIso } from '@/shared/utils/localDate';
 import { formatCurrency } from '@/utils/formatters';
 import type { ClassItem } from '@/types/classItem';
 import type { Teacher } from '@/types/teacher';
@@ -292,17 +293,17 @@ export const StudentAdvancedSection: React.FC<Props> = ({
                       <span>납부일</span>
                       <MicroGuideTooltip guideKey="payment_day" />
                     </label>
-                    <select
-                      value={formData.paymentDay}
+                    <Select
+                      value={String(formData.paymentDay)}
                       onChange={(e) => onChange({ paymentDay: Number(e.target.value) })}
-                      className={FORM_CONTROL_CLASS}
+                      className="bg-white min-h-[44px]"
                     >
-                      {[1, 5, 10, 15, 20, 25, 28].map((d) => (
-                        <option key={d} value={d}>
+                      {Array.from({ length: 31 }, (_, idx) => idx + 1).map((d) => (
+                        <option key={d} value={String(d)}>
                           매월 {d}일 납부
                         </option>
                       ))}
-                    </select>
+                    </Select>
                     <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
                       <span className="text-[10px] text-slate-400 font-bold">자주 쓰는 일자:</span>
                       {PAYMENT_DAY_PRESETS.map((day) => (
@@ -312,13 +313,25 @@ export const StudentAdvancedSection: React.FC<Props> = ({
                           onClick={() => onChange({ paymentDay: day })}
                           className={`px-2 py-0.5 rounded-lg text-[10px] font-extrabold border transition-colors cursor-pointer ${
                             formData.paymentDay === day
-                              ? 'bg-slate-50 border-slate-300 text-slate-700'
+                              ? 'bg-slate-900 border-slate-900 text-white'
                               : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
                           }`}
                         >
                           {day}일
                         </Button>
                       ))}
+                      {formData.joinDate && (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() =>
+                            onChange({ paymentDay: dayOfMonthFromIso(formData.joinDate, formData.paymentDay) })
+                          }
+                          className="px-2.5 py-1 rounded-lg text-[10px] font-extrabold border-blue-200 text-blue-700 hover:bg-blue-50"
+                        >
+                          등록일({dayOfMonthFromIso(formData.joinDate, formData.paymentDay)}일)
+                        </Button>
+                      )}
                     </div>
                   </div>
 

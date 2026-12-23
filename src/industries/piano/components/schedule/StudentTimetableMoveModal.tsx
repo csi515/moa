@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect, type FC } from 'react';
 import { ArrowRight, Calendar, Check, CheckCircle2, Clock, MoveRight, User, Users, X } from 'lucide-react';
 import { Modal } from '@/shared/components';
-import { MicroGuideTooltip } from '@/shared/components/ui';
+import { MicroGuideTooltip, Button } from '@/shared/components/ui';
 import { useTerminology } from '@/core/terminology';
 import type { DayOfWeek } from '@/core/staff/workWindow';
 import { TIMETABLE_DAYS, type SlotPlacement } from './pianoTimetablePlacement';
@@ -266,28 +266,24 @@ export const StudentTimetableMoveModal: FC<StudentTimetableMoveModalProps> = ({
 
         {/* 5. 확인 버튼 */}
         <div className="flex gap-2 pt-2">
-          <button
+          <Button
             type="button"
+            variant="secondary"
             onClick={onClose}
-            className="flex-1 min-h-[44px] rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 cursor-pointer"
+            className="flex-1 min-h-[44px]"
           >
             취소
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            variant="primary"
             onClick={handleConfirm}
             disabled={!selectedSlot || submitting}
-            className="flex-[1.4] min-h-[44px] rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-xs disabled:opacity-50 cursor-pointer flex items-center justify-center gap-1.5"
+            leftIcon={!submitting ? <CheckCircle2 className="w-4 h-4" /> : undefined}
+            className="flex-[1.4] min-h-[44px]"
           >
-            {submitting ? (
-              '이동 처리 중...'
-            ) : (
-              <>
-                <CheckCircle2 className="w-4 h-4" />
-                <span>선택한 시간대로 이동하기</span>
-              </>
-            )}
-          </button>
+            {submitting ? '이동 처리 중...' : '선택한 시간대로 이동하기'}
+          </Button>
         </div>
       </div>
     </Modal>

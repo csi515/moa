@@ -14,6 +14,8 @@ interface CurrencyInputProps {
   max?: number;
   showQuickButtons?: boolean;
   autoFocus?: boolean;
+  inputSize?: 'sm' | 'md';
+  allowNegative?: boolean;
 }
 
 export const CurrencyInput: React.FC<CurrencyInputProps> = ({
@@ -28,12 +30,46 @@ export const CurrencyInput: React.FC<CurrencyInputProps> = ({
   min = 0,
   max,
   showQuickButtons = false,
-  autoFocus = false
+  autoFocus = false,
+  inputSize = 'md',
+  allowNegative = false,
 }) => {
-  const displayValue = formatNumberWithCommas(value);
+  const [pendingSign, setPendingSign] = React.useState(false);
+
+  const numericValue =
+    typeof value === 'number'
+      ? value
+      : Number(String(value).replace(allowNegative ? /[^0-9-]/g : /[^0-9]/g, '')) || 0;
+
+  const displayValue =
+    pendingSign && numericValue === 0
+      ? '-'
+      : allowNegative && numericValue < 0
+      ? `-${formatNumberWithCommas(Math.abs(numericValue))}`
+      : formatNumberWithCommas(value);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const rawVal = e.target.value;
+    if (allowNegative) {
+      const trimmed = rawVal.trim();
+      if (trimmed === '-') {
+        setPendingSign(true);
+        onChange(0);
+        return;
+      }
+      setPendingSign(false);
+      const isNegative = trimmed.startsWith('-');
+      const digits = trimmed.replace(/[^0-9]/g, '');
+      const parsed = digits ? parseInt(digits, 10) : 0;
+      const num = isNegative && parsed > 0 ? -parsed : parsed;
+      if (max !== undefined && num > max) {
+        onChange(max);
+        return;
+      }
+      onChange(num);
+      return;
+    }
+
     const num = parseNumberFromFormatted(rawVal);
     if (max !== undefined && num > max) {
       onChange(max);
@@ -59,15 +95,19 @@ export const CurrencyInput: React.FC<CurrencyInputProps> = ({
           id={id}
           name={name}
           type="text"
-          inputMode="numeric"
-          pattern="[0-9,]*"
+          inputMode={allowNegative ? 'text' : 'numeric'}
+          pattern={allowNegative ? '-?[0-9,]*' : '[0-9,]*'}
           value={displayValue}
           onChange={handleChange}
           placeholder={placeholder}
           disabled={disabled}
           required={required}
           autoFocus={autoFocus}
-          className={`w-full pl-3.5 pr-10 py-2.5 text-sm sm:text-base font-semibold bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent transition-all placeholder:text-slate-300 ${className} ${
+          className={`w-full tabular-nums font-semibold bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent transition-all placeholder:text-slate-300 ${
+            inputSize === 'sm'
+              ? 'pl-3 pr-8 py-1.5 text-xs rounded-lg min-h-[36px]'
+              : 'pl-3.5 pr-10 py-2.5 text-sm sm:text-base rounded-xl'
+          } ${className} ${
             disabled ? 'bg-slate-50 text-slate-400 cursor-not-allowed' : 'text-slate-800'
           }`}
         />

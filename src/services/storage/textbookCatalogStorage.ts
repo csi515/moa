@@ -127,7 +127,7 @@ export function createTextbookCatalogStorage(api: StorageApi) {
           },
           runRemote: async () => {
             let linked = await textbookCoreStock.ensureProductLinked(saved);
-            const coreQty = await textbookCoreStock.syncStockMirror(linked.id);
+            const coreQty = isNew ? 0 : await textbookCoreStock.syncStockMirror(linked.id);
             const delta = requestedStock - coreQty;
             if (delta !== 0) {
               const res = await textbookCoreStock.applyDelta({

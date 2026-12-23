@@ -146,7 +146,7 @@ export const UnpaidManagementView: React.FC<{ embedded?: boolean }> = ({ embedde
             {s.parentPhone && (
               <a
                 href={`tel:${s.parentPhone}`}
-                className="inline-flex items-center justify-center p-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors"
+                className="lg:hidden inline-flex items-center justify-center p-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors"
                 title="전화 연결"
               >
                 <Phone className="w-3.5 h-3.5" />

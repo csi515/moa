@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import type { Student } from '@/types/customer';
 import { Check } from 'lucide-react';
 import { useTerminology } from '@/core/terminology';
-import { Modal } from '@/shared/components/ui';
+import { Modal, Button, Input } from '@/shared/components/ui';
+import { formatBirthDateWithAge } from '@/shared/utils/localDate';
 
 interface AbsentReasonModalProps {
   isOpen: boolean;
@@ -51,12 +52,14 @@ export const AbsentReasonModal: React.FC<AbsentReasonModalProps> = ({
     onConfirm(finalReason);
   };
 
+  const studentSub = [student.school, formatBirthDateWithAge(student.birthDate)].filter(Boolean).join(' · ');
+
   return (
     <Modal
       isOpen={isOpen}
       onClose={onClose}
       title="결석 사유 입력"
-      description={`${student.name} ${customerWord} (${student.school} ${student.grade})`}
+      description={studentSub ? `${student.name} ${customerWord} (${studentSub})` : `${student.name} ${customerWord}`}
       maxWidth="md"
     >
         {/* Form */}
@@ -93,31 +96,33 @@ export const AbsentReasonModal: React.FC<AbsentReasonModalProps> = ({
             <label className="block text-xs font-semibold text-slate-700 mb-1">
               직접 입력 (선택 사항)
             </label>
-            <input
+            <Input
               type="text"
               placeholder="직접 사유 입력 시 여기에 작성..."
               value={customReason}
               onChange={(e) => setCustomReason(e.target.value)}
-              className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-rose-500 focus:outline-none"
+              className="bg-slate-50 min-h-[44px]"
             />
           </div>
 
           <div className="flex items-center gap-2 pt-2">
-            <button
+            <Button
               type="button"
+              variant="secondary"
               onClick={onClose}
               disabled={isSubmitting}
-              className="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition-colors cursor-pointer disabled:opacity-50"
+              className="flex-1 min-h-[44px]"
             >
               취소
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
+              variant="danger"
               disabled={isSubmitting}
-              className="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs rounded-xl shadow-md transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex-1 min-h-[44px]"
             >
               {isSubmitting ? '처리 중...' : '결석 처리 완료'}
-            </button>
+            </Button>
           </div>
         </form>
     </Modal>

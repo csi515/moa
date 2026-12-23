@@ -50,14 +50,14 @@ export async function persistServices(
             console.error('Failed to upsert service:', error);
           }
 
-          if (cls.teacherId) {
+          if (cls.teacherId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(cls.teacherId)) {
             const { error: staffError } = await client.from('service_staff').upsert({
               service_id: cls.id,
               staff_id: cls.teacherId,
             });
             if (staffError) {
               upsertOk = false;
-              console.error('Failed to upsert service_staff:', staffError);
+              console.error('Failed to upsert service_staff:', staffError.message || staffError);
             }
           }
         }
@@ -163,6 +163,12 @@ export async function persistConsultations(
   );
   if (!consultations) return false;
 
+  const validStaffIds = new Set(
+    ((cache.get(STORAGE_KEYS.TEACHERS) as Array<{ id?: string }> | undefined) || [])
+      .map((t) => t.id)
+      .filter((id): id is string => Boolean(id))
+  );
+
   const ok = await syncTable(
     client,
     'consultations',
@@ -172,8 +178,14 @@ export async function persistConsultations(
       runRowUpserts(
         consultations,
         isAborted,
-        (cst) => client.from('consultations').upsert(consultationToRow(cst, orgId)),
-        (error) => console.error('Failed to upsert consultation:', error)
+        (cst) => {
+          const row = consultationToRow(cst, orgId);
+          return client.from('consultations').upsert({
+            ...row,
+            staff_id: row.staff_id && validStaffIds.has(row.staff_id) ? row.staff_id : null,
+          });
+        },
+        (error) => console.error('Failed to upsert consultation:', (error as { message?: string })?.message || error)
       ),
     {
       cachePresent: true,

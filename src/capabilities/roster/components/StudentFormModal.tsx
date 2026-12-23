@@ -1,5 +1,6 @@
 import React, { useMemo, useRef, useState, useEffect } from 'react';
-import { todayIsoLocal } from '@/shared/utils/localDate';
+import { todayIsoLocal, dayOfMonthFromIso } from '@/shared/utils/localDate';
+import { syncStudentUnpaidInvoiceDueDate } from '@/shared/billing/tuitionDueDatePort';
 import { useWorkUi as useApp } from '@/shared/navigation/useWorkUi';
 import { usePermissions } from '@/core/auth/usePermissions';
 import { useOptionalOrganization } from '@/core/organizations/OrganizationProvider';
@@ -143,7 +144,7 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
     level: defaultLevel,
     billingMode: 'monthly',
     tuitionFee: 180000,
-    paymentDay: 10,
+    paymentDay: dayOfMonthFromIso(todayIsoLocal()),
     specialNotes: '',
     memo: '',
     address: '',
@@ -165,6 +166,7 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
   const [hasAutoInvoice, setHasAutoInvoice] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<StudentFormErrors>({});
   const [baseline, setBaseline] = useState('');
+  const isPaymentDayTouchedRef = useRef(false);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -228,7 +230,9 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
       nextCustomFields = extractCustomFieldValues(student.metadata, customFieldsDef);
       setShowAdvanced(true);
       setShowDetails(isEdit);
+      isPaymentDayTouchedRef.current = true;
     } else {
+      const todayStr = todayIsoLocal();
       nextForm = {
         name: '',
         gender: '',
@@ -236,7 +240,7 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
         phone: '',
         school: '',
         grade: '',
-        joinDate: todayIsoLocal(),
+        joinDate: todayStr,
         leaveDate: '',
         status: 'active',
         teacherId: teachers[0]?.id || '',
@@ -245,7 +249,7 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
         billingMode:
           settings.defaultBillingMode === 'session_pass' ? 'session_pass' : 'monthly',
         tuitionFee: settings.defaultTuitionFee || 180000,
-        paymentDay: settings.defaultPaymentDay || 10,
+        paymentDay: dayOfMonthFromIso(todayStr, settings.defaultPaymentDay || 10),
         specialNotes: '',
         memo: '',
         address: '',
@@ -261,6 +265,7 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
       nextCustomFields = extractCustomFieldValues(null, customFieldsDef);
       setShowAdvanced(true);
       setShowDetails(false);
+      isPaymentDayTouchedRef.current = false;
     }
 
     setFormData(nextForm);
@@ -302,7 +307,16 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
   };
 
   const updateFormData = (patch: Partial<StudentFormData>) => {
-    setFormData((prev) => ({ ...prev, ...patch }));
+    if (patch.paymentDay !== undefined && patch.joinDate === undefined) {
+      isPaymentDayTouchedRef.current = true;
+    }
+    setFormData((prev) => {
+      const next = { ...prev, ...patch };
+      if (patch.joinDate !== undefined && !isEdit && !isPaymentDayTouchedRef.current) {
+        next.paymentDay = dayOfMonthFromIso(patch.joinDate, prev.paymentDay);
+      }
+      return next;
+    });
     if (patch.name !== undefined) setFieldErrors((prev) => ({ ...prev, name: undefined }));
     if (patch.usesShuttleService !== undefined || patch.pickupAddresses) {
       setFieldErrors((prev) => ({ ...prev, pickup: undefined }));
@@ -476,6 +490,9 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
           { ...payload, id: student.id },
           { guardians: guardianInputs, organizationId }
         );
+        if (payload.paymentDay !== student.paymentDay) {
+          syncStudentUnpaidInvoiceDueDate(student.id, payload.paymentDay);
+        }
         showToast(`${saved.name} ${customerLabel} 정보가 수정되었습니다.`, 'success');
         if (wasMonthly && payload.billingMode === 'session_pass') {
           showToast('회차권으로 전환되었습니다. 이번 달 미수납 월회비 청구서가 있다면 수납 화면에서 정리해 주세요.', 'info');

@@ -188,7 +188,7 @@ export const OrganizationBackupCard: FC<OrganizationBackupCardProps> = ({
         const success = StorageService.importAllData(content);
         if (success) {
           queryClient.invalidateQueries();
-          StorageService.notifyListeners('*');
+          StorageService.notify('*');
           showToast('데이터 복원이 완료되었습니다. 화면이 갱신되었습니다.', 'success');
         } else {
           showToast('유효하지 않은 백업 파일 형식입니다.', 'error');

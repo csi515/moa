@@ -87,6 +87,9 @@ function run() {
     invoice({ id: 'new-3', studentId: 'missing-3', yearMonth: september, paidAmount: 0, unpaidAmount: 180000 }),
   ];
   assert.deepEqual(listMonthlyTuitionMissingInvoices(roster, afterEnsure, september, september), []);
+  // 미래 월(2026-10, 2027-01 등)은 자동 생성 대상에서 제외
+  assert.deepEqual(listMonthlyTuitionMissingInvoices(roster, existing, '2026-10', september), []);
+  assert.deepEqual(listMonthlyTuitionMissingInvoices(roster, existing, '2027-01', september), []);
 
   const paidBefore = existing.find((row) => row.id === 'paid');
   const paidAfter = afterEnsure.find((row) => row.id === 'paid');

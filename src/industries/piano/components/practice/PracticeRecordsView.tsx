@@ -152,9 +152,9 @@ export const PracticeRecordsView: React.FC = () => {
       studentId: students[0]?.id || '',
       date: todayIsoLocal(),
       minutes: 45,
-      songTitle: '체르니 100번 30번 & 소나티네 Op.36 No.1',
-      difficultyPart: '1악장 발전부 왼손 도약',
-      homework: '왼손 독립 연습 하루 3번',
+      songTitle: '',
+      difficultyPart: '',
+      homework: '',
       teacherEvaluation: '⭐⭐⭐⭐⭐'
     });
     setIsModalOpen(true);
