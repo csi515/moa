@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useApp } from '@/context/AppContext';
 import { parentStorage } from '@/capabilities/parent/infrastructure/parentStorage';
 import { storageCore } from '@/services/storage/storageApi';
-import { PageHeader, FilterBar, SearchField, Modal } from '@/shared/components';
+import { PageHeader, FilterBar, SearchField, Modal, Select } from '@/shared/components';
 import type { Song } from '@/core/lessons/types';
 import type { PianoStudentLevel } from '@/industries/piano/types/studentLevel';
 import { isPianoStudentLevel, PIANO_STUDENT_LEVELS } from '@/industries/piano/types/studentLevel';
@@ -160,30 +160,36 @@ export const ResourceManagementView: React.FC = () => {
       />
 
       <FilterBar>
-        <select
-          value={typeFilter}
-          onChange={(e) => setTypeFilter(e.target.value)}
-          className="px-3.5 py-2 min-h-[44px] text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none font-bold"
-        >
-          <option value="ALL">전체 구분</option>
-          <option value="textbook">정규 교재</option>
-          <option value="repertoire">명곡/레퍼토리</option>
-          <option value="competition">콩쿠르/연주곡</option>
-          <option value="theory">음악이론</option>
-        </select>
-        <select
-          value={levelFilter}
-          onChange={(e) => setLevelFilter(e.target.value)}
-          className="px-3.5 py-2 min-h-[44px] text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none"
-        >
-          <option value="ALL">전체 레벨</option>
-          <option value="바이엘 상">바이엘 상</option>
-          <option value="바이엘 하">바이엘 하</option>
-          <option value="체르니 100">체르니 100</option>
-          <option value="체르니 30">체르니 30</option>
-          <option value="소나티네/명곡">소나티네/명곡</option>
-          <option value="작품집/쇼팽">작품집/쇼팽</option>
-        </select>
+        <div className="w-36 shrink-0">
+          <Select
+            selectSize="md"
+            value={typeFilter}
+            onChange={(e) => setTypeFilter(e.target.value)}
+            aria-label="자료 구분 필터"
+            className="font-bold"
+          >
+            <option value="ALL">전체 구분</option>
+            <option value="textbook">정규 교재</option>
+            <option value="repertoire">명곡/레퍼토리</option>
+            <option value="competition">콩쿠르/연주곡</option>
+            <option value="theory">음악이론</option>
+          </Select>
+        </div>
+        <div className="w-36 shrink-0">
+          <Select
+            selectSize="md"
+            value={levelFilter}
+            onChange={(e) => setLevelFilter(e.target.value)}
+            aria-label="레벨 필터"
+          >
+            <option value="ALL">전체 레벨</option>
+            {PIANO_STUDENT_LEVELS.map((level) => (
+              <option key={level} value={level}>
+                {level}
+              </option>
+            ))}
+          </Select>
+        </div>
         <SearchField
           value={searchQuery}
           onChange={setSearchQuery}
@@ -294,32 +300,34 @@ export const ResourceManagementView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">권장 레벨</label>
-                  <select
+                  <Select
+                    selectSize="sm"
                     value={formData.level}
                     onChange={(e) =>
                       setFormData({ ...formData, level: e.target.value as PianoStudentLevel })
                     }
-                    className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none"
+                    aria-label="권장 레벨"
                   >
                     {PIANO_STUDENT_LEVELS.map((level) => (
                       <option key={level} value={level}>
                         {level}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">자료 분류</label>
-                  <select
+                  <Select
+                    selectSize="sm"
                     value={formData.type}
                     onChange={(e) => setFormData({ ...formData, type: e.target.value as ResourceType })}
-                    className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none"
+                    aria-label="자료 분류"
                   >
                     <option value="textbook">정규 교재</option>
-                    <option value="repertoire">명곡집</option>
-                    <option value="competition">콩쿠르곡</option>
-                    <option value="theory">이론교재</option>
-                  </select>
+                    <option value="repertoire">명곡/레퍼토리</option>
+                    <option value="competition">콩쿠르/연주곡</option>
+                    <option value="theory">음악이론</option>
+                  </Select>
                 </div>
               </div>
 

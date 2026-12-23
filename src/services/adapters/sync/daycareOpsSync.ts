@@ -2,13 +2,12 @@
  * Daycare 운영 7종 hydrate/persist.
  * 로컬 기존 행은 remote에 없을 때만 병합해 유실하지 않는다.
  */
-import { pendingDeleteIds } from '../pendingMutations';
 import { getCoreClient } from '@/lib/supabase';
 import { readLocal, writeLocal } from '../localStorageEngine';
 import { applyDirtyListMerge } from '../pendingMutations';
 import { STORAGE_KEYS, type StorageKey } from '../storageKeys';
 import type { PersistAbortGuard, SyncCache } from './syncTypes';
-import { checkHydrateErrors, requireCacheList, runRowUpserts, upsertThenDiffDelete } from './persistHelpers';
+import { checkHydrateErrors, persistCachedTable } from './persistHelpers';
 import {
   careIncidentToRow,
   cctvRequestToRow,
@@ -164,32 +163,20 @@ async function persistOpsTable(
   toRows: (items: unknown[]) => { id: string }[],
   isAborted: PersistAbortGuard
 ): Promise<boolean> {
-  if (isAborted()) return false;
-  const items = requireCacheList<unknown>(cache, storageKey, `daycare.${table}`);
-  if (!items) return false;
   const client = getCoreClient();
-  const rows = toRows(items);
-  const ok = await upsertThenDiffDelete({
-    context: `daycare.${table}`,
-    cachePresent: true,
-    currentIds: rows.map((row) => row.id),
-    isAborted,
-    upsertAll: () =>
-      runRowUpserts(
-        rows,
-        isAborted,
-        (row) => client.from(table).upsert(row as never),
-        (error) => console.error(`Failed to upsert core.${table}:`, error)
-      ),
-    tombstoneIds: pendingDeleteIds(storageKey, orgId),
-    deleteIds: async (ids) => {
+  return persistCachedTable({
+    context: `core.${table}`,
+    orgId,
+    cache,
+    storageKey,
+    toRows,
+    upsertRow: (row) => client.from(table).upsert(row as never),
+    deleteRows: async (ids) => {
       const { error } = await client.from(table).delete().eq('organization_id', orgId).in('id', ids);
       return { error };
     },
+    isAborted,
   });
-  if (isAborted()) return false;
-  writeLocal(storageKey, items);
-  return ok;
 }
 
 /** 운영 키면 boolean, 아니면 null */

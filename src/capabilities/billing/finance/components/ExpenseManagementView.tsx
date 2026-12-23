@@ -23,7 +23,7 @@ import {
 import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip } from 'recharts';
 import { CurrencyInput } from '@/shared/components/CurrencyInput';
 import { StandardDataTable, type StandardColumn, Modal, Button, Input } from '@/shared/components';
-import { EmptyState } from '@/shared/components/ui';
+import { EmptyState, Select } from '@/shared/components/ui';
 import type { FinanceExpense } from '@/capabilities/billing/finance/types';
 import { FinanceAccessDenied } from './FinanceAccessDenied';
 
@@ -280,29 +280,36 @@ export const ExpenseManagementView: React.FC<{ embedded?: boolean }> = ({ embedd
 
       <div className="bg-white p-3.5 rounded-lg border border-slate-200/80 shadow-xs flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5">
-          <select
-            value={selectedMonth}
-            onChange={(e) => setSelectedMonth(e.target.value)}
-            className="px-3.5 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none font-bold"
-          >
-            {monthOptions.map((m) => (
-              <option key={m.value} value={m.value}>
-                {m.label}
-              </option>
-            ))}
-          </select>
-          <select
-            value={categoryFilter}
-            onChange={(e) => setCategoryFilter(e.target.value)}
-            className="px-3.5 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none"
-          >
-            <option value="ALL">전체 항목</option>
-            {categoryOptions.map((c) => (
-              <option key={c.value} value={c.value}>
-                {c.label}
-              </option>
-            ))}
-          </select>
+          <div className="w-36 shrink-0">
+            <Select
+              selectSize="sm"
+              value={selectedMonth}
+              onChange={(e) => setSelectedMonth(e.target.value)}
+              aria-label="조회 월 선택"
+              className="font-bold"
+            >
+              {monthOptions.map((m) => (
+                <option key={m.value} value={m.value}>
+                  {m.label}
+                </option>
+              ))}
+            </Select>
+          </div>
+          <div className="w-40 shrink-0">
+            <Select
+              selectSize="sm"
+              value={categoryFilter}
+              onChange={(e) => setCategoryFilter(e.target.value)}
+              aria-label="지출 항목 필터"
+            >
+              <option value="ALL">전체 항목</option>
+              {categoryOptions.map((c) => (
+                <option key={c.value} value={c.value}>
+                  {c.label}
+                </option>
+              ))}
+            </Select>
+          </div>
         </div>
         <span className="text-xs text-slate-500 font-medium">
           합계: <strong className="text-rose-600 font-bold tabular-nums">{formatCurrency(totalExpenseAmount)}</strong>
@@ -457,17 +464,19 @@ export const ExpenseManagementView: React.FC<{ embedded?: boolean }> = ({ embedd
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">분류</label>
-              <select
+              <Select
+                selectSize="sm"
                 value={formData.category}
                 onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none font-bold"
+                aria-label="분류"
+                className="font-bold"
               >
                 {categoryOptions.map((c) => (
                   <option key={c.value} value={c.value}>
                     {c.label}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">금액 (₩)</label>
@@ -504,15 +513,16 @@ export const ExpenseManagementView: React.FC<{ embedded?: boolean }> = ({ embedd
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">결제 수단</label>
-              <select
+              <Select
+                selectSize="sm"
                 value={formData.paymentMethod}
                 onChange={(e) => setFormData({ ...formData, paymentMethod: e.target.value as PaymentMethod })}
-                className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none"
+                aria-label="결제 수단"
               >
                 <option value="card">카드</option>
                 <option value="transfer">이체</option>
                 <option value="cash">현금</option>
-              </select>
+              </Select>
             </div>
           </div>
           <div>

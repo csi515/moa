@@ -28,7 +28,7 @@ import { enrollmentModeLabel } from './form/enrollmentFormCopy';
 import { StudentFormModal } from './StudentFormModal';
 import { StudentDetailModal } from './StudentDetailModal';
 import { getStudentStatusBadge } from '@/utils/formatters';
-import { PageHeader, FilterBar, SearchField, EmptyState, PaginationBar, BulkActionToolbar, ListToolbar, StandardDataTable, type StandardColumn, Button } from '@/shared/components';
+import { PageHeader, FilterBar, SearchField, EmptyState, PaginationBar, BulkActionToolbar, ListToolbar, StandardDataTable, type StandardColumn, Button, Select } from '@/shared/components';
 import { exportStudentsToCsv } from '../helpers/studentExcelHelpers';
 import { DENSITY } from '@/shared/styles/density';
 import {
@@ -393,10 +393,10 @@ export const StudentListView: React.FC<{ embedded?: boolean }> = ({ embedded = f
           {!isScoped && (
             <label className="block min-w-0 space-y-1">
               <span className="text-[11px] font-medium text-slate-500 px-0.5">{staffFilterName}</span>
-              <select
+              <Select
+                selectSize="sm"
                 value={teacherFilter}
                 onChange={(e) => setTeacherFilter(e.target.value)}
-                className="w-full px-2.5 py-1.5 min-h-[36px] text-xs bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none"
                 aria-label={staffFilterName}
               >
                 <option value="ALL">{staffFilterName} 전체</option>
@@ -405,16 +405,16 @@ export const StudentListView: React.FC<{ embedded?: boolean }> = ({ embedded = f
                     {t.name}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
           )}
 
           <label className="block min-w-0 space-y-1">
             <span className="text-[11px] font-medium text-slate-500 px-0.5">{labels.service.singular}</span>
-            <select
+            <Select
+              selectSize="sm"
               value={classFilter}
               onChange={(e) => setClassFilter(e.target.value)}
-              className="w-full px-2.5 py-1.5 min-h-[36px] text-xs bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none"
               aria-label={labels.service.singular}
             >
               <option value="ALL">반 전체</option>
@@ -423,15 +423,15 @@ export const StudentListView: React.FC<{ embedded?: boolean }> = ({ embedded = f
                   {c.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
 
           <label className="block min-w-0 space-y-1">
             <span className="text-[11px] font-medium text-slate-500 px-0.5">요일</span>
-            <select
+            <Select
+              selectSize="sm"
               value={weekdayFilter}
               onChange={(e) => setWeekdayFilter(e.target.value as DayOfWeek | 'ALL')}
-              className="w-full px-2.5 py-1.5 min-h-[36px] text-xs bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none"
               aria-label="요일"
             >
               <option value="ALL">요일 전체</option>
@@ -440,21 +440,21 @@ export const StudentListView: React.FC<{ embedded?: boolean }> = ({ embedded = f
                   {d}요일
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
 
           {showPickupFields && (
             <label className="block min-w-0 space-y-1">
               <span className="text-[11px] font-medium text-slate-500 px-0.5">셔틀</span>
-              <select
+              <Select
+                selectSize="sm"
                 value={shuttleFilter}
                 onChange={(e) => setShuttleFilter(e.target.value as 'ALL' | 'SHUTTLE')}
-                className="w-full px-2.5 py-1.5 min-h-[36px] text-xs bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none font-medium"
                 aria-label="셔틀"
               >
                 <option value="ALL">셔틀 전체</option>
                 <option value="SHUTTLE">셔틀 이용 ({shuttleCount})</option>
-              </select>
+              </Select>
             </label>
           )}
 

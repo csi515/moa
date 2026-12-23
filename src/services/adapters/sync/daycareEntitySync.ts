@@ -1,4 +1,3 @@
-import { pendingDeleteIds } from '../pendingMutations';
 import type { CareJournal, MedicationRequest } from '@/industries/daycare/care/types';
 import { getCoreClient } from '@/lib/supabase';
 import { writeLocal } from '../localStorageEngine';
@@ -10,12 +9,7 @@ import {
   rowToCareJournal,
   rowToMedicationRequest,
 } from './daycareEntityMappers';
-import {
-  checkHydrateErrors,
-  requireCacheList,
-  runRowUpserts,
-  upsertThenDiffDelete,
-} from './persistHelpers';
+import { checkHydrateErrors, persistCachedTable } from './persistHelpers';
 import { hydrateDaycareOpsEntities, persistDaycareOpsEntity } from './daycareOpsSync';
 
 /** 어린이집 알림장·투약 hydrate */
@@ -97,33 +91,18 @@ async function persistDaycareTable<T extends { id: string }>(
   toRows: (items: unknown[]) => T[],
   isAborted: PersistAbortGuard
 ): Promise<boolean> {
-  if (isAborted()) return false;
-  const items = requireCacheList<unknown>(cache, storageKey, `daycare.${table}`);
-  if (!items) return false;
-
   const client = getCoreClient();
-  const rows = toRows(items);
-
-  const ok = await upsertThenDiffDelete({
-    context: `daycare.${table}`,
-    cachePresent: true,
-    currentIds: rows.map((r) => r.id),
-    isAborted,
-    upsertAll: () =>
-      runRowUpserts(
-        rows,
-        isAborted,
-        (row) => client.from(table).upsert(row as never),
-        (error) => console.error(`Failed to upsert core.${table}:`, error)
-      ),
-    tombstoneIds: pendingDeleteIds(storageKey, orgId),
-    deleteIds: async (ids) => {
+  return persistCachedTable({
+    context: `core.${table}`,
+    orgId,
+    cache,
+    storageKey,
+    toRows,
+    upsertRow: (row) => client.from(table).upsert(row as never),
+    deleteRows: async (ids) => {
       const { error } = await client.from(table).delete().eq('organization_id', orgId).in('id', ids);
       return { error };
     },
+    isAborted,
   });
-
-  if (isAborted()) return false;
-  writeLocal(storageKey, items);
-  return ok;
 }

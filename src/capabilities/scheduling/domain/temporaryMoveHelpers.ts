@@ -7,6 +7,7 @@
 
 import type { DayOfWeek } from '@/core/staff/workWindow';
 import { todayIsoLocal, nowIsoLocal } from '@/shared/utils/localDate';
+import { readResolvedJson, writeResolvedJson } from '@/shared/utils/tenantStorage';
 import { resolveStorageKey } from '@/services/adapters';
 
 export interface TemporaryMoveRecord {
@@ -89,15 +90,9 @@ export function createTemporaryMoveRecord(params: {
 export function loadTemporaryMoves(
   storageKey = resolveStorageKey(STORAGE_KEY_TEMPORARY_MOVES)
 ): TemporaryMoveRecord[] {
-  try {
-    if (typeof window === 'undefined' || !window.localStorage) return [];
-    const raw = window.localStorage.getItem(storageKey);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
+  return readResolvedJson<TemporaryMoveRecord[]>(storageKey, [], {
+    validate: Array.isArray,
+  });
 }
 
 /**
@@ -151,7 +146,7 @@ export function saveTemporaryMove(
       (r) => !(r.studentId === record.studentId && r.targetDate === record.targetDate)
     );
     filtered.push(recordToSave);
-    window.localStorage.setItem(storageKey, JSON.stringify(filtered));
+    writeResolvedJson(storageKey, filtered);
   } catch {
     // ignore
   }
@@ -220,14 +215,9 @@ export function deleteTemporaryMove(
   moveId: string,
   storageKey = resolveStorageKey(STORAGE_KEY_TEMPORARY_MOVES)
 ): void {
-  try {
-    if (typeof window === 'undefined' || !window.localStorage) return;
-    const list = loadTemporaryMoves(storageKey);
-    const filtered = list.filter((r) => r.id !== moveId);
-    window.localStorage.setItem(storageKey, JSON.stringify(filtered));
-  } catch {
-    // ignore
-  }
+  const list = loadTemporaryMoves(storageKey);
+  const filtered = list.filter((r) => r.id !== moveId);
+  writeResolvedJson(storageKey, filtered);
 }
 
 const WEEKDAY_KO_ORDER: DayOfWeek[] = ['월', '화', '수', '목', '금', '토', '일'];
@@ -281,15 +271,9 @@ export const STORAGE_KEY_LESSON_SKIPS = 'moa_piano_lesson_skips';
 export function loadLessonSkips(
   storageKey = resolveStorageKey(STORAGE_KEY_LESSON_SKIPS)
 ): LessonOccurrenceSkipRecord[] {
-  if (typeof window === 'undefined') return [];
-  try {
-    const raw = window.localStorage.getItem(storageKey);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as LessonOccurrenceSkipRecord[]) : [];
-  } catch {
-    return [];
-  }
+  return readResolvedJson<LessonOccurrenceSkipRecord[]>(storageKey, [], {
+    validate: Array.isArray,
+  });
 }
 
 /** 특정 날짜의 단일 회차 레슨만 제외 저장 */
@@ -320,12 +304,6 @@ export function saveLessonSkip(
     startTime: params.startTime,
     createdAt: nowIsoLocal(),
   };
-  if (typeof window !== 'undefined') {
-    try {
-      window.localStorage.setItem(storageKey, JSON.stringify([...existing, record]));
-    } catch {
-      // ignore storage quota errors
-    }
-  }
+  writeResolvedJson(storageKey, [...existing, record]);
   return record;
 }

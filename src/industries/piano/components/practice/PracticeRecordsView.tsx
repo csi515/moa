@@ -5,7 +5,7 @@ import type { Database } from '@/lib/supabase/database.types';
 import { useApp } from '@/context/AppContext';
 import { StudentService } from '@/core/students';
 import { useStaffScope } from '@/hooks';
-import { PageHeader, SummaryMetricCard, FilterBar, SearchField, StandardDataTable, Modal, StatusBadge } from '@/shared/components';
+import { PageHeader, SummaryMetricCard, FilterBar, SearchField, StandardDataTable, Modal, StatusBadge, Select } from '@/shared/components';
 import type { PracticeRecord } from '@/core/lessons/types';
 import type { Student } from '@/types/customer';
 import { consumeOpenPendingPractice } from '@/core/customer/studentJoinInbox';
@@ -262,24 +262,32 @@ export const PracticeRecordsView: React.FC = () => {
 
       <div className="bg-white rounded-lg shadow-sm border border-slate-200">
         <FilterBar>
-          <select
-            value={studentFilter}
-            onChange={(e) => setStudentFilter(e.target.value)}
-            className="px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-blue-500"
-          >
-            <option value="ALL">전체 학생</option>
-            {students.map((s) => (
-              <option key={s.id} value={s.id}>{s.name}</option>
-            ))}
-          </select>
-          <select
-            value={sourceFilter}
-            onChange={(e) => setSourceFilter(e.target.value as 'ALL' | 'pending_parent')}
-            className="px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-blue-500"
-          >
-            <option value="ALL">전체 기록</option>
-            <option value="pending_parent">학부모 제출 (미확인)</option>
-          </select>
+          <div className="w-36 shrink-0">
+            <Select
+              selectSize="sm"
+              value={studentFilter}
+              onChange={(e) => setStudentFilter(e.target.value)}
+              aria-label="학생 필터"
+              className="bg-white"
+            >
+              <option value="ALL">전체 학생</option>
+              {students.map((s) => (
+                <option key={s.id} value={s.id}>{s.name}</option>
+              ))}
+            </Select>
+          </div>
+          <div className="w-44 shrink-0">
+            <Select
+              selectSize="sm"
+              value={sourceFilter}
+              onChange={(e) => setSourceFilter(e.target.value as 'ALL' | 'pending_parent')}
+              aria-label="제출 출처 필터"
+              className="bg-white"
+            >
+              <option value="ALL">전체 기록</option>
+              <option value="pending_parent">학부모 제출 (미확인)</option>
+            </Select>
+          </div>
           <div className="flex-1" />
           <SearchField
             placeholder="학생 이름, 곡명 검색..."
@@ -461,16 +469,18 @@ export const PracticeRecordsView: React.FC = () => {
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className="block text-sm font-medium text-slate-700 mb-1">학생</label>
-                    <select
-                      className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                    <Select
+                      selectSize="md"
                       value={formData.studentId}
                       onChange={(e) => setFormData({ ...formData, studentId: e.target.value })}
+                      aria-label="학생"
                       required
+                      className="bg-white"
                     >
                       {students.map((s) => (
                         <option key={s.id} value={s.id}>{s.name}</option>
                       ))}
-                    </select>
+                    </Select>
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-slate-700 mb-1">연습 일자</label>
@@ -498,17 +508,19 @@ export const PracticeRecordsView: React.FC = () => {
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-slate-700 mb-1">교사 평가</label>
-                    <select
-                      className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm font-emoji"
+                    <Select
+                      selectSize="md"
                       value={formData.teacherEvaluation}
                       onChange={(e) => setFormData({ ...formData, teacherEvaluation: e.target.value })}
+                      aria-label="교사 평가"
+                      className="bg-white font-emoji"
                     >
                       <option value="⭐⭐⭐⭐⭐">⭐⭐⭐⭐⭐ (최고)</option>
                       <option value="⭐⭐⭐⭐">⭐⭐⭐⭐ (우수)</option>
                       <option value="⭐⭐⭐">⭐⭐⭐ (보통)</option>
                       <option value="⭐⭐">⭐⭐ (노력요함)</option>
                       <option value="⭐">⭐ (기초다지기)</option>
-                    </select>
+                    </Select>
                   </div>
                 </div>
 

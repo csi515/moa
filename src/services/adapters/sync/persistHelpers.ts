@@ -1,5 +1,7 @@
 import type { StorageKey } from '../storageKeys';
 import { STORAGE_KEYS } from '../storageKeys';
+import { writeLocal } from '../localStorageEngine';
+import { pendingDeleteIds } from '../pendingMutations';
 import type { PersistAbortGuard, SyncCache } from './syncTypes';
 import { canDiffDeleteSnapshot } from '../persistPolicy';
 import { assertHydrateNoErrors, safeDiffIds } from './utils';
@@ -200,4 +202,39 @@ export function resolveValidStaffId(
   validStaffIds: Set<string>
 ): string | null {
   return staffId && validStaffIds.has(staffId) ? staffId : null;
+}
+
+/**
+ * 캐시 목록 → row 단위 upsert → tombstone diff-delete → localStorage 미러 반영까지
+ * 단일 공통 파이프라인으로 실행한다.
+ */
+export async function persistCachedTable<TRow extends { id: string }>(params: {
+  context: string;
+  orgId: string;
+  cache: SyncCache;
+  storageKey: StorageKey;
+  toRows: (items: unknown[]) => TRow[];
+  upsertRow: (row: TRow) => PromiseLike<{ error: unknown }>;
+  deleteRows: (ids: string[]) => Promise<{ error: unknown }>;
+  isAborted: PersistAbortGuard;
+}): Promise<boolean> {
+  if (params.isAborted()) return false;
+  const items = requireCacheList<unknown>(params.cache, params.storageKey, params.context);
+  if (!items) return false;
+
+  const rows = params.toRows(items);
+  const ok = await upsertThenDiffDelete({
+    context: params.context,
+    cachePresent: true,
+    currentIds: rows.map((r) => r.id),
+    isAborted: params.isAborted,
+    upsertAll: () =>
+      runRowUpserts(rows, params.isAborted, params.upsertRow, logUpsertError(params.context)),
+    tombstoneIds: pendingDeleteIds(params.storageKey, params.orgId),
+    deleteIds: params.deleteRows,
+  });
+
+  if (params.isAborted()) return false;
+  writeLocal(params.storageKey, items);
+  return ok;
 }

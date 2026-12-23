@@ -55,7 +55,7 @@ export async function persistServices(
           const { error } = await client.from('services').upsert(row);
           if (error) {
             upsertOk = false;
-            console.error('Failed to upsert service:', error);
+            console.error('Failed to upsert service:', formatSyncError(error));
           }
 
           if (isUuid(cls.teacherId)) {
@@ -100,7 +100,7 @@ export async function persistServices(
         offerings,
         isAborted,
         (offering) => client.from('services').upsert(serviceOfferingToRow(offering, orgId)),
-        (error) => console.error('Failed to upsert service offering:', error)
+        logUpsertError('service offering')
       ),
     {
       cachePresent: true,
@@ -133,7 +133,7 @@ export async function persistSchedules(
     bookingRows,
     isAborted,
     (row) => client.from('schedules').upsert(row),
-    (error) => console.error('Failed to upsert schedule:', error)
+    logUpsertError('schedule')
   );
   if (ok && tombstones.length > 0 && !isAborted()) {
     const { error: deleteError } = await client
@@ -228,7 +228,7 @@ export async function persistNotifications(
         notifications,
         isAborted,
         (notif) => client.from('notifications').upsert(notificationToRow(notif, orgId)),
-        (error) => console.error('Failed to upsert notification:', error)
+        logUpsertError('notification')
       ),
     {
       cachePresent: true,
@@ -267,7 +267,7 @@ export async function persistAttendanceSessions(
         sessions,
         isAborted,
         (session) => client.from('attendance_sessions').upsert(sessionToCoreRow(session, orgId)),
-        (error) => console.error('Failed to upsert attendance session:', error)
+        logUpsertError('attendance session')
       ),
     {
       cachePresent: true,
@@ -302,7 +302,7 @@ export async function persistSessionPasses(
     rows,
     isAborted,
     (row) => client.from('session_passes' as 'schedules').upsert(row as never),
-    (error) => console.error('Failed to upsert session_pass:', error)
+    logUpsertError('session_pass')
   );
 
   if (isAborted()) return false;

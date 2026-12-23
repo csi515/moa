@@ -6,6 +6,7 @@
  */
 
 import { formatIsoDateLocal, todayIsoLocal } from '@/shared/utils/localDate';
+import { readResolvedJson, writeResolvedJson } from '@/shared/utils/tenantStorage';
 import { resolveStorageKey } from '@/services/adapters';
 
 export type PianoInstrumentType = 'grand' | 'upright' | 'digital';
@@ -109,19 +110,11 @@ export function calculateTuningDDay(
  * 로컬스토리지에서 연습실별 조율 상태 맵을 로드 (테넌트 격리)
  */
 export function loadAllRoomTuningRecords(storageKey = resolveStorageKey(STORAGE_KEY_PIANO_TUNING)): Record<string, RoomTuningRecord> {
-  try {
-    if (typeof window === 'undefined' || !window.localStorage) return {};
-    let raw = window.localStorage.getItem(storageKey);
-    if (!raw && storageKey !== STORAGE_KEY_PIANO_TUNING) {
-      raw = window.localStorage.getItem(STORAGE_KEY_PIANO_TUNING);
-      if (raw) window.localStorage.setItem(storageKey, raw);
-    }
-    if (!raw) return {};
-    const parsed = JSON.parse(raw);
-    return typeof parsed === 'object' && parsed !== null ? parsed : {};
-  } catch {
-    return {};
-  }
+  return readResolvedJson<Record<string, RoomTuningRecord>>(storageKey, {}, {
+    migrateLegacy: true,
+    legacyKey: STORAGE_KEY_PIANO_TUNING,
+    validate: (parsed) => typeof parsed === 'object' && parsed !== null,
+  });
 }
 
 /**
@@ -167,17 +160,12 @@ export function saveRoomTuningRecord(
   record: RoomTuningRecord,
   storageKey = resolveStorageKey(STORAGE_KEY_PIANO_TUNING)
 ): void {
-  try {
-    if (typeof window === 'undefined' || !window.localStorage) return;
-    const all = loadAllRoomTuningRecords(storageKey);
-    all[record.roomId] = {
-      ...record,
-      updatedAt: new Date().toISOString(),
-    };
-    window.localStorage.setItem(storageKey, JSON.stringify(all));
-  } catch {
-    // ignore
-  }
+  const all = loadAllRoomTuningRecords(storageKey);
+  all[record.roomId] = {
+    ...record,
+    updatedAt: new Date().toISOString(),
+  };
+  writeResolvedJson(storageKey, all);
 }
 
 /**

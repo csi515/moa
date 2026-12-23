@@ -16,7 +16,7 @@ import {
 } from '@/core/organizations/settingsTypes';
 import { upsertLinkedIncome } from '@/capabilities/billing/finance/billingIncomeLink';
 import { getPassRemaining } from '@/core/schedules/sessionPassUtils';
-import { EmptyState, FilterTabs, Modal, PageHeader, Button, Input, StatusBadge, type FilterTabItem } from '@/shared/components';
+import { EmptyState, FilterTabs, Modal, PageHeader, Button, Input, Select, StatusBadge, type FilterTabItem } from '@/shared/components';
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
 import { CurrencyInput } from '@/shared/components/CurrencyInput';
 import { formatCurrency } from '@/utils/formatters';
@@ -325,11 +325,13 @@ export const PassManagementView: React.FC<PassManagementViewProps> = (props) => 
             <label className="block text-xs font-semibold text-slate-700 mb-1">
               {cfg.customerLabel} *
             </label>
-            <select
+            <Select
+              selectSize="md"
               required
               value={memberId}
               onChange={(e) => setMemberId(e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl min-h-[44px] font-medium"
+              aria-label={cfg.customerLabel}
+              className="bg-white"
             >
               <option value="">선택</option>
               {members.map((m) => (
@@ -338,17 +340,19 @@ export const PassManagementView: React.FC<PassManagementViewProps> = (props) => 
                   {m.billingMode === 'session_pass' ? ' · 회차권' : ''}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">
               회차권 패키지 퀵 선택
             </label>
-            <select
+            <Select
+              selectSize="md"
               value={selectedPkgId}
               onChange={(e) => handlePackageChange(e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl min-h-[44px] bg-slate-50 focus:bg-white font-medium tabular-nums"
+              aria-label="회차권 패키지 퀵 선택"
+              className="tabular-nums"
             >
               <option value="">직접 입력 (커스텀)</option>
               {packages.map((pkg) => (
@@ -356,7 +360,7 @@ export const PassManagementView: React.FC<PassManagementViewProps> = (props) => 
                   {pkg.name} ({pkg.sessions}회 · {formatCurrency(pkg.price)})
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
 
           <div>
