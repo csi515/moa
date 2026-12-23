@@ -1,11 +1,9 @@
+import { isUuid } from '@/shared/utils/uuid';
 import { DAY_ATTENDANCE_CLASS_ID } from './dayAttendance';
-
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** 수업 UUID만 service_id에 넣는다. c-default 등 sentinel은 metadata.classId. */
 export function isAttendanceServiceUuid(value: string | null | undefined): boolean {
-  return UUID_RE.test((value || '').trim());
+  return isUuid(value);
 }
 
 /**

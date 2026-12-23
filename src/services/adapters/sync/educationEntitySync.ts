@@ -27,11 +27,15 @@ import {
   weeklyAssignmentToRow,
 } from './educationEntityMappers';
 import {
+  buildValidStaffIdSet,
   checkHydrateErrors,
+  logUpsertError,
   requireCacheList,
+  resolveValidStaffId,
   runRowUpserts,
   upsertThenDiffDelete,
 } from './persistHelpers';
+import { ensureUuid } from '@/shared/utils/uuid';
 
 const EDUCATION_KEYS = new Set<StorageKey>([
   STORAGE_KEYS.CURRICULUM_LEVELS,
@@ -159,11 +163,7 @@ export async function persistEducationEntity(
         isAborted
       );
     case STORAGE_KEYS.LEARNING_REPORTS: {
-      const validStaffIds = new Set(
-        ((cache.get(STORAGE_KEYS.TEACHERS) as Array<{ id?: string }> | undefined) || [])
-          .map((t) => t.id)
-          .filter((id): id is string => Boolean(id))
-      );
+      const validStaffIds = buildValidStaffIdSet(cache);
       return persistEducationTable(
         'learning_reports',
         organizationId,
@@ -174,7 +174,7 @@ export async function persistEducationEntity(
             const row = learningReportToRow(r, organizationId);
             return {
               ...row,
-              staff_id: row.staff_id && validStaffIds.has(row.staff_id) ? row.staff_id : null,
+              staff_id: resolveValidStaffId(row.staff_id, validStaffIds),
             };
           }),
         isAborted
@@ -227,11 +227,7 @@ async function persistEducationTable<T extends { id: string }>(
           }
           return client.from(table).upsert(row as never);
         },
-        (error) =>
-          console.error(
-            `Failed to upsert piano.${table}:`,
-            (error as { message?: string })?.message || error
-          )
+        logUpsertError(`piano.${table}`)
       ),
     tombstoneIds: pendingDeleteIds(storageKey, orgId),
     deleteIds: async (ids) => {
@@ -258,12 +254,9 @@ async function persistWeeklyAssignments(
   );
   if (!assignments) return false;
 
-  const uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   const normalizedAssignments = assignments.map((a) => ({
     ...a,
-    items: a.items.map((item) =>
-      uuidRe.test(item.id) ? item : { ...item, id: crypto.randomUUID() }
-    ),
+    items: a.items.map((item) => ({ ...item, id: ensureUuid(item.id) })),
   }));
 
   const client = getPianoClient();
@@ -279,7 +272,7 @@ async function persistWeeklyAssignments(
         isAborted,
         (assignment) =>
           client.from('weekly_assignments').upsert(weeklyAssignmentToRow(assignment, orgId)),
-        (error) => console.error('Failed to upsert weekly_assignment:', error)
+        logUpsertError('weekly_assignment')
       ),
     tombstoneIds: pendingDeleteIds(STORAGE_KEYS.WEEKLY_ASSIGNMENTS, orgId),
     deleteIds: async (ids) => {
@@ -326,11 +319,7 @@ async function persistWeeklyAssignments(
         allItems,
         isAborted,
         (row) => client.from('assignment_items').upsert(row),
-        (error) =>
-          console.error(
-            'Failed to upsert assignment_item:',
-            (error as { message?: string })?.message || error
-          )
+        logUpsertError('assignment_item')
       ),
     tombstoneIds: itemTombstones,
     deleteIds: async (ids) => {

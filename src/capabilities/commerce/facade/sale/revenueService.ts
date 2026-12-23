@@ -3,6 +3,7 @@
  * Finance·포인트 잔액과 무관.
  */
 import { getCoreClient, isSupabaseConfigured } from '@/lib/supabase';
+import { shiftDateIso } from '@/shared/utils/localDate';
 import type { SalePaymentMethod } from '@/capabilities/commerce/saleLedger';
 import type { CommerceRevenueSummary, RevenueDateRange, RevenuePeriodPreset } from './revenueTypes';
 import {
@@ -63,9 +64,7 @@ function localDayRange(dateYmd: string): { startIso: string; endIso: string } {
 }
 
 function addDaysYmd(dateYmd: string, days: number): string {
-  const [y, m, d] = dateYmd.split('-').map(Number);
-  const dt = new Date(y, m - 1, d + days, 0, 0, 0, 0);
-  return toYmd(dt);
+  return shiftDateIso(dateYmd, days);
 }
 
 function inclusiveRangeIso(range: RevenueDateRange): {

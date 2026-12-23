@@ -14,6 +14,7 @@ import {
   studentToPianoCustomerRow,
 } from './pianoEntityMappers';
 import {
+  logUpsertError,
   requireCacheList,
   runRowUpserts,
   upsertThenDiffDelete,
@@ -50,7 +51,7 @@ export async function persistPianoCustomers(
         students,
         isAborted,
         (student) => client.from('customers').upsert(studentToPianoCustomerRow(student, orgId)),
-        (error) => console.error('Failed to upsert piano customer:', error)
+        logUpsertError('piano customer')
       ),
     tombstoneIds: pendingDeleteIds(STORAGE_KEYS.STUDENTS, orgId),
     deleteIds: async (ids) => {
@@ -90,7 +91,7 @@ export async function persistPianoCustomers(
           client.from('class_members').upsert(row, {
             onConflict: 'service_id,customer_id',
           }),
-        (error) => console.error('Failed to upsert class member:', (error as { message?: string })?.message || error)
+        logUpsertError('class member')
       ),
     fetchRemoteKeys: async () => {
       const { data: existingMembers, error } = await client
@@ -145,7 +146,7 @@ export async function persistPianoPayments(
         payments,
         isAborted,
         (payment) => client.from('textbook_payments').upsert(paymentToPianoRow(payment, orgId)),
-        (error) => console.error('Failed to upsert textbook payment:', error)
+        logUpsertError('textbook payment')
       ),
     tombstoneIds: pendingDeleteIds(STORAGE_KEYS.TEXTBOOK_PAYMENTS, orgId),
     deleteIds: async (ids) => {
@@ -201,11 +202,7 @@ export async function persistPianoTable<T extends { id: string }>(
       rows,
       isAborted,
       upsertRow,
-      (error) =>
-        console.error(
-          `Failed to upsert piano.${table}:`,
-          (error as { message?: string })?.message || error
-        )
+      logUpsertError(`piano.${table}`)
     );
     if (isAborted()) return false;
     writeLocal(storageKey, items);
@@ -222,11 +219,7 @@ export async function persistPianoTable<T extends { id: string }>(
         rows,
         isAborted,
         upsertRow,
-        (error) =>
-        console.error(
-          `Failed to upsert piano.${table}:`,
-          (error as { message?: string })?.message || error
-        )
+        logUpsertError(`piano.${table}`)
       ),
     tombstoneIds: pendingDeleteIds(storageKey, orgId),
     deleteIds: async (ids) => {

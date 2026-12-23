@@ -12,6 +12,8 @@ export function todayIsoDate(): string {
   }).format(new Date());
 }
 
+import { shiftDateIso } from '@/shared/utils/localDate';
+
 function parseIsoDate(iso: string): Date {
   const [y, m, d] = iso.split('-').map((n) => parseInt(n, 10));
   return new Date(y, (m || 1) - 1, d || 1);
@@ -25,9 +27,7 @@ export function formatIsoDate(date: Date): string {
 }
 
 export function addDaysIso(iso: string, days: number): string {
-  const d = parseIsoDate(iso);
-  d.setDate(d.getDate() + days);
-  return formatIsoDate(d);
+  return shiftDateIso(iso, days);
 }
 
 /** 해당 주 일요일 */

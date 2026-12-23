@@ -16,7 +16,15 @@ import type { Booking, ServiceOffering, SessionPass } from '../../../core/types/
 import { sessionToCoreRow } from './attendanceEntityMappers';
 import type { AttendanceSession } from '../../../core/attendance/types';
 import type { PersistAbortGuard, SyncCache } from './syncTypes';
-import { requireCacheList, runRowUpserts } from './persistHelpers';
+import {
+  buildValidStaffIdSet,
+  formatSyncError,
+  logUpsertError,
+  requireCacheList,
+  resolveValidStaffId,
+  runRowUpserts,
+} from './persistHelpers';
+import { isUuid } from '@/shared/utils/uuid';
 import type { CoreClient } from './corePersistSyncTable';
 import { syncTable } from './corePersistSyncTable';
 import { sessionPassToRow } from './sessionPassMappers';
@@ -50,14 +58,14 @@ export async function persistServices(
             console.error('Failed to upsert service:', error);
           }
 
-          if (cls.teacherId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(cls.teacherId)) {
+          if (isUuid(cls.teacherId)) {
             const { error: staffError } = await client.from('service_staff').upsert({
               service_id: cls.id,
               staff_id: cls.teacherId,
             });
             if (staffError) {
               upsertOk = false;
-              console.error('Failed to upsert service_staff:', staffError.message || staffError);
+              console.error('Failed to upsert service_staff:', formatSyncError(staffError));
             }
           }
         }
@@ -163,11 +171,7 @@ export async function persistConsultations(
   );
   if (!consultations) return false;
 
-  const validStaffIds = new Set(
-    ((cache.get(STORAGE_KEYS.TEACHERS) as Array<{ id?: string }> | undefined) || [])
-      .map((t) => t.id)
-      .filter((id): id is string => Boolean(id))
-  );
+  const validStaffIds = buildValidStaffIdSet(cache);
 
   const ok = await syncTable(
     client,
@@ -182,10 +186,10 @@ export async function persistConsultations(
           const row = consultationToRow(cst, orgId);
           return client.from('consultations').upsert({
             ...row,
-            staff_id: row.staff_id && validStaffIds.has(row.staff_id) ? row.staff_id : null,
+            staff_id: resolveValidStaffId(row.staff_id, validStaffIds),
           });
         },
-        (error) => console.error('Failed to upsert consultation:', (error as { message?: string })?.message || error)
+        logUpsertError('consultation')
       ),
     {
       cachePresent: true,

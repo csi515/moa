@@ -17,7 +17,13 @@ import type { ParentStudentLink } from '../../../core/parent/types';
 import { linkToRow } from './parentLinkEntityMappers';
 import type { PersistAbortGuard, SyncCache } from './syncTypes';
 import { filterValidSyncRows, validatePersonSyncRow } from './syncValidation';
-import { requireCacheList, runRowUpserts, upsertThenDiffDeleteByKeys } from './persistHelpers';
+import {
+  formatSyncError,
+  logUpsertError,
+  requireCacheList,
+  runRowUpserts,
+  upsertThenDiffDeleteByKeys,
+} from './persistHelpers';
 import type { CoreClient } from './corePersistSyncTable';
 import { syncTable } from './corePersistSyncTable';
 
@@ -76,7 +82,7 @@ export async function persistStaff(
         teachers,
         isAborted,
         (teacher) => client.from('staff').upsert(teacherToStaffRow(teacher, orgId)),
-        (error) => console.error('Failed to upsert staff:', error)
+        logUpsertError('staff')
       ),
     {
       cachePresent: true,
@@ -138,7 +144,7 @@ export async function persistCustomers(
         const { error } = await client.from('customers').upsert(row);
         if (error) {
           upsertOk = false;
-          console.error('Failed to upsert student:', error);
+          console.error('Failed to upsert student:', formatSyncError(error));
         }
 
         const primaryLink =
@@ -167,7 +173,7 @@ export async function persistCustomers(
           const { error: contactError } = await client.from('customer_contacts').upsert(contactRow);
           if (contactError) {
             upsertOk = false;
-            console.error('Failed to upsert contact:', contactError);
+            console.error('Failed to upsert contact:', formatSyncError(contactError));
           }
         }
       }
@@ -177,7 +183,7 @@ export async function persistCustomers(
         const { error } = await client.from('customers').upsert(parentToCustomerRow(parent, orgId));
         if (error) {
           upsertOk = false;
-          console.error('Failed to upsert parent:', error.message || error);
+          console.error('Failed to upsert parent:', formatSyncError(error));
         }
       }
       return upsertOk;
@@ -274,7 +280,7 @@ export async function persistParentStudentLinks(
           client.from('parent_student_links').upsert(row, {
             onConflict: 'organization_id,parent_customer_id,student_customer_id',
           }),
-        (error) => console.error('Failed to upsert parent_student_link:', (error as { message?: string })?.message || error)
+        logUpsertError('parent_student_link')
       ),
     fetchRemoteKeys: async () => {
       const { data: existing, error } = await client

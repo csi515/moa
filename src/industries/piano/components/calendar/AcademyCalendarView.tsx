@@ -17,6 +17,7 @@ import { useApp } from '@/context/AppContext';
 import {
   Button,
   Modal,
+  Select,
   formatDateIso,
   type CalendarEventItem,
   type CalendarSlotTarget,
@@ -402,19 +403,22 @@ export const AcademyCalendarView: React.FC<{ embedded?: boolean }> = ({ embedded
         onRangeSelectOverride={handleRangeSelectOverride}
         headerControlsExtra={
           rooms.length > 0 ? (
-            <select
-              value={roomFilter}
-              onChange={(e) => setRoomFilter(e.target.value)}
-              className="h-9 px-2.5 py-0 leading-9 text-xs font-semibold rounded-lg border border-slate-200 bg-white text-slate-700 focus:outline-none focus:border-slate-400"
-              aria-label="강의실 필터"
-            >
-              <option value="ALL">전체 강의실</option>
-              {rooms.map((r) => (
-                <option key={r} value={r}>
-                  {r}
-                </option>
-              ))}
-            </select>
+            <div className="w-32 shrink-0">
+              <Select
+                selectSize="sm"
+                value={roomFilter}
+                onChange={(e) => setRoomFilter(e.target.value)}
+                aria-label="강의실 필터"
+                className="bg-white"
+              >
+                <option value="ALL">전체 강의실</option>
+                {rooms.map((r) => (
+                  <option key={r} value={r}>
+                    {r}
+                  </option>
+                ))}
+              </Select>
+            </div>
           ) : undefined
         }
         renderExtraPopover={(calEv, close) => {

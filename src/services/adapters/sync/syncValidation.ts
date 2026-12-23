@@ -1,10 +1,10 @@
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+import { isUuid, toUuidOrNull } from '@/shared/utils/uuid';
 
 /**
- * Supabase uuid 컬럼 전송 전 유효한 UUID v1~v5 문자열인지 검사한다.
+ * Supabase uuid 컬럼 전송 전 유효한 UUID 문자열인지 검사한다.
  */
 export function isValidUuid(value: unknown): value is string {
-  return typeof value === 'string' && UUID_PATTERN.test(value.trim());
+  return isUuid(value);
 }
 
 /**
@@ -12,9 +12,7 @@ export function isValidUuid(value: unknown): value is string {
  * 로컬 시드/더미 식별자(예: "t-director")나 빈 문자열은 null로 변환해 PostgREST 22P02 400 오류를 차단한다.
  */
 export function toOptionalUuid(value: unknown): string | null {
-  if (typeof value !== 'string') return null;
-  const trimmed = value.trim();
-  return UUID_PATTERN.test(trimmed) ? trimmed : null;
+  return toUuidOrNull(value);
 }
 
 export interface SyncRowCheckResult {

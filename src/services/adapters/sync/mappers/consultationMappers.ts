@@ -1,3 +1,4 @@
+import { ensureUuid, toUuidOrNull } from '@/shared/utils/uuid';
 import type {
   AppNotification,
   AttendanceRecord,
@@ -16,14 +17,12 @@ import type { PickupAddress } from '../../../../core/transport/types';
 
 // ─── Consultations ────────────────────────────────────────────────
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
 export function consultationToRow(cst: Consultation, organizationId: string) {
   return {
-    id: UUID_RE.test(cst.id) ? cst.id : crypto.randomUUID(),
+    id: ensureUuid(cst.id),
     organization_id: organizationId,
-    customer_id: cst.studentId && UUID_RE.test(cst.studentId) ? cst.studentId : null,
-    staff_id: cst.counselorId && UUID_RE.test(cst.counselorId) ? cst.counselorId : null,
+    customer_id: toUuidOrNull(cst.studentId),
+    staff_id: toUuidOrNull(cst.counselorId),
     consultation_date: cst.date,
     type: cst.type,
     content: cst.content,

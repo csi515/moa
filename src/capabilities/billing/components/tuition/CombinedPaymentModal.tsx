@@ -605,10 +605,12 @@ export const CombinedPaymentModal: React.FC<CombinedPaymentModalProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-xl">
           <div>
             <label className="block text-slate-700 font-semibold mb-1">결제 방법</label>
-            <select
+            <Select
+              selectSize="md"
               value={paymentMethod}
               onChange={(e) => setPaymentMethod(e.target.value as PaymentMethod)}
-              className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white min-h-[44px]"
+              aria-label="결제 방법"
+              className="bg-white"
             >
               {ONSITE_PAYMENT_METHOD_OPTIONS.map((m) => (
                 <option key={m.id} value={m.id}>
@@ -617,7 +619,7 @@ export const CombinedPaymentModal: React.FC<CombinedPaymentModalProps> = ({
               ))}
               <option value="card">신용/체크카드</option>
               <option value="other">기타</option>
-            </select>
+            </Select>
           </div>
           <div>
             <label className="block text-slate-700 font-semibold mb-1">수납 일자</label>

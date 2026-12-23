@@ -6,7 +6,7 @@ import { publicOrgService, type PublicOperatingHour } from './services/publicOrg
 import { Button, Textarea } from '@/shared/components/ui';
 import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
 import { formatPhoneNumber } from '@/shared/components/ui/SmartInput';
-import { formatIsoDateLocal, todayIsoLocal } from '@/shared/utils/localDate';
+import { shiftDateIso, todayIsoLocal } from '@/shared/utils/localDate';
 
 interface ConsultationFormProps {
   organizationId: string;
@@ -111,10 +111,9 @@ export function ConsultationForm({
   }, [loadAvailability]);
 
   const dateOptions = useMemo(() => {
-    const [y, m, d] = todayIso.split('-').map(Number);
     const list: string[] = [];
     for (let i = 0; i < CONSULTATION_DAYS_AHEAD; i += 1) {
-      list.push(formatIsoDateLocal(new Date(y, m - 1, d + i)));
+      list.push(shiftDateIso(todayIso, i));
     }
     return list;
   }, [todayIso]);

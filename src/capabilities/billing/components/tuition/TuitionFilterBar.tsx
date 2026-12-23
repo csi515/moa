@@ -2,7 +2,7 @@ import React from 'react';
 import { CreditCard, Search, Users } from 'lucide-react';
 import { ViewMode } from './tuitionViewTypes';
 import type { MonthlyTuitionWorkFilter } from '@/capabilities/billing/finance';
-import { Button, Input } from '@/shared/components/ui';
+import { Button, Input, Select } from '@/shared/components/ui';
 
 interface MonthOption {
   value: string;
@@ -85,17 +85,20 @@ export const TuitionFilterBar: React.FC<TuitionFilterBarProps> = ({
 
         {/* 우측: 월 선택 드롭다운 & 검색창 */}
         <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
-          <select
-            value={selectedMonth}
-            onChange={(e) => onSelectedMonthChange(e.target.value)}
-            className="h-9 px-2.5 py-0 leading-9 text-xs font-semibold rounded-md border border-slate-200 bg-white text-slate-800 focus:border-slate-400 focus:outline-none shrink-0"
-          >
-            {monthOptions.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
+          <div className="w-32 shrink-0">
+            <Select
+              selectSize="sm"
+              value={selectedMonth}
+              onChange={(e) => onSelectedMonthChange(e.target.value)}
+              aria-label="청구 월 선택"
+            >
+              {monthOptions.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </Select>
+          </div>
 
           <div className="w-full sm:w-56">
             <Input

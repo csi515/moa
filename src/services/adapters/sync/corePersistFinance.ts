@@ -11,7 +11,7 @@ import {
 import type { FinanceExpense, IncomeEntry } from '@/capabilities/billing/finance/types';
 import type { TeacherPayrollSettlement } from '@/capabilities/billing/finance/teacherPayroll/settlements';
 import type { PersistAbortGuard, SyncCache } from './syncTypes';
-import { requireCacheList, runRowUpserts } from './persistHelpers';
+import { logUpsertError, requireCacheList, runRowUpserts } from './persistHelpers';
 import type { CoreClient } from './corePersistSyncTable';
 import { syncTable } from './corePersistSyncTable';
 
@@ -36,7 +36,7 @@ export async function persistPayments(
         invoices,
         isAborted,
         (inv) => client.from('payments').upsert(invoiceToPaymentRow(inv, orgId)),
-        (error) => console.error('Failed to upsert payment:', error)
+        logUpsertError('payment')
       ),
     {
       cachePresent: true,
@@ -79,7 +79,7 @@ export async function persistTuitionPayments(
         isAborted,
         (payment) =>
           client.from('payment_transactions').upsert(tuitionPaymentToTransactionRow(payment, orgId)),
-        (error) => console.error('Failed to upsert payment_transaction:', error)
+        logUpsertError('payment_transaction')
       ),
     {
       cachePresent: true,
@@ -114,7 +114,7 @@ export async function persistExpenses(
         expenses,
         isAborted,
         (expense) => client.from('expenses').upsert(expenseToCoreRow(expense, orgId)),
-        (error) => console.error('Failed to upsert expense:', error)
+        logUpsertError('expense')
       ),
     {
       cachePresent: true,
@@ -149,7 +149,7 @@ export async function persistIncomeEntries(
         entries,
         isAborted,
         (entry) => client.from('income_entries').upsert(incomeToCoreRow(entry, orgId)),
-        (error) => console.error('Failed to upsert income entry:', error)
+        logUpsertError('income entry')
       ),
     {
       cachePresent: true,
@@ -189,7 +189,7 @@ export async function persistTeacherPayrollSettlements(
         isAborted,
         (settlement) =>
           client.from('teacher_payroll_settlements').upsert(settlementToCoreRow(settlement, orgId)),
-        (error) => console.error('Failed to upsert teacher_payroll_settlement:', error)
+        logUpsertError('teacher_payroll_settlement')
       ),
     {
       cachePresent: true,

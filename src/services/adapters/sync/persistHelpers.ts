@@ -1,4 +1,5 @@
 import type { StorageKey } from '../storageKeys';
+import { STORAGE_KEYS } from '../storageKeys';
 import type { PersistAbortGuard, SyncCache } from './syncTypes';
 import { canDiffDeleteSnapshot } from '../persistPolicy';
 import { assertHydrateNoErrors, safeDiffIds } from './utils';
@@ -160,4 +161,43 @@ export async function upsertThenDiffDeleteByKeys(params: {
     }
   }
   return ok;
+}
+
+/** PostgREST/Supabase 에러 객체를 가독성 있는 메시지로 변환한다 ([object Object] 방지). */
+export function formatSyncError(error: unknown): string {
+  if (error == null) return 'Unknown error';
+  if (typeof error === 'string') return error;
+  if (error instanceof Error) return error.message;
+  if (typeof error === 'object') {
+    const e = error as { message?: string; code?: string; details?: string; hint?: string };
+    const parts = [e.message, e.code ? `(${e.code})` : '', e.details].filter(Boolean);
+    if (parts.length > 0) return parts.join(' ');
+    try {
+      return JSON.stringify(error);
+    } catch {
+      return String(error);
+    }
+  }
+  return String(error);
+}
+
+/** runRowUpserts용 표준 실패 로거 */
+export function logUpsertError(target: string): (error: unknown) => void {
+  return (error: unknown) => {
+    console.error(`Failed to upsert ${target}:`, formatSyncError(error));
+  };
+}
+
+/** 캐시된 강사/직원 ID Set 생성 (FK 오류 방지용) */
+export function buildValidStaffIdSet(cache: SyncCache): Set<string> {
+  const list = cache.get<Array<{ id?: string }>>(STORAGE_KEYS.TEACHERS) || [];
+  return new Set(list.map((t) => t.id).filter((id): id is string => Boolean(id)));
+}
+
+/** staff_id가 유효한 직원 목록에 있을 때만 유지하고, 없으면 null 반환 */
+export function resolveValidStaffId(
+  staffId: string | null | undefined,
+  validStaffIds: Set<string>
+): string | null {
+  return staffId && validStaffIds.has(staffId) ? staffId : null;
 }

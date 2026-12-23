@@ -102,26 +102,28 @@ export const StudentAdvancedSection: React.FC<Props> = ({
                 <label className="block text-[11px] font-semibold text-slate-500 mb-1">
                   {levelLabel}
                 </label>
-                <select
+                <Select
+                  selectSize="md"
                   value={formData.level}
                   onChange={(e) => onChange({ level: e.target.value as StudentFormData['level'] })}
-                  className={FORM_CONTROL_CLASS}
+                  aria-label={levelLabel}
                 >
                   {levelOptions.map((l) => (
                     <option key={l} value={l}>
                       {l}
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
               <div>
                 <label className="block text-[11px] font-semibold text-slate-500 mb-1">
                   담당 {labels.staff.singular}
                 </label>
-                <select
+                <Select
+                  selectSize="md"
                   value={formData.teacherId}
                   onChange={(e) => onChange({ teacherId: e.target.value })}
-                  className={FORM_CONTROL_CLASS}
+                  aria-label={`담당 ${labels.staff.singular}`}
                 >
                   <option value="">선택</option>
                   {teachers.map((t) => (
@@ -129,7 +131,7 @@ export const StudentAdvancedSection: React.FC<Props> = ({
                       {t.name}
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
 
               {/* 수업 시간표(반) 스마트 배정 */}
