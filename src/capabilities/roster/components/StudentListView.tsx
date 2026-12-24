@@ -35,7 +35,7 @@ import {
   Users,
   UserPlus,
   ArrowUpDown,
-  ChevronRight,
+  Eye,
   Bus,
   SlidersHorizontal,
   FileSpreadsheet,
@@ -676,7 +676,20 @@ export const StudentListView: React.FC<{ embedded?: boolean }> = ({ embedded = f
                         <Share2 className="w-3.5 h-3.5" />
                       </Button>
                     )}
-                    <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-slate-800 inline-block" />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      leftIcon={<Eye className="w-3.5 h-3.5 text-slate-600" />}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleOpenDetail(st);
+                      }}
+                      className="min-h-0 h-8 px-2.5 text-xs font-bold text-slate-700 border-slate-200 bg-white hover:bg-slate-100 rounded-lg"
+                      aria-label={`${st.name} 상세 보기`}
+                    >
+                      상세
+                    </Button>
                   </div>
                 ),
               },
@@ -753,7 +766,20 @@ export const StudentListView: React.FC<{ embedded?: boolean }> = ({ embedded = f
                           <Share2 className="w-3.5 h-3.5" />
                         </Button>
                       )}
-                      <ChevronRight className="w-4 h-4 text-slate-300 shrink-0" />
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        leftIcon={<Eye className="w-3.5 h-3.5 text-slate-600" />}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleOpenDetail(st);
+                        }}
+                        className="min-h-0 h-8 px-2.5 text-xs font-bold text-slate-700 border-slate-200 bg-white rounded-lg shrink-0"
+                        aria-label={`${st.name} 상세 보기`}
+                      >
+                        상세
+                      </Button>
                     </div>
                   </div>
 

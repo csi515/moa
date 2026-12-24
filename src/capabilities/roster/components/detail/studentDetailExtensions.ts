@@ -131,6 +131,7 @@ export function resolveStudentDetailTabs(
           return {
             ...tab,
             label: `${lessonTerm} (${counts.enrolledClasses})`,
+            ...(isPianoTabs ? { group: 'more' as const } : {}),
           };
         }
         if (tab.id === 'tuition' && caps.has('passes')) {
@@ -144,6 +145,12 @@ export function resolveStudentDetailTabs(
             ...tab,
             label: `${attendanceTerm} (${counts.attRate}%)`,
           };
+        }
+        if (isPianoTabs && tab.id === 'textbooks') {
+          return { ...tab, group: 'more' as const };
+        }
+        if (isPianoTabs && tab.id === 'memo') {
+          return { ...tab, group: 'primary' as const };
         }
         return tab;
       });

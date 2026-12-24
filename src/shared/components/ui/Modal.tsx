@@ -28,6 +28,10 @@ interface ModalProps {
   footer?: ReactNode;
   /** 커스텀 헤더를 직접 구현하는 경우 기본 헤더 숨김 */
   hideHeader?: boolean;
+  /** 본문 자동 스크롤 여부 (자체 스크롤 레이아웃 모달은 false) */
+  scrollable?: boolean;
+  /** 모달 다이얼로그 추가 클래스 (고정 높이 등) */
+  dialogClassName?: string;
 }
 
 const MAX_WIDTH_CLASS = {
@@ -55,6 +59,8 @@ export const Modal: React.FC<ModalProps> = ({
   confirmClose,
   footer,
   hideHeader = false,
+  scrollable = true,
+  dialogClassName = '',
 }) => {
   const titleId = useId();
   const descriptionId = useId();
@@ -147,7 +153,7 @@ export const Modal: React.FC<ModalProps> = ({
               transition: { duration: 0.14, ease: [0.4, 0, 1, 1] },
             }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className={`bg-white rounded-t-3xl sm:rounded-xl shadow-2xl border border-slate-200 w-full ${MAX_WIDTH_CLASS[maxWidth]} max-h-[90dvh] flex flex-col overflow-hidden`}
+            className={`bg-white rounded-t-3xl sm:rounded-xl shadow-2xl border border-slate-200 w-full ${MAX_WIDTH_CLASS[maxWidth]} max-h-[90dvh] flex flex-col overflow-hidden ${dialogClassName}`}
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"
@@ -179,7 +185,15 @@ export const Modal: React.FC<ModalProps> = ({
           </div>
         </div>
         )}
-        <div className="overflow-y-auto flex-1 min-h-0">{children}</div>
+        <div
+          className={
+            scrollable
+              ? 'overflow-y-auto flex-1 min-h-0'
+              : 'flex-1 min-h-0 flex flex-col overflow-hidden'
+          }
+        >
+          {children}
+        </div>
         {footer ? (
           <div className="shrink-0 border-t border-slate-100 bg-white px-4 sm:px-6 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] touch-manipulation">
             {footer}

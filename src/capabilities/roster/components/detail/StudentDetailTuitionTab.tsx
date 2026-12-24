@@ -10,6 +10,7 @@ import {
 import { TuitionService } from '@/capabilities/finance';
 import { AlertCircle, CheckCircle2, Plus, Receipt } from 'lucide-react';
 import { Button } from '@/shared/components/ui/Button';
+import { formatPaymentMethodLabel } from '@/capabilities/billing/finance/paymentMethodLabels';
 
 interface StudentDetailTuitionTabProps {
   allInvoices: TuitionInvoice[];
@@ -146,7 +147,7 @@ export const StudentDetailTuitionTab: React.FC<StudentDetailTuitionTabProps> = (
         unpaidAmount: sale.unpaidAmount,
         status,
         detailNote: sale.unitPrice && sale.quantity > 1 ? `${formatCurrency(sale.unitPrice)} × ${sale.quantity}권` : undefined,
-        paymentText: sale.paymentMethod ? `수단: ${sale.paymentMethod}` : undefined,
+        paymentText: sale.paymentMethod ? `수단: ${formatPaymentMethodLabel(sale.paymentMethod)}` : undefined,
         raw: sale,
       });
     }

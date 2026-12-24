@@ -4,19 +4,13 @@
 import type { NavTab } from '@/context/AppContext';
 
 export const PIANO_CORE_SETTINGS_EXTRAS: { tab: NavTab; label: string }[] = [
-  { tab: 'classes', label: '반 관리' },
-  { tab: 'assignments', label: '주간 과제' },
-  { tab: 'practice', label: '연습 기록' },
+  { tab: 'textbooks', label: '교재 관리' },
   /** 사용자 진입 SSOT — Refine /seat-rooms 가 아닌 연습실 UX */
   { tab: 'practice-rooms', label: '연습실 예약' },
-  { tab: 'textbooks', label: '교재 관리' },
   { tab: 'passes', label: '회차권 관리' },
+  { tab: 'practice', label: '연습 기록' },
   { tab: 'resources', label: '악보·연습 자료실' },
   { tab: 'recitals', label: '연주회·콩쿠르' },
-  { tab: 'curriculum', label: '커리큘럼·진도' },
-  { tab: 'achievements', label: '시험·등급' },
-  { tab: 'song-stamps', label: '완곡 스탬프' },
-  { tab: 'reports', label: '학습 리포트' },
 ];
 
 /** optional capability → 설정 부가 탭 (활성 cap만 노출) */

@@ -210,7 +210,16 @@ function renderPianoExtraTab({ tab, modal }: StudentDetailExtraTabProps) {
 
 const pianoStudentDetailExtension: StudentDetailExtension = {
   industryId: 'piano',
-  resolveTabs: (tabs: DetailTabConfigItem[], _counts: DetailTabCounts) => tabs,
+  resolveTabs: (tabs: DetailTabConfigItem[], _counts: DetailTabCounts) =>
+    tabs.map((tab) => {
+      if (tab.id === 'classes' || tab.id === 'textbooks') {
+        return { ...tab, group: 'more' as const };
+      }
+      if (tab.id === 'memo') {
+        return { ...tab, group: 'primary' as const };
+      }
+      return tab;
+    }),
   renderHeaderActions: (props) => React.createElement(PianoHeaderActions, props),
   renderExtraTab: renderPianoExtraTab,
   renderModals: (props) => React.createElement(PianoStudentDetailModals, props),

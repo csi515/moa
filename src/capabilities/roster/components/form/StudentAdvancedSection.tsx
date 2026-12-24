@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { BookOpen, ChevronDown, ChevronUp, Music2 } from 'lucide-react';
 import { CurrencyInput } from '@/shared/components/CurrencyInput';
 import {
@@ -15,13 +15,11 @@ import type { ClassItem } from '@/types/classItem';
 import type { Teacher } from '@/types/teacher';
 import {
   rosterAdvancedSectionTitle,
-  rosterClassAssignHelper,
   rosterFeeInfoHeading,
   rosterRegularFeeLabel,
 } from './rosterFormCopy';
 import type { StudentFormData } from './studentFormTypes';
 import { enrollmentModeLabel } from './enrollmentFormCopy';
-import { StudentTimetableSlotPicker } from './StudentTimetableSlotPicker';
 import {
   TUITION_STEP_AMOUNTS,
   TUITION_DISCOUNT_PRESETS,
@@ -41,40 +39,39 @@ interface Props {
   onToggle: () => void;
   onChange: (patch: Partial<StudentFormData>) => void;
   currentStudentId?: string;
+  fallbackTeacherName?: string;
 }
 
 export const StudentAdvancedSection: React.FC<Props> = ({
   formData,
   teachers,
-  classes,
-  students,
   showAdvanced,
   isEdit = false,
   onToggle,
   onChange,
-  currentStudentId,
+  fallbackTeacherName,
 }) => {
   const { industry } = usePermissions();
   const labels = useModuleLabels();
-  const serviceLabel = labels.service.singular;
   const levelLabel = getStudentLevelLabel(industry);
   const levelOptions = getStudentLevelOptions(industry);
 
   const sectionTitle = rosterAdvancedSectionTitle(industry);
   const feeInfoHeading = rosterFeeInfoHeading(industry);
   const regularFeeLabel = rosterRegularFeeLabel(industry);
-  const classAssignHelper = rosterClassAssignHelper(industry, serviceLabel);
-
-  const handleClassChange = (newClassIds: string[]) => {
-    onChange({ classIds: newClassIds });
-  };
+  const hasWishlist = Boolean(
+    (formData.preferredGenres && formData.preferredGenres.length > 0) ||
+    formData.wishlistSongs?.trim()
+  );
+  const [showWishlist, setShowWishlist] = useState(hasWishlist);
 
   return (
     <section className="border border-slate-200/80 rounded-2xl bg-white overflow-hidden shadow-2xs">
       <Button
         type="button"
+        variant="ghost"
         onClick={onToggle}
-        className="w-full flex items-center justify-between p-4 text-left hover:bg-slate-50/80 transition-colors cursor-pointer"
+        className="w-full flex items-center justify-between p-4 text-left hover:bg-slate-50/80 transition-colors cursor-pointer rounded-none h-auto"
         aria-expanded={showAdvanced}
       >
         <div className="flex items-center gap-2">
@@ -126,6 +123,11 @@ export const StudentAdvancedSection: React.FC<Props> = ({
                   aria-label={`담당 ${labels.staff.singular}`}
                 >
                   <option value="">선택</option>
+                  {formData.teacherId && !teachers.some((t) => t.id === formData.teacherId) && (
+                    <option value={formData.teacherId}>
+                      {fallbackTeacherName || '기존 담당자'}
+                    </option>
+                  )}
                   {teachers.map((t) => (
                     <option key={t.id} value={t.id}>
                       {t.name}
@@ -134,65 +136,65 @@ export const StudentAdvancedSection: React.FC<Props> = ({
                 </Select>
               </div>
 
-              {/* 수업 시간표(반) 스마트 배정 */}
-              <div className="sm:col-span-2 space-y-2 pt-1">
-                <label className="block text-[11px] font-bold text-slate-700">
-                  {serviceLabel} 시간표 바로 배정
-                </label>
-                <p className="text-[10px] text-slate-400 -mt-1 mb-1">
-                  {classAssignHelper}
-                </p>
-                <StudentTimetableSlotPicker
-                  classes={classes}
-                  selectedClassIds={formData.classIds}
-                  onChange={handleClassChange}
-                  students={students}
-                  serviceLabel={serviceLabel}
-                  staffLabel={labels.staff.singular}
-                  currentStudentId={currentStudentId}
-                />
-              </div>
+              {/* 피아노 맞춤: 관심 음악 장르 & 배우고 싶은 곡 (위시리스트 - 접이식 간소화) */}
+              <div className="sm:col-span-2 pt-2 border-t border-slate-100">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => setShowWishlist((v) => !v)}
+                  className="w-full min-h-0 py-1.5 px-2 rounded-xl flex items-center !justify-between text-left hover:bg-slate-50 cursor-pointer"
+                  aria-expanded={showWishlist}
+                >
+                  <span className="text-[11px] font-bold text-slate-700 flex items-center gap-1.5">
+                    <Music2 className="w-3.5 h-3.5 text-slate-700" />
+                    <span>관심 음악 장르 & 배우고 싶은 곡 (선택)</span>
+                    {hasWishlist && !showWishlist && (
+                      <span className="text-[10px] font-medium text-slate-500">
+                        · {(formData.preferredGenres || []).length}개 장르
+                      </span>
+                    )}
+                  </span>
+                  <span className="text-[11px] font-semibold text-slate-500 flex items-center gap-1 shrink-0">
+                    {showWishlist ? '접기' : '펼치기'}
+                    {showWishlist ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                  </span>
+                </Button>
 
-              {/* 피아노 맞춤: 관심 음악 장르 & 배우고 싶은 곡 (위시리스트) */}
-              <div className="sm:col-span-2 space-y-2 pt-2 border-t border-slate-100">
-                <div className="flex items-center justify-between">
-                  <label className="block text-[11px] font-bold text-slate-700 flex items-center gap-1.5">
-                    <Music2 className="w-3.5 h-3.5 text-slate-800" />
-                    <span>관심 음악 장르 & 배우고 싶은 곡 (레슨 맞춤)</span>
-                  </label>
-                  <span className="text-[10px] text-slate-400">다중 선택 가능</span>
-                </div>
-                <div className="flex items-center gap-1.5 flex-wrap">
-                  {PIANO_GENRE_PRESETS.map((genre) => {
-                    const isSelected = (formData.preferredGenres || []).includes(genre.label);
-                    return (
-                      <Button
-                        key={genre.id}
-                        type="button"
-                        onClick={() => {
-                          const nextGenres = toggleGenreSelection(formData.preferredGenres || [], genre.label);
-                          onChange({ preferredGenres: nextGenres });
-                        }}
-                        className={`px-2.5 py-1 rounded-xl text-xs font-bold transition-all border cursor-pointer ${
-                          isSelected
-                            ? 'bg-slate-900 text-white border-slate-900 shadow-2xs'
-                            : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100 hover:border-slate-300'
-                        }`}
-                      >
-                        {genre.emoji} {genre.label}
-                      </Button>
-                    );
-                  })}
-                </div>
-                <div>
-                  <Input
-                    type="text"
-                    value={formData.wishlistSongs || ''}
-                    onChange={(e) => onChange({ wishlistSongs: e.target.value })}
-                    placeholder="배우고 싶은 곡명 입력 (예: 인생의 회전목마, 작은 별 변주곡)"
-                    className="w-full text-xs min-h-[40px] placeholder:text-slate-400"
-                  />
-                </div>
+                {showWishlist && (
+                  <div className="space-y-2 pt-2">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      {PIANO_GENRE_PRESETS.map((genre) => {
+                        const isSelected = (formData.preferredGenres || []).includes(genre.label);
+                        return (
+                          <Button
+                            key={genre.id}
+                            type="button"
+                            onClick={() => {
+                              const nextGenres = toggleGenreSelection(formData.preferredGenres || [], genre.label);
+                              onChange({ preferredGenres: nextGenres });
+                            }}
+                            className={`px-2.5 py-1 rounded-xl text-xs font-bold transition-all border cursor-pointer ${
+                              isSelected
+                                ? 'bg-slate-900 text-white border-slate-900 shadow-2xs'
+                                : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100 hover:border-slate-300'
+                            }`}
+                          >
+                            {genre.emoji} {genre.label}
+                          </Button>
+                        );
+                      })}
+                    </div>
+                    <div>
+                      <Input
+                        type="text"
+                        value={formData.wishlistSongs || ''}
+                        onChange={(e) => onChange({ wishlistSongs: e.target.value })}
+                        placeholder="배우고 싶은 곡명 입력 (예: 인생의 회전목마, 작은 별 변주곡)"
+                        className="w-full text-xs min-h-[40px] placeholder:text-slate-400"
+                      />
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -252,39 +254,42 @@ export const StudentAdvancedSection: React.FC<Props> = ({
                       value={formData.tuitionFee}
                       onChange={(val) => onChange({ tuitionFee: val })}
                     />
-                    <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
-                      <span className="text-[10px] text-slate-400 font-bold">간편 금액:</span>
+                    <div className="flex items-center gap-1 mt-1.5 flex-wrap">
+                      <span className="text-[10px] text-slate-400 font-bold shrink-0">간편 금액:</span>
                       {TUITION_STEP_AMOUNTS.map((step) => (
                       <Button
                           key={step.value}
                           type="button"
+                          variant="ghost"
                           onClick={() => {
                             const nextFee = applyTuitionStep(formData.tuitionFee, step.value);
                             onChange({ tuitionFee: nextFee });
                           }}
-                          className="px-2.5 py-1 rounded-lg text-[10px] font-extrabold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-50 hover:border-slate-300 hover:text-slate-800 transition-colors cursor-pointer"
+                          className="min-h-0 h-7 px-2 py-1 rounded-lg text-[10px] font-extrabold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 hover:border-slate-300 hover:text-slate-800 transition-colors cursor-pointer shrink-0"
                         >
                           {step.label}
                         </Button>
                       ))}
-                      <span className="text-[10px] text-slate-400 font-bold ml-1">형제 할인:</span>
+                      <span className="text-[10px] text-slate-400 font-bold ml-1 shrink-0">형제 할인:</span>
                       {TUITION_DISCOUNT_PRESETS.map((discount) => (
                         <Button
                           key={discount.value}
                           type="button"
+                          variant="ghost"
                           onClick={() => {
                             const nextFee = applyTuitionDiscount(formData.tuitionFee, discount.value);
                             onChange({ tuitionFee: nextFee });
                           }}
-                          className="px-2.5 py-1 rounded-lg text-[10px] font-extrabold border border-amber-200 bg-amber-50/70 text-amber-800 hover:bg-amber-100 hover:border-amber-300 transition-colors cursor-pointer"
+                          className="min-h-0 h-7 px-2 py-1 rounded-lg text-[10px] font-extrabold border border-amber-200 bg-amber-50/70 text-amber-800 hover:bg-amber-100 hover:border-amber-300 transition-colors cursor-pointer shrink-0"
                         >
                           {discount.label}
                         </Button>
                       ))}
                       <Button
                         type="button"
+                        variant="ghost"
                         onClick={() => onChange({ tuitionFee: 0 })}
-                        className="px-2.5 py-1 rounded-lg text-[10px] font-extrabold border border-slate-200 bg-slate-50 text-slate-400 hover:bg-rose-50 hover:border-rose-300 hover:text-rose-600 transition-colors cursor-pointer"
+                        className="min-h-0 h-7 px-2 py-1 rounded-lg text-[10px] font-extrabold border border-slate-200 bg-slate-50 text-slate-400 hover:bg-rose-50 hover:border-rose-300 hover:text-rose-600 transition-colors cursor-pointer shrink-0"
                       >
                         초기화
                       </Button>
@@ -295,17 +300,37 @@ export const StudentAdvancedSection: React.FC<Props> = ({
                       <span>납부일</span>
                       <MicroGuideTooltip guideKey="payment_day" />
                     </label>
-                    <Select
-                      value={String(formData.paymentDay)}
-                      onChange={(e) => onChange({ paymentDay: Number(e.target.value) })}
-                      className="bg-white min-h-[44px]"
-                    >
-                      {Array.from({ length: 31 }, (_, idx) => idx + 1).map((d) => (
-                        <option key={d} value={String(d)}>
-                          매월 {d}일 납부
-                        </option>
-                      ))}
-                    </Select>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-semibold text-slate-500 shrink-0">매월</span>
+                      <Input
+                        type="number"
+                        min={1}
+                        max={31}
+                        inputMode="numeric"
+                        value={formData.paymentDay ? String(formData.paymentDay) : ''}
+                        onChange={(e) => {
+                          const raw = e.target.value;
+                          if (raw === '') {
+                            onChange({ paymentDay: 0 });
+                            return;
+                          }
+                          const num = Number(raw);
+                          if (!Number.isNaN(num)) {
+                            onChange({ paymentDay: Math.min(31, Math.max(0, Math.trunc(num))) });
+                          }
+                        }}
+                        onBlur={() => {
+                          const clamped = Math.min(31, Math.max(1, formData.paymentDay || 10));
+                          if (clamped !== formData.paymentDay) {
+                            onChange({ paymentDay: clamped });
+                          }
+                        }}
+                        placeholder="1~31"
+                        className="bg-white min-h-[44px] tabular-nums"
+                        aria-label="납부일"
+                      />
+                      <span className="text-xs font-semibold text-slate-500 shrink-0">일</span>
+                    </div>
                     <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
                       <span className="text-[10px] text-slate-400 font-bold">자주 쓰는 일자:</span>
                       {PAYMENT_DAY_PRESETS.map((day) => (

@@ -85,10 +85,13 @@ function getNextClassLabel(classes: ClassItem[]): string {
       }
       const when =
         daysAhead === 0 ? '오늘' : daysAhead === 1 ? '내일' : day;
+      const timeStr = `${when} ${cls.startTime}`;
+      const isDuplicateScheduleName =
+        !cls.name || cls.name === `${day} ${cls.startTime}` || timeStr.endsWith(cls.name);
       candidates.push({
         daysAhead,
         startMinutes,
-        label: `${when} ${cls.startTime} · ${cls.name}`,
+        label: isDuplicateScheduleName ? timeStr : `${timeStr} · ${cls.name}`,
       });
     }
   }

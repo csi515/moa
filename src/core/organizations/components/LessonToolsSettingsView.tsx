@@ -185,7 +185,9 @@ export const LessonToolsSettingsView: FC<{
   const { setActiveTab } = useApp();
   const { canAccess } = usePermissions();
 
-  const filterVisible = (list: ToolTileItem[]) => list.filter((t) => canAccess(t.tab));
+  const extrasTabSet = extras.length > 0 ? new Set<string>([...extras.map((e) => e.tab), 'bookings']) : null;
+  const filterVisible = (list: ToolTileItem[]) =>
+    list.filter((t) => canAccess(t.tab) && (!extrasTabSet || extrasTabSet.has(t.tab)));
   const lessonTools = filterVisible(LESSON_MANAGEMENT_TOOLS);
   const curriculumTools = filterVisible(TEXTBOOK_CURRICULUM_TOOLS);
   const achievementTools = filterVisible(ACHIEVEMENT_MOTIVATION_TOOLS);

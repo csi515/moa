@@ -5,7 +5,7 @@ import { renderCombinedPaymentModal } from '@/shared/billing/combinedPaymentPort
 import React, { useMemo, useState, useEffect } from 'react';
 import type { Student } from '@/types/customer';
 import { renderGuardianInvite } from '@/core/staff/staffUi';
-import { X, Phone, Edit, UserMinus, UserCheck, CreditCard, ChevronDown, Award } from 'lucide-react';
+import { X, Edit, UserMinus, UserCheck, CreditCard, Award } from 'lucide-react';
 import { StudentGrowthReportModal } from './report/StudentGrowthReportModal';
 import { StudentDetailInfoTab } from './detail/StudentDetailInfoTab';
 import { StudentDetailClassesTab } from './detail/StudentDetailClassesTab';
@@ -20,9 +20,8 @@ import { useStaffGrants } from '@/hooks';
 import { usePermissions } from '@/core/auth/usePermissions';
 import { useModuleLabels } from '@/core/labels';
 import { getResolvedPreset } from '@/core/presets/presetResolver';
-import { getTodayAttendanceStatus, getTuitionSummaryText } from './detail/student360Helpers';
-import { todayIsoLocal, formatBirthDateWithAge, yearMonthLocal } from '@/shared/utils/localDate';
-import { showToast } from '@/shared/feedback/uiFeedback';
+import { getTuitionSummaryText } from './detail/student360Helpers';
+import { yearMonthLocal } from '@/shared/utils/localDate';
 
 
 export type { DetailTab } from './detail/types';
@@ -65,58 +64,28 @@ const StudentDetailModalContent: React.FC<
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
   const detailExtension = getStudentDetailExtension(modal.industryPlugin.id);
   const customerLabel = labels.customer.singular;
-  const contactLabel = labels.contact.singular;
   const canCall = allow('guardianPhone');
   const canEdit = allow('editStudent');
   const canWithdraw = allow('withdrawStudent');
   // 수납·즉시 수납은 사업주 전용 (강사 grants.tuition 미사용)
   const canTuition = isOwner;
-  const [showMoreTabs, setShowMoreTabs] = useState(false);
   const [quickPayInvoice, setQuickPayInvoice] = useState<{ id: string; yearMonth: string } | null>(null);
 
-  const primaryTabs = useMemo(
+  const visibleTabs = useMemo(
     () =>
       modal.tabConfig.filter(
         (tab) =>
-          tab.group === 'primary' &&
           tab.id !== 'attendance' &&
           (tab.id !== 'tuition' || canTuition)
       ),
     [modal.tabConfig, canTuition],
   );
-  const moreTabs = useMemo(
-    () => modal.tabConfig.filter((tab) => tab.group === 'more'),
-    [modal.tabConfig],
-  );
-  const activeInMore = moreTabs.some((tab) => tab.id === modal.currentTab);
-  const showMoreSection = showMoreTabs || activeInMore;
 
   const preset = modal.industryPlugin?.id ? getResolvedPreset(modal.industryPlugin.id) : null;
   const caps = new Set(preset?.capabilities || []);
   const lessonTerm = preset?.terms?.lesson || (caps.has('booking') ? '예약' : '수업');
-  const passTerm = preset?.terms?.pass || '수납';
   const instructorTerm = preset?.terms?.instructor || '담당';
 
-  const summaryItems = [
-    { label: `다음 ${lessonTerm}`, value: modal.summary.nextClass },
-    ...(canTuition ? [{ label: `${passTerm} 현황`, value: modal.summary.tuition }] : []),
-    { label: contactLabel, value: modal.summary.guardian },
-  ];
-
-  const selectPrimaryTab = (tabId: DetailTab) => {
-    setShowMoreTabs(false);
-    modal.setCurrentTab(tabId);
-  };
-
-  const todayIso = todayIsoLocal();
-  const todayAtt = useMemo(
-    () =>
-      getTodayAttendanceStatus(
-        modal.allAttendance as Parameters<typeof getTodayAttendanceStatus>[0],
-        todayIso
-      ),
-    [modal.allAttendance, todayIso]
-  );
   const tuitionStatus = useMemo(
     () =>
       getTuitionSummaryText(
@@ -124,18 +93,6 @@ const StudentDetailModalContent: React.FC<
       ),
     [modal.billingSummary]
   );
-
-  const handleQuickCheckIn = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    try {
-      modal.attendance.setNewAttDate(todayIso);
-      modal.attendance.setNewAttStatus('present');
-      modal.attendance.onSave({ preventDefault: () => {} } as React.FormEvent);
-      showToast(`'${student.name}'님이 오늘 출석 처리되었습니다.`, 'success');
-    } catch {
-      showToast('출결 처리 중 오류가 발생했습니다.', 'error');
-    }
-  };
 
   const handleQuickTuition = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -158,73 +115,65 @@ const StudentDetailModalContent: React.FC<
         title={`${student.name} 상세 정보`}
         maxWidth="4xl"
         hideHeader={true}
+        scrollable={false}
+        dialogClassName="h-[88dvh] sm:h-[78dvh] sm:max-h-[720px]"
       >
-        <div className="flex flex-col">
-          <div className="p-4 border-b border-slate-100 bg-slate-50/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
-          <div className="flex items-center gap-3">
+        <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
+          <div className="px-4 py-3 border-b border-slate-100 bg-slate-50/80 flex flex-col sm:flex-row items-start justify-between gap-2.5 shrink-0">
+          <div className="flex items-center gap-3 min-w-0">
             <div
-              className="w-10 h-10 rounded-xl flex items-center justify-center text-white text-base font-extrabold shadow-md shrink-0"
+              className="w-9 h-9 rounded-xl flex items-center justify-center text-white text-sm font-extrabold shadow-sm shrink-0"
               style={{ backgroundColor: student.avatarColor || '#4f46e5' }}
             >
               {(student.name || '?').slice(0, 1)}
             </div>
-            <div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <h3 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
                   {student.name}
                 </h3>
-                <span className={`text-xs px-2.5 py-0.5 rounded-full font-bold ${modal.statusBadge.bg}`}>
+                <span className={`text-[11px] px-2 py-0.5 rounded-full font-bold ${modal.statusBadge.bg}`}>
                   {modal.statusBadge.label}
                 </span>
-                <span className={`text-xs px-2.5 py-0.5 rounded-full font-bold border ${modal.levelColor}`}>
+                <span className={`text-[11px] px-2 py-0.5 rounded-full font-bold border ${modal.levelColor}`}>
                   {student.level}
                 </span>
-                <span className="text-xs font-mono text-slate-400 bg-slate-100 px-2 py-0.5 rounded-md">
-                  {student.studentNumber}
-                </span>
               </div>
-              <p className="text-xs text-slate-500 mt-1">
-                {[student.school, `${instructorTerm}: ${student.teacherName || '-'}`, student.birthDate ? `생년월일: ${formatBirthDateWithAge(student.birthDate)}` : null].filter(Boolean).join(' | ')}
-              </p>
-
-              {/* 슬림 핵심 요약 칩 바 (다음 수업 · 최근 출결 · 수납 현황 · 보호자) */}
-              <div className="flex items-center gap-1.5 mt-2 flex-wrap text-[11px]">
-                {summaryItems.map((item) => (
-                  <span
-                    key={item.label}
-                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-white border border-slate-200/80 shadow-2xs font-medium text-slate-700"
-                  >
-                    <span className="text-slate-400 font-normal">{item.label}:</span>
-                    <strong className="text-slate-800 font-semibold truncate max-w-[160px]">{item.value}</strong>
-                  </span>
-                ))}
-              </div>
-
-              {/* 360도 올인원 원터치 퀵 액션 바 */}
-              <div className="flex items-center gap-2 mt-2.5 flex-wrap">
-                {canTuition && (
-                  (tuitionStatus.hasUnpaid || modal.allInvoices.some((inv) => inv.status !== 'cancelled' && (!inv.yearMonth || inv.yearMonth <= yearMonthLocal()) && (inv.unpaidAmount || 0) > 0)) ? (
+              <div className="flex items-center gap-2 mt-1 flex-wrap text-xs text-slate-500">
+                <span>{instructorTerm}: {student.teacherName || '-'}</span>
+                <span className="text-slate-300">·</span>
+                <span>다음 {lessonTerm}: <strong className="font-semibold text-slate-700">{modal.summary.nextClass}</strong></span>
+                {canTuition &&
+                  (tuitionStatus.hasUnpaid ||
+                    modal.allInvoices.some(
+                      (inv) =>
+                        inv.status !== 'cancelled' &&
+                        (!inv.yearMonth || inv.yearMonth <= yearMonthLocal()) &&
+                        (inv.unpaidAmount || 0) > 0
+                    )) && (
                     <Button
                       type="button"
-                      variant="danger" size="sm" onClick={handleQuickTuition}
-                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-all shadow-xs cursor-pointer active:scale-95 animate-pulse"
+                      variant="danger"
+                      size="sm"
+                      onClick={handleQuickTuition}
+                      className="min-h-0 h-6 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold transition-all shadow-xs cursor-pointer"
                     >
-                      <CreditCard className="w-3.5 h-3.5" />
-                      <span>{tuitionStatus.hasUnpaid ? tuitionStatus.badgeLabel : `미납 ₩${modal.allInvoices.reduce((s, inv) => s + (inv.status !== 'cancelled' ? inv.unpaidAmount || 0 : 0), 0).toLocaleString()}`} 즉시 수납</span>
+                      <CreditCard className="w-3 h-3" />
+                      <span>
+                        {tuitionStatus.hasUnpaid
+                          ? tuitionStatus.badgeLabel
+                          : `미납 ₩${modal.allInvoices
+                              .reduce((s, inv) => s + (inv.status !== 'cancelled' ? inv.unpaidAmount || 0 : 0), 0)
+                              .toLocaleString()}`}{' '}
+                        즉시 수납
+                      </span>
                     </Button>
-                  ) : (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 text-[11px] font-semibold">
-                      <span>💳</span>
-                      <span>{tuitionStatus.badgeLabel}</span>
-                    </span>
-                  )
-                )}
+                  )}
               </div>
-
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 self-end sm:self-center shrink-0">
+          <div className="flex items-center gap-1.5 self-end sm:self-start shrink-0">
             <Button
               type="button"
               variant="outline"
@@ -238,15 +187,6 @@ const StudentDetailModalContent: React.FC<
               <span className="hidden sm:inline">성장 리포트</span>
             </Button>
             {detailExtension?.renderHeaderActions?.({ student })}
-            {canCall && modal.primaryGuardian?.parentPhone && (
-              <a
-                href={`tel:${modal.primaryGuardian.parentPhone}`}
-                className="lg:hidden px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-all shadow-xs flex items-center gap-1.5"
-              >
-                <Phone className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">{contactLabel}</span> 전화
-              </a>
-            )}
             <>
               {canEdit && (
               <Button
@@ -304,115 +244,34 @@ const StudentDetailModalContent: React.FC<
           </div>
         </div>
 
-        <div className="flex flex-1 min-h-0 overflow-hidden">
-          <nav className="hidden lg:flex flex-col w-52 shrink-0 border-r border-slate-200 bg-slate-50/60 overflow-y-auto py-2">
-            {primaryTabs.map((tab) => {
+        <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
+          <nav
+            aria-label={`${customerLabel} 상세 탭`}
+            className="flex items-center gap-1 px-4 py-2 border-b border-slate-200 bg-white overflow-x-auto shrink-0 scrollbar-none"
+          >
+            {visibleTabs.map((tab) => {
               const isActive = modal.currentTab === tab.id;
               return (
                 <Button
                   key={tab.id}
                   type="button"
-                  variant={isActive ? 'primary' : 'ghost'} size="sm" leftIcon={tab.icon} onClick={() => selectPrimaryTab(tab.id)}
-                  className={`mx-2 px-3 py-2.5 text-xs font-bold flex items-center justify-start gap-2 rounded-xl transition-all cursor-pointer text-left ${
+                  variant={isActive ? 'primary' : 'ghost'}
+                  size="sm"
+                  leftIcon={tab.icon}
+                  onClick={() => modal.setCurrentTab(tab.id)}
+                  className={`min-h-0 h-8 py-1 px-3 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap transition-all cursor-pointer shrink-0 ${
                     isActive
                       ? 'bg-slate-900 text-white shadow-xs'
-                      : 'text-slate-600 hover:bg-white hover:text-slate-900'
+                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                   }`}
                 >
-                  {/* icon via leftIcon */}
-                  <span className="truncate">{tab.label}</span>
+                  <span>{tab.label}</span>
                 </Button>
               );
             })}
-            {moreTabs.length > 0 && (
-              <>
-                <div className="mx-4 my-2 border-t border-slate-200" />
-                <p className="px-5 pb-1 text-[10px] font-bold text-slate-400 uppercase tracking-wide">
-                  더보기
-                </p>
-                {moreTabs.map((tab) => {
-                  const isActive = modal.currentTab === tab.id;
-                  return (
-                    <Button
-                      key={tab.id}
-                      type="button"
-                      variant={isActive ? 'primary' : 'ghost'} size="sm" leftIcon={tab.icon} onClick={() => modal.setCurrentTab(tab.id)}
-                      className={`mx-2 px-3 py-2.5 text-xs font-bold flex items-center justify-start gap-2 rounded-xl transition-all cursor-pointer text-left ${
-                        isActive
-                          ? 'bg-slate-900 text-white shadow-xs'
-                          : 'text-slate-500 hover:bg-white hover:text-slate-900'
-                      }`}
-                    >
-                      {/* icon via leftIcon */}
-                      <span className="truncate">{tab.label}</span>
-                    </Button>
-                  );
-                })}
-              </>
-            )}
           </nav>
 
-          <div className="flex-1 flex flex-col min-w-0">
-            <div className="lg:hidden flex items-center gap-1 px-4 sm:px-6 border-b border-slate-200 bg-white overflow-x-auto shrink-0 scrollbar-none">
-              {primaryTabs.map((tab) => {
-                const isActive = modal.currentTab === tab.id;
-                return (
-                  <Button
-                    key={tab.id}
-                    type="button"
-                    variant={isActive ? 'primary' : 'ghost'} size="sm" leftIcon={tab.icon} onClick={() => selectPrimaryTab(tab.id)}
-                    className={`py-2 px-3.5 text-xs font-bold flex items-center gap-1.5 whitespace-nowrap transition-all cursor-pointer ${
-                      isActive
-                        ? 'text-white shadow-xs'
-                        : 'text-slate-600 hover:text-slate-900'
-                    }`}
-                  >
-                    {/* icon via leftIcon */}
-                    <span>{tab.label}</span>
-                  </Button>
-                );
-              })}
-              {moreTabs.length > 0 && (
-                <Button
-                  type="button"
-                  variant={showMoreSection ? 'primary' : 'ghost'} size="sm" onClick={() => setShowMoreTabs((prev) => !prev)}
-                  className={`py-2 px-3.5 text-xs font-bold flex items-center gap-1 whitespace-nowrap transition-all cursor-pointer ${
-                    showMoreSection
-                      ? 'text-white shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                  aria-expanded={showMoreSection}
-                >
-                  더보기
-                  <ChevronDown className={`w-3.5 h-3.5 transition-transform ${showMoreSection ? 'rotate-180' : ''}`} />
-                </Button>
-              )}
-            </div>
-
-            {showMoreSection && (
-              <div className="lg:hidden flex items-center gap-1 px-4 sm:px-6 border-b border-slate-100 bg-slate-50 overflow-x-auto shrink-0 scrollbar-none">
-                {moreTabs.map((tab) => {
-                  const isActive = modal.currentTab === tab.id;
-                  return (
-                    <Button
-                      key={tab.id}
-                      type="button"
-                      variant={isActive ? 'primary' : 'ghost'} size="sm" leftIcon={tab.icon} onClick={() => modal.setCurrentTab(tab.id)}
-                      className={`py-2 px-3 text-xs font-bold flex items-center gap-1.5 whitespace-nowrap transition-all cursor-pointer ${
-                        isActive
-                          ? 'text-white shadow-xs'
-                          : 'text-slate-600 hover:text-slate-900'
-                      }`}
-                    >
-                      {/* icon via leftIcon */}
-                      <span>{tab.label}</span>
-                    </Button>
-                  );
-                })}
-              </div>
-            )}
-
-            <div className="flex-1 p-3 sm:p-4 overflow-y-auto space-y-4">
+          <div className="flex-1 p-4 overflow-y-auto space-y-4">
               {modal.currentTab === 'info' && (
                 <StudentDetailInfoTab
                   student={student}
@@ -501,7 +360,6 @@ const StudentDetailModalContent: React.FC<
               {detailExtension?.renderExtraTab?.({ tab: modal.currentTab, student, modal })}
             </div>
           </div>
-        </div>
         </div>
       </Modal>
 
