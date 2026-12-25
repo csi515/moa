@@ -33,11 +33,11 @@ export const StaffDashboardView: React.FC = () => {
 
   return (
     <div className="max-w-6xl mx-auto w-full space-y-4 pb-4" data-testid="staff-home">
-      <div className="bg-gradient-to-br from-slate-900 via-slate-900 to-slate-900 rounded-2xl px-4 py-3 text-white">
-        <p className="text-slate-300 text-[11px] font-semibold">선생님 홈</p>
+      <div className="bg-gradient-to-br from-blue-500 via-blue-600 to-blue-700 rounded-2xl px-4 py-3 text-white">
+        <p className="text-blue-100 text-[11px] font-semibold">선생님 홈</p>
         <div className="flex flex-wrap items-end justify-between gap-2">
           <h2 className="text-lg font-bold tracking-tight">{currentUser.name} 선생님</h2>
-          <p className="text-[11px] text-slate-300">
+          <p className="text-[11px] text-blue-100">
             {formatKoreanDate(today)} · 예정 {expected.length}명
           </p>
         </div>
@@ -115,7 +115,7 @@ export const StaffDashboardView: React.FC = () => {
         <button
           type="button"
           onClick={() => setActiveTab('timetable')}
-          className="w-full min-h-[48px] px-4 py-2.5 rounded-xl border bg-slate-900 border-slate-900 text-white text-sm font-bold flex items-center justify-center gap-2 hover:bg-slate-800 shadow-2xs"
+          className="w-full min-h-[48px] px-4 py-2.5 rounded-xl border bg-blue-500 border-blue-500 text-white text-sm font-bold flex items-center justify-center gap-2 hover:bg-blue-600 shadow-2xs"
         >
           <CalendarDays className="w-4 h-4" />
           오늘 수업 시간표 확인

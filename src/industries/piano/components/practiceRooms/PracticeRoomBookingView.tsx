@@ -110,7 +110,13 @@ export const PracticeRoomBookingView: FC = () => {
         }`}
       >
         <Wrench className="w-2.5 h-2.5 text-slate-400" strokeWidth={1.5} />
-        <span>{hasIssue ? '⚠️ 점검 필요' : `조율 D-${Math.max(0, tuning.daysRemaining)}`}</span>
+        <span>
+          {hasIssue
+            ? '⚠️ 점검 필요'
+            : !tuningRecord.lastTunedAt
+              ? '조율 미등록'
+              : `조율 D-${Math.max(0, tuning.daysRemaining)}`}
+        </span>
       </button>
     );
   };

@@ -4,7 +4,6 @@
 import type { NavTab } from '@/context/AppContext';
 
 export const PIANO_CORE_SETTINGS_EXTRAS: { tab: NavTab; label: string }[] = [
-  { tab: 'textbooks', label: '교재 관리' },
   /** 사용자 진입 SSOT — Refine /seat-rooms 가 아닌 연습실 UX */
   { tab: 'practice-rooms', label: '연습실 예약' },
   { tab: 'passes', label: '회차권 관리' },

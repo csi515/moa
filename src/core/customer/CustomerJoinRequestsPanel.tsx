@@ -15,7 +15,8 @@ import {
 import type { CustomerJoinRequest, JoinRequestType } from '@/core/customer/joinTypes';
 import { customerJoinService } from './services/customerJoinService';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
-import { Modal, PageListSkeleton, Textarea } from '@/shared/components/ui';
+import { FilterTabs, Modal, PageListSkeleton, Textarea } from '@/shared/components/ui';
+import { Button } from '@/shared/components/ui';
 
 function getStatusLabel(
   status: string,
@@ -140,22 +141,27 @@ function RequestCard({ request, onApprove, onReject }: RequestCardProps) {
 
           {request.status === 'pending' && (
             <div className="flex gap-2 mt-4">
-              <button
+              <Button
+                variant="primary"
+                size="md"
                 onClick={handleApprove}
                 disabled={processing}
-                className="flex-1 py-2.5 bg-slate-900 text-white rounded-lg font-medium hover:bg-slate-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                isLoading={processing}
+                leftIcon={!processing ? <CheckCircle2 className="w-4 h-4" /> : undefined}
+                className="flex-1"
               >
-                <CheckCircle2 className="w-4 h-4" />
                 승인
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="outline"
+                size="md"
                 onClick={() => setShowRejectModal(true)}
                 disabled={processing}
-                className="flex-1 py-2.5 bg-white text-red-600 border-2 border-red-600 rounded-lg font-medium hover:bg-red-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                leftIcon={<XCircle className="w-4 h-4" />}
+                className="flex-1 text-rose-600 border-rose-200 hover:bg-rose-50"
               >
-                <XCircle className="w-4 h-4" />
                 반려
-              </button>
+              </Button>
             </div>
           )}
 
@@ -332,33 +338,14 @@ export function CustomerJoinRequestsPanel({
         </div>
       )}
 
-      <div className="flex gap-2">
-        <button
-          type="button"
-          onClick={() => setFilter('pending')}
-          className={`px-4 py-2 min-h-[44px] rounded-lg font-medium transition-colors ${
-            filter === 'pending'
-              ? 'bg-slate-900 text-white'
-              : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-          }`}
-        >
-          대기
-          {pendingCount > 0 && (
-            <span className="ml-2 px-2 py-0.5 bg-white/20 rounded-full text-sm">{pendingCount}</span>
-          )}
-        </button>
-        <button
-          type="button"
-          onClick={() => setFilter('all')}
-          className={`px-4 py-2 min-h-[44px] rounded-lg font-medium transition-colors ${
-            filter === 'all'
-              ? 'bg-slate-900 text-white'
-              : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-          }`}
-        >
-          전체
-        </button>
-      </div>
+      <FilterTabs
+        tabs={[
+          { id: 'pending', label: '대기', count: pendingCount },
+          { id: 'all', label: '전체' },
+        ]}
+        active={filter}
+        onChange={(next) => setFilter(next as 'pending' | 'all')}
+      />
 
       {loading ? (
         <PageListSkeleton rows={3} />

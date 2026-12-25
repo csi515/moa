@@ -495,8 +495,8 @@ export const PianoLessonTimetableView: FC = () => {
             }}
             className={`px-2.5 sm:px-3 py-1.5 min-h-[36px] rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 text-center ${
               selectedDayFilter === 'ALL'
-                ? 'bg-slate-900 text-white shadow-xs'
-                : 'bg-slate-100/80 text-slate-600 hover:bg-slate-200/70 hover:text-slate-900'
+                ? 'bg-blue-50 text-blue-700 border border-blue-200/80 shadow-2xs'
+                : 'bg-slate-100/80 text-slate-600 border border-transparent hover:bg-slate-200/70 hover:text-slate-900'
             }`}
           >
             주간 전체
@@ -513,8 +513,8 @@ export const PianoLessonTimetableView: FC = () => {
                 }}
                 className={`px-2.5 sm:px-3 py-1.5 min-h-[36px] rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 text-center ${
                   selected
-                    ? 'bg-slate-900 text-white shadow-xs'
-                    : 'bg-slate-100/80 text-slate-600 hover:bg-slate-200/70 hover:text-slate-900'
+                    ? 'bg-blue-50 text-blue-700 border border-blue-200/80 shadow-2xs'
+                    : 'bg-slate-100/80 text-slate-600 border border-transparent hover:bg-slate-200/70 hover:text-slate-900'
                 }`}
               >
                 {day}요일
@@ -584,7 +584,7 @@ export const PianoLessonTimetableView: FC = () => {
               }}
               className={`px-2.5 py-1.5 min-h-[36px] rounded-lg text-[11px] font-bold shrink-0 border ${
                 teacherFilter === 'ALL' && selectedStaffIds.length === 0
-                  ? 'bg-slate-900 text-white border-slate-900'
+                  ? 'bg-blue-50 text-blue-700 border-blue-200'
                   : 'bg-slate-50 text-slate-600 border-slate-200'
               }`}
             >

@@ -90,6 +90,9 @@ export const TuitionSummaryCards: React.FC<TuitionSummaryCardsProps> = ({
         </div>
         <p className="text-[11px] text-slate-500 font-normal truncate">
           수납률 {stats.collectionRate}%
+          {stats.sessionPassPaid && stats.sessionPassPaid > 0
+            ? ` · 회차권 ${formatCurrency(stats.sessionPassPaid)} 포함`
+            : ''}
         </p>
       </div>
 

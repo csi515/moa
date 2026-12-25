@@ -47,6 +47,7 @@ export interface PianoDatabaseSchema {
         school: string | null;
         grade: string | null;
         level: string;
+        current_textbook_id: string | null;
         tuition_fee: number;
         payment_day: number;
         teacher_id: string | null;
@@ -67,6 +68,7 @@ export interface PianoDatabaseSchema {
         school?: string | null;
         grade?: string | null;
         level?: string;
+        current_textbook_id?: string | null;
         tuition_fee?: number;
         payment_day?: number;
         teacher_id?: string | null;

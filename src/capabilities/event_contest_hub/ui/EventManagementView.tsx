@@ -405,7 +405,7 @@ export const EventManagementView: React.FC<EventManagementViewProps> = ({
                   </div>
                   <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-slate-900 rounded-full transition-all"
+                      className="h-full bg-blue-600 rounded-full transition-all"
                       style={{ width: `${videoCompletionRate}%` }}
                     />
                   </div>
@@ -421,7 +421,7 @@ export const EventManagementView: React.FC<EventManagementViewProps> = ({
                   onClick={() => setDetailTab('quickBoard')}
                   className={`pb-2.5 px-3 text-xs font-bold border-b-2 flex items-center gap-1.5 transition-all ${
                     detailTab === 'quickBoard'
-                      ? 'border-slate-900 text-slate-700'
+                      ? 'border-blue-600 text-blue-700'
                       : 'border-transparent text-slate-500 hover:text-slate-800'
                   }`}
                 >
@@ -433,7 +433,7 @@ export const EventManagementView: React.FC<EventManagementViewProps> = ({
                   onClick={() => setDetailTab('participants')}
                   className={`pb-2.5 px-3 text-xs font-bold border-b-2 flex items-center gap-1.5 transition-all ${
                     detailTab === 'participants'
-                      ? 'border-slate-900 text-slate-700'
+                      ? 'border-blue-600 text-blue-700'
                       : 'border-transparent text-slate-500 hover:text-slate-800'
                   }`}
                 >

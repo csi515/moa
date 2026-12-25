@@ -33,13 +33,16 @@ Tier 4: 성취/마일스톤 축하 (400~1000ms) → canvas-confetti, 완성 팝�
 
 1. **고정폭 숫자(Tabular Figures) 적용**:
    - 금액, 원생 수, 잔여 횟수 등 변동 숫자는 레이아웃 덜컹거림(Jitter)을 방지하기 위해 `tabular-nums` 또는 `font-mono`를 필수로 적용한다.
-2. **시맨틱 컬러 체계 준수**:
-   - 임의의 HEX 코드 사용을 지양하고 기능적 시맨틱 토큰을 일관되게 사용한다:
-     - `Primary`: Indigo / Slate (주요 조작)
-     - `Success`: Emerald / Green (승인, 수납, 출석)
-     - `Warning`: Amber / Orange (만료 임박, 미납)
-     - `Danger`: Rose / Red (삭제, 퇴원, 에러)
-     - `Neutral`: Slate (본문 및 기본 레이아웃)
+2. **시맨틱 컬러 체계 및 버튼·탭 통일 규정 (Role-Based Color Contract)**:
+   - 임의의 HEX 코드나 호출부 인라인 `bg-slate-900` 오버라이드 사용을 금지하고, **역할별 시맨틱 토큰**을 공통 프리미티브(`Button`, `TabBar`, `FilterTabs`, `SegmentedControl`)로만 제어한다:
+     - `Primary (핵심 실행)`: 부드러운 블루 (`Button variant="primary"`, `bg-blue-500 hover:bg-blue-600`) — 화면당 핵심 등록·저장·수납·승인 1~2개 액션에만 사용
+     - `Secondary / Outline (보조·수정·취소)`: 화이트/연회색 (`Button variant="outline"` / `secondary"`) — 다수의 수정·보기·취소 버튼이 시선을 분산시키지 않도록 사용
+     - `Active Tab / Filter (활성 탭·필터)`: 연파랑 틴트 (`TabBar`, `FilterTabs` 기본 `bg-blue-50 text-blue-700 border-blue-200/80` / `SegmentedControl` `bg-white text-blue-600`) — 버튼과 색이 겹치지 않도록 가볍고 친근한 틴트 유지
+     - `Success`: Emerald (`bg-emerald-50` 배지, 승인·완납·출석)
+     - `Warning`: Amber (`bg-amber-50` 배지, 만료 임박·재고 부족)
+     - `Danger`: Rose (`bg-rose-600` / `bg-rose-50`, 삭제·퇴원·미납)
+     - `Neutral`: Slate (본문, 카드, 보조 텍스트)
+   - **오버라이드 금지**: 공통 `<Button>`, `<FilterTabs>`, `<SegmentedControl>` 호출부에 `className="... bg-slate-900 ..."` 또는 `activeClassName="bg-slate-900 ..."`처럼 검은색을 덧씌우는 것을 금지한다.
 3. **모션 접근성 (Reduced Motion)**:
    - OS 모션 줄이기(`prefers-reduced-motion`) 환경에서는 스케일/슬라이드 모션을 단순 페이드(`opacity`) 또는 즉시 전환으로 완화한다.
    - `src/index.css`의 `@media (prefers-reduced-motion: reduce)` 전역 규칙과 `App.tsx`의 `<MotionConfig reducedMotion="user">`를 통해 일괄 보장한다.

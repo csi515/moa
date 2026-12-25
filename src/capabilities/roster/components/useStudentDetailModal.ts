@@ -22,6 +22,7 @@ import { isSupabaseConfigured } from '@/lib/supabase';
 import { notifyParentAbsence } from '@/capabilities/attendance';
 import { saveAttendanceWithPass } from '@/core/schedules/attendancePassAtomic';
 import { todayIsoLocal, yearMonthLocal } from '@/shared/utils/localDate';
+import { mapPracticeRecordRow, type PracticeRecordRowLike } from '@/shared/lessons/practiceRecordHelpers';
 import {
   getAttendanceBadge,
   getInvoiceStatusBadge,
@@ -160,9 +161,18 @@ export function useStudentDetailModal({
   const consultationSub = useStudentConsultation({
     student,
     currentUser,
+    isOwnerOrAdmin: isAdmin,
     contactSingularLabel: labels.contact.singular,
     counselorId: rosterStorage.getTeachers()[0]?.id || '',
-    onSaveConsultation: (data) => schedulingStorage.saveConsultation(data),
+    onSaveConsultation: (data) => {
+      schedulingStorage.saveConsultation(data);
+      triggerRefresh();
+    },
+    onDeleteConsultation: (id) => {
+      const ok = schedulingStorage.deleteConsultation(id);
+      if (ok) triggerRefresh();
+      return ok;
+    },
   });
   const paymentSub = useStudentPayment({
     onRecordPayment: (invoiceId, amount, method, memo) =>
@@ -207,21 +217,9 @@ export function useStudentDetailModal({
   const queryResult = practiceRecordsList as RefineListQuery<Record<string, any>>;
   const rawPracticeRecords = queryResult.data?.data || queryResult.query?.data?.data || [];
   const allPractice = React.useMemo(() => {
-    return rawPracticeRecords.map((r: any) => ({
-      id: r.id,
-      studentId: r.customer_id,
-      studentName: student.name,
-      date: r.practice_date,
-      minutes: r.minutes,
-      songTitle: r.song_title,
-      difficultyPart: r.difficulty_part || undefined,
-      homework: r.homework || undefined,
-      teacherEvaluation: r.teacher_evaluation || undefined,
-      source: r.metadata?.source || 'parent',
-      staffReviewed: r.metadata?.staffReviewed || false,
-      staffReviewNote: r.metadata?.staffReviewNote,
-      createdAt: r.created_at,
-    })).sort((a: any, b: any) => b.date.localeCompare(a.date) || (b.createdAt || '').localeCompare(a.createdAt || ''));
+    return rawPracticeRecords
+      .map((r: PracticeRecordRowLike) => mapPracticeRecordRow(r, student.name))
+      .sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || '').localeCompare(a.createdAt || ''));
   }, [rawPracticeRecords, student.name]);
   const studentSales = commerceStorage.getTextbookSalesByStudentId(student.id);
   const billingSummary = commerceStorage.getStudentBillingSummary(

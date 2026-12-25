@@ -31,6 +31,7 @@ type PianoCustomerRow = {
   school: string | null;
   grade: string | null;
   level: string;
+  current_textbook_id?: string | null;
   tuition_fee: number;
   payment_day: number;
   teacher_id: string | null;
@@ -51,6 +52,7 @@ import { toOptionalUuid } from '../syncValidation';
 export function studentToPianoCustomerRow(student: Student, organizationId: string) {
   const gender = selectedStudentGender(student.gender);
   const teacherId = toOptionalUuid(student.teacherId);
+  const currentTextbookId = toOptionalUuid(student.currentTextbookId ?? undefined);
   return {
     customer_id: student.id,
     organization_id: organizationId,
@@ -60,6 +62,7 @@ export function studentToPianoCustomerRow(student: Student, organizationId: stri
     school: student.school || null,
     grade: student.grade || null,
     level: student.level,
+    current_textbook_id: currentTextbookId,
     tuition_fee: student.tuitionFee,
     payment_day: student.paymentDay,
     teacher_id: teacherId,
@@ -87,6 +90,7 @@ export function mergeStudentWithPiano(
     school: row.school || base.school,
     grade: row.grade || base.grade,
     level: (row.level as Student['level']) || base.level,
+    currentTextbookId: row.current_textbook_id ?? base.currentTextbookId ?? null,
     tuitionFee: row.tuition_fee != null ? Number(row.tuition_fee) : base.tuitionFee,
     paymentDay: row.payment_day ?? base.paymentDay,
     teacherId: row.teacher_id || base.teacherId,

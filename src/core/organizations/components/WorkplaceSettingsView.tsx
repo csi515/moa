@@ -35,6 +35,7 @@ import {
 } from '@/core/industry/industryUi';
 import { useModuleLabels } from '@/core/labels';
 import * as orgService from '@/core/organizations/services/organizationService';
+import { roomSyncService } from '../roomSyncService';
 import {
   ROOM_KIND_LABEL,
   createRoom,
@@ -226,6 +227,7 @@ export const WorkplaceSettingsView: FC = () => {
         });
 
         org.patchOrganization(org.currentOrganization.id, { name: nextSettings.name });
+        await roomSyncService.syncRooms(org.currentOrganization.id, configuredRooms).catch(() => {});
         await org.refreshOrganizations();
       }
 

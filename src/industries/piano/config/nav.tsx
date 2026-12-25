@@ -7,6 +7,7 @@ import { defineMobileMainNav } from '@/core/auth/mobileNavPolicy';
 import { buildNavSection } from '@/core/auth/navBuilders';
 import {
   BarChart3,
+  BookOpen,
   CalendarDays,
   CreditCard,
   GraduationCap,
@@ -28,6 +29,7 @@ export const PIANO_MOBILE_MAIN_TABS: readonly NavTab[] = PIANO_MOBILE_MAIN.tabs;
 /** 모바일 더보기 — 하단 미노출 핵심 + 설정 (수납과 재무 관리 분리) */
 export const PIANO_MOBILE_MORE_TABS: readonly NavTab[] = [
   'consultations',
+  'textbooks',
   'teachers',
   'finance',
   'settings',
@@ -58,6 +60,11 @@ function getPianoCoreNavItems(labels: ModuleLabels, size: 'sm' | 'md'): NavMenuI
       tab: 'consultations',
       label: '상담',
       icon: icon(<MessageSquareText className={cls} />),
+    },
+    {
+      tab: 'textbooks',
+      label: '교재 관리',
+      icon: icon(<BookOpen className={cls} />),
     },
     {
       tab: 'teachers',

@@ -136,8 +136,8 @@ export const TuitionFilterBar: React.FC<TuitionFilterBarProps> = ({
                     onClick={() => onCombinedStatusFilterChange?.(chip.id as MonthlyTuitionWorkFilter)}
                     className={`min-h-[44px] lg:min-h-0 lg:h-auto px-2.5 py-1 rounded-md text-xs font-semibold shrink-0 ${
                       active
-                        ? 'bg-slate-900 text-white shadow-2xs hover:bg-slate-900 hover:text-white'
-                        : 'bg-slate-100/90 text-slate-600 hover:bg-slate-200/70 hover:text-slate-900'
+                        ? 'bg-blue-50 text-blue-700 border border-blue-200/80 shadow-2xs hover:bg-blue-100/80 hover:text-blue-800'
+                        : 'bg-slate-100/90 text-slate-600 border border-transparent hover:bg-slate-200/70 hover:text-slate-900'
                     }`}
                   >
                     {chip.label} <span className="tabular-nums font-normal opacity-80">{chip.count}</span>
@@ -164,8 +164,8 @@ export const TuitionFilterBar: React.FC<TuitionFilterBarProps> = ({
                     onClick={() => onStatusFilterChange(chip.id)}
                     className={`min-h-[44px] lg:min-h-0 lg:h-auto px-2.5 py-1 rounded-md text-xs font-semibold shrink-0 ${
                       active
-                        ? 'bg-slate-900 text-white shadow-2xs hover:bg-slate-900 hover:text-white'
-                        : 'bg-slate-100/90 text-slate-600 hover:bg-slate-200/70 hover:text-slate-900'
+                        ? 'bg-blue-50 text-blue-700 border border-blue-200/80 shadow-2xs hover:bg-blue-100/80 hover:text-blue-800'
+                        : 'bg-slate-100/90 text-slate-600 border border-transparent hover:bg-slate-200/70 hover:text-slate-900'
                     }`}
                   >
                     {chip.label}

@@ -137,19 +137,14 @@ export function getRoomTuningRecord(
   const isDigital = roomName.includes('디지털') || roomName.includes('전자');
   const defaultType: PianoInstrumentType = isGrand ? 'grand' : isDigital ? 'digital' : 'upright';
 
-  // 기본 조율일 = 3개월 전
-  const d = new Date();
-  d.setMonth(d.getMonth() - 3);
-  const defaultLastTuned = formatIsoDateLocal(d);
-
   return {
     roomId,
     roomName,
     pianoType: defaultType,
-    lastTunedAt: defaultLastTuned,
+    lastTunedAt: '',
     tuningCycleMonths: 6,
     issueNotes: '',
-    updatedAt: new Date().toISOString(),
+    updatedAt: '',
   };
 }
 

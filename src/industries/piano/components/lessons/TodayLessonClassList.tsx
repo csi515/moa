@@ -321,12 +321,8 @@ export const TodayLessonClassList: FC<TodayLessonClassListProps> = ({
                       return (
                         <li key={student.id} className="bg-slate-50/60 opacity-80">
                           <div className="flex items-center justify-between gap-2 px-3 py-2.5 min-h-[56px]">
-                            <div className="flex items-center gap-2.5 min-w-0">
-                              <span className="w-9 h-9 rounded-2xl flex items-center justify-center font-bold text-xs shrink-0 bg-slate-200 text-slate-600">
-                                {student.name.slice(0, 1)}
-                              </span>
-                              <div className="min-w-0">
-                                <div className="flex items-center gap-1.5 flex-wrap">
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-1.5 flex-wrap">
                                   <p className="font-bold text-slate-700 truncate line-through decoration-slate-400">
                                     {student.name}
                                   </p>
@@ -342,7 +338,6 @@ export const TodayLessonClassList: FC<TodayLessonClassListProps> = ({
                                 <p className="text-[11px] text-slate-400 mt-0.5">
                                   {movedOut.memo || '정규 시간표는 유지되며 오늘만 임시 이동되었습니다.'}
                                 </p>
-                              </div>
                             </div>
                             <button
                               type="button"
@@ -385,18 +380,6 @@ export const TodayLessonClassList: FC<TodayLessonClassListProps> = ({
                             onClick={() => onOpenSession({ student, classItem: cls })}
                             className="flex-1 text-left flex items-center gap-2.5 min-w-0 hover:bg-slate-50/50 active:bg-slate-50 rounded-xl px-1.5 py-1 transition-colors cursor-pointer"
                           >
-                            <span
-                              className={`w-10 h-10 rounded-2xl flex items-center justify-center font-black text-sm shrink-0 cursor-grab active:cursor-grabbing ${
-                                done
-                                  ? att?.status === 'absent'
-                                    ? 'bg-rose-100 text-rose-700'
-                                    : 'bg-emerald-100 text-emerald-700'
-                                  : 'bg-slate-50 text-slate-700 hover:bg-slate-100'
-                              }`}
-                              title="드래그하여 다른 시간대로 이동하거나 다른 학생과 시간 맞교환"
-                            >
-                              {student.name.slice(0, 1)}
-                            </span>
                             <div className="min-w-0 flex-1">
                               <div className="flex items-center gap-1.5 flex-wrap">
                                 <p className="font-bold text-slate-900 truncate">{student.name}</p>
@@ -556,17 +539,6 @@ export const TodayLessonClassList: FC<TodayLessonClassListProps> = ({
                             onClick={() => onOpenSession({ student, classItem: cls })}
                             className="flex-1 text-left flex items-center gap-2.5 min-w-0 hover:bg-slate-100/50 active:bg-slate-100 rounded-xl px-1.5 py-1 transition-colors cursor-pointer"
                           >
-                            <span
-                              className={`w-10 h-10 rounded-2xl flex items-center justify-center font-black text-sm shrink-0 ${
-                                done
-                                  ? att?.status === 'absent'
-                                    ? 'bg-rose-100 text-rose-700'
-                                    : 'bg-emerald-100 text-emerald-700'
-                                  : 'bg-slate-100 text-slate-700'
-                              }`}
-                            >
-                              {student.name.slice(0, 1)}
-                            </span>
                             <div className="min-w-0 flex-1">
                               <div className="flex items-center gap-1.5 flex-wrap">
                                 <p className="font-bold text-slate-900 truncate">{student.name}</p>

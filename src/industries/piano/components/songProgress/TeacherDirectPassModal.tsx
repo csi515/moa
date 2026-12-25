@@ -121,7 +121,7 @@ export const TeacherDirectPassModal: FC<TeacherDirectPassModalProps> = ({
             <button
               type="button"
               onClick={() => void handleShare()}
-              className="w-full min-h-[48px] rounded-xl bg-slate-900 text-white text-sm font-bold inline-flex items-center justify-center gap-2 hover:bg-slate-800"
+              className="w-full min-h-[48px] rounded-xl bg-blue-500 text-white text-sm font-bold inline-flex items-center justify-center gap-2 hover:bg-blue-600"
             >
               <Share2 className="w-4 h-4" />
               {SONG_PROGRESS_COPY.shareParentCta}
@@ -152,7 +152,7 @@ export const TeacherDirectPassModal: FC<TeacherDirectPassModalProps> = ({
                       onClick={() => setBookName(b)}
                       className={`min-h-[40px] px-2.5 rounded-xl text-xs font-bold border ${
                         selected
-                          ? 'bg-slate-900 text-white border-slate-900'
+                          ? 'bg-blue-50 text-blue-700 border-blue-200'
                           : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300'
                       }`}
                     >

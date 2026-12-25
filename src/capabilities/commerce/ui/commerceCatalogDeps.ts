@@ -68,6 +68,7 @@ export interface CommerceCatalogDeps {
     paymentMethod: CommercePaymentMethod | null;
     saleDate: string;
     memo: string;
+    updateStudentCurrentTextbook?: boolean;
   }) => Promise<{ sale: TextbookSale }>;
   cancelSale: (saleId: string, reason: string) => Promise<boolean>;
   recordPayment: (

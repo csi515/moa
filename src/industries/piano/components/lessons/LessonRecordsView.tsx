@@ -258,12 +258,8 @@ export const LessonRecordsView: React.FC<{ embedded?: boolean }> = ({ embedded =
           >
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-10 h-10 rounded-2xl bg-slate-50 text-slate-700 flex items-center justify-center font-black text-sm">
-                    {l.studentName.slice(0, 1)}
-                  </div>
-                  <div>
-                    <h4
+                <div>
+                  <h4
                       onClick={() => {
                         setSelectedStudentId(l.studentId);
                         setActiveTab('students');
@@ -274,7 +270,6 @@ export const LessonRecordsView: React.FC<{ embedded?: boolean }> = ({ embedded =
                     </h4>
                     <p className="text-xs text-slate-400 font-mono">{l.date} | {l.teacherName}</p>
                   </div>
-                </div>
 
                 <div className="flex items-center gap-1">
                   <button

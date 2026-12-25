@@ -36,6 +36,7 @@ export interface Student {
   classIds: string[];
   /** Industry 선택지 문자열. union 아님 */
   level: string;
+  currentTextbookId?: string | null;
   billingMode?: StudentBillingMode;
   tuitionFee: number;
   paymentDay: number;

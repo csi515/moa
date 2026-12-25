@@ -8,7 +8,7 @@ import {
   lastTuitionPaymentSummaryText,
 } from '@/capabilities/finance/latestTuitionPayment';
 import { TuitionService } from '@/capabilities/finance';
-import { AlertCircle, CheckCircle2, Plus, Receipt } from 'lucide-react';
+import { AlertCircle, Plus, Receipt } from 'lucide-react';
 import { Button } from '@/shared/components/ui/Button';
 import { PaginationBar } from '@/shared/components/ui';
 import { formatPaymentMethodLabel } from '@/shared/billing/paymentMethodLabels';
@@ -168,8 +168,8 @@ export const StudentDetailTuitionTab: React.FC<StudentDetailTuitionTabProps> = (
 
   return (
     <div className="space-y-3.5">
-      {/* 1. 슬림 상태 배너 (미납 시 로즈 배너 + 간편 수납 / 완납 시 슬레이트 배너) */}
-      {totalUnpaidAmount > 0 ? (
+      {/* 1. 미납 시 로즈 배너 + 간편 수납 (정상 완납 시 별도 안내 생략) */}
+      {totalUnpaidAmount > 0 && (
         <div className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-rose-50/90 border border-rose-200 text-xs shadow-2xs">
           <div className="flex items-center gap-2.5 min-w-0">
             <span className="w-8 h-8 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
@@ -200,16 +200,6 @@ export const StudentDetailTuitionTab: React.FC<StudentDetailTuitionTabProps> = (
             간편 수납
           </Button>
         </div>
-      ) : (
-        <div className="flex items-center gap-2.5 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-700 shadow-2xs">
-          <span className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-            <CheckCircle2 className="w-4 h-4" />
-          </span>
-          <div>
-            <p className="font-bold text-slate-900">✓ 모든 수강료 및 교재비가 정상 완납되었습니다.</p>
-            <p className="text-[11px] text-slate-500 mt-0.5">현재 미납 내역이 없습니다.</p>
-          </div>
-        </div>
       )}
 
       {/* 2. 섹션 헤더 */}
@@ -224,7 +214,7 @@ export const StudentDetailTuitionTab: React.FC<StudentDetailTuitionTabProps> = (
         {onOpenTextbookSale && (
           <Button
             type="button"
-            variant="outline"
+            variant="primary"
             size="sm"
             onClick={onOpenTextbookSale}
             leftIcon={<Plus className="w-3.5 h-3.5" />}

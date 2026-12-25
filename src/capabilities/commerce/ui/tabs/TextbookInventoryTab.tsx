@@ -38,7 +38,6 @@ export const TextbookInventoryTab: React.FC<TextbookInventoryTabProps> = ({
   onOpenSaleModal,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
-  const [levelFilter, setLevelFilter] = useState('all');
   const [publisherFilter, setPublisherFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
   const [onlyLowStock, setOnlyLowStock] = useState(false);
@@ -52,11 +51,7 @@ export const TextbookInventoryTab: React.FC<TextbookInventoryTabProps> = ({
   }, [focusLowStock, onFocusLowStockHandled]);
 
   const publishers = useMemo(
-    () => Array.from(new Set(textbooks.map((t) => t.publisher).filter(Boolean))),
-    [textbooks]
-  );
-  const levels = useMemo(
-    () => Array.from(new Set(textbooks.map((t) => t.level).filter(Boolean))),
+    () => Array.from(new Set(textbooks.map((t) => t.publisher).filter((p): p is string => Boolean(p && p !== '기타출판')))),
     [textbooks]
   );
 
@@ -67,10 +62,8 @@ export const TextbookInventoryTab: React.FC<TextbookInventoryTabProps> = ({
           const matchQuery =
             t.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
             (t.author && t.author.toLowerCase().includes(searchQuery.toLowerCase())) ||
-            (t.isbn && t.isbn.includes(searchQuery)) ||
             (t.publisher && t.publisher.toLowerCase().includes(searchQuery.toLowerCase()));
 
-          const matchLevel = levelFilter === 'all' || t.level === levelFilter;
           const matchPublisher = publisherFilter === 'all' || t.publisher === publisherFilter;
           const matchLowStock = !onlyLowStock || t.stock <= t.minStock;
           const isActive = t.isForSale !== false;
@@ -79,7 +72,7 @@ export const TextbookInventoryTab: React.FC<TextbookInventoryTabProps> = ({
             (statusFilter === 'active' && isActive) ||
             (statusFilter === 'inactive' && !isActive);
 
-          return matchQuery && matchLevel && matchPublisher && matchLowStock && matchStatus;
+          return matchQuery && matchPublisher && matchLowStock && matchStatus;
         })
         .sort((a, b) => {
           const priceA = a.salePrice || a.price || 0;
@@ -90,7 +83,7 @@ export const TextbookInventoryTab: React.FC<TextbookInventoryTabProps> = ({
           if (sortOption === 'stock_desc') return b.stock - a.stock;
           return a.title.localeCompare(b.title, 'ko');
         }),
-    [textbooks, searchQuery, levelFilter, publisherFilter, onlyLowStock, sortOption, statusFilter]
+    [textbooks, searchQuery, publisherFilter, onlyLowStock, sortOption, statusFilter]
   );
 
   return (
@@ -101,10 +94,10 @@ export const TextbookInventoryTab: React.FC<TextbookInventoryTabProps> = ({
           <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
           <Input
             type="text"
-            placeholder="교재명, 저자, 출판사, ISBN 검색..."
+            placeholder="교재명, 저자, 출판사 검색..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 min-h-[44px] text-xs rounded-xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-slate-900/20 bg-white text-slate-900 font-medium"
+            className="w-full pl-9 pr-4 py-2 min-h-[44px] text-xs rounded-xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-white text-slate-900 font-medium"
           />
         </div>
 
@@ -117,19 +110,6 @@ export const TextbookInventoryTab: React.FC<TextbookInventoryTabProps> = ({
             <option value="all">전체 상태</option>
             <option value="active">사용중</option>
             <option value="inactive">사용안함</option>
-          </select>
-
-          <select
-            value={levelFilter}
-            onChange={(e) => setLevelFilter(e.target.value)}
-            className="px-3 py-2 min-h-[44px] rounded-xl border border-slate-200 bg-white text-slate-700 font-semibold cursor-pointer"
-          >
-            <option value="all">전체 레벨</option>
-            {levels.map((lvl) => (
-              <option key={lvl} value={lvl}>
-                {lvl}
-              </option>
-            ))}
           </select>
 
           <select
@@ -180,7 +160,6 @@ export const TextbookInventoryTab: React.FC<TextbookInventoryTabProps> = ({
             <div>
               <p className="text-sm font-bold text-slate-800">
                 {searchQuery.trim() ||
-                levelFilter !== 'all' ||
                 publisherFilter !== 'all' ||
                 onlyLowStock ||
                 statusFilter !== 'all'
@@ -198,7 +177,7 @@ export const TextbookInventoryTab: React.FC<TextbookInventoryTabProps> = ({
             const isLow = tb.stock <= tb.minStock;
             const isActive = tb.isForSale !== false;
             const salePrice = tb.salePrice || tb.price || 0;
-            const costPrice = tb.costPrice || Math.round(salePrice * 0.6);
+            const costPrice = tb.costPrice && tb.costPrice > 0 ? tb.costPrice : 0;
 
             return (
               <div
@@ -226,12 +205,7 @@ export const TextbookInventoryTab: React.FC<TextbookInventoryTabProps> = ({
                       >
                         {isActive ? '사용중' : '사용안함'}
                       </span>
-                      {tb.level && (
-                        <span className="px-2 py-0.5 rounded-md bg-slate-50 text-slate-700 font-bold text-[11px] border border-slate-200">
-                          {tb.level}
-                        </span>
-                      )}
-                      {tb.publisher && (
+                      {tb.publisher && tb.publisher !== '기타출판' && (
                         <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 font-medium text-[11px]">
                           {tb.publisher}
                         </span>
@@ -253,10 +227,11 @@ export const TextbookInventoryTab: React.FC<TextbookInventoryTabProps> = ({
                   <h3 className="font-extrabold text-slate-900 text-sm leading-snug tracking-tight">
                     {tb.title}
                   </h3>
-                  <p className="text-xs text-slate-500 mt-1">
-                    {tb.author ? `저자: ${tb.author}` : '저자 미상'}{' '}
-                    {tb.isbn ? `| ISBN: ${tb.isbn}` : ''}
-                  </p>
+                  {tb.author && (
+                    <p className="text-xs text-slate-500 mt-1">
+                      저자: {tb.author}
+                    </p>
+                  )}
 
                   {tb.memo && (
                     <p className="text-[11px] text-slate-600 bg-slate-50 p-2 rounded-xl mt-2 line-clamp-2 border border-slate-100">
@@ -271,9 +246,11 @@ export const TextbookInventoryTab: React.FC<TextbookInventoryTabProps> = ({
                       <span className="font-black text-slate-900 text-sm tabular-nums">
                         {formatCurrency(salePrice)}
                       </span>
-                      <span className="text-[10px] text-slate-400 block mt-0.5 tabular-nums">
-                        원가 {formatCurrency(costPrice)}
-                      </span>
+                      {costPrice > 0 && (
+                        <span className="text-[10px] text-slate-400 block mt-0.5 tabular-nums">
+                          원가 {formatCurrency(costPrice)}
+                        </span>
+                      )}
                     </div>
 
                     <div className="text-right">

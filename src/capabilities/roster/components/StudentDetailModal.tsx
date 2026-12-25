@@ -1,11 +1,11 @@
 import { Modal } from '@/shared/components/ui/Modal';
-import { Button } from '@/shared/components/ui';
+import { Button, TabBar } from '@/shared/components/ui';
 import { renderCombinedPaymentModal } from '@/shared/billing/combinedPaymentPort';
 
 import React, { useMemo, useState, useEffect } from 'react';
 import type { Student } from '@/types/customer';
 import { renderGuardianInvite } from '@/core/staff/staffUi';
-import { X, Edit, UserMinus, UserCheck, CreditCard, Award, Save } from 'lucide-react';
+import { X, UserMinus, UserCheck, CreditCard, Award, Save } from 'lucide-react';
 import { StudentGrowthReportModal } from './report/StudentGrowthReportModal';
 import { StudentDetailInfoTab } from './detail/StudentDetailInfoTab';
 import { StudentDetailInfoEditPanel } from './detail/StudentDetailInfoEditPanel';
@@ -19,7 +19,7 @@ import type { DetailTab } from './detail/types';
 import { getStudentDetailExtension } from './detail/studentDetailExtensions';
 import { useStaffGrants } from '@/hooks';
 import { usePermissions } from '@/core/auth/usePermissions';
-import { useModuleLabels } from '@/core/labels';
+import { useTerminology } from '@/core/terminology';
 import { getResolvedPreset } from '@/core/presets/presetResolver';
 import { getTuitionSummaryText } from './detail/student360Helpers';
 import { yearMonthLocal } from '@/shared/utils/localDate';
@@ -64,10 +64,10 @@ const StudentDetailModalContent: React.FC<
   });
   const { allow } = useStaffGrants();
   const { isOwner } = usePermissions();
-  const labels = useModuleLabels();
+  const { t, labels } = useTerminology();
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
   const detailExtension = getStudentDetailExtension(modal.industryPlugin.id);
-  const customerLabel = labels.customer.singular;
+  const customerLabel = t('customer.singular', labels.customer.singular);
   const canCall = allow('guardianPhone');
   const canEdit = allow('editStudent');
   const canWithdraw = allow('withdrawStudent');
@@ -214,15 +214,8 @@ const StudentDetailModalContent: React.FC<
       >
         <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
           <div className="px-4 py-3 border-b border-slate-100 bg-slate-50/80 flex flex-col sm:flex-row items-start justify-between gap-2.5 shrink-0">
-          <div className="flex items-center gap-3 min-w-0">
-            <div
-              className="w-9 h-9 rounded-xl flex items-center justify-center text-white text-sm font-extrabold shadow-sm shrink-0"
-              style={{ backgroundColor: student.avatarColor || '#4f46e5' }}
-            >
-              {(student.name || '?').slice(0, 1)}
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5 flex-wrap">
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5 flex-wrap">
                 <h3 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
                   {student.name}
                 </h3>
@@ -265,8 +258,6 @@ const StudentDetailModalContent: React.FC<
                   )}
               </div>
             </div>
-          </div>
-
           <div className="flex items-center gap-1.5 self-end sm:self-start shrink-0">
             <Button
               type="button"
@@ -281,31 +272,7 @@ const StudentDetailModalContent: React.FC<
               <span className="hidden sm:inline">성장 리포트</span>
             </Button>
             {detailExtension?.renderHeaderActions?.({ student })}
-            <>
-              {canEdit && (
-              <Button
-                type="button"
-                variant={showInfoEditFooter ? 'primary' : 'outline'}
-                size="icon-md"
-                onClick={() => {
-                  if (showInfoEditFooter) {
-                    setIsEditingInfo(false);
-                  } else {
-                    handleEnterEditMode();
-                  }
-                }}
-                className={
-                  showInfoEditFooter
-                    ? 'rounded-xl'
-                    : 'text-slate-600 hover:text-slate-800 bg-white border-slate-200 rounded-xl hover:bg-slate-50'
-                }
-                title={showInfoEditFooter ? '보기 모드로 돌아가기' : `${customerLabel} 정보 수정`}
-                aria-label={`${customerLabel} 정보 수정`}
-              >
-                <Edit className="w-4 h-4" />
-              </Button>
-              )}
-              {canWithdraw && (
+            {canWithdraw && (
               <Button
                 type="button"
                 variant="outline"
@@ -333,8 +300,7 @@ const StudentDetailModalContent: React.FC<
                   <UserMinus className="w-4 h-4" />
                 )}
               </Button>
-              )}
-            </>
+            )}
             <Button
               type="button"
               variant="outline"
@@ -349,31 +315,12 @@ const StudentDetailModalContent: React.FC<
         </div>
 
         <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
-          <nav
-            aria-label={`${customerLabel} 상세 탭`}
-            className="flex items-center gap-1 px-4 py-2 border-b border-slate-200 bg-white overflow-x-auto shrink-0 scrollbar-none"
-          >
-            {visibleTabs.map((tab) => {
-              const isActive = modal.currentTab === tab.id;
-              return (
-                <Button
-                  key={tab.id}
-                  type="button"
-                  variant={isActive ? 'primary' : 'ghost'}
-                  size="sm"
-                  leftIcon={tab.icon}
-                  onClick={() => handleTabChange(tab.id)}
-                  className={`min-h-0 h-8 py-1 px-3 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap transition-all cursor-pointer shrink-0 ${
-                    isActive
-                      ? 'bg-slate-900 text-white shadow-xs'
-                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                  }`}
-                >
-                  <span>{tab.label}</span>
-                </Button>
-              );
-            })}
-          </nav>
+          <TabBar
+            items={visibleTabs}
+            activeId={modal.currentTab}
+            onChange={handleTabChange}
+            ariaLabel={`${customerLabel} 상세 탭`}
+          />
 
           <div className="flex-1 p-4 overflow-y-auto space-y-4">
               {modal.currentTab === 'info' && (
@@ -467,6 +414,12 @@ const StudentDetailModalContent: React.FC<
                   allConsultations={modal.allConsultations}
                   isAddCstOpen={modal.consultations.isAddCstOpen}
                   setIsAddCstOpen={modal.consultations.setIsAddCstOpen}
+                  editingConsultation={modal.consultations.editingConsultation}
+                  onOpenCreate={modal.consultations.openCreate}
+                  onOpenEdit={modal.consultations.openEdit}
+                  onCloseModal={modal.consultations.closeModal}
+                  onDeleteConsultation={modal.consultations.onDelete}
+                  canManageConsultation={modal.consultations.canManage}
                   newCstType={modal.consultations.newCstType}
                   setNewCstType={modal.consultations.setNewCstType}
                   newCstContent={modal.consultations.newCstContent}

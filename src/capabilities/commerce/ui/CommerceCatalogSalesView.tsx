@@ -81,6 +81,13 @@ export const CommerceCatalogSalesView: React.FC<CommerceCatalogSalesViewProps> =
 
   const loadSeqRef = useRef(0);
 
+  const syncFromLocalCache = () => {
+    setTextbooks(getItems());
+    setSales(getSales());
+    setPayments(getPayments());
+    setTransactions(getInventoryTransactions());
+  };
+
   const loadData = async () => {
     const seq = ++loadSeqRef.current;
     // 캐시된 교재·판매·수납 데이터를 즉시 반영해 초기 0건 깜빡임 방지
@@ -125,10 +132,19 @@ export const CommerceCatalogSalesView: React.FC<CommerceCatalogSalesViewProps> =
         changedKey === STORAGE_KEYS.TEXTBOOK_PAYMENTS ||
         changedKey === STORAGE_KEYS.TEXTBOOK_INVENTORY_TRANSACTIONS
       ) {
-        void loadData();
+        // subscribe 콜백에서 다시 DB fetch(loadData)를 호출하면 setItem → notifyListeners 무한 루프가 발생하므로 로컬 캐시만 반영
+        syncFromLocalCache();
       }
     });
-    return () => unsubscribe();
+    const saleModalDeps = useMemo(
+    () => ({
+      ...deps,
+      getActiveItems: () => textbooks.filter((t) => t.isForSale !== false),
+    }),
+    [deps, textbooks]
+  );
+
+  return () => unsubscribe();
   }, [refreshKey]);
 
   const currentYM = yearMonthLocal();
@@ -256,6 +272,14 @@ export const CommerceCatalogSalesView: React.FC<CommerceCatalogSalesViewProps> =
     setActiveSubTab('sales');
   };
 
+  const saleModalDeps = useMemo(
+    () => ({
+      ...deps,
+      getActiveItems: () => textbooks.filter((t) => t.isForSale !== false),
+    }),
+    [deps, textbooks]
+  );
+
   return (
     <div className={cn(DESKTOP_CONTAINERS.wide, 'space-y-4 pb-6')}>
       <PageHeader
@@ -264,24 +288,26 @@ export const CommerceCatalogSalesView: React.FC<CommerceCatalogSalesViewProps> =
         description={`교재 입고·재고 현황 파악 및 ${customerWord}별 교재 배부와 수납 내역을 통합 관리합니다`}
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <Button variant="ghost"
+            <Button
+              variant="primary"
+              size="md"
               type="button"
               onClick={() => openSaleModal()}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] text-xs font-bold rounded-xl bg-slate-900 text-white hover:bg-slate-800 transition-colors shadow-xs cursor-pointer active:scale-95"
+              leftIcon={<ShoppingBag className="w-4 h-4" />}
             >
-              <ShoppingBag className="w-4 h-4" />
-              <span>{customerWord} 교재 배부</span>
+              {customerWord} 교재 배부
             </Button>
-            <Button variant="ghost"
+            <Button
+              variant="outline"
+              size="md"
               type="button"
               onClick={() => {
                 setEditingTextbook(null);
                 setIsFormModalOpen(true);
               }}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] text-xs font-bold rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors shadow-xs cursor-pointer active:scale-95"
+              leftIcon={<Plus className="w-4 h-4" />}
             >
-              <Plus className="w-4 h-4 text-slate-600" />
-              <span>새 교재 등록</span>
+              새 교재 등록
             </Button>
           </div>
         }
@@ -345,20 +371,18 @@ export const CommerceCatalogSalesView: React.FC<CommerceCatalogSalesViewProps> =
         <TextbookFormModal
           showToast={showToast}
           textbook={editingTextbook}
-          onSave={(data) => {
-            void (async () => {
-              try {
-                await saveItem(data);
-                showToast(
-                  editingTextbook ? '교재가 수정되었습니다.' : '신규 교재가 등록되었습니다.',
-                  'success'
-                );
-                setIsFormModalOpen(false);
-                triggerRefresh();
-              } catch (err) {
-                showToast.error(err, '교재 저장에 실패했습니다.');
-              }
-            })();
+          onSave={async (data) => {
+            try {
+              await saveItem(data);
+              showToast(
+                editingTextbook ? '교재가 수정되었습니다.' : '신규 교재가 등록되었습니다.',
+                'success'
+              );
+              setIsFormModalOpen(false);
+              triggerRefresh();
+            } catch (err) {
+              showToast.error(err, '교재 저장에 실패했습니다.');
+            }
           }}
           onClose={() => setIsFormModalOpen(false)}
         />
@@ -366,7 +390,7 @@ export const CommerceCatalogSalesView: React.FC<CommerceCatalogSalesViewProps> =
 
       {isSaleModalOpen && (
         <NewSaleModal
-          deps={deps}
+          deps={saleModalDeps}
           initialStudentId={saleStudentId}
           initialTextbookId={saleTextbookId}
           onSuccess={(saleId) => {
@@ -410,6 +434,7 @@ export const CommerceCatalogSalesView: React.FC<CommerceCatalogSalesViewProps> =
           textbook={selectedTextbookForStock}
           onSuccess={() => {
             setIsStockModalOpen(false);
+            syncFromLocalCache();
             triggerRefresh();
           }}
           onClose={() => setIsStockModalOpen(false)}

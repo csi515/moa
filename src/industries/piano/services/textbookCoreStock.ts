@@ -4,9 +4,10 @@ import type { StockMovement } from '@/capabilities/commerce';
 import { saleService, saleReturnService } from '@/capabilities/commerce';
 import type { SalePaymentMethod, SaleReturnWithItems, SaleWithItems } from '@/capabilities/commerce';
 import { getOrganizationId } from '@/services/adapters/storageContext';
-import { isSupabaseConfigured } from '@/lib/supabase';
+import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import { STORAGE_KEYS } from '@/services/adapters';
-import { getItem, setItem } from '@/services/storage/helpers';
+import { getItem } from '@/services/storage/helpers';
+import { mirrorTextbooks } from './textbookCacheMirror';
 import type { PaymentMethod } from '@/capabilities/billing/finance/billingLedgerTypes';
 import type { Textbook, TextbookInventoryTransaction } from '@/capabilities/commerce/textbookTypes';
 import { resolveTextbookCoreSaleId, toCoreSalePaymentMethod } from './textbookCoreSaleLink';
@@ -33,7 +34,16 @@ function persistTextbookPatch(textbookId: string, patch: Partial<Textbook>): Tex
     updated.currentStock = patch.stock;
   }
   list[idx] = updated;
-  setItem(STORAGE_KEYS.TEXTBOOKS, list);
+  mirrorTextbooks(list);
+  const orgId = requireOrgId();
+  if (orgId && patch.stock !== undefined) {
+    void supabase
+      .schema('piano')
+      .from('textbooks')
+      .update({ stock: patch.stock, updated_at: updated.updatedAt })
+      .eq('id', textbookId)
+      .eq('organization_id', orgId);
+  }
   return updated;
 }
 

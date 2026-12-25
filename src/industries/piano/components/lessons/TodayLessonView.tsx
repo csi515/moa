@@ -466,7 +466,7 @@ export const TodayLessonView: FC<{ compactHeader?: boolean; embedded?: boolean }
         <div className="rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-50 to-white p-4">
           <div className="flex items-center justify-between gap-3 mb-2.5">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-blue-500 text-white flex items-center justify-center shrink-0">
                 <Clock className="w-5 h-5" />
               </div>
               <div>
@@ -480,7 +480,7 @@ export const TodayLessonView: FC<{ compactHeader?: boolean; embedded?: boolean }
           </div>
           <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
             <div
-              className="h-full rounded-full bg-slate-900 transition-all duration-500"
+              className="h-full rounded-full bg-blue-500 transition-all duration-500"
               style={{ width: `${progressPct}%` }}
             />
           </div>

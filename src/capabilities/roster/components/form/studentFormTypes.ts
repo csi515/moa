@@ -29,6 +29,7 @@ export interface StudentFormData {
   teacherId: string;
   classIds: string[];
   level: string;
+  currentTextbookId?: string | null;
   billingMode: StudentBillingMode;
   tuitionFee: number;
   paymentDay: number;

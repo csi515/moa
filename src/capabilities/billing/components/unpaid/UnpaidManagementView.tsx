@@ -299,7 +299,6 @@ export const UnpaidManagementView: React.FC<{ embedded?: boolean }> = ({ embedde
         <FilterTabs
           tabs={filterTabs}
           active={filterMode}
-          activeClassName="bg-slate-900 text-white shadow-xs"
           onChange={(tabId) => setFilterMode(tabId as UnpaidFilter)}
         />
         <div className="w-full sm:w-64">

@@ -6,9 +6,11 @@ import {
   toggleGenreSelection,
 } from '../../helpers/studentWishlistHelpers';
 import { usePermissions } from '@/core/auth/usePermissions';
+import { getIndustryPlugin } from '@/core/industry/registry';
+import { getStorageAdapter, STORAGE_KEYS } from '@/services/adapters';
 import { useModuleLabels } from '@/core/labels';
 import { getStudentLevelLabel, getStudentLevelOptions } from '@/core/students/levelOptions';
-import { Button, FORM_CONTROL_CLASS, Input, Select } from '@/shared/components/ui';
+import { AccordionTrigger, Button, FORM_CONTROL_CLASS, Input, Select } from '@/shared/components/ui';
 import { dayOfMonthFromIso } from '@/shared/utils/localDate';
 import { formatCurrency } from '@/utils/formatters';
 import type { ClassItem } from '@/types/classItem';
@@ -55,6 +57,18 @@ export const StudentAdvancedSection: React.FC<Props> = ({
   const labels = useModuleLabels();
   const levelLabel = getStudentLevelLabel(industry);
   const levelOptions = getStudentLevelOptions(industry);
+  const usesTextbookStages = Boolean(getIndustryPlugin(industry).showsTextbooksLink);
+  const textbookChoices = usesTextbookStages
+    ? getStorageAdapter()
+        .getItem<Array<{ id: string; title: string; isForSale?: boolean }>>(STORAGE_KEYS.TEXTBOOKS, [])
+        .filter((t) => t.isForSale !== false && Boolean(t.title?.trim()))
+    : [];
+  const stageOptions: Array<{ id: string | null; label: string }> = usesTextbookStages
+    ? textbookChoices.length > 0
+      ? textbookChoices.map((t) => ({ id: t.id, label: t.title.trim() }))
+      : levelOptions.map((l) => ({ id: null, label: l }))
+    : levelOptions.map((l) => ({ id: null, label: l }));
+  const [isCustomStage, setIsCustomStage] = useState(false);
 
   const sectionTitle = rosterAdvancedSectionTitle(industry);
   const feeInfoHeading = rosterFeeInfoHeading(industry);
@@ -67,26 +81,13 @@ export const StudentAdvancedSection: React.FC<Props> = ({
 
   return (
     <section className="border border-slate-200/80 rounded-2xl bg-white overflow-hidden shadow-2xs">
-      <Button
-        type="button"
-        variant="ghost"
-        onClick={onToggle}
-        className="w-full flex items-center justify-between p-4 text-left hover:bg-slate-50/80 transition-colors cursor-pointer rounded-none h-auto"
-        aria-expanded={showAdvanced}
-      >
-        <div className="flex items-center gap-2">
-          <BookOpen className="w-4 h-4 text-slate-800" />
-          <span className="text-sm font-bold text-slate-800">{sectionTitle}</span>
-          <span className="text-[11px] text-slate-400">
-            · {levelLabel}, 담당 {labels.staff.singular}, 시간표, {regularFeeLabel}
-          </span>
-        </div>
-        {showAdvanced ? (
-          <ChevronUp className="w-4 h-4 text-slate-400" />
-        ) : (
-          <ChevronDown className="w-4 h-4 text-slate-400" />
-        )}
-      </Button>
+      <AccordionTrigger
+        isOpen={showAdvanced}
+        onToggle={onToggle}
+        icon={<BookOpen className="w-4 h-4 text-slate-800" />}
+        title={sectionTitle}
+        subtitle={`· ${levelLabel}, 담당 ${labels.staff.singular}, 시간표, ${regularFeeLabel}`}
+      />
 
       {showAdvanced && (
         <div className="p-4 pt-0 border-t border-slate-100 space-y-4">
@@ -96,21 +97,68 @@ export const StudentAdvancedSection: React.FC<Props> = ({
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11px] font-semibold text-slate-500 mb-1">
-                  {levelLabel}
-                </label>
-                <Select
-                  selectSize="md"
-                  value={formData.level}
-                  onChange={(e) => onChange({ level: e.target.value as StudentFormData['level'] })}
-                  aria-label={levelLabel}
-                >
-                  {levelOptions.map((l) => (
-                    <option key={l} value={l}>
-                      {l}
-                    </option>
-                  ))}
-                </Select>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block text-[11px] font-semibold text-slate-500">
+                    {levelLabel}
+                  </label>
+                  {usesTextbookStages && isCustomStage && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setIsCustomStage(false)}
+                      className="min-h-0 h-auto px-1.5 py-0.5 text-[11px] font-semibold text-blue-600 hover:underline"
+                    >
+                      목록에서 선택
+                    </Button>
+                  )}
+                </div>
+                {usesTextbookStages && isCustomStage ? (
+                  <Input
+                    inputSize="md"
+                    value={formData.level}
+                    onChange={(e) =>
+                      onChange({
+                        level: e.target.value as StudentFormData['level'],
+                        currentTextbookId: null,
+                      })
+                    }
+                    placeholder="예: 자유곡, 콩쿠르 준비"
+                    aria-label={levelLabel}
+                  />
+                ) : (
+                  <Select
+                    selectSize="md"
+                    value={formData.level}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      if (val === '__CUSTOM__') {
+                        setIsCustomStage(true);
+                        onChange({ currentTextbookId: null });
+                        return;
+                      }
+                      const matched = stageOptions.find((o) => o.label === val);
+                      onChange({
+                        level: val as StudentFormData['level'],
+                        currentTextbookId: matched?.id ?? null,
+                      });
+                    }}
+                    aria-label={levelLabel}
+                  >
+                    {formData.level &&
+                      !stageOptions.some((o) => o.label === formData.level) && (
+                        <option value={formData.level}>{formData.level}</option>
+                      )}
+                    {stageOptions.map((opt) => (
+                      <option key={opt.id || opt.label} value={opt.label}>
+                        {opt.label}
+                      </option>
+                    ))}
+                    {usesTextbookStages && (
+                      <option value="__CUSTOM__">+ 직접 입력...</option>
+                    )}
+                  </Select>
+                )}
               </div>
               <div>
                 <label className="block text-[11px] font-semibold text-slate-500 mb-1">

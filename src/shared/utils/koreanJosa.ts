@@ -1,4 +1,4 @@
-type JosaPair = '으로/로' | '을/를' | '이/가' | '은/는' | '과/와' | '의' | '에';
+export type JosaPair = '으로/로' | '을/를' | '이/가' | '은/는' | '과/와' | '의' | '에';
 
 function hasBatchim(word: string): { batchim: boolean; isRieul: boolean } {
   const trimmed = (word || '').trim();

@@ -138,7 +138,7 @@ export const StudentStampBoard: FC<StudentStampBoardProps> = ({
       <section className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-blue-500 text-white flex items-center justify-center shrink-0">
               <Music2 className="w-5 h-5" />
             </div>
             <div className="min-w-0">
@@ -215,7 +215,7 @@ export const StudentStampBoard: FC<StudentStampBoardProps> = ({
           <button
             type="submit"
             disabled={submitting}
-            className="w-full min-h-[48px] rounded-xl bg-slate-900 hover:bg-slate-800 disabled:bg-slate-200 text-white text-sm font-bold"
+            className="w-full min-h-[48px] rounded-xl bg-blue-500 hover:bg-blue-600 disabled:bg-slate-200 text-white text-sm font-bold"
           >
             {submitting ? '신청 중...' : SONG_PROGRESS_COPY.requestCta}
           </button>

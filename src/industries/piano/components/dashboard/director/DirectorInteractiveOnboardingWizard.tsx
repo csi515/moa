@@ -29,6 +29,9 @@ import {
 import { rosterStorage } from '@/capabilities/roster/infrastructure/rosterStorage';
 import { StorageService } from '@/services/storage';
 import { createRoom, getConfiguredRooms } from '@/core/organizations/utils/academyRooms';
+import { roomSyncService } from '@/core/organizations/roomSyncService';
+import { isSupabaseConfigured } from '@/lib/supabase';
+import * as orgService from '@/core/organizations/services/organizationService';
 import type { AcademyRoom } from '@/core/organizations/settingsTypes';
 import { todayIsoLocal, dayOfMonthFromIso } from '@/shared/utils/localDate';
 import { Button } from '@/shared/components/ui';
@@ -146,6 +149,7 @@ export const DirectorInteractiveOnboardingWizard: React.FC<DirectorInteractiveOn
         ...currentSettings,
         rooms: cleaned,
       });
+      void roomSyncService.syncRooms(organizationId, cleaned).catch(() => {});
       setRooms(cleaned);
       setTextbooks(StorageService.getTextbooks());
       setStep(3);
@@ -334,10 +338,26 @@ export const DirectorInteractiveOnboardingWizard: React.FC<DirectorInteractiveOn
     }
   };
 
-  // 최종 완료 및 닫기
+  // 최종 완료 및 닫기 (조직 설정 + 로컬 캐시 동시 동기화)
   const handleFinish = () => {
     try {
-      if (typeof window !== 'undefined' && window.localStorage) {
+      const currentSettings = StorageService.getSettings();
+      if (currentSettings) {
+        StorageService.saveSettings({
+          ...currentSettings,
+          onboarding_status: 'completed',
+        } as typeof currentSettings & { onboarding_status: string });
+      }
+      if (isSupabaseConfigured() && organizationId) {
+        void orgService
+          .updateOrganization(organizationId, {
+            settings: {
+              ...(currentSettings || {}),
+              onboarding_status: 'completed',
+            } as Partial<NonNullable<typeof currentSettings> & { onboarding_status: string }>,
+          })
+          .catch(() => {});
+      } else if (!isSupabaseConfigured() && typeof window !== 'undefined' && window.localStorage) {
         const key = getOnboardingStorageKey(organizationId);
         window.localStorage.setItem(key, JSON.stringify({ completed: true, completedAt: new Date().toISOString() }));
       }

@@ -17,10 +17,13 @@ import {
 } from './dictionaries';
 import { translateTerm } from './translate';
 import type { TerminologyDictionary, TermKey } from './types';
+import { withJosa, type JosaPair } from '@/shared/utils/koreanJosa';
 
 export interface UseTerminologyResult {
   /** dot-notation 번역 함수 (예: t('customer.singular'), t('billing.fee')) */
   t: (key: TermKey, fallback?: string) => string;
+  /** 번역된 용어에 한국어 조사를 자동 결합 (예: tJosa('customer.singular', '을/를')) */
+  tJosa: (key: TermKey, pair: JosaPair, fallback?: string) => string;
   /** 현재 활성 전체 용어 사전 */
   terms: TerminologyDictionary;
   /** 레거시 및 기존 코드 호환용 ModuleLabels 객체 */
@@ -149,8 +152,14 @@ export function useTerminology(
     return (key: TermKey, fallback?: string) => translateTerm(terms, key, fallback);
   }, [terms]);
 
+  const tJosa = useMemo(() => {
+    return (key: TermKey, pair: JosaPair, fallback?: string) =>
+      withJosa(t(key, fallback), pair);
+  }, [t]);
+
   return {
     t,
+    tJosa,
     terms,
     labels: contextLabels,
   };

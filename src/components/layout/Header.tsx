@@ -177,12 +177,9 @@ export const Header: React.FC = () => {
               <Menu className="h-5 w-5" />
             </button>
           )}
-          <Link to="/" className="flex items-center gap-2 hover:opacity-90 transition-opacity shrink-0">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 font-bold text-white shadow-2xs">
-              M
-            </div>
-            <span className="text-base font-bold tracking-tight text-slate-900 hidden xs:inline sm:inline">
-              MOA <span className="text-[11px] font-medium text-slate-500 bg-slate-100 border border-slate-200/70 px-1.5 py-0.5 rounded">v2</span>
+          <Link to="/" className="flex items-center hover:opacity-90 transition-opacity shrink-0">
+            <span className="text-base font-bold tracking-tight text-slate-900">
+              MOA
             </span>
           </Link>
           {currentOrganization && (

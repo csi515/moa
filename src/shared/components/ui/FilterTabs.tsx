@@ -20,7 +20,7 @@ export function FilterTabs<T extends string>({
   tabs,
   active,
   onChange,
-  activeClassName = 'bg-slate-900 text-white shadow-xs',
+  activeClassName = 'bg-blue-50 text-blue-700 border border-blue-200/80 shadow-2xs',
   inactiveClassName = 'bg-slate-100 text-slate-600 hover:bg-slate-200/80',
   className = '',
 }: FilterTabsProps<T>) {

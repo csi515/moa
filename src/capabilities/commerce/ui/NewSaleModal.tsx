@@ -29,6 +29,7 @@ export interface NewSaleModalDeps {
     paymentMethod: CommercePaymentMethod | null;
     saleDate: string;
     memo: string;
+    updateStudentCurrentTextbook?: boolean;
   }) => Promise<{ sale: { id: string } }>;
 }
 
@@ -68,6 +69,7 @@ export const NewSaleModal: React.FC<NewSaleModalProps> = ({
   const [customPaidAmount, setCustomPaidAmount] = useState<number>(0);
   const [paymentMethod, setCommercePaymentMethod] = useState<CommercePaymentMethod>('card');
   const [memo, setMemo] = useState('');
+  const [syncCurrentTextbook, setSyncCurrentTextbook] = useState(true);
   const [studentSearch, setStudentSearch] = useState('');
   const [textbookSearch, setTextbookSearch] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -130,7 +132,8 @@ export const NewSaleModal: React.FC<NewSaleModalProps> = ({
         initialPaymentAmount: paidAmount,
         paymentMethod: paidAmount > 0 ? paymentMethod : null,
         saleDate,
-        memo: memo.trim()
+        memo: memo.trim(),
+        updateStudentCurrentTextbook: syncCurrentTextbook,
       });
 
       showToast(`${selectedStudent?.name || '학생'} 학생에게 교재가 지급되었습니다. (재고 차감 완료)`, 'success');
@@ -406,7 +409,7 @@ export const NewSaleModal: React.FC<NewSaleModalProps> = ({
                       onClick={() => setCommercePaymentMethod(method)}
                       className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-medium border transition-colors ${
                         paymentMethod === method
-                          ? 'bg-slate-900 text-white border-slate-900'
+                          ? 'bg-blue-50 text-blue-700 border-blue-200 font-bold'
                           : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'
                       }`}
                     >
@@ -426,22 +429,32 @@ export const NewSaleModal: React.FC<NewSaleModalProps> = ({
               value={memo}
               onChange={(e) => setMemo(e.target.value)}
               placeholder="예: 신학기 진도 교재 지급, 수강료 납부일에 잔액 합산 요청 등"
-              className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-slate-900"
+              className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
             />
           </div>
 
+          <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={syncCurrentTextbook}
+              onChange={(e) => setSyncCurrentTextbook(e.target.checked)}
+              className="w-4 h-4 rounded border-slate-300 text-blue-500 focus:ring-blue-500"
+            />
+            <span>이 교재를 학생의 현재 교재로 바로 반영</span>
+          </label>
+
           {/* Real-time Summary Card */}
-          <div className="p-3.5 bg-slate-900 text-white rounded-xl flex items-center justify-between text-xs">
+          <div className="p-3.5 bg-blue-50 text-blue-900 border border-blue-200 rounded-xl flex items-center justify-between text-xs">
             <div>
-              <p className="text-slate-400">지급 요약: {selectedStudent?.name} - {selectedTextbook?.title} ({quantity}권)</p>
-              <p className="font-semibold text-slate-200 tabular-nums">
+              <p className="text-blue-700">지급 요약: {selectedStudent?.name} - {selectedTextbook?.title} ({quantity}권)</p>
+              <p className="font-semibold text-blue-900 tabular-nums">
                 수납: {formatCurrency(paidAmount)} / 미납 잔액: {formatCurrency(unpaidAmount)} (
                 {status === 'paid' ? '완납' : status === 'partial' ? '일부납부' : '미납'})
               </p>
             </div>
             <div className="text-right">
-              <p className="text-slate-400">지급 후 재고</p>
-              <p className="text-base font-bold text-amber-400">
+              <p className="text-blue-700">지급 후 재고</p>
+              <p className="text-base font-bold text-blue-700 tabular-nums">
                 {selectedTextbook ? selectedTextbook.stock - quantity : 0}권
               </p>
             </div>
@@ -449,19 +462,22 @@ export const NewSaleModal: React.FC<NewSaleModalProps> = ({
 
           {/* Footer Buttons */}
           <div className="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
-            <Button variant="ghost"
+            <Button
+              variant="secondary"
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-medium text-slate-600 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors"
+              className="rounded-xl"
             >
               취소
             </Button>
-            <Button variant="ghost"
+            <Button
+              variant="primary"
               type="submit"
               disabled={isSubmitting || textbooks.length === 0}
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 min-h-[44px] text-xs font-semibold rounded-xl bg-slate-900 text-white hover:bg-slate-800 transition-colors shadow-xs disabled:opacity-50 disabled:pointer-events-none"
+              isLoading={isSubmitting}
+              className="rounded-xl min-h-[44px]"
             >
-              <ShoppingBag className="w-4 h-4" />
+              <ShoppingBag className="w-4 h-4 mr-1.5" />
               교재 지급 및 수납 처리
             </Button>
           </div>

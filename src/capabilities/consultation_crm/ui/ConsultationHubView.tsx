@@ -159,10 +159,11 @@ export const ConsultationHubView: FC<ConsultationHubViewProps> = ({
                 <span className="hidden sm:inline">학부모 예약 링크·QR</span>
                 <span className="sm:hidden">예약 링크·QR</span>
               </Button>
-              <Button variant="ghost"
+              <Button
+                variant="primary"
+                size="sm"
                 type="button"
                 onClick={() => setShowCreateSchedule(true)}
-                className="min-h-[36px] px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer"
               >
                 <CalendarPlus className="w-3.5 h-3.5" />
                 <span>직접 상담 등록</span>
@@ -211,7 +212,7 @@ export const ConsultationHubView: FC<ConsultationHubViewProps> = ({
           onClick={() => setFilterStatus(filterStatus === 'PENDING' ? 'ALL' : 'PENDING')}
           className={`p-3 rounded-2xl border text-left transition-all cursor-pointer ${
             filterStatus === 'PENDING'
-              ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+              ? 'bg-blue-50 text-blue-800 border-blue-200 shadow-xs'
               : 'bg-white border-slate-200/80 hover:border-slate-300 hover:bg-slate-50/30'
           }`}
         >
@@ -227,7 +228,7 @@ export const ConsultationHubView: FC<ConsultationHubViewProps> = ({
             {summaryCounts.pendingCount > 0 && (
               <span
                 className={`text-xs px-1.5 py-0.5 rounded font-extrabold ${
-                  filterStatus === 'PENDING' ? 'bg-slate-900 text-white' : 'bg-amber-100 text-amber-800'
+                  filterStatus === 'PENDING' ? 'bg-blue-600 text-white' : 'bg-amber-100 text-amber-800'
                 }`}
               >
                 확인 필요
@@ -425,12 +426,8 @@ export const ConsultationHubView: FC<ConsultationHubViewProps> = ({
                     row.studentName && row.studentName !== row.applicantName
                   );
                   return (
-                    <div className="flex items-center gap-2">
-                      <div className="w-8 h-8 rounded-xl bg-slate-100 text-slate-600 font-bold text-xs flex items-center justify-center shrink-0">
-                        {(row.applicantName || '?').slice(0, 1)}
-                      </div>
-                      <div>
-                        <div className="font-bold text-slate-900 flex items-center gap-1.5">
+                    <div className="min-w-0">
+                      <div className="font-bold text-slate-900 flex items-center gap-1.5">
                           <span>{row.applicantName || '-'}</span>
                           {row.isRegisteredStudent && !hasSeparateStudent && (
                             <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-50 text-slate-700 font-semibold">
@@ -448,7 +445,6 @@ export const ConsultationHubView: FC<ConsultationHubViewProps> = ({
                                 : ''}
                           </p>
                         )}
-                      </div>
                     </div>
                   );
                 },
@@ -481,7 +477,7 @@ export const ConsultationHubView: FC<ConsultationHubViewProps> = ({
               {
                 key: 'coursePreference',
                 header: '희망 과정 / 유형',
-                className: 'max-w-[155px]',
+                className: 'max-w-[125px]',
                 render: (row) => (
                   <div>
                     <div className="flex items-center gap-1.5 flex-wrap">
@@ -513,18 +509,18 @@ export const ConsultationHubView: FC<ConsultationHubViewProps> = ({
                       <Button variant="ghost"
                         type="button"
                         onClick={() => handleOpenRecord(row)}
-                        className="min-h-[36px] px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 font-bold text-xs inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                        className="min-h-[32px] px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 font-bold text-[11px] inline-flex items-center gap-1 transition-colors cursor-pointer"
                       >
-                        <FileText className="w-3.5 h-3.5 text-slate-800" />
-                        <span>기록 보기/수정</span>
+                        <FileText className="w-3 h-3 text-slate-800" />
+                        <span>기록 보기</span>
                       </Button>
                     ) : (
                       <Button variant="ghost"
                         type="button"
                         onClick={() => handleOpenRecord(row)}
-                        className="min-h-[36px] px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:border-slate-300 hover:text-slate-800 text-slate-600 font-bold text-xs inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+                        className="min-h-[32px] px-2 py-1 rounded-lg border border-slate-200 bg-white hover:border-slate-300 hover:text-slate-800 text-slate-600 font-bold text-[11px] inline-flex items-center gap-1 transition-colors cursor-pointer shadow-2xs"
                       >
-                        <Plus className="w-3.5 h-3.5 text-slate-800" />
+                        <Plus className="w-3 h-3 text-slate-800" />
                         <span>기록 작성</span>
                       </Button>
                     )}
@@ -545,9 +541,9 @@ export const ConsultationHubView: FC<ConsultationHubViewProps> = ({
                           type="button"
                           disabled={isConfirming}
                           onClick={() => confirmRow(row)}
-                          className="px-2.5 py-1.5 min-h-[36px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs inline-flex items-center gap-1 transition-all shadow-xs cursor-pointer disabled:opacity-50"
+                          className="px-2 py-1 min-h-[32px] rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] inline-flex items-center gap-1 transition-all shadow-xs cursor-pointer disabled:opacity-50"
                         >
-                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          <CheckCircle2 className="w-3 h-3" />
                           <span>{isConfirming ? '처리 중' : '확정'}</span>
                         </Button>
                       )}
@@ -556,10 +552,10 @@ export const ConsultationHubView: FC<ConsultationHubViewProps> = ({
                         <Button variant="ghost"
                           type="button"
                           onClick={() => handleOpenRegister(row)}
-                          className="px-2.5 py-1.5 min-h-[36px] rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs inline-flex items-center gap-1 transition-colors cursor-pointer"
+                          className="px-2 py-1 min-h-[32px] rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-[11px] inline-flex items-center gap-1 transition-colors cursor-pointer"
                           title={`신규 ${customerWord}(으)로 등록`}
                         >
-                          <UserPlus className="w-3.5 h-3.5" />
+                          <UserPlus className="w-3 h-3" />
                           <span>{customerWord} 등록</span>
                         </Button>
                       ) : (
@@ -587,12 +583,8 @@ export const ConsultationHubView: FC<ConsultationHubViewProps> = ({
                 >
                   {/* 1. 상단: 고객 정보 & 상태 뱃지 */}
                   <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="w-9 h-9 rounded-xl bg-slate-50 text-slate-700 font-bold text-sm flex items-center justify-center shrink-0">
-                        {row.applicantName.slice(0, 1)}
-                      </div>
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5 flex-wrap">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5 flex-wrap">
                           <span className="font-bold text-sm text-slate-900 truncate">
                             {row.applicantName}
                           </span>
@@ -608,7 +600,6 @@ export const ConsultationHubView: FC<ConsultationHubViewProps> = ({
                             {row.relationship && ` (${row.relationship})`}
                           </p>
                         )}
-                      </div>
                     </div>
                     <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold shrink-0 ${statusBadge.badgeClass}`}>
                       {statusBadge.label}

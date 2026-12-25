@@ -163,18 +163,13 @@ export const LessonSessionModal: FC<LessonSessionModalProps> = ({
       >
         {/* 상단 학생 요약 카드 */}
         <div className="flex items-center justify-between rounded-xl bg-slate-50 border border-slate-100 px-3.5 py-2.5">
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="w-8 h-8 rounded-lg bg-slate-900 text-white font-black text-sm flex items-center justify-center shrink-0">
-              {student.name.slice(0, 1)}
-            </span>
-            <div className="min-w-0">
-              <p className="text-xs font-bold text-slate-900 truncate">
-                {student.name} {student.level ? <span className="text-slate-400 font-normal">({student.level})</span> : null}
-              </p>
-              <p className="text-[11px] text-slate-500 mt-0.5 truncate">
-                {date} {classItem ? `· ${classItem.name}` : ''}
-              </p>
-            </div>
+          <div className="min-w-0">
+            <p className="text-xs font-bold text-slate-900 truncate">
+              {student.name} {student.level ? <span className="text-slate-400 font-normal">({student.level})</span> : null}
+            </p>
+            <p className="text-[11px] text-slate-500 mt-0.5 truncate">
+              {date} {classItem ? `· ${classItem.name}` : ''}
+            </p>
           </div>
           {classItem?.room && (
             <span className="text-[11px] font-semibold text-slate-700 bg-slate-50 border border-slate-200 px-2 py-0.5 rounded-md shrink-0">
@@ -199,7 +194,7 @@ export const LessonSessionModal: FC<LessonSessionModalProps> = ({
                     active
                       ? isOptAbsent
                         ? 'bg-rose-600 text-white border-rose-600 shadow-xs'
-                        : 'bg-slate-900 text-white border-slate-900 shadow-xs'
+                        : 'bg-blue-500 text-white border-blue-500 shadow-xs'
                       : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'
                   }`}
                 >
@@ -357,7 +352,7 @@ export const LessonSessionModal: FC<LessonSessionModalProps> = ({
           <button
             type="submit"
             className={`flex-[1.5] min-h-[46px] rounded-xl text-white text-sm font-bold shadow-xs transition-colors cursor-pointer ${
-              isAbsent ? 'bg-rose-600 hover:bg-rose-700' : 'bg-slate-900 hover:bg-slate-800'
+              isAbsent ? 'bg-rose-600 hover:bg-rose-700' : 'bg-blue-500 hover:bg-blue-600'
             }`}
           >
             {isAbsent ? '결석 저장' : '수업 노트 저장'}

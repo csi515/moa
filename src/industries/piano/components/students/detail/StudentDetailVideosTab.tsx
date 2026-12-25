@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { PaginationBar } from '@/shared/components/ui';
+import { Button, PaginationBar } from '@/shared/components/ui';
 import type { AcademyEvent } from '@/core/events';
 import type { PerformanceVideo } from '@/core/lessons/types';
 import { getYouTubeEmbedUrl, getYouTubeThumbnailUrl, getYouTubeWatchUrl } from '@/utils/youtube';
@@ -76,13 +76,15 @@ export const StudentDetailVideosTab: React.FC<StudentDetailVideosTabProps> = ({
             정기 연주회 및 콩쿠르 녹화 영상을 원클릭 인라인으로 감상합니다.
           </p>
         </div>
-        <button
+        <Button
           type="button"
+          variant="primary"
+          size="sm"
           onClick={() => setIsAddVideoOpen(true)}
-          className="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition-colors flex items-center gap-1 cursor-pointer"
+          className="rounded-xl text-xs font-bold flex items-center gap-1"
         >
           <Plus className="w-3.5 h-3.5" /> 영상 추가
-        </button>
+        </Button>
       </div>
 
       {isAddVideoOpen && (
@@ -180,7 +182,7 @@ export const StudentDetailVideosTab: React.FC<StudentDetailVideosTabProps> = ({
             </button>
             <button
               type="submit"
-              className="px-4 py-1 text-xs font-bold text-white bg-slate-900 rounded-lg hover:bg-slate-800"
+              className="px-4 py-1 text-xs font-bold text-white bg-blue-500 rounded-lg hover:bg-blue-600"
             >
               저장
             </button>

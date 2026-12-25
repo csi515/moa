@@ -92,7 +92,7 @@ export const StockAdjustModal: React.FC<StockAdjustModalProps> = ({
         <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-100 flex items-center justify-between">
           <div>
             <span className="font-bold text-slate-900 text-sm">{textbook.title}</span>
-            <p className="text-slate-500 text-[11px]">{textbook.publisher} | 정가 {formatCurrency(textbook.salePrice || textbook.price)}</p>
+            <p className="text-slate-500 text-[11px]">정가 {formatCurrency(textbook.salePrice || textbook.price)}</p>
           </div>
           <div className="text-right">
             <span className="text-[11px] text-slate-400">현재 보유고</span>
@@ -112,7 +112,7 @@ export const StockAdjustModal: React.FC<StockAdjustModalProps> = ({
                 }}
                 className={`py-2 px-2 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1 transition-all ${
                   transactionType === 'inbound'
-                    ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
+                    ? 'bg-blue-50 text-blue-700 border-blue-200 shadow-2xs'
                     : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
                 }`}
               >
@@ -165,7 +165,7 @@ export const StockAdjustModal: React.FC<StockAdjustModalProps> = ({
               type="number"
               value={deltaQuantity}
               onChange={(e) => setDeltaQuantity(Number(e.target.value))}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white font-bold text-slate-900 text-base focus:outline-hidden focus:ring-2 focus:ring-slate-900"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white font-bold text-slate-900 text-base focus:outline-hidden focus:ring-2 focus:ring-blue-500"
             />
             {/* Quick buttons */}
             <div className="flex gap-1.5 mt-2">
@@ -190,7 +190,7 @@ export const StockAdjustModal: React.FC<StockAdjustModalProps> = ({
               value={memo}
               onChange={(e) => setMemo(e.target.value)}
               placeholder="예: 8월 신학기 정기 입고, 도서 파손 손실 처리 등"
-              className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-slate-900"
+              className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-blue-500"
             />
           </div>
 
@@ -213,19 +213,20 @@ export const StockAdjustModal: React.FC<StockAdjustModalProps> = ({
 
           {/* Footer Buttons */}
           <div className="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
-            <Button variant="ghost"
+            <Button
+              variant="secondary"
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-medium text-slate-600 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors"
             >
               취소
             </Button>
-            <Button variant="ghost"
+            <Button
+              variant="primary"
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex items-center gap-1.5 px-5 py-2 text-xs font-semibold rounded-xl bg-slate-900 text-white hover:bg-slate-800 transition-colors shadow-xs disabled:opacity-50"
+              isLoading={isSubmitting}
+              leftIcon={!isSubmitting ? <Save className="w-4 h-4" /> : undefined}
             >
-              <Save className="w-4 h-4" />
               재고 변동 적용
             </Button>
           </div>

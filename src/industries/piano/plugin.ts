@@ -2,18 +2,16 @@ import type { IndustryPluginManifest } from '@/core/industry/pluginTypes';
 import { withNoticesTabs } from '@/core/industry/pluginTypes';
 import './sync/registerPianoSync';
 import './sync/registerEducationSync';
-import { registerPianoStudentDetailExtension } from './studentDetailExtension';
+import { pianoStudentDetailExtension } from './studentDetailExtension';
 import { PIANO_STUDENT_LEVELS } from './types/studentLevel';
 import { pianoExpenseCategories, pianoIncomeCategories } from './expenseCategories';
 import { pianoPayrollExpenseCategory } from './payrollExpenseCategory';
 import { pianoFinanceHubNav } from './financeHubNav';
 import { studentAttendanceCopy } from '@/core/industry/attendanceStudentCopy';
 
-/** 학생 상세 — 교재·완곡·회차권 등 (Core는 Module을 import하지 않음) */
-registerPianoStudentDetailExtension();
-
 /** 피아노학원 플러그인 매니페스트 (풀 기능) */
 export const pianoPluginManifest: IndustryPluginManifest = {
+  getStudentDetailExtension: () => pianoStudentDetailExtension,
   id: 'piano',
   option: {
     value: 'piano',
@@ -35,7 +33,7 @@ export const pianoPluginManifest: IndustryPluginManifest = {
   showGradeField: false,
   showPickupFields: false,
   syncCapabilities: ['piano', 'education'],
-  levelLabel: '레벨',
+  levelLabel: '현재 교재',
   levelOptions: PIANO_STUDENT_LEVELS,
   placeLabel: '학원',
   parentPortalNav: [

@@ -90,7 +90,7 @@
       "customerLabel": "원생",
       "ownerLabel": "원장",
       "feeLabel": "수강료",
-      "levelLabel": "레벨"
+      "levelLabel": "현재 교재"
     },
     "migrated": {
       "attendanceRecordNoun": "출결",

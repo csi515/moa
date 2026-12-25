@@ -9,9 +9,7 @@ import {
   rosterFilterEmptyDescription,
   rosterSearchPlaceholder,
 } from '@/core/industry/industryUi';
-import { useModuleLabels } from '@/core/labels';
 import { useTerminology } from '@/core/terminology';
-import { useTenantTerms } from '@/core/i18n';
 import { studentUsesShuttleService } from '@/capabilities/transport';
 import { useStaffScope, useStorageRefresh } from '@/hooks';
 import { STORAGE_REFRESH_DOMAINS } from '@/hooks/useStorageRefresh';
@@ -86,9 +84,7 @@ export const StudentListView: React.FC<{ embedded?: boolean }> = ({ embedded = f
   const showPickupFields = getIndustryPlugin(industry).showPickupFields;
   const rosterList = getRosterListPresentation(industry);
   const showSessionColumns = rosterList.showSessionColumns;
-  const labels = useModuleLabels();
-  const { t } = useTerminology();
-  const { t: termT } = useTenantTerms();
+  const { t, tJosa, labels } = useTerminology();
   const activeStatusLabel = t('customer.statusActive', '재원');
   const leaveStatusLabel = t('customer.statusPaused', '휴원');
   const endedLabel = t('customer.statusWithdrawn', rosterList.withdrawnLabel);
@@ -482,8 +478,8 @@ export const StudentListView: React.FC<{ embedded?: boolean }> = ({ embedded = f
       {isTrulyEmpty ? (
         <EmptyState
           icon={<Users className="w-6 h-6 text-slate-500" strokeWidth={1.5} />}
-          title={`등록된 ${labels.customer.singular}이 없습니다`}
-          description={`신규 ${labels.customer.singular}을 등록하고 ${termT('lesson', '수업')} 배정, 출결, ${termT('pass', '이용권')} 관리를 시작하세요.`}
+          title={`등록된 ${tJosa('customer.singular', '이/가')} 없습니다`}
+          description={`신규 ${tJosa('customer.singular', '을/를')} 등록하고 ${t('schedule.singular', '수업')} 배정, 출결, ${t('billing.fee', '이용권')} 관리를 시작하세요.`}
           action={
             !isScoped ? (
               <Button
@@ -571,15 +567,8 @@ export const StudentListView: React.FC<{ embedded?: boolean }> = ({ embedded = f
                 render: (st) => {
                   const badge = getStudentStatusBadge(st.status);
                   return (
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div
-                        className="w-7 h-7 rounded-lg text-white font-bold text-xs flex items-center justify-center shrink-0"
-                        style={{ backgroundColor: st.avatarColor || '#4f46e5' }}
-                      >
-                        {(st.name || '?').slice(0, 1)}
-                      </div>
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5 flex-wrap">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5 flex-wrap">
                           <span className="font-bold text-slate-900 group-hover:text-slate-800">
                             {st.name}
                           </span>
@@ -597,7 +586,6 @@ export const StudentListView: React.FC<{ embedded?: boolean }> = ({ embedded = f
                             </span>
                           )}
                         </div>
-                      </div>
                     </div>
                   );
                 },
@@ -717,16 +705,9 @@ export const StudentListView: React.FC<{ embedded?: boolean }> = ({ embedded = f
                   className="w-full text-left bg-white p-3 rounded-xl border border-slate-200 shadow-2xs active:bg-slate-50 transition-colors space-y-2 min-h-[44px] cursor-pointer"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div
-                        className="w-9 h-9 rounded-xl text-white font-extrabold text-sm flex items-center justify-center shrink-0"
-                        style={{ backgroundColor: st.avatarColor || '#4f46e5' }}
-                      >
-                        {(st.name || '?').slice(0, 1)}
-                      </div>
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <h4 className="font-bold text-sm text-slate-900">{st.name}</h4>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <h4 className="font-bold text-sm text-slate-900">{st.name}</h4>
                           {st.status !== 'active' && (
                             <span
                               className={`px-1.5 py-0.5 rounded-md font-bold text-[10px] ${badge.bg}`}
@@ -750,7 +731,6 @@ export const StudentListView: React.FC<{ embedded?: boolean }> = ({ embedded = f
                           {getClassLabel(st, classNameById)}
                           {st.teacherName ? ` · ${st.teacherName}` : ''}
                         </p>
-                      </div>
                     </div>
                     <div className="flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
                       {false && (

@@ -70,7 +70,7 @@ export const PianoInlineVideoModal: React.FC<PianoInlineVideoModalProps> = ({
                   href={watchUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-3 px-3 py-1.5 bg-slate-900 text-white rounded-lg text-xs font-bold"
+                  className="mt-3 px-3 py-1.5 bg-blue-500 hover:bg-blue-600 text-white rounded-lg text-xs font-bold"
                 >
                   외부 링크로 열기
                 </a>

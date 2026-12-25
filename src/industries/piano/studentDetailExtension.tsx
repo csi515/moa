@@ -208,7 +208,7 @@ function renderPianoExtraTab({ tab, modal }: StudentDetailExtraTabProps) {
   return null;
 }
 
-const pianoStudentDetailExtension: StudentDetailExtension = {
+export const pianoStudentDetailExtension: StudentDetailExtension = {
   industryId: 'piano',
   resolveTabs: (tabs: DetailTabConfigItem[], _counts: DetailTabCounts) =>
     tabs.map((tab) => {

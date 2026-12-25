@@ -10,7 +10,7 @@ import {
   studentUsesShuttleService,
 } from '@/capabilities/transport';
 import { formatCurrency, formatPhone, getLevelColor } from '@/utils/formatters';
-import { Award, Bus, Link2, MapPin, Star, Music2 } from 'lucide-react';
+import { Award, Bus, Edit, Link2, MapPin, Star, Music2 } from 'lucide-react';
 import { extractWishlistFromStudent } from '../../helpers/studentWishlistHelpers';
 import { usePermissions } from '@/core/auth/usePermissions';
 import { useModuleLabels } from '@/core/labels';
@@ -61,7 +61,25 @@ export const StudentDetailInfoTab: React.FC<StudentDetailInfoTabProps> = ({
   const wishlist = extractWishlistFromStudent(student);
 
   return (
-  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+  <div className="space-y-4">
+    <div className="flex items-center justify-between gap-2">
+      <div>
+        <h4 className="text-sm font-bold text-slate-900">기본 · {contactLabel} 정보</h4>
+        <p className="text-xs text-slate-500">{customerLabel} 인적사항 및 등록 설정을 확인합니다.</p>
+      </div>
+      {canEditStudent && (
+        <Button
+          type="button"
+          variant="primary"
+          size="sm"
+          onClick={() => onEdit(student)}
+          leftIcon={<Edit className="w-3.5 h-3.5" />}
+        >
+          {customerLabel} 정보 수정
+        </Button>
+      )}
+    </div>
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
     <div className="bg-slate-50 rounded-2xl p-5 border border-slate-200/80 space-y-3">
       <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider">
         {customerLabel} 및 {contactLabel} 상세
@@ -329,6 +347,7 @@ export const StudentDetailInfoTab: React.FC<StudentDetailInfoTabProps> = ({
         <p className="text-xs text-amber-900 leading-relaxed whitespace-pre-line">{notes}</p>
       </div>
     )}
+  </div>
   </div>
   );
 };

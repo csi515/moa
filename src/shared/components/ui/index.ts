@@ -67,5 +67,8 @@ export { PasswordInput, type PasswordInputProps } from './PasswordInput';
 export { AlertBanner, type AlertBannerProps, type AlertBannerVariant } from './AlertBanner';
 export { Select, type SelectProps, type SelectOption } from './Select';
 export { Textarea, type TextareaProps } from './Textarea';
+export { TabBar, type TabBarProps, type TabBarItem } from './TabBar';
+export { SelectableCard, type SelectableCardProps } from './SelectableCard';
+export { AccordionTrigger, type AccordionTriggerProps } from './AccordionTrigger';
 
 

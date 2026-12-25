@@ -223,7 +223,7 @@ export const EventQuickBoard: React.FC<EventQuickBoardProps> = ({
             onClick={() => setFilter('all')}
             className={`min-h-[34px] px-3 py-1 text-xs font-bold rounded-lg transition-all whitespace-nowrap shrink-0 ${
               filter === 'all'
-                ? 'bg-slate-900 text-white shadow-xs'
+                ? 'bg-blue-50 text-blue-700 border border-blue-200/80 shadow-2xs'
                 : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
             }`}
           >
@@ -288,15 +288,16 @@ export const EventQuickBoard: React.FC<EventQuickBoardProps> = ({
             return (
               <div
                 key={entry.studentId}
-                className={`p-3 sm:px-5 sm:py-3.5 transition-colors flex flex-col lg:flex-row lg:items-center justify-between gap-3 ${
+                className={`p-3 sm:px-5 sm:py-3.5 transition-colors flex flex-col gap-2.5 ${
                   isParticipating ? 'bg-emerald-50/20 hover:bg-emerald-50/40' : 'hover:bg-slate-50/70'
                 }`}
               >
+                <div className="flex flex-wrap items-center justify-between gap-2 min-w-0">
                 {/* 학생 기본 정보 */}
-                <div className="flex items-center gap-3 min-w-[140px] shrink-0">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="font-bold text-sm text-slate-900">{entry.studentName}</span>
+                <div className="flex items-center gap-3 min-w-0 flex-1">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="font-bold text-sm text-slate-900 truncate">{entry.studentName}</span>
                       {entry.grade && (
                         <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">
                           {entry.grade}
@@ -356,8 +357,9 @@ export const EventQuickBoard: React.FC<EventQuickBoardProps> = ({
                 </div>
 
                 {/* 연주곡 및 참가비 입력 (참가/고민중인 경우 강조) */}
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 flex-1 min-w-0 lg:max-w-md">
-                  <div className="relative flex-1 min-w-[160px]">
+                </div>
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full min-w-0">
+                  <div className="relative flex-1 min-w-0">
                     <Music className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
                     <Input
                       type="text"
@@ -378,7 +380,7 @@ export const EventQuickBoard: React.FC<EventQuickBoardProps> = ({
                       !isParticipating
                         ? 'bg-slate-100 text-slate-400 cursor-not-allowed border border-slate-200'
                         : entry.feePaid
-                        ? 'bg-slate-900 text-white shadow-xs ring-1 ring-slate-900'
+                        ? 'bg-blue-500 text-white shadow-xs ring-1 ring-blue-500'
                         : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 hover:text-slate-800'
                     }`}
                   >

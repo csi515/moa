@@ -4,7 +4,9 @@ import { usePermissions } from '@/core/auth/usePermissions';
 import { getCustomerLabel } from '@/core/industry/industryUi';
 import { useModuleLabels } from '@/core/labels';
 import { StudentService } from '@/core/students';
-import { TuitionService, countMonthlyTuitionWorkStatuses, type MonthlyTuitionWorkFilter } from '@/capabilities/billing/finance';
+import { TuitionService, buildCombinedBillingWorkData, type MonthlyTuitionWorkFilter } from '@/capabilities/billing/finance';
+import { calculateUnifiedMonthlyRevenue } from '@/capabilities/billing/finance/unifiedMonthlyRevenue';
+import { billingStorage } from '@/capabilities/billing/infrastructure/billingStorage';
 import { useTuitionInvoicePayment } from '@/capabilities/billing/finance/application/useTuitionInvoicePayment';
 import type { TuitionInvoice } from '@/capabilities/billing/finance/billingLedgerTypes';
 import type { PaymentMethod } from '@/capabilities/billing/finance/paymentMethod';
@@ -29,7 +31,7 @@ import { TuitionCombinedBillingView } from './TuitionCombinedBillingView';
 import { TuitionInvoiceListView } from './TuitionInvoiceListView';
 import { TuitionPaymentModal } from './TuitionPaymentModal';
 import { ViewMode } from './tuitionViewTypes';
-import { filterInvoices, hasOutstandingBalance } from '@/domain/billing/invoiceFilterPredicate';
+import { filterInvoices } from '@/domain/billing/invoiceFilterPredicate';
 import { getCurrentYearMonth, formatYearMonthLabel } from './tuitionUtils';
 
 export const TuitionManagementView: React.FC<{ embedded?: boolean }> = ({ embedded = false }) => {
@@ -93,9 +95,19 @@ export const TuitionManagementView: React.FC<{ embedded?: boolean }> = ({ embedd
   const invoices = useMemo(() => TuitionService.getInvoices(), [refreshKey]);
   const students = useMemo(() => StudentService.getStudents(), [refreshKey]);
   const textbookSales = useMemo(() => StorageService.getTextbookSales(), [refreshKey]);
+  const incomeEntries = useMemo(() => billingStorage.getIncomeEntries(), [refreshKey]);
+
+  const combinedFilteredCount = useMemo(
+    () =>
+      buildCombinedBillingWorkData(students, invoices, selectedMonth, {
+        searchQuery,
+        statusFilter: combinedStatusFilter,
+      }).students.length,
+    [students, invoices, selectedMonth, searchQuery, combinedStatusFilter]
+  );
 
   const combinedStatusCounts = useMemo(
-    () => countMonthlyTuitionWorkStatuses(students, invoices, selectedMonth),
+    () => buildCombinedBillingWorkData(students, invoices, selectedMonth).counts,
     [students, invoices, selectedMonth]
   );
 
@@ -129,41 +141,22 @@ export const TuitionManagementView: React.FC<{ embedded?: boolean }> = ({ embedd
   }, [invoices, selectedMonth, statusFilter, searchQuery]);
 
   const stats = useMemo(() => {
-    const monthInvoices = invoices.filter((i) => i.yearMonth === selectedMonth);
-    const monthSales = textbookSales.filter(
-      (s) => s.saleDate?.startsWith(selectedMonth) && s.status !== 'refunded'
-    );
-    const invoiceBilled = monthInvoices.reduce((sum, i) => sum + i.totalAmount, 0);
-    const invoicePaid = monthInvoices.reduce((sum, i) => sum + i.paidAmount, 0);
-    const invoiceUnpaid = monthInvoices.reduce((sum, i) => sum + i.unpaidAmount, 0);
-
-    // invoice.textbookFee로 이미 청구서에 합산된 건은 제외해 이중 합산 방지
-    const invoicedTextbookSum = monthInvoices.reduce((sum, i) => sum + (i.textbookFee || 0), 0);
-    const salesBilled = Math.max(
-      0,
-      monthSales.reduce((sum, s) => sum + s.totalAmount, 0) - invoicedTextbookSum
-    );
-    const salesPaid = monthSales.reduce((sum, s) => sum + s.paidAmount, 0);
-    const salesUnpaid = monthSales.reduce((sum, s) => sum + s.unpaidAmount, 0);
-
-    const totalBilled = invoiceBilled + salesBilled;
-    const totalPaid = invoicePaid + salesPaid;
-    const totalUnpaid = invoiceUnpaid + salesUnpaid;
-    const collectionRate = totalBilled > 0 ? Math.round((totalPaid / totalBilled) * 100) : 0;
-    const unpaidStudentIds = new Set<string>([
-      ...monthInvoices.filter(hasOutstandingBalance).map((i) => i.studentId),
-      ...monthSales.filter((s) => s.unpaidAmount > 0).map((s) => s.studentId),
-    ]);
-
+    const unified = calculateUnifiedMonthlyRevenue({
+      month: selectedMonth,
+      invoices,
+      textbookSales,
+      incomeEntries,
+    });
     return {
-      totalBilled,
-      totalPaid,
-      totalUnpaid,
-      collectionRate,
-      unpaidCount: unpaidStudentIds.size,
-      totalCount: monthInvoices.length,
+      totalBilled: unified.totalBilled,
+      totalPaid: unified.totalCollected,
+      totalUnpaid: unified.totalUnpaid,
+      collectionRate: unified.collectionRate,
+      unpaidCount: unified.unpaidCount,
+      totalCount: unified.totalCount,
+      sessionPassPaid: unified.sessionPassPaid,
     };
-  }, [invoices, textbookSales, selectedMonth]);
+  }, [invoices, textbookSales, incomeEntries, selectedMonth]);
 
   const activeSummaryFilter: TuitionSummaryFilterType = useMemo(() => {
     if (viewMode === 'invoices') {
@@ -319,7 +312,7 @@ export const TuitionManagementView: React.FC<{ embedded?: boolean }> = ({ embedd
         searchQuery={searchQuery}
         onSearchQueryChange={setSearchQuery}
         filteredInvoicesCount={filteredInvoices.length}
-        studentsCount={students.length}
+        studentsCount={combinedFilteredCount}
         unpaidCount={stats.unpaidCount}
         isUnpaidActive={isUnpaidActive}
         onToggleUnpaidFilter={handleToggleUnpaidFilter}

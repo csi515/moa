@@ -16,4 +16,5 @@ export interface TuitionStats {
   collectionRate: number;
   unpaidCount: number;
   totalCount: number;
+  sessionPassPaid?: number;
 }

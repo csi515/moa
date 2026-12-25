@@ -155,12 +155,20 @@ export const CalendarTimeGridView: FC<CalendarTimeGridViewProps> = ({
 
   const nowTopPercent = computeNowIndicatorTopPercent(nowMinutes, startHour, endHour);
 
-  // 초기 진입 시 현재 시각 부근(또는 업무 시작 시각)으로 자동 스크롤
+  // 초기 진입 시 첫 일정 또는 현재 시각 부근으로 자동 스크롤 (이른 수업이 상단 바깥에 가리지 않도록)
   useEffect(() => {
     const el = scrollContainerRef.current;
     if (!el) return;
-    if (nowTopPercent !== null) {
-      const targetPx = Math.max(0, ((nowMinutes - startHour * 60 - 90) / 60) * HOUR_HEIGHT_PX);
+    const earliestEventMinutes = events.reduce((min, ev) => {
+      const m = toMinutes(ev.startTime);
+      return Number.isFinite(m) && m < min ? m : min;
+    }, Infinity);
+    const desiredStartMinutes =
+      Number.isFinite(earliestEventMinutes)
+        ? Math.min(earliestEventMinutes - 30, nowMinutes - 90)
+        : nowMinutes - 90;
+    if (nowTopPercent !== null || Number.isFinite(earliestEventMinutes)) {
+      const targetPx = Math.max(0, ((desiredStartMinutes - startHour * 60) / 60) * HOUR_HEIGHT_PX);
       el.scrollTop = targetPx;
     } else {
       el.scrollTop = 0;

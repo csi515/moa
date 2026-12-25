@@ -2,8 +2,8 @@ import React, { useEffect, useState } from 'react';
 import type { ClassItem } from '@/types/classItem';
 import { useWorkUi as useApp } from '@/shared/navigation/useWorkUi';
 import { useModuleLabels } from '@/core/labels';
-import { Button } from '@/shared/components/ui';
-import { Check, Edit, Save, X } from 'lucide-react';
+import { Button, SelectableCard } from '@/shared/components/ui';
+import { Edit, Save, X } from 'lucide-react';
 
 interface StudentDetailClassesTabProps {
   enrolledClasses: ClassItem[];
@@ -89,11 +89,10 @@ export const StudentDetailClassesTab: React.FC<StudentDetailClassesTabProps> = (
           ) : (
             <Button
               type="button"
-              variant="outline"
+              variant="primary"
               size="sm"
               onClick={() => setIsEditing(true)}
               leftIcon={<Edit className="w-3.5 h-3.5" />}
-              className="text-xs font-bold text-slate-700"
             >
               {serviceLabel} 수정
             </Button>
@@ -106,18 +105,12 @@ export const StudentDetailClassesTab: React.FC<StudentDetailClassesTabProps> = (
           {allClasses.map((cls) => {
             const checked = selectedIds.includes(cls.id);
             return (
-              <Button
+              <SelectableCard
                 key={cls.id}
-                type="button"
-                variant="ghost"
-                onClick={() => toggleClass(cls.id)}
-                className={`w-full h-auto p-3.5 rounded-2xl border text-left transition-all cursor-pointer [&>span]:w-full [&>span]:justify-between [&>span]:items-center [&>span]:gap-3 ${
-                  checked
-                    ? 'bg-slate-900/5 border-slate-900 ring-1 ring-slate-900/15'
-                    : 'bg-white border-slate-200 hover:bg-slate-50'
-                }`}
+                checked={checked}
+                onToggle={() => toggleClass(cls.id)}
               >
-                <div className="min-w-0 flex-1 space-y-1">
+                <div className="space-y-1">
                   <div className="flex items-center gap-2">
                     <span className="font-bold text-xs text-slate-900 truncate">{cls.name}</span>
                     {cls.room && (
@@ -133,16 +126,7 @@ export const StudentDetailClassesTab: React.FC<StudentDetailClassesTabProps> = (
                     담당: {cls.teacherName || '-'}
                   </p>
                 </div>
-                <span
-                  className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 mt-0.5 ${
-                    checked
-                      ? 'bg-slate-900 border-slate-900 text-white'
-                      : 'bg-white border-slate-300'
-                  }`}
-                >
-                  {checked && <Check className="w-3.5 h-3.5" />}
-                </span>
-              </Button>
+              </SelectableCard>
             );
           })}
         </div>
@@ -154,10 +138,10 @@ export const StudentDetailClassesTab: React.FC<StudentDetailClassesTabProps> = (
           {canEditStudent && onSaveClasses && allClasses.length > 0 ? (
             <Button
               type="button"
-              variant="outline"
+              variant="primary"
               size="sm"
               onClick={() => setIsEditing(true)}
-              className="text-xs font-bold text-slate-700"
+              leftIcon={<Edit className="w-3.5 h-3.5" />}
             >
               {serviceLabel} 배정하기
             </Button>

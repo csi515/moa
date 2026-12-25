@@ -323,6 +323,8 @@ export interface IndustryPluginManifest {
    * 없으면 필라테스 분류나 피부 배정·시간변경·알림 흐름을 적용하지 않는다.
    */
   bookingAdapter?: BookingIndustryAdapter;
+  /** 학생/고객 상세 모달 확장 (선언적 매니페스트 훅 — 부수효과 Map 등록 대체) */
+  getStudentDetailExtension?: () => unknown;
 }
 
 export type IndustryRoomKind = 'classroom' | 'practice' | 'treatment';

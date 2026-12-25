@@ -114,6 +114,7 @@ export function ModuleSidebar({
                       key={item.tab}
                       id={isDrawer ? `drawer-nav-${item.tab}` : `nav-${item.tab}`}
                       type="button"
+                      aria-label={item.label}
                       onClick={() => {
                         onNavigate(item.tab);
                         if (isDrawer) closeDrawer();
@@ -156,6 +157,7 @@ export function ModuleSidebar({
         )}
         <button
           type="button"
+          aria-label="로그아웃"
           onClick={() => {
             if (isDrawer) closeDrawer();
             logout();

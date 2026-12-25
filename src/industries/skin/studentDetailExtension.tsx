@@ -31,7 +31,7 @@ function renderSkinExtraTab({ tab, student }: StudentDetailExtraTabProps) {
   return React.createElement(SkinChartTab, { customerId: student.id });
 }
 
-const skinStudentDetailExtension: StudentDetailExtension = {
+export const skinStudentDetailExtension: StudentDetailExtension = {
   industryId: 'skin_clinic',
   resolveTabs: resolveSkinTabs,
   renderExtraTab: renderSkinExtraTab,

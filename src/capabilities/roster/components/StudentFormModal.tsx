@@ -35,7 +35,7 @@ import { resolveCustomFieldDefinitions } from '@/core/fields/fieldDefinitionServ
 import { CustomFieldsForm } from '@/core/customer/components/CustomFieldsForm';
 import { Save, RefreshCw, StickyNote, SlidersHorizontal, ChevronDown, ChevronUp } from 'lucide-react';
 import { Modal } from '@/shared/components/ui/Modal';
-import { Button, Input } from '@/shared/components/ui';
+import { AccordionTrigger, Button, Input } from '@/shared/components/ui';
 import { useDirtyFormGuard } from '@/shared/hooks/useDirtyFormGuard';
 import { StudentBasicInfoSection } from './form/StudentBasicInfoSection';
 import { GuardianSection } from './form/GuardianSection';
@@ -189,6 +189,7 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
         teacherId: student.teacherId || teachers[0]?.id || '',
         classIds: student.classIds || [],
         level: student.level || defaultLevel,
+      currentTextbookId: student.currentTextbookId ?? null,
         billingMode: student.billingMode === 'session_pass' ? 'session_pass' : 'monthly',
         tuitionFee: student.tuitionFee || 180000,
         paymentDay: student.paymentDay || 10,
@@ -437,6 +438,7 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
       teacherName: targetTeacher?.name || '미지정',
       classIds: formData.classIds,
       level: formData.level,
+      currentTextbookId: formData.currentTextbookId ?? null,
       billingMode: formData.billingMode,
       tuitionFee: Number(formData.tuitionFee) || 0,
       paymentDay: Number(formData.paymentDay) || 10,
@@ -695,31 +697,23 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
           {/* 3. 신규 등록일 때 점진적 공개(Progressive Disclosure) 접이식 토글 */}
           {!isEdit && (
             <div className="pt-1">
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={() => setShowDetails((v) => !v)}
-                className="w-full py-3 px-4 rounded-2xl border border-dashed border-slate-200 bg-slate-50/60 hover:bg-slate-100/70 hover:border-slate-300 transition-all flex items-center !justify-between text-left group cursor-pointer h-auto"
-              >
-                <div className="flex items-center gap-2.5">
-                  <div className="w-7 h-7 rounded-lg bg-slate-100 group-hover:bg-slate-200 text-slate-700 flex items-center justify-center shrink-0 transition-colors">
+              <AccordionTrigger
+                variant="dashed"
+                isOpen={showDetails}
+                onToggle={() => setShowDetails((v) => !v)}
+                icon={
+                  <div className="w-7 h-7 rounded-lg bg-slate-100 group-hover:bg-slate-200 text-slate-700 flex items-center justify-center transition-colors">
                     {showDetails ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                   </div>
-                  <div>
-                    <p className="text-xs font-bold text-slate-950">
-                      {showDetails ? '상세 정보 입력' : '학교, 수업, 수강료 등 상세 정보 입력하기'}
-                    </p>
-                    {!showDetails && (
-                      <p className="text-[11px] text-slate-600 mt-0.5">
-                        기본 설정 적용: 일반(매월 {formData.paymentDay}일 · {formatCurrency(Number(formData.tuitionFee))}) · 오늘 등록
-                      </p>
-                    )}
-                  </div>
-                </div>
-                <span className="text-xs font-semibold text-slate-800 shrink-0 ml-2">
-                  {showDetails ? '접기' : '선택 입력'}
-                </span>
-              </Button>
+                }
+                title={showDetails ? '상세 정보 입력' : '학교, 수업, 수강료 등 상세 정보 입력하기'}
+                subtitle={
+                  !showDetails
+                    ? `기본 설정 적용: 일반(매월 ${formData.paymentDay}일 · ${formatCurrency(Number(formData.tuitionFee))}) · 오늘 등록`
+                    : undefined
+                }
+                trailingLabel={showDetails ? '접기' : '선택 입력'}
+              />
             </div>
           )}
 

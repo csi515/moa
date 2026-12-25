@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import type { Consultation } from '@/capabilities/consultation/types';
-import { Plus } from 'lucide-react';
+import { Edit, Plus, Trash2 } from 'lucide-react';
 import { useModuleLabels } from '@/core/labels';
 import { Input, Modal, PaginationBar, Select } from '@/shared/components/ui';
 import { Button, StatusBadge } from '@/shared/components';
@@ -9,6 +9,12 @@ interface StudentDetailConsultationsTabProps {
   allConsultations: Consultation[];
   isAddCstOpen: boolean;
   setIsAddCstOpen: (open: boolean) => void;
+  editingConsultation?: Consultation | null;
+  onOpenCreate?: () => void;
+  onOpenEdit?: (cst: Consultation) => void;
+  onCloseModal?: () => void;
+  onDeleteConsultation?: (cst: Consultation) => void;
+  canManageConsultation?: (cst: Consultation) => boolean;
   newCstType: Consultation['type'];
   setNewCstType: (type: Consultation['type']) => void;
   newCstContent: string;
@@ -24,6 +30,12 @@ export const StudentDetailConsultationsTab: React.FC<StudentDetailConsultationsT
   allConsultations,
   isAddCstOpen,
   setIsAddCstOpen,
+  editingConsultation,
+  onOpenCreate,
+  onOpenEdit,
+  onCloseModal,
+  onDeleteConsultation,
+  canManageConsultation,
   newCstType,
   setNewCstType,
   newCstContent,
@@ -34,6 +46,8 @@ export const StudentDetailConsultationsTab: React.FC<StudentDetailConsultationsT
   setNewCstNextDate,
   onSaveConsultation,
 }) => {
+  const handleClose = () => (onCloseModal ? onCloseModal() : setIsAddCstOpen(false));
+  const handleCreate = () => (onOpenCreate ? onOpenCreate() : setIsAddCstOpen(true));
   const labels = useModuleLabels();
   const customerLabel = labels.customer.singular;
   const contactLabel = labels.contact.singular;
@@ -56,7 +70,7 @@ export const StudentDetailConsultationsTab: React.FC<StudentDetailConsultationsT
         <Button
           variant="primary"
           size="sm"
-          onClick={() => setIsAddCstOpen(true)}
+          onClick={handleCreate}
           leftIcon={<Plus className="w-3.5 h-3.5" />}
         >
           상담 기록 작성
@@ -65,8 +79,8 @@ export const StudentDetailConsultationsTab: React.FC<StudentDetailConsultationsT
 
       <Modal
         isOpen={isAddCstOpen}
-        onClose={() => setIsAddCstOpen(false)}
-        title="새 상담 기록 작성"
+        onClose={handleClose}
+        title={editingConsultation ? '상담 기록 수정' : '새 상담 기록 작성'}
         description={`${customerLabel} 또는 ${contactLabel}와의 상담 내용을 기록합니다.`}
         maxWidth="lg"
         intent="form"
@@ -76,7 +90,7 @@ export const StudentDetailConsultationsTab: React.FC<StudentDetailConsultationsT
               type="button"
               variant="secondary"
               size="sm"
-              onClick={() => setIsAddCstOpen(false)}
+              onClick={handleClose}
             >
               취소
             </Button>
@@ -86,7 +100,7 @@ export const StudentDetailConsultationsTab: React.FC<StudentDetailConsultationsT
               variant="primary"
               size="sm"
             >
-              저장
+              {editingConsultation ? '수정 저장' : '저장'}
             </Button>
           </div>
         }
@@ -165,7 +179,39 @@ export const StudentDetailConsultationsTab: React.FC<StudentDetailConsultationsT
                       : '일반'}
                   </StatusBadge>
                 </div>
-                <span className="text-slate-400 font-medium">상담자: {cst.counselorName}</span>
+                <div className="flex items-center gap-2">
+                  <span className="text-slate-400 font-medium">상담자: {cst.counselorName}</span>
+                  {(canManageConsultation ? canManageConsultation(cst) : true) && (
+                    <div className="flex items-center gap-1">
+                      {onOpenEdit && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => onOpenEdit(cst)}
+                          leftIcon={<Edit className="w-3 h-3" />}
+                          className="min-h-0 h-7 px-2 text-[11px] font-semibold text-slate-600 hover:text-slate-900"
+                          aria-label={`${cst.date} 상담 기록 수정`}
+                        >
+                          수정
+                        </Button>
+                      )}
+                      {onDeleteConsultation && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => onDeleteConsultation(cst)}
+                          leftIcon={<Trash2 className="w-3 h-3" />}
+                          className="min-h-0 h-7 px-2 text-[11px] font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50"
+                          aria-label={`${cst.date} 상담 기록 삭제`}
+                        >
+                          삭제
+                        </Button>
+                      )}
+                    </div>
+                  )}
+                </div>
               </div>
               <p className="text-slate-800 leading-relaxed">{cst.content}</p>
               {cst.result && (

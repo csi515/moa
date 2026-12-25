@@ -7,6 +7,7 @@ import { useStorageRefresh } from '@/hooks';
 import { billingStorage } from '@/capabilities/billing/infrastructure/billingStorage';
 import type { PaymentMethod } from '@/capabilities/billing/finance/billingLedgerTypes';
 import { formatCurrency } from '@/utils/formatters';
+import { TuitionService } from '@/capabilities/billing/finance';
 import {
   getIncomeCategories,
   getCategoryLabel,
@@ -17,6 +18,8 @@ import { CurrencyInput } from '@/shared/components/CurrencyInput';
 import { EmptyState, Modal, Button, Input, Select } from '@/shared/components/ui';
 import { StandardDataTable, type StandardColumn } from '@/shared/components';
 import type { IncomeEntry } from '@/capabilities/billing/finance/types';
+import { calculateUnifiedMonthlyRevenue } from '@/capabilities/billing/finance/unifiedMonthlyRevenue';
+import { StorageService } from '@/services/storage';
 import { FinanceAccessDenied } from './FinanceAccessDenied';
 
 
@@ -81,6 +84,16 @@ export const IncomeManagementView: React.FC<{ embedded?: boolean }> = ({ embedde
   }, [entries, selectedMonth, categoryFilter]);
 
   const totalAmount = filteredEntries.reduce((sum, e) => sum + e.amount, 0);
+  const unifiedSummary = useMemo(
+    () =>
+      calculateUnifiedMonthlyRevenue({
+        month: selectedMonth,
+        invoices: TuitionService.getInvoices(),
+        textbookSales: StorageService.getTextbookSales(),
+        incomeEntries: entries,
+      }),
+    [selectedMonth, entries]
+  );
 
   const handleOpenCreate = () => {
     setEditingEntry(null);
@@ -243,9 +256,14 @@ export const IncomeManagementView: React.FC<{ embedded?: boolean }> = ({ embedde
             </Select>
           </div>
         </div>
-        <span className="text-xs text-slate-500 font-medium">
-          합계: <strong className="text-emerald-600 font-bold tabular-nums">{formatCurrency(totalAmount)}</strong>
-        </span>
+        <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500 font-medium">
+          <span className="text-[11px] text-slate-400 tabular-nums">
+            통합 수납(월회비 {formatCurrency(unifiedSummary.tuitionPaid)} · 교재 {formatCurrency(unifiedSummary.textbookPaid)} · 회차권 {formatCurrency(unifiedSummary.sessionPassPaid)})
+          </span>
+          <span>
+            합계: <strong className="text-emerald-600 font-bold tabular-nums">{formatCurrency(totalAmount)}</strong>
+          </span>
+        </div>
       </div>
 
       {filteredEntries.length === 0 ? (

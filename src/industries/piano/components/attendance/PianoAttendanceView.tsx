@@ -49,8 +49,10 @@ type StatChip = {
  */
 export const PianoAttendanceView: FC = () => {
   const { setActiveTab, showToast } = useApp();
-  const { t } = useTerminology();
+  const { t, tJosa } = useTerminology();
   const customerWord = t('customer.singular', '원생');
+  const customerSubject = tJosa('customer.singular', '이/가', '원생이');
+  const customerObject = tJosa('customer.singular', '을/를', '원생을');
 
   const {
     selectedDate,
@@ -84,7 +86,7 @@ export const PianoAttendanceView: FC = () => {
       value: 'ALL',
       label: isToday ? '오늘 예정' : '예정',
       count: stats.expected,
-      activeClass: 'bg-slate-900 text-white border-slate-900',
+      activeClass: 'bg-blue-50 text-blue-700 border-blue-200',
     },
     {
       value: 'unchecked',
@@ -285,12 +287,12 @@ export const PianoAttendanceView: FC = () => {
             icon={<Users className="w-10 h-10 text-slate-400" />}
             title={
               expectedCount === 0 && rosterCount === 0
-                ? `이 날 예정된 ${customerWord}이(가) 없습니다`
-                : `조건에 맞는 ${customerWord}이(가) 없습니다`
+                ? `이 날 예정된 ${customerSubject} 없습니다`
+                : `조건에 맞는 ${customerSubject} 없습니다`
             }
             description={
               expectedCount === 0 && rosterCount === 0
-                ? `일정(시간표)에서 ${customerWord}을(를) 배치하면 출결 목록에 나타납니다.`
+                ? `일정(시간표)에서 ${customerObject} 배치하면 출결 목록에 나타납니다.`
                 : statusFilter !== 'ALL'
                   ? '다른 상태 칩을 눌러 보세요.'
                   : '검색어를 바꿔 보세요.'

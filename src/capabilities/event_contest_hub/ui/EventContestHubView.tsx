@@ -265,8 +265,9 @@ export const EventContestHubView: React.FC = () => {
                 {
                   key: 'entryOrder',
                   header: '등번호',
+                  className: 'whitespace-nowrap',
                   render: (ent) => (
-                    <span className="font-bold text-blue-800">
+                    <span className="font-bold text-blue-700 tabular-nums">
                       No.{String(ent.entryOrder).padStart(2, '0')}
                     </span>
                   ),
@@ -274,18 +275,29 @@ export const EventContestHubView: React.FC = () => {
                 {
                   key: 'participantName',
                   header: '참가자명',
-                  render: (ent) => <span className="font-medium text-slate-900">{ent.participantName}</span>,
+                  className: 'whitespace-nowrap max-w-[140px]',
+                  render: (ent) => (
+                    <span className="block truncate font-medium text-slate-900" title={ent.participantName}>
+                      {ent.participantName}
+                    </span>
+                  ),
                 },
                 {
                   key: 'performancePiece',
                   header: '발표/연주곡',
-                  render: (ent) => <span className="text-slate-600">{ent.performancePiece}</span>,
+                  className: 'max-w-[220px]',
+                  render: (ent) => (
+                    <span className="block truncate text-slate-600" title={ent.performancePiece}>
+                      {ent.performancePiece || '-'}
+                    </span>
+                  ),
                 },
                 {
                   key: 'finalScore',
                   header: '심사 총점',
+                  className: 'whitespace-nowrap',
                   render: (ent) => (
-                    <span className="font-semibold text-slate-900">
+                    <span className="font-semibold text-slate-900 tabular-nums">
                       {ent.finalScore > 0 ? `${ent.finalScore}점` : '미심사'}
                     </span>
                   ),
@@ -293,8 +305,9 @@ export const EventContestHubView: React.FC = () => {
                 {
                   key: 'awardTitle',
                   header: '수상 내역',
+                  className: 'max-w-[160px]',
                   render: (ent) => (
-                    <StatusBadge status={ent.awardTitle ? 'warning' : 'neutral'} size="sm">
+                    <StatusBadge status={ent.awardTitle ? 'warning' : 'neutral'} size="sm" className="max-w-full truncate">
                       {ent.awardTitle || '심사 대기'}
                     </StatusBadge>
                   ),
@@ -302,6 +315,7 @@ export const EventContestHubView: React.FC = () => {
                 {
                   key: 'actions',
                   header: '액션',
+                  className: 'whitespace-nowrap',
                   render: (ent) =>
                     contests.length > 0 ? (
                       <Button

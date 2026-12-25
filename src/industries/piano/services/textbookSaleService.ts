@@ -48,13 +48,11 @@ function buildReceiptNumber(): string {
   return `RCP-TB-${ymStr}-${randNum}`;
 }
 
-function mirrorSales(sales: TextbookSale[]): void {
-  setItem(STORAGE_KEYS.TEXTBOOK_SALES, sales);
-}
-
-function mirrorPayments(payments: TextbookPayment[]): void {
-  setItem(STORAGE_KEYS.TEXTBOOK_PAYMENTS, payments);
-}
+import {
+  mirrorTextbooks,
+  mirrorTextbookSales as mirrorSales,
+  mirrorTextbookPayments as mirrorPayments,
+} from './textbookCacheMirror';
 
 function getOrganizationIdSafe(): string | null {
   try {
@@ -76,6 +74,26 @@ export {
   persistSaleAfterCoreSuccess,
   type CreateSalePersistDeps,
 } from '@/industries/piano/services/textbookSalePersist';
+
+function applyStudentCurrentTextbook(
+  api: StorageApi,
+  student: Student,
+  tb: Textbook,
+  shouldUpdate?: boolean
+): void {
+  if (!shouldUpdate) return;
+  const saveStudent = api.saveStudent as ((s: Student) => Student) | undefined;
+  if (typeof saveStudent !== 'function') return;
+  try {
+    saveStudent({
+      ...student,
+      level: tb.title,
+      currentTextbookId: tb.id,
+    });
+  } catch (err) {
+    console.error('[textbookSaleService] 학생 현재 교재 자동 반영 실패', err);
+  }
+}
 
 /**
  * 교재 판매·수납·취소 orchestration (Core/DB/Finance).
@@ -123,6 +141,7 @@ export function createTextbookSaleService(api: StorageApi) {
       memo?: string;
       teacherId?: string;
       teacherName?: string;
+      updateStudentCurrentTextbook?: boolean;
     }): Promise<{
       sale: TextbookSale;
       payment?: TextbookPayment;
@@ -236,10 +255,11 @@ export function createTextbookSaleService(api: StorageApi) {
           memo: `${student.name} 원생에게 ${qty}권 판매 출고`,
           createdAt: nowIso,
         };
+        applyStudentCurrentTextbook(api, student, tb, data.updateStudentCurrentTextbook);
         return { sale: newSale, payment, transaction: tx };
       }
 
-      return createSaleLegacyLocal(api, {
+      const legacyResult = createSaleLegacyLocal(api, {
         student,
         tb,
         qty,
@@ -253,6 +273,8 @@ export function createTextbookSaleService(api: StorageApi) {
         nowIso,
         data,
       });
+      applyStudentCurrentTextbook(api, student, tb, data.updateStudentCurrentTextbook);
+      return legacyResult;
     },
 
     async cancelSale(saleId: string, reason?: string): Promise<boolean> {
@@ -321,7 +343,7 @@ export function createTextbookSaleService(api: StorageApi) {
             currentStock,
             updatedAt: new Date().toISOString(),
           };
-          setItem(STORAGE_KEYS.TEXTBOOKS, textbooks);
+          mirrorTextbooks(textbooks);
 
           (api.recordInventoryTransaction as (
             t: Omit<TextbookInventoryTransaction, 'id' | 'createdAt'>
@@ -540,7 +562,7 @@ async function createSaleLegacyLocal(
       currentStock,
       updatedAt: nowIso,
     };
-    setItem(STORAGE_KEYS.TEXTBOOKS, textbooks);
+    mirrorTextbooks(textbooks);
   }
 
   const newSale: TextbookSale = {

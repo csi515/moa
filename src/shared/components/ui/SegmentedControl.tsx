@@ -19,7 +19,7 @@ export function SegmentedControl<T extends string>({
   value,
   options,
   onChange,
-  activeClassName = 'bg-slate-900 text-white shadow-2xs font-semibold',
+  activeClassName = 'bg-white text-blue-600 shadow-xs font-semibold border border-blue-200/60',
   className = '',
   fullWidth = false,
   'aria-label': ariaLabel,

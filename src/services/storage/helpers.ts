@@ -1,5 +1,6 @@
 import { getStorageAdapter, type StorageKey } from '../adapters';
 import type { AcademySettings } from '../../types';
+import { isSupabaseConfigured } from '@/lib/supabase';
 
 export const DEFAULT_SETTINGS: AcademySettings = {
   name: '',
@@ -22,6 +23,19 @@ export function getItem<T>(key: StorageKey, defaultValue: T): T {
 }
 
 export function setItem<T>(key: StorageKey, value: T): void {
+  getStorageAdapter().setItem(key, value);
+}
+
+/**
+ * 데모/오프라인 폴백 전용 localStorage 쓰기 가드.
+ * Supabase 원격 환경에서는 임의 localStorage 미러링을 차단하고 DB/Query 단일 원천을 유지합니다.
+ */
+export function isDemoLocalStorageMode(): boolean {
+  return !isSupabaseConfigured();
+}
+
+export function setDemoOnlyItem<T>(key: StorageKey, value: T): void {
+  if (!isDemoLocalStorageMode()) return;
   getStorageAdapter().setItem(key, value);
 }
 

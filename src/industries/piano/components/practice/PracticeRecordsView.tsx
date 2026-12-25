@@ -7,6 +7,7 @@ import { StudentService } from '@/core/students';
 import { useStaffScope } from '@/hooks';
 import { PageHeader, SummaryMetricCard, FilterBar, SearchField, StandardDataTable, Modal, StatusBadge, Select } from '@/shared/components';
 import type { PracticeRecord } from '@/core/lessons/types';
+import { mapPracticeRecordRow } from '@/shared/lessons/practiceRecordHelpers';
 import type { Student } from '@/types/customer';
 import { consumeOpenPendingPractice } from '@/core/customer/studentJoinInbox';
 import { todayIsoLocal } from '@/shared/utils/localDate';
@@ -72,29 +73,10 @@ export const PracticeRecordsView: React.FC = () => {
   const rawRecords = (practiceListQuery.query?.data?.data as PracticeRecordDbRow[]) || [];
   const isLoadingPractice = practiceListQuery.query?.isLoading ?? false;
 
-  // Map DB records to UI PracticeRecord type
   const practiceList = useMemo(() => {
     const mapped = rawRecords.map((r: PracticeRecordDbRow) => {
       const student = allStudents.find((s) => s.id === r.customer_id);
-      const meta = (r.metadata && typeof r.metadata === 'object' ? r.metadata : {}) as Record<string, unknown>;
-      return {
-        id: r.id,
-        studentId: r.customer_id,
-        studentName: student?.name || '알 수 없음',
-        date: r.practice_date,
-        minutes: r.minutes,
-        songTitle: r.song_title,
-        textbook: r.textbook || undefined,
-        page: r.page || undefined,
-        homework: r.homework || undefined,
-        teacherEvaluation: r.teacher_evaluation || undefined,
-        difficultyPart: r.difficulty_part || undefined,
-        nextAssignment: r.next_assignment || undefined,
-        source: meta.source as string | undefined,
-        staffReviewed: meta.staffReviewed as boolean | undefined,
-        staffReviewedAt: meta.staffReviewedAt as string | undefined,
-        staffReviewNote: meta.staffReviewNote as string | undefined,
-      } as PracticeRecord;
+      return mapPracticeRecordRow(r, student?.name || '알 수 없음') as PracticeRecord;
     });
     return scopeByStudentIds<PracticeRecord>(mapped, allStudents as unknown as Student[]);
   }, [rawRecords, allStudents, scopeByStudentIds]);

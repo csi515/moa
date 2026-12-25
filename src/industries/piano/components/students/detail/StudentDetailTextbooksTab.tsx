@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { PaginationBar } from '@/shared/components/ui';
+import { Button, PaginationBar } from '@/shared/components/ui';
 import type { TextbookSale } from '@/capabilities/commerce/textbookTypes';
 import type { StudentMonthlyBillingSummary } from '@/capabilities/billing/finance/billingLedgerTypes';
 import { formatCurrency } from '@/utils/formatters';
@@ -38,12 +38,15 @@ export const StudentDetailTextbooksTab: React.FC<StudentDetailTextbooksTabProps>
           {studentSales.length}건)
         </p>
       </div>
-      <button
+      <Button
+        type="button"
+        variant="primary"
+        size="sm"
         onClick={onOpenSaleModal}
-        className="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition-colors flex items-center gap-1 cursor-pointer shadow-xs"
+        leftIcon={<Plus className="w-3.5 h-3.5" />}
       >
-        <Plus className="w-3.5 h-3.5" /> 교재 지급/배부
-      </button>
+        교재 지급/배부
+      </Button>
     </div>
 
     <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">

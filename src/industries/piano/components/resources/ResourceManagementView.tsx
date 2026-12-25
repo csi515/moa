@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useApp } from '@/context/AppContext';
 import { parentStorage } from '@/capabilities/parent/infrastructure/parentStorage';
+import { StorageService } from '@/services/storage';
 import { storageCore } from '@/services/storage/storageApi';
 import { PageHeader, FilterBar, SearchField, Modal, Select } from '@/shared/components';
 import type { Song } from '@/core/lessons/types';
-import type { PianoStudentLevel } from '@/industries/piano/types/studentLevel';
-import { isPianoStudentLevel, PIANO_STUDENT_LEVELS } from '@/industries/piano/types/studentLevel';
+import { PIANO_STUDENT_LEVELS } from '@/industries/piano/types/studentLevel';
 import { getLevelColor } from '@/utils/formatters';
 import {
   Music2,
@@ -25,7 +25,7 @@ interface PianoResource {
   title: string;
   composer?: string;
   publisher?: string;
-  level: PianoStudentLevel;
+  level: string;
   type: ResourceType;
   description?: string;
   difficultyStars: number;
@@ -58,7 +58,7 @@ function songToResource(song: Song): PianoResource {
     title: song.title,
     composer: song.composer !== '미상' ? song.composer : undefined,
     publisher: song.publisher,
-    level: isPianoStudentLevel(song.level) ? song.level : '체르니 100',
+    level: song.level?.trim() || '체르니 100',
     type: song.resourceType || 'textbook',
     description: song.description,
     difficultyStars: song.difficultyStars ?? difficultyToStars(song.difficulty),
@@ -94,6 +94,7 @@ export const ResourceManagementView: React.FC = () => {
   const { showToast } = useApp();
 
   const [resources, setResources] = useState<PianoResource[]>([]);
+  const [textbookStageOptions, setTextbookStageOptions] = useState<string[]>([...PIANO_STUDENT_LEVELS]);
   const [searchQuery, setSearchQuery] = useState('');
   const [typeFilter, setTypeFilter] = useState('ALL');
   const [levelFilter, setLevelFilter] = useState('ALL');
@@ -106,6 +107,19 @@ export const ResourceManagementView: React.FC = () => {
         .filter((s) => s.resourceType)
         .map(songToResource);
       setResources(items);
+
+      const registeredTitles: string[] = Array.from(
+        new Set(
+          StorageService.getTextbooks()
+            .map((t) => (typeof t.title === 'string' ? t.title.trim() : ''))
+            .filter((title): title is string => title.length > 0)
+        )
+      );
+      const nextOptions: string[] = registeredTitles.length > 0 ? registeredTitles : [...PIANO_STUDENT_LEVELS];
+      setTextbookStageOptions(nextOptions);
+      setFormData((prev) =>
+        nextOptions.includes(prev.level) ? prev : { ...prev, level: nextOptions[0] || prev.level }
+      );
     };
     loadResources();
     const unsubscribe = storageCore.subscribe(loadResources);
@@ -151,7 +165,7 @@ export const ResourceManagementView: React.FC = () => {
               setFormData(EMPTY_FORM);
               setIsModalOpen(true);
             }}
-            className="px-4 py-2.5 min-h-[44px] bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold rounded-xl transition-all shadow-md flex items-center gap-2 cursor-pointer"
+            className="px-4 py-2.5 min-h-[44px] bg-blue-500 hover:bg-blue-600 text-white text-xs sm:text-sm font-bold rounded-xl transition-all shadow-xs flex items-center gap-2 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             자료/곡 추가
@@ -180,10 +194,10 @@ export const ResourceManagementView: React.FC = () => {
             selectSize="md"
             value={levelFilter}
             onChange={(e) => setLevelFilter(e.target.value)}
-            aria-label="레벨 필터"
+            aria-label="교재 필터"
           >
-            <option value="ALL">전체 레벨</option>
-            {PIANO_STUDENT_LEVELS.map((level) => (
+            <option value="ALL">전체 교재</option>
+            {textbookStageOptions.map((level) => (
               <option key={level} value={level}>
                 {level}
               </option>
@@ -299,16 +313,16 @@ export const ResourceManagementView: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">권장 레벨</label>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">연관 교재</label>
                   <Select
                     selectSize="sm"
                     value={formData.level}
                     onChange={(e) =>
-                      setFormData({ ...formData, level: e.target.value as PianoStudentLevel })
+                      setFormData({ ...formData, level: e.target.value })
                     }
-                    aria-label="권장 레벨"
+                    aria-label="연관 교재"
                   >
-                    {PIANO_STUDENT_LEVELS.map((level) => (
+                    {textbookStageOptions.map((level) => (
                       <option key={level} value={level}>
                         {level}
                       </option>
@@ -352,7 +366,7 @@ export const ResourceManagementView: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-xl shadow-md"
+                  className="px-5 py-2 text-xs font-bold text-white bg-blue-500 hover:bg-blue-600 rounded-xl shadow-xs"
                 >
                   등록
                 </button>

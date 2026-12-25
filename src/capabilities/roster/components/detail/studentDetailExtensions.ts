@@ -1,6 +1,7 @@
 import React, { type ReactNode } from 'react';
 import { FileText } from 'lucide-react';
 import { getResolvedPreset } from '@/core/presets/presetResolver';
+import { getIndustryPlugin } from '@/core/industry/registry';
 import { isPianoIndustry } from '@/core/industry/industryUi';
 import type { Student } from '@/types/customer';
 import type { AttendanceRecord, AttendanceStatus } from '@/capabilities/attendance';
@@ -78,7 +79,11 @@ export interface StudentDetailExtension {
   practiceRecordsSchema?: string;
 }
 
-const extensions = new Map<string, StudentDetailExtension>();
+const GLOBAL_EXT_KEY = '__MOA_STUDENT_DETAIL_EXTENSIONS__';
+const extensions: Map<string, StudentDetailExtension> =
+  ((globalThis as Record<string, unknown>)[GLOBAL_EXT_KEY] as Map<string, StudentDetailExtension>) ||
+  new Map<string, StudentDetailExtension>();
+(globalThis as Record<string, unknown>)[GLOBAL_EXT_KEY] = extensions;
 
 export function registerStudentDetailExtension(ext: StudentDetailExtension): () => void {
   extensions.set(ext.industryId, ext);
@@ -93,6 +98,10 @@ export function getStudentDetailExtension(
   industryId: string | null | undefined
 ): StudentDetailExtension | undefined {
   if (!industryId) return undefined;
+  const manifestExt = getIndustryPlugin(industryId)?.getStudentDetailExtension?.() as
+    | StudentDetailExtension
+    | undefined;
+  if (manifestExt) return manifestExt;
   return extensions.get(industryId);
 }
 

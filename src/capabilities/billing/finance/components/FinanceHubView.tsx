@@ -135,7 +135,6 @@ export const FinanceHubView: FC<{ showBilling?: boolean }> = ({ showBilling = tr
               aria-label="수납 메뉴"
               fullWidth
               className="w-full sm:w-auto min-w-[240px]"
-              activeClassName="bg-slate-900 text-white"
             />
           }
         />
@@ -167,7 +166,6 @@ export const FinanceHubView: FC<{ showBilling?: boolean }> = ({ showBilling = tr
               aria-label={booksArea?.menuLabel ?? '재무 관리 메뉴'}
               fullWidth
               className="w-full sm:w-auto min-w-[320px]"
-              activeClassName="bg-slate-800 text-white"
             />
           }
         />

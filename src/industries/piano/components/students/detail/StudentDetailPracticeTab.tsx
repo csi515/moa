@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { PaginationBar } from '@/shared/components/ui';
+import { Button, PaginationBar } from '@/shared/components/ui';
 import type { LessonRecord, PracticeRecord } from '@/core/lessons/types';
 import { Plus } from 'lucide-react';
 
@@ -58,12 +58,15 @@ export const StudentDetailPracticeTab: React.FC<StudentDetailPracticeTabProps> =
           <h4 className="text-sm font-bold text-slate-900">연습 · 진도</h4>
           <p className="text-xs text-slate-500">누적 연습시간: {totalPracticeMinutes}분 · 수업 노트는 아래에서 확인</p>
         </div>
-        <button
+        <Button
+          type="button"
+          variant="primary"
+          size="sm"
           onClick={() => setIsAddPrOpen(true)}
-          className="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition-colors flex items-center gap-1 cursor-pointer"
+          leftIcon={<Plus className="w-3.5 h-3.5" />}
         >
-          <Plus className="w-3.5 h-3.5" /> 연습 기록 추가
-        </button>
+          연습 기록 추가
+        </Button>
       </div>
 
       {isAddPrOpen && (

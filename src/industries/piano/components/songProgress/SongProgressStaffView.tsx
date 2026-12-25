@@ -174,7 +174,7 @@ export const SongProgressStaffView: FC = () => {
               value={studentQuery}
               onChange={(e) => setStudentQuery(e.target.value)}
               placeholder="학생 이름 검색"
-              className="w-full pl-9 pr-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900"
+              className="w-full pl-9 pr-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
             />
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           </div>
@@ -186,7 +186,7 @@ export const SongProgressStaffView: FC = () => {
               onClick={() => setSelectedLevel('ALL')}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
                 selectedLevel === 'ALL'
-                  ? 'bg-slate-900 text-white'
+                  ? 'bg-blue-50 text-blue-700 border border-blue-200'
                   : 'bg-slate-100 text-slate-600 hover:bg-slate-200/70'
               }`}
             >
@@ -199,7 +199,7 @@ export const SongProgressStaffView: FC = () => {
                 onClick={() => setSelectedLevel(lvl)}
                 className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
                   selectedLevel === lvl
-                    ? 'bg-slate-900 text-white'
+                    ? 'bg-blue-50 text-blue-700 border border-blue-200'
                     : 'bg-slate-100 text-slate-600 hover:bg-slate-200/70'
                 }`}
               >
@@ -226,23 +226,18 @@ export const SongProgressStaffView: FC = () => {
               >
                 {/* 상단 학생 기본 정보 */}
                 <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="w-9 h-9 rounded-xl bg-slate-50 group-hover:bg-slate-900 group-hover:text-white text-slate-700 font-black text-sm flex items-center justify-center shrink-0 transition-colors">
-                      {student.name.slice(0, 1)}
-                    </span>
-                    <div className="min-w-0">
-                      <h4 className="font-bold text-sm text-slate-900 truncate">
-                        {student.name}
-                      </h4>
-                      <p className="text-[11px] text-slate-500 truncate mt-0.5">
-                        {student.level ? (
-                          <span className="font-semibold text-slate-800">{student.level}</span>
-                        ) : (
-                          '레벨 미지정'
-                        )}
-                        {student.school ? ` · ${student.school}` : ''}
-                      </p>
-                    </div>
+                  <div className="min-w-0">
+                    <h4 className="font-bold text-sm text-slate-900 truncate">
+                      {student.name}
+                    </h4>
+                    <p className="text-[11px] text-slate-500 truncate mt-0.5">
+                      {student.level ? (
+                        <span className="font-semibold text-slate-800">{student.level}</span>
+                      ) : (
+                        '현재 교재 미지정'
+                      )}
+                      {student.school ? ` · ${student.school}` : ''}
+                    </p>
                   </div>
                   <button
                     type="button"

@@ -4,6 +4,7 @@ export { ExpenseManagementView } from './components/ExpenseManagementView';
 export { IncomeManagementView } from './components/IncomeManagementView';
 export { TeacherPayrollView } from './components/TeacherPayrollView';
 export { TuitionService } from './services/tuitionService';
+export { buildCombinedBillingWorkData } from './combinedBillingWork';
 export {
   listInvoiceChargeLines,
   resolveInvoiceBaseFee,

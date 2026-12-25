@@ -1,8 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import type { Student } from '@/types/customer';
 import {
-  countMonthlyTuitionWorkStatuses,
-  filterMonthlyTuitionWorkStudents,
+  buildCombinedBillingWorkData,
   findMonthlyTuitionInvoice,
   TuitionService,
   type MonthlyTuitionWorkFilter,
@@ -51,46 +50,14 @@ export const TuitionCombinedBillingView: React.FC<TuitionCombinedBillingViewProp
 
   const invoices = TuitionService.getInvoices();
 
-  const sessionPassStudentsWithInvoice = useMemo(() => {
-    const result: { student: Student; status: 'paid' | 'unpaid' }[] = [];
-    for (const st of students) {
-      if (st.billingMode !== 'session_pass') continue;
-      const inv = findMonthlyTuitionInvoice(invoices, st.id, selectedMonth);
-      if (!inv) continue;
-      const unpaid = Number(inv.unpaidAmount);
-      result.push({
-        student: st,
-        status: Number.isFinite(unpaid) && unpaid <= 0 ? 'paid' : 'unpaid',
-      });
-    }
-    return result;
-  }, [students, invoices, selectedMonth]);
-
-  const statusCounts = useMemo(() => {
-    const base = countMonthlyTuitionWorkStatuses(students, invoices, selectedMonth);
-    const next = { ...base };
-    for (const item of sessionPassStudentsWithInvoice) {
-      next.all += 1;
-      next[item.status] += 1;
-    }
-    return next;
-  }, [students, invoices, selectedMonth, sessionPassStudentsWithInvoice]);
-
-  const filteredStudents = useMemo(() => {
-    const base = filterMonthlyTuitionWorkStudents(students, invoices, selectedMonth, {
-      searchQuery,
-      statusFilter,
-    });
-    const q = searchQuery.trim().toLowerCase();
-    const extras = sessionPassStudentsWithInvoice
-      .filter((item) => {
-        if (statusFilter !== 'all' && item.status !== statusFilter) return false;
-        if (q && !item.student.name.toLowerCase().includes(q)) return false;
-        return true;
-      })
-      .map((item) => item.student);
-    return extras.length > 0 ? [...base, ...extras] : base;
-  }, [students, invoices, selectedMonth, searchQuery, statusFilter, sessionPassStudentsWithInvoice]);
+  const { students: filteredStudents, counts: statusCounts } = useMemo(
+    () =>
+      buildCombinedBillingWorkData(students, invoices, selectedMonth, {
+        searchQuery,
+        statusFilter,
+      }),
+    [students, invoices, selectedMonth, searchQuery, statusFilter]
+  );
 
   const paginatedStudents = useMemo(() => {
     const start = (currentPage - 1) * pageSize;
@@ -331,7 +298,6 @@ export const TuitionCombinedBillingView: React.FC<TuitionCombinedBillingViewProp
               count: statusCounts[statusKey],
             }))}
             active={statusFilter}
-            activeClassName="bg-slate-900 text-white shadow-xs"
             onChange={(tabId) => {
               setStatusFilter(tabId as MonthlyTuitionWorkFilter);
               setCurrentPage(1);
