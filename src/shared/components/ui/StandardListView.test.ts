@@ -47,7 +47,7 @@ describe('StandardListView Component', () => {
         isLoading: true,
       })
     );
-    assert.match(html, /animate-pulse/);
+    assert.match(html, /moa-skeleton-shimmer|animate-pulse/);
   });
 
   it('renders empty state hero when data is empty', () => {

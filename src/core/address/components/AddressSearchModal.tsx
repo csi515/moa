@@ -115,7 +115,7 @@ export const AddressSearchModal: FC<AddressSearchModalProps> = ({
             type="button"
             data-testid="btn-address-manual-mode"
             onClick={() => setManualMode((prev) => !prev)}
-            className="text-xs font-bold text-slate-800 hover:text-slate-900 transition min-h-[32px] px-2 rounded-lg hover:bg-slate-50 inline-flex items-center gap-1 cursor-pointer"
+            className="text-xs font-bold text-slate-800 hover:text-slate-900 transition min-h-[44px] px-2.5 rounded-lg hover:bg-slate-50 inline-flex items-center gap-1 cursor-pointer"
           >
             {manualMode ? (
               <>
@@ -159,7 +159,7 @@ export const AddressSearchModal: FC<AddressSearchModalProps> = ({
               <button
                 type="button"
                 onClick={() => setManualMode(false)}
-                className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl min-h-[40px] cursor-pointer"
+                className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl min-h-[44px] cursor-pointer"
               >
                 취소
               </button>
@@ -168,7 +168,7 @@ export const AddressSearchModal: FC<AddressSearchModalProps> = ({
                 disabled={!manualInput.trim()}
                 data-testid="btn-address-search-submit"
                 onClick={() => handleManualSubmit()}
-                className="px-4 py-2 text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-xl min-h-[40px] disabled:opacity-50 inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
+                className="px-4 py-2 text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-xl min-h-[44px] disabled:opacity-50 inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
               >
                 <Check className="w-4 h-4" />
                 <span>입력한 주소 적용</span>

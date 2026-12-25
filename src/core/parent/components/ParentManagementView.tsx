@@ -410,14 +410,14 @@ export const ParentManagementView: React.FC<{ embedded?: boolean }> = ({ embedde
             <button
               type="button"
               onClick={() => setIsAddModalOpen(false)}
-              className="px-4 py-2 text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 rounded-xl min-h-[40px] cursor-pointer"
+              className="px-4 py-2 text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 rounded-xl min-h-[44px] cursor-pointer"
             >
               취소
             </button>
             <button
               type="submit"
               form="add-parent-form"
-              className="px-5 py-2 text-xs sm:text-sm font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-xl min-h-[40px] shadow-sm cursor-pointer"
+              className="px-5 py-2 text-xs sm:text-sm font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-xl min-h-[44px] shadow-sm cursor-pointer"
             >
               저장 완료
             </button>

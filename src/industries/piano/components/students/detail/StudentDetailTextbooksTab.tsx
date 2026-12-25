@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
+import { PaginationBar } from '@/shared/components/ui';
 import type { TextbookSale } from '@/capabilities/commerce/textbookTypes';
 import type { StudentMonthlyBillingSummary } from '@/capabilities/billing/finance/billingLedgerTypes';
 import { formatCurrency } from '@/utils/formatters';
@@ -18,7 +19,16 @@ export const StudentDetailTextbooksTab: React.FC<StudentDetailTextbooksTabProps>
   onOpenSaleModal,
   onOpenPaymentModal,
   onOpenReceiptModal,
-}) => (
+}) => {
+  const pageSize = 5;
+  const [currentPage, setCurrentPage] = useState(1);
+  const safePage = Math.min(currentPage, Math.max(1, Math.ceil(studentSales.length / pageSize)));
+  const pagedSales = useMemo(
+    () => studentSales.slice((safePage - 1) * pageSize, safePage * pageSize),
+    [studentSales, safePage]
+  );
+
+  return (
   <div className="space-y-4">
     <div className="flex items-center justify-between">
       <div>
@@ -76,7 +86,7 @@ export const StudentDetailTextbooksTab: React.FC<StudentDetailTextbooksTabProps>
       </div>
     ) : (
       <div className="space-y-3">
-        {studentSales.map((sale) => (
+        {pagedSales.map((sale) => (
           <div
             key={sale.id}
             className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
@@ -104,6 +114,14 @@ export const StudentDetailTextbooksTab: React.FC<StudentDetailTextbooksTabProps>
                     (수납 완료: {formatCurrency(sale.paidAmount)})
                   </span>
                 )}
+    {studentSales.length > pageSize && (
+      <PaginationBar
+        currentPage={safePage}
+        totalItems={studentSales.length}
+        pageSize={pageSize}
+        onPageChange={setCurrentPage}
+      />
+    )}
               </p>
             </div>
             <div className="flex items-center gap-2 shrink-0">
@@ -126,5 +144,14 @@ export const StudentDetailTextbooksTab: React.FC<StudentDetailTextbooksTabProps>
         ))}
       </div>
     )}
+    {studentSales.length > pageSize && (
+      <PaginationBar
+        currentPage={safePage}
+        totalItems={studentSales.length}
+        pageSize={pageSize}
+        onPageChange={setCurrentPage}
+      />
+    )}
   </div>
-);
+  );
+};

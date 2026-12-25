@@ -76,4 +76,30 @@
     animation-duration: 1.5s !important;
     animation-iteration-count: infinite !important;
   }
+
+  .moa-skeleton-shimmer {
+    animation: none !important;
+    background-image: none !important;
+  }
+}
+
+@keyframes moa-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.moa-skeleton-shimmer {
+  background-color: rgb(226 232 240 / 0.75);
+  background-image: linear-gradient(
+    90deg,
+    rgb(226 232 240 / 0.75) 0%,
+    rgb(241 245 249 / 0.95) 50%,
+    rgb(226 232 240 / 0.75) 100%
+  );
+  background-size: 200% 100%;
+  animation: moa-shimmer 1.6s ease-in-out infinite;
 }

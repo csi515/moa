@@ -66,7 +66,7 @@ export const WorkplaceEventModal: React.FC<WorkplaceEventModalProps> = ({
         <Input
           type="text"
           required
-          placeholder="예: 개인 미팅, 정기 점검, 매장 행사"
+          placeholder="예: 정기 연주회, 학부모 상담, 휴강일"
           value={form.title}
           onChange={(e) => onChange({ ...form, title: e.target.value })}
           className="bg-slate-50 focus:bg-white font-bold min-h-[44px]"

@@ -80,11 +80,11 @@ export function WeekStripBar({
               onClick={() => onSelect(day.date)}
               aria-pressed={selected}
               aria-label={`${day.weekdayLabel}요일 ${day.dayOfMonth}일`}
-              className={`flex min-h-[58px] flex-col items-center justify-center rounded-xl px-1 py-2 transition-all ${
+              className={`relative flex min-h-[58px] flex-col items-center justify-center rounded-xl px-1 py-2 transition-[background-color,border-color,color,box-shadow] duration-150 cursor-pointer ${
                 selected
                   ? 'bg-slate-900 text-white shadow-sm ring-2 ring-slate-900'
                   : isToday
-                    ? 'border border-slate-200 bg-slate-50/80 text-slate-900'
+                    ? 'border border-slate-400 bg-slate-100/80 text-slate-900 hover:bg-slate-100'
                     : 'border border-slate-100 bg-slate-50/60 text-slate-700 hover:bg-slate-100'
               }`}
             >
@@ -102,12 +102,20 @@ export function WeekStripBar({
                 {day.weekdayLabel}
               </span>
               <span
-                className={`mt-0.5 text-sm font-extrabold ${
+                className={`mt-0.5 text-sm font-extrabold tabular-nums ${
                   selected ? 'text-white' : 'text-slate-900'
                 }`}
               >
                 {day.dayOfMonth}
               </span>
+              {isToday && (
+                <span
+                  aria-hidden="true"
+                  className={`mt-0.5 h-1 w-1 rounded-full ${
+                    selected ? 'bg-white' : 'bg-slate-900'
+                  }`}
+                />
+              )}
               <span className="sr-only">{toDateKey(day.date)}</span>
             </button>
           );

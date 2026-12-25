@@ -26,10 +26,10 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
       <textarea
         ref={ref}
         disabled={disabled}
-        className={`w-full bg-slate-50 border rounded-xl placeholder:text-slate-400 text-slate-900 transition-all focus:bg-white focus:outline-none focus:ring-2 disabled:opacity-50 disabled:bg-slate-100 disabled:pointer-events-none ${
+        className={`w-full bg-slate-50 border rounded-xl placeholder:text-slate-400 text-slate-900 transition-[background-color,border-color,box-shadow] duration-150 focus:bg-white focus:outline-none focus:ring-2 disabled:opacity-50 disabled:bg-slate-100 disabled:pointer-events-none ${
           hasError
-            ? 'border-rose-300 bg-rose-50/20 focus:ring-rose-500 focus:border-rose-400'
-            : 'border-slate-200 focus:ring-slate-900 focus:border-transparent'
+            ? 'border-rose-300 bg-rose-50/20 focus:ring-rose-500/20 focus:border-rose-400'
+            : 'border-slate-200 hover:border-slate-300 focus:ring-slate-900/15 focus:border-slate-900'
         } ${SIZE_CLASSES[textareaSize]} ${className}`}
         {...rest}
       />

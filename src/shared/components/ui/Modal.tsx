@@ -32,6 +32,8 @@ interface ModalProps {
   scrollable?: boolean;
   /** 모달 다이얼로그 추가 클래스 (고정 높이 등) */
   dialogClassName?: string;
+  /** 오버레이 z-index 등 추가 클래스 */
+  overlayClassName?: string;
 }
 
 const MAX_WIDTH_CLASS = {
@@ -61,6 +63,7 @@ export const Modal: React.FC<ModalProps> = ({
   hideHeader = false,
   scrollable = true,
   dialogClassName = '',
+  overlayClassName = 'z-[100]',
 }) => {
   const titleId = useId();
   const descriptionId = useId();
@@ -102,6 +105,10 @@ export const Modal: React.FC<ModalProps> = ({
     const layer = openModalLayer;
     const active = document.activeElement;
     triggerRef.current = active instanceof HTMLElement ? active : null;
+    const prevOverflow = document.body.style.overflow;
+    if (layer === 1) {
+      document.body.style.overflow = 'hidden';
+    }
     const frame = window.requestAnimationFrame(() => {
       if (dialogRef.current) {
         focusInitialElement(dialogRef.current);
@@ -123,6 +130,9 @@ export const Modal: React.FC<ModalProps> = ({
       window.cancelAnimationFrame(frame);
       document.removeEventListener('keydown', onKeyDown);
       openModalLayer = Math.max(0, openModalLayer - 1);
+      if (openModalLayer === 0) {
+        document.body.style.overflow = prevOverflow;
+      }
       triggerRef.current?.focus?.();
     };
   }, [isOpen]);
@@ -137,7 +147,7 @@ export const Modal: React.FC<ModalProps> = ({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0, transition: { duration: 0.14, ease: [0.4, 0, 1, 1] } }}
           transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-sm"
+          className={`fixed inset-0 ${overlayClassName} flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-sm`}
           onClick={requestClose}
           role="presentation"
         >
@@ -153,15 +163,19 @@ export const Modal: React.FC<ModalProps> = ({
               transition: { duration: 0.14, ease: [0.4, 0, 1, 1] },
             }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className={`bg-white rounded-t-3xl sm:rounded-xl shadow-2xl border border-slate-200 w-full ${MAX_WIDTH_CLASS[maxWidth]} max-h-[90dvh] flex flex-col overflow-hidden ${dialogClassName}`}
+            className={`bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 w-full ${MAX_WIDTH_CLASS[maxWidth]} max-h-[90dvh] flex flex-col overflow-hidden ${dialogClassName}`}
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"
             aria-labelledby={titleId}
             aria-describedby={description ? descriptionId : undefined}
           >
+        {/* 모바일 바텀시트 상단 핸들 인디케이터 */}
+        <div className="sm:hidden flex justify-center pt-2.5 pb-1 shrink-0" aria-hidden="true">
+          <span className="w-10 h-1 rounded-full bg-slate-200" />
+        </div>
         {!hideHeader && (
-        <div className="px-6 py-4 border-b border-slate-100 bg-gradient-to-r from-slate-50 to-white flex items-center justify-between shrink-0 gap-2">
+        <div className="px-5 sm:px-6 py-3.5 sm:py-4 border-b border-slate-100 bg-white flex items-center justify-between shrink-0 gap-2">
           <div className="min-w-0">
             <h3 id={titleId} className="font-bold text-slate-900 text-base truncate">
               {title}

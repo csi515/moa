@@ -47,7 +47,7 @@ export const LegalPageView: React.FC<LegalPageViewProps> = ({ page }) => {
           <div className="flex items-center gap-2 overflow-x-auto pb-1 border-t border-slate-100 pt-2.5">
             <Link
               to="/terms"
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg transition-colors whitespace-nowrap min-h-[36px] ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg transition-colors whitespace-nowrap min-h-[44px] ${
                 page === 'terms'
                   ? 'bg-slate-900 text-white shadow-xs'
                   : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -58,7 +58,7 @@ export const LegalPageView: React.FC<LegalPageViewProps> = ({ page }) => {
             </Link>
             <Link
               to="/privacy"
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg transition-colors whitespace-nowrap min-h-[36px] ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg transition-colors whitespace-nowrap min-h-[44px] ${
                 page === 'privacy'
                   ? 'bg-slate-900 text-white shadow-xs'
                   : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -69,7 +69,7 @@ export const LegalPageView: React.FC<LegalPageViewProps> = ({ page }) => {
             </Link>
             <Link
               to="/support"
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg transition-colors whitespace-nowrap min-h-[36px] ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg transition-colors whitespace-nowrap min-h-[44px] ${
                 page === 'support'
                   ? 'bg-slate-900 text-white shadow-xs'
                   : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -80,7 +80,7 @@ export const LegalPageView: React.FC<LegalPageViewProps> = ({ page }) => {
             </Link>
             <Link
               to="/pricing"
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg transition-colors whitespace-nowrap min-h-[36px] ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg transition-colors whitespace-nowrap min-h-[44px] ${
                 page === 'pricing'
                   ? 'bg-slate-900 text-white shadow-xs'
                   : 'bg-slate-100 text-slate-600 hover:bg-slate-200'

@@ -65,7 +65,7 @@ export const TuitionFilterBar: React.FC<TuitionFilterBarProps> = ({
                 : 'text-slate-600 hover:text-slate-900 hover:bg-transparent'
             }`}
           >
-            대상별 통합 수납
+            {customerLabel}별 수납
           </Button>
           <Button
             type="button"

@@ -7,7 +7,7 @@ interface SkeletonProps {
 /** 페이지 내부 데이터용 자리 표시. 전체 화면 spinner 대신 쓴다. */
 export const Skeleton: React.FC<SkeletonProps> = ({ className = '' }) => (
   <div
-    className={`animate-pulse rounded-xl bg-slate-200/80 ${className}`}
+    className={`moa-skeleton-shimmer rounded-xl ${className}`}
     aria-hidden
   />
 );

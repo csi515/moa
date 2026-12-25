@@ -242,7 +242,7 @@ export const OrganizationBackupCard: FC<OrganizationBackupCardProps> = ({
     >
       <p className="text-xs text-slate-500 leading-relaxed">
         현재 기기 브라우저에 저장된 {customerLabel}·출결·{feeLabel} 캐시 데이터를 JSON 파일로 백업하거나 이 브라우저에 다시 불러옵니다.
-        정식 기록 내보내기는 아래 CSV 내보내기 센터를 이용해 주세요.
+        정식 기록 내보내기는 위쪽 CSV 일괄 내보내기를 이용해 주세요.
       </p>
 
       <div className="space-y-2 pt-2">

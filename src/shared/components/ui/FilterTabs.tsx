@@ -31,7 +31,7 @@ export function FilterTabs<T extends string>({
           key={tab.id}
           type="button"
           onClick={() => onChange(tab.id)}
-          className={`shrink-0 min-h-[44px] lg:min-h-[36px] px-3.5 py-1.5 text-xs font-bold rounded-xl transition-all cursor-pointer ${
+          className={`shrink-0 min-h-[44px] lg:min-h-[36px] px-3.5 py-1.5 text-xs font-bold rounded-xl transition-[background-color,color,box-shadow,transform] duration-150 active:scale-[0.98] cursor-pointer ${
             active === tab.id ? activeClassName : inactiveClassName
           } ${className}`}
         >

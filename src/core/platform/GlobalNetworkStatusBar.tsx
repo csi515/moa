@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { WifiOff, RefreshCw, CheckCircle2 } from 'lucide-react';
 
 export const GlobalNetworkStatusBar: React.FC = () => {
@@ -6,18 +6,33 @@ export const GlobalNetworkStatusBar: React.FC = () => {
     return typeof navigator !== 'undefined' ? navigator.onLine : true;
   });
   const [showRestored, setShowRestored] = useState<boolean>(false);
+  const [retrying, setRetrying] = useState<boolean>(false);
+  const restoredTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const clearRestoredTimer = useCallback(() => {
+    if (restoredTimerRef.current !== null) {
+      clearTimeout(restoredTimerRef.current);
+      restoredTimerRef.current = null;
+    }
+  }, []);
+
+  const triggerRestoredBanner = useCallback(() => {
+    clearRestoredTimer();
+    setIsOnline(true);
+    setShowRestored(true);
+    restoredTimerRef.current = setTimeout(() => {
+      setShowRestored(false);
+      restoredTimerRef.current = null;
+    }, 3500);
+  }, [clearRestoredTimer]);
 
   useEffect(() => {
     const handleOnline = () => {
-      setIsOnline(true);
-      setShowRestored(true);
-      const timer = setTimeout(() => {
-        setShowRestored(false);
-      }, 3500);
-      return () => clearTimeout(timer);
+      triggerRestoredBanner();
     };
 
     const handleOffline = () => {
+      clearRestoredTimer();
       setIsOnline(false);
       setShowRestored(false);
     };
@@ -26,15 +41,22 @@ export const GlobalNetworkStatusBar: React.FC = () => {
     window.addEventListener('offline', handleOffline);
 
     return () => {
+      clearRestoredTimer();
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
     };
-  }, []);
+  }, [clearRestoredTimer, triggerRestoredBanner]);
 
   const handleManualRetry = () => {
-    if (typeof window !== 'undefined') {
-      window.location.reload();
+    if (typeof window === 'undefined' || retrying) return;
+    setRetrying(true);
+    const onlineNow = typeof navigator !== 'undefined' ? navigator.onLine : true;
+    if (onlineNow) {
+      triggerRestoredBanner();
+      window.dispatchEvent(new Event('online'));
+      window.dispatchEvent(new CustomEvent('moa:network-retry'));
     }
+    setTimeout(() => setRetrying(false), 600);
   };
 
   if (isOnline && !showRestored) {
@@ -52,11 +74,13 @@ export const GlobalNetworkStatusBar: React.FC = () => {
           <span>인터넷 연결이 원활하지 않습니다. 오프라인 모드로 로컬 캐시를 사용 중입니다.</span>
         </div>
         <button
+          type="button"
           onClick={handleManualRetry}
-          className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-white/20 hover:bg-white/30 text-white text-[11px] font-bold transition-colors"
+          disabled={retrying}
+          className="flex items-center gap-1.5 px-3 min-h-[44px] rounded-lg bg-white/20 hover:bg-white/30 disabled:opacity-60 text-white text-xs font-bold transition-colors shrink-0 cursor-pointer"
         >
-          <RefreshCw className="w-3 h-3" />
-          재연결 시도
+          <RefreshCw className={`w-3.5 h-3.5 ${retrying ? 'animate-spin' : ''}`} />
+          {retrying ? '확인 중...' : '재연결 시도'}
         </button>
       </aside>
     );

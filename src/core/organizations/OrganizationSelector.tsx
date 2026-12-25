@@ -19,7 +19,7 @@ import { getRoleLabel } from './services/organizationService';
 import { getIndustryLabel, type IndustryType } from '../industry/types';
 import { CreateOrganizationWizard } from './CreateOrganizationWizard';
 import { StatusBadge } from '@/shared/components/ui/StatusBadge';
-import { AlertBanner, Button } from '@/shared/components/ui';
+import { AlertBanner, Button, PageListSkeleton, Skeleton } from '@/shared/components/ui';
 import { useAuth } from '../auth/AuthProvider';
 import { useWorkUi as useApp } from '@/shared/navigation/useWorkUi';
 import { switchErrorMessage } from './roleContextHelpers';
@@ -76,7 +76,7 @@ export const OrganizationSelector: React.FC = () => {
     }
   };
 
-  if (loading || signingOut || retrying) {
+  if (signingOut) {
     return (
       <div
         className="min-h-screen flex items-center justify-center bg-slate-50"
@@ -84,9 +84,33 @@ export const OrganizationSelector: React.FC = () => {
       >
         <div className="text-center">
           <Loader2 className="w-8 h-8 text-slate-800 animate-spin mx-auto" />
-          <p className="mt-3 text-xs font-semibold text-slate-500">
-            {signingOut ? '로그아웃 중...' : '사업장 정보 확인 중'}
-          </p>
+          <p className="mt-3 text-xs font-semibold text-slate-500">로그아웃 중...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (loading || retrying) {
+    return (
+      <div
+        className="min-h-screen bg-gradient-to-b from-slate-50 via-white to-slate-50 flex items-center justify-center p-4 py-8"
+        data-testid="organization-selector-loading"
+      >
+        <div className="w-full max-w-lg space-y-5">
+          <div className="flex items-center justify-between bg-white/80 border border-slate-200/80 rounded-2xl p-3 px-4">
+            <div className="flex items-center gap-2.5">
+              <Skeleton className="w-6 h-6 rounded-full" />
+              <Skeleton className="h-3.5 w-36" />
+            </div>
+            <Skeleton className="h-6 w-16 rounded-lg" />
+          </div>
+          <div className="bg-white border border-slate-200 rounded-2xl p-5 space-y-4 shadow-2xs">
+            <div className="space-y-2">
+              <Skeleton className="h-5 w-40" />
+              <Skeleton className="h-3.5 w-56" />
+            </div>
+            <PageListSkeleton rows={3} />
+          </div>
         </div>
       </div>
     );

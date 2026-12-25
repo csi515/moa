@@ -55,17 +55,20 @@ export const FormModal: React.FC<FormModalProps> = ({
   };
 
   const footer = (
-    <div className="flex items-center justify-between gap-3 w-full">
-      <div className="flex items-center gap-2">
-        {footerExtra}
-      </div>
-      <div className="flex items-center gap-2.5 ml-auto">
+    <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-3 w-full">
+      {footerExtra ? (
+        <div className="flex items-center gap-2 justify-start">
+          {footerExtra}
+        </div>
+      ) : null}
+      <div className="flex items-center gap-2 sm:gap-2.5 w-full sm:w-auto sm:ml-auto">
         <Button
           type="button"
           variant="secondary"
           size="md"
           onClick={onClose}
           disabled={isSubmitting}
+          className="flex-1 sm:flex-initial sm:min-w-[88px]"
         >
           {cancelLabel}
         </Button>
@@ -76,6 +79,7 @@ export const FormModal: React.FC<FormModalProps> = ({
           size="md"
           isLoading={isSubmitting}
           disabled={submitDisabled || isSubmitting}
+          className="flex-[1.5] sm:flex-initial sm:min-w-[104px]"
         >
           {submitLabel}
         </Button>

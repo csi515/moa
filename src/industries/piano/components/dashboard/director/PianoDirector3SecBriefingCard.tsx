@@ -78,13 +78,15 @@ export const PianoDirector3SecBriefingCard: React.FC<PianoDirector3SecBriefingCa
         </p>
       </div>
 
-      {/* 핵심 브리핑 지표 카드 그리드 (재무 타일은 사업주만) */}
+      {/* 핵심 브리핑 지표 카드 그리드 (재무 타일은 사업주만, 생일 카드는 생일자가 있을 때만) */}
+      {(showFinance || birthdays.length > 0) && (
       <div
         className={`grid gap-2.5 sm:gap-3.5 pt-3.5 ${
-          showFinance ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1'
+          showFinance && birthdays.length > 0 ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1'
         }`}
       >
-        {/* 1. 오늘 생일 원생 */}
+        {/* 1. 오늘 생일 원생 (생일자가 있을 때만 노출) */}
+        {birthdays.length > 0 && (
         <div
           onClick={() => onNavigate('students')}
           className="bg-slate-50/70 hover:bg-slate-100/70 border border-slate-200/80 rounded-lg p-3 sm:p-3.5 cursor-pointer transition-colors flex flex-col justify-between group"
@@ -98,26 +100,21 @@ export const PianoDirector3SecBriefingCard: React.FC<PianoDirector3SecBriefingCa
               <ArrowRight className="w-3 h-3 text-slate-300 group-hover:text-slate-600 group-hover:translate-x-0.5 transition-transform" strokeWidth={1.5} />
             </div>
             <div className="text-xl sm:text-2xl font-bold text-slate-900 tabular-nums tracking-tight">
-              {birthdays.length > 0 ? (
-                <span className="text-slate-900 flex items-center gap-1">
-                  <span>{birthdays[0].name}</span>
-                  {birthdays.length > 1 && (
-                    <span className="text-xs font-normal text-slate-500">
-                      외 {birthdays.length - 1}명
-                    </span>
-                  )}
-                </span>
-              ) : (
-                <span className="text-sm sm:text-base font-normal text-slate-400">오늘 없음</span>
-              )}
+              <span className="text-slate-900 flex items-center gap-1">
+                <span>{birthdays[0].name}</span>
+                {birthdays.length > 1 && (
+                  <span className="text-xs font-normal text-slate-500">
+                    외 {birthdays.length - 1}명
+                  </span>
+                )}
+              </span>
             </div>
           </div>
           <div className="text-[11px] text-slate-500 mt-2 font-medium truncate">
-            {birthdays.length > 0
-              ? '축하 메시지를 전달할 수 있습니다'
-              : '평화로운 일상 레슨 진행 중'}
+            축하 메시지를 전달할 수 있습니다
           </div>
         </div>
+        )}
 
         {/* 2. 오늘 수강료 결제 & 미납 (사업주 전용) */}
         {showFinance ? (
@@ -150,6 +147,7 @@ export const PianoDirector3SecBriefingCard: React.FC<PianoDirector3SecBriefingCa
           </div>
         ) : null}
       </div>
+      )}
     </div>
   );
 };

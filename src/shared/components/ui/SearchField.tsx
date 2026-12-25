@@ -75,16 +75,18 @@ export const SearchField: React.FC<SearchFieldProps> = ({
         value={internalValue}
         onChange={handleChange}
         aria-label={ariaLabel || placeholder}
-        className={`w-full pl-8 ${
-          hasValue ? 'pr-9' : 'pr-3'
-        } py-2 min-h-[44px] text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900 transition-colors`}
+        className={`w-full pl-9 ${
+          hasValue ? 'pr-10' : 'pr-3'
+        } py-2 min-h-[44px] text-xs sm:text-sm bg-slate-50 border border-slate-200 hover:border-slate-300 rounded-xl placeholder:text-slate-400 text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/15 focus:border-slate-900 transition-[background-color,border-color,box-shadow] duration-150 [&::-webkit-search-cancel-button]:appearance-none ${
+          hasValue ? '' : ''
+        }`}
       />
       {hasValue && (
         <button
           type="button"
           onClick={handleClear}
           aria-label="검색어 지우기"
-          className="absolute right-1.5 top-1/2 -translate-y-1/2 p-2 min-h-[36px] min-w-[36px] flex items-center justify-center text-slate-400 hover:text-slate-600 rounded-lg transition-colors cursor-pointer"
+          className="absolute right-1 top-1/2 -translate-y-1/2 min-h-[36px] min-w-[36px] flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 rounded-lg transition-colors cursor-pointer"
         >
           <X className="w-3.5 h-3.5" />
         </button>

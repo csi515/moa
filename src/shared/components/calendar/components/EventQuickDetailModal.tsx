@@ -19,15 +19,13 @@ export function EventQuickDetailModal<T = any>({
   onClose,
   renderPopover,
 }: EventQuickDetailModalProps<T>) {
-  if (!event) return null;
-
-  const { palette, accentStyle, isMuted } = resolveEventColors(event);
+  const colors = event ? resolveEventColors(event) : null;
 
   return (
     <Modal
       isOpen={Boolean(event)}
       onClose={onClose}
-      title={event.title}
+      title={event?.title || ''}
       maxWidth="sm"
       intent="view"
       footer={
@@ -36,7 +34,10 @@ export function EventQuickDetailModal<T = any>({
         </Button>
       }
     >
-      <div className="p-5 space-y-4">
+      {event && colors && (() => {
+        const { palette, accentStyle, isMuted } = colors;
+        return (
+          <div className="p-5 space-y-4">
         <div className="flex items-start gap-3">
           <span
             className={`w-3.5 h-3.5 rounded-md mt-1 shrink-0 ${
@@ -115,7 +116,9 @@ export function EventQuickDetailModal<T = any>({
             {renderPopover(event, onClose)}
           </div>
         )}
-      </div>
+          </div>
+        );
+      })()}
     </Modal>
   );
 }

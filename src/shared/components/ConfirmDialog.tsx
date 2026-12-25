@@ -26,7 +26,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({ options, onDismiss
   if (!confirmDialog) return null;
 
   return (
-    <Modal isOpen onClose={handleCancel} title={confirmDialog.title} maxWidth="sm">
+    <Modal isOpen onClose={handleCancel} title={confirmDialog.title} maxWidth="sm" overlayClassName="z-[120]">
       <div className="p-6 space-y-4">
         <div className="flex items-start gap-3">
           <div

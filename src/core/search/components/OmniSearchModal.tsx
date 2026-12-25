@@ -213,13 +213,13 @@ export const OmniSearchModal: React.FC<OmniSearchModalProps> = ({
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder="이름, 전화번호, 메뉴·자료 검색..."
-            className="flex-1 min-w-0 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none min-h-[40px]"
+            className="flex-1 min-w-0 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none min-h-[44px]"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery('')}
-              className="px-2 py-1 text-xs font-medium text-slate-500 hover:text-slate-800 rounded-md hover:bg-slate-100 shrink-0 cursor-pointer"
+              className="px-3 min-h-[44px] text-xs font-medium text-slate-500 hover:text-slate-800 rounded-md hover:bg-slate-100 shrink-0 cursor-pointer inline-flex items-center justify-center"
             >
               지우기
             </button>

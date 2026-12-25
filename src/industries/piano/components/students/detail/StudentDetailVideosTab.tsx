@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
+import { PaginationBar } from '@/shared/components/ui';
 import type { AcademyEvent } from '@/core/events';
 import type { PerformanceVideo } from '@/core/lessons/types';
 import { getYouTubeEmbedUrl, getYouTubeThumbnailUrl, getYouTubeWatchUrl } from '@/utils/youtube';
@@ -58,6 +59,13 @@ export const StudentDetailVideosTab: React.FC<StudentDetailVideosTabProps> = ({
   onDeleteVideo,
 }) => {
   const [modalVideo, setModalVideo] = useState<PerformanceVideo | null>(null);
+  const pageSize = 4;
+  const [currentPage, setCurrentPage] = useState(1);
+  const safePage = Math.min(currentPage, Math.max(1, Math.ceil(allVideos.length / pageSize)));
+  const pagedVideos = useMemo(
+    () => allVideos.slice((safePage - 1) * pageSize, safePage * pageSize),
+    [allVideos, safePage]
+  );
 
   return (
     <div className="space-y-4">
@@ -206,7 +214,7 @@ export const StudentDetailVideosTab: React.FC<StudentDetailVideosTabProps> = ({
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {allVideos.map((video) => {
+          {pagedVideos.map((video) => {
             const thumb = getYouTubeThumbnailUrl(video.youtubeUrl);
             const watchUrl = getYouTubeWatchUrl(video.youtubeUrl);
             return (
@@ -288,6 +296,15 @@ export const StudentDetailVideosTab: React.FC<StudentDetailVideosTabProps> = ({
             );
           })}
         </div>
+      )}
+
+      {allVideos.length > pageSize && (
+        <PaginationBar
+          currentPage={safePage}
+          totalItems={allVideos.length}
+          pageSize={pageSize}
+          onPageChange={setCurrentPage}
+        />
       )}
 
       {/* 12번 인라인 퀵 프리뷰 팝업 모달 */}

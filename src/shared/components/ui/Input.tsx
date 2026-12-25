@@ -44,12 +44,12 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           ref={ref}
           value={value}
           disabled={disabled}
-          className={`w-full bg-slate-50 border rounded-xl placeholder:text-slate-400 text-slate-900 transition-all focus:bg-white focus:outline-none focus:ring-2 disabled:opacity-50 disabled:bg-slate-100 disabled:pointer-events-none ${
+          className={`w-full bg-slate-50 border rounded-xl placeholder:text-slate-400 text-slate-900 transition-[background-color,border-color,box-shadow] duration-150 focus:bg-white focus:outline-none focus:ring-2 disabled:opacity-50 disabled:bg-slate-100 disabled:pointer-events-none ${
             leftIcon ? 'pl-10' : ''
           } ${rightIcon || showClear ? 'pr-10' : ''} ${
             hasError
-              ? 'border-rose-300 bg-rose-50/20 focus:ring-rose-500 focus:border-rose-400'
-              : 'border-slate-200 focus:ring-slate-900 focus:border-transparent'
+              ? 'border-rose-300 bg-rose-50/20 focus:ring-rose-500/20 focus:border-rose-400'
+              : 'border-slate-200 hover:border-slate-300 focus:ring-slate-900/15 focus:border-slate-900'
           } ${SIZE_CLASSES[inputSize]} ${className}`}
           {...rest}
         />
@@ -58,7 +58,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           <button
             type="button"
             onClick={onClear}
-            className="absolute right-3 p-1 rounded-md text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 transition-colors"
+            className="absolute right-1.5 min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 transition-colors cursor-pointer"
             aria-label="입력 내용 지우기"
           >
             <X className="w-3.5 h-3.5" />

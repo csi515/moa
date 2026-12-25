@@ -81,20 +81,28 @@ export function StandardDataTable<T>({
 
   // 1. Loading State
   if (isLoading) {
+    const colCount = Math.max(2, Math.min(columns.length, 6));
     return (
       <div className={`w-full space-y-3 ${className}`}>
         <div className="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
-          <div className="p-4 border-b border-slate-100 flex items-center justify-between gap-4">
-            <Skeleton className="h-4 w-32" />
-            <Skeleton className="h-4 w-20" />
+          <div
+            className="p-3.5 sm:px-5 border-b border-slate-100 bg-slate-50/70 grid gap-3"
+            style={{ gridTemplateColumns: `repeat(${colCount}, minmax(0, 1fr))` }}
+          >
+            {Array.from({ length: colCount }).map((_, i) => (
+              <Skeleton key={i} className="h-3.5 w-20" />
+            ))}
           </div>
-          <div className="divide-y divide-slate-100 p-2 space-y-2">
+          <div className="divide-y divide-slate-100">
             {Array.from({ length: loadingRows }).map((_, i) => (
-              <div key={i} className="flex items-center gap-4 py-2 px-3">
-                <Skeleton className="h-4 w-8 shrink-0" />
-                <Skeleton className="h-4 flex-1" />
-                <Skeleton className="h-4 w-24 shrink-0" />
-                <Skeleton className="h-4 w-16 shrink-0" />
+              <div
+                key={i}
+                className="grid gap-3 py-3 px-3.5 sm:px-5 items-center"
+                style={{ gridTemplateColumns: `repeat(${colCount}, minmax(0, 1fr))` }}
+              >
+                {Array.from({ length: colCount }).map((__, j) => (
+                  <Skeleton key={j} className="h-4 w-full max-w-[140px]" />
+                ))}
               </div>
             ))}
           </div>

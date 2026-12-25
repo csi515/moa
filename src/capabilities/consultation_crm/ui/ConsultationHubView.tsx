@@ -135,7 +135,7 @@ export const ConsultationHubView: FC<ConsultationHubViewProps> = ({
         density="compact"
         icon={<MessageSquareText className="w-5 h-5 text-slate-700" />}
         title="상담 관리"
-        description="상담 문의 접수, 예약 일정, 대기/확정 관리 및 상담 일지 원스톱 대장"
+        description="상담 문의 접수와 예약 일정을 한곳에서 관리합니다"
         actions={
           showOwnerTools && (
             <div className="flex items-center gap-2 flex-wrap">
@@ -418,29 +418,35 @@ export const ConsultationHubView: FC<ConsultationHubViewProps> = ({
               {
                 key: 'applicantName',
                 header: '고객명 (대상)',
-                render: (row) => (
-                  <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-xl bg-slate-100 text-slate-600 font-bold text-xs flex items-center justify-center shrink-0">
-                      {row.applicantName.slice(0, 1)}
-                    </div>
-                    <div>
-                      <div className="font-bold text-slate-900 flex items-center gap-1.5">
-                        {row.applicantName}
-                        {row.isRegisteredStudent && (
-                          <span className="text-[10px] px-1.5 py-0.2 rounded bg-slate-50 text-slate-700 font-semibold">
-                            {customerWord}
-                          </span>
+                className: 'whitespace-nowrap',
+                render: (row) => {
+                  const hasSeparateStudent = Boolean(
+                    row.studentName && row.studentName !== row.applicantName
+                  );
+                  return (
+                    <div className="flex items-center gap-2">
+                      <div className="w-8 h-8 rounded-xl bg-slate-100 text-slate-600 font-bold text-xs flex items-center justify-center shrink-0">
+                        {(row.applicantName || '?').slice(0, 1)}
+                      </div>
+                      <div>
+                        <div className="font-bold text-slate-900 flex items-center gap-1.5">
+                          <span>{row.applicantName || '-'}</span>
+                          {row.isRegisteredStudent && !hasSeparateStudent && (
+                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-50 text-slate-700 font-semibold">
+                              {customerWord}
+                            </span>
+                          )}
+                        </div>
+                        {hasSeparateStudent && (
+                          <p className="text-[11px] text-slate-500 mt-0.5">
+                            대상: <span className="font-semibold text-slate-700">{row.studentName}</span>
+                            {row.relationship && ` · ${row.relationship} 신청`}
+                          </p>
                         )}
                       </div>
-                      {row.studentName && row.studentName !== row.applicantName && (
-                        <p className="text-[11px] text-slate-500 mt-0.5">
-                          대상: <span className="font-semibold text-slate-700">{row.studentName}</span>
-                          {row.relationship && ` (${row.relationship})`}
-                        </p>
-                      )}
                     </div>
-                  </div>
-                ),
+                  );
+                },
               },
               {
                 key: 'phone',
@@ -470,7 +476,7 @@ export const ConsultationHubView: FC<ConsultationHubViewProps> = ({
               {
                 key: 'coursePreference',
                 header: '희망 과정 / 유형',
-                className: 'max-w-[200px]',
+                className: 'min-w-[140px] max-w-[180px]',
                 render: (row) => (
                   <div>
                     <div className="flex items-center gap-1.5 flex-wrap">

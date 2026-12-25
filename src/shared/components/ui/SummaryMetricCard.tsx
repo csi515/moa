@@ -89,7 +89,7 @@ export const SummaryMetricCard: React.FC<SummaryMetricCardProps> = ({
       } ${className}`}
     >
       <p className={`text-xs ${styles.label} truncate`}>{label}</p>
-      <p className={`text-lg sm:text-xl font-extrabold mt-1 tracking-tight ${styles.value}`}>{value}</p>
+      <p className={`text-lg sm:text-xl font-extrabold mt-1 tracking-tight tabular-nums ${styles.value}`}>{value}</p>
       {subtitle && <p className="text-xs text-slate-400 mt-0.5 truncate">{subtitle}</p>}
     </div>
   );

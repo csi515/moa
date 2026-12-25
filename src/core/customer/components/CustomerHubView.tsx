@@ -6,6 +6,7 @@ import { usePermissions } from '@/core/auth/usePermissions';
 import { getCustomerListTab } from '@/core/industry/industryUi';
 import { useModuleLabels } from '@/core/labels';
 import { PageHeader, SegmentedControl } from '@/shared/components';
+import { DESKTOP_CONTAINERS } from '@/shared/styles/density';
 import { ParentManagementView } from '@/core/parent/components/ParentManagementView';
 import { CustomerJoinRequestsPanel } from '@/core/customer/CustomerJoinRequestsPanel';
 
@@ -82,12 +83,16 @@ export const CustomerHubView: FC<{
   }
 
   return (
-    <div className="max-w-4xl mx-auto w-full space-y-4 pb-4">
+    <div
+      className={`${
+        segment === 'list' ? DESKTOP_CONTAINERS.wide : DESKTOP_CONTAINERS.content
+      } space-y-4 pb-4`}
+    >
       <PageHeader
         density="compact"
         icon={<Users className="w-6 h-6 text-slate-800" />}
         title={`${customerLabel} 관리`}
-        description="등록 원생의 인적사항, 수강 과정, 연락처 및 상담 이력 통합 조회"
+        description={`등록 ${customerLabel}의 기본 정보, ${contactLabel} 연락처 및 이력 통합 조회`}
         actions={
           options.length > 1 ? (
             <SegmentedControl

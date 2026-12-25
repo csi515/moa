@@ -1,5 +1,5 @@
 ﻿import React, { useState } from 'react';
-import { Loader2, RefreshCw } from 'lucide-react';
+import { CalendarX2, Loader2, RefreshCw } from 'lucide-react';
 import { StorageService } from '@/services/storage';
 import { getAttendanceBadge } from '@/utils/formatters';
 import {
@@ -10,6 +10,8 @@ import { useParentAttendanceSessions } from '@/core/parent/hooks/useParentAttend
 import { normalizeIndustryType, type IndustryType } from '@/core/industry/types';
 import { showsMakeupList } from '@/core/industry/industryUi';
 import { attendanceRecordTitle } from '@/core/attendance/attendanceIndustryCopy';
+import { Button, EmptyState, PageListSkeleton } from '@/shared/components/ui';
+import { StatusBadge } from '@/shared/components/ui/StatusBadge';
 
 export type MakeupStatus = 'pending' | 'scheduled' | 'completed';
 
@@ -91,8 +93,20 @@ export function CustomerAttendanceView({
       </div>
 
       {error && (
-        <div className="p-3 rounded-xl bg-amber-50 border border-amber-100 text-xs text-amber-800">
-          {error} (저장된 기록을 표시합니다)
+        <div className="p-3 rounded-xl bg-amber-50 border border-amber-100 text-xs text-amber-800 flex items-center justify-between gap-3">
+          <span>{error} (저장된 기록을 표시합니다)</span>
+          <Button
+            type="button"
+            variant="secondary"
+            size="md"
+            onClick={() => void handleRefresh()}
+            disabled={loading || refreshing}
+            isLoading={loading || refreshing}
+            leftIcon={<RefreshCw className="w-3.5 h-3.5" />}
+            className="shrink-0"
+          >
+            다시 시도
+          </Button>
         </div>
       )}
 
@@ -115,17 +129,19 @@ export function CustomerAttendanceView({
                       : ''}
                   </p>
                 </div>
-                <span
-                  className={`text-[10px] font-bold px-2 py-0.5 rounded-lg shrink-0 ${
+                <StatusBadge
+                  status={
                     m.status === 'completed'
-                      ? 'bg-emerald-50 text-emerald-700'
+                      ? 'success'
                       : m.status === 'scheduled'
-                        ? 'bg-sky-50 text-sky-700'
-                        : 'bg-amber-50 text-amber-800'
-                  }`}
+                        ? 'info'
+                        : 'warning'
+                  }
+                  size="sm"
+                  className="shrink-0"
                 >
                   {MAKEUP_STATUS_LABEL[m.status]}
-                </span>
+                </StatusBadge>
               </div>
             </div>
           ))}
@@ -135,8 +151,8 @@ export function CustomerAttendanceView({
       <section className="bg-white rounded-2xl border border-slate-200 p-4 space-y-2">
         <h2 className="text-sm font-black text-slate-900">기록</h2>
         {loading && sessions.length === 0 ? (
-          <div className="flex justify-center py-8">
-            <Loader2 className="w-6 h-6 text-slate-700 animate-spin" />
+          <div className="py-2">
+            <PageListSkeleton rows={4} />
           </div>
         ) : sessions.length > 0 ? (
           sessions.map((s) => {
@@ -157,7 +173,17 @@ export function CustomerAttendanceView({
             );
           })
         ) : legacyRecords.length === 0 ? (
-          <p className="text-sm text-slate-400 text-center py-6">출결 기록이 없습니다.</p>
+          <EmptyState
+            icon={<CalendarX2 className="w-8 h-8" />}
+            title="출결 기록이 없습니다"
+            description="최근 등록된 출석 및 보강 이력이 없습니다. 새로고침해 최신 기록을 확인해 보세요."
+            action={{
+              label: '새로고침',
+              onClick: () => void handleRefresh(),
+              icon: <RefreshCw className="w-4 h-4" />,
+            }}
+            className="border-dashed"
+          />
         ) : (
           legacyRecords.map((a) => (
             <div
@@ -165,11 +191,9 @@ export function CustomerAttendanceView({
               className="flex justify-between items-center py-2 border-b border-slate-50 text-sm"
             >
               <span className="font-mono">{a.date}</span>
-              <span
-                className={`px-2 py-0.5 rounded-md text-xs font-bold ${getAttendanceBadge(a.status).bg}`}
-              >
+              <StatusBadge semantic={getAttendanceBadge(a.status).label} size="sm">
                 {getAttendanceBadge(a.status).label}
-              </span>
+              </StatusBadge>
             </div>
           ))
         )}

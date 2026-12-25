@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
+import { PaginationBar } from '@/shared/components/ui';
 import type { LessonRecord, PracticeRecord } from '@/core/lessons/types';
 import { Plus } from 'lucide-react';
 
@@ -34,7 +35,22 @@ export const StudentDetailPracticeTab: React.FC<StudentDetailPracticeTabProps> =
   newPrDifficulty,
   setNewPrDifficulty,
   onSavePractice,
-}) => (
+}) => {
+  const pageSize = 5;
+  const [practicePage, setPracticePage] = useState(1);
+  const [lessonPage, setLessonPage] = useState(1);
+  const safePracticePage = Math.min(practicePage, Math.max(1, Math.ceil(allPractice.length / pageSize)));
+  const safeLessonPage = Math.min(lessonPage, Math.max(1, Math.ceil(allLessons.length / pageSize)));
+  const pagedPractice = useMemo(
+    () => allPractice.slice((safePracticePage - 1) * pageSize, safePracticePage * pageSize),
+    [allPractice, safePracticePage]
+  );
+  const pagedLessons = useMemo(
+    () => allLessons.slice((safeLessonPage - 1) * pageSize, safeLessonPage * pageSize),
+    [allLessons, safeLessonPage]
+  );
+
+  return (
   <div className="space-y-6">
     <div>
       <div className="flex items-center justify-between mb-3">
@@ -115,7 +131,7 @@ export const StudentDetailPracticeTab: React.FC<StudentDetailPracticeTabProps> =
         <p className="text-xs text-slate-500 p-4 text-center bg-slate-50 rounded-2xl">연습 기록이 없습니다.</p>
       ) : (
         <div className="space-y-2">
-          {allPractice.map((pr) => (
+          {pagedPractice.map((pr) => (
             <div key={pr.id} className="p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs">
               <div className="flex items-center justify-between">
                 <span className="font-bold text-slate-900">{pr.date} ({pr.minutes}분 연습)</span>
@@ -131,13 +147,21 @@ export const StudentDetailPracticeTab: React.FC<StudentDetailPracticeTabProps> =
       )}
     </div>
 
+    {allPractice.length > pageSize && (
+      <PaginationBar
+        currentPage={safePracticePage}
+        totalItems={allPractice.length}
+        pageSize={pageSize}
+        onPageChange={setPracticePage}
+      />
+    )}
     <div className="pt-4 border-t border-slate-200">
       <h4 className="text-sm font-bold text-slate-900 mb-3">선생님 수업 기록</h4>
       {allLessons.length === 0 ? (
         <p className="text-xs text-slate-500 p-4 text-center bg-slate-50 rounded-2xl">수업 일지가 없습니다.</p>
       ) : (
         <div className="space-y-3">
-          {allLessons.map((ls) => (
+          {pagedLessons.map((ls) => (
             <div key={ls.id} className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-1.5">
               <div className="flex items-center justify-between">
                 <span className="font-bold text-slate-900">{ls.date} 수업</span>
@@ -163,5 +187,14 @@ export const StudentDetailPracticeTab: React.FC<StudentDetailPracticeTabProps> =
         </div>
       )}
     </div>
+    {allLessons.length > pageSize && (
+      <PaginationBar
+        currentPage={safeLessonPage}
+        totalItems={allLessons.length}
+        pageSize={pageSize}
+        onPageChange={setLessonPage}
+      />
+    )}
   </div>
-);
+  );
+};

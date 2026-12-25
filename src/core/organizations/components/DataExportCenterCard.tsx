@@ -309,7 +309,7 @@ export const DataExportCenterCard: React.FC<DataExportCenterCardProps> = ({
               type="button"
               onClick={handleExportAll}
               disabled={isExportingAll || exportingKey !== null}
-              className="px-4 py-2 min-h-[40px] bg-white hover:bg-slate-100 disabled:opacity-60 text-slate-800 text-xs sm:text-sm font-semibold rounded-lg border border-slate-300 transition-colors shadow-2xs flex items-center justify-center gap-2 cursor-pointer shrink-0"
+              className="px-4 py-2 min-h-[44px] bg-white hover:bg-slate-100 disabled:opacity-60 text-slate-800 text-xs sm:text-sm font-semibold rounded-lg border border-slate-300 transition-colors shadow-2xs flex items-center justify-center gap-2 cursor-pointer shrink-0"
             >
               {isExportingAll ? (
                 <>
@@ -343,7 +343,7 @@ export const DataExportCenterCard: React.FC<DataExportCenterCardProps> = ({
               type="button"
               onClick={() => handleSingleExport('students', `${customerLabel} 명부 대장`, exportStudents)}
               disabled={isExportingAll || exportingKey !== null}
-              className="px-3 py-2 min-h-[38px] bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold rounded-lg border border-slate-200 transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+              className="px-3 py-2 min-h-[44px] bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold rounded-lg border border-slate-200 transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
               {exportingKey === 'students' ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -369,7 +369,7 @@ export const DataExportCenterCard: React.FC<DataExportCenterCardProps> = ({
               type="button"
               onClick={() => handleSingleExport('attendance', '출결 기록 대장', exportAttendance)}
               disabled={isExportingAll || exportingKey !== null}
-              className="px-3 py-2 min-h-[38px] bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold rounded-lg border border-slate-200 transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+              className="px-3 py-2 min-h-[44px] bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold rounded-lg border border-slate-200 transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
               {exportingKey === 'attendance' ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -395,7 +395,7 @@ export const DataExportCenterCard: React.FC<DataExportCenterCardProps> = ({
               type="button"
               onClick={() => handleSingleExport('invoices', `${feeLabel} 수납·미납 장부`, exportInvoices)}
               disabled={isExportingAll || exportingKey !== null}
-              className="px-3 py-2 min-h-[38px] bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold rounded-lg border border-slate-200 transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+              className="px-3 py-2 min-h-[44px] bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold rounded-lg border border-slate-200 transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
               {exportingKey === 'invoices' ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -421,7 +421,7 @@ export const DataExportCenterCard: React.FC<DataExportCenterCardProps> = ({
               type="button"
               onClick={() => handleSingleExport('consultations', '상담 기록 대장', exportConsultations)}
               disabled={isExportingAll || exportingKey !== null}
-              className="px-3 py-2 min-h-[38px] bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold rounded-lg border border-slate-200 transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+              className="px-3 py-2 min-h-[44px] bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold rounded-lg border border-slate-200 transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
               {exportingKey === 'consultations' ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />

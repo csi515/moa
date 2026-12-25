@@ -134,7 +134,7 @@ export const TeacherFormModal: React.FC<TeacherFormModalProps> = ({
       </div>
 
       <p className="text-[11px] text-slate-500 leading-relaxed rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
-        화면 권한은 설정 &gt; 직급에서 관리합니다. 수납·재무는 사업주 전용입니다.
+        수납·재무 관리는 사업주 전용이며, 담당 수업과 기본 정보만 관리할 수 있습니다.
       </p>
 
       <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-3">

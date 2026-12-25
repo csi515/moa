@@ -1,4 +1,5 @@
 import React, { type ReactNode } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { X, CheckSquare } from 'lucide-react';
 
 export interface BulkActionItem {
@@ -27,67 +28,73 @@ export const BulkActionToolbar: React.FC<BulkActionToolbarProps> = ({
   itemName = '항목',
   className = '',
 }) => {
-  if (selectedCount <= 0) return null;
-
   return (
-    <aside
-      aria-label="선택 항목 일괄 작업 바"
-      className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-40 max-w-[95vw] sm:max-w-xl w-auto ${className}`}
-    >
-      <div className="bg-slate-900/95 backdrop-blur-md text-white px-4 sm:px-5 py-2.5 sm:py-3 rounded-2xl shadow-2xl border border-slate-700/80 flex items-center gap-2 sm:gap-4 animate-in slide-in-from-bottom-4 duration-200">
-        {/* 선택 카운터 */}
-        <div className="flex items-center gap-2 shrink-0">
-          <div className="w-7 h-7 rounded-lg bg-slate-900/80 text-white flex items-center justify-center font-bold text-xs">
-            <CheckSquare className="w-4 h-4" />
-          </div>
-          <span className="text-xs sm:text-sm font-bold tracking-tight">
-            <strong className="text-slate-500 font-extrabold">{selectedCount}</strong>
-            {totalCount ? ` / ${totalCount}` : ''}개 {itemName} 선택됨
-          </span>
-        </div>
-
-        <div className="h-4 w-px bg-slate-700 shrink-0" />
-
-        {/* 액션 버튼 그룹 */}
-        <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar py-0.5">
-          {actions.map((act) => {
-            let colorClass = 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700';
-            if (act.variant === 'primary') {
-              colorClass = 'bg-slate-900 hover:bg-slate-800 text-white border-slate-400 shadow-xs shadow-indigo-600/30';
-            } else if (act.variant === 'danger') {
-              colorClass = 'bg-rose-600 hover:bg-rose-500 text-white border-rose-500';
-            } else if (act.variant === 'success') {
-              colorClass = 'bg-emerald-600 hover:bg-emerald-500 text-white border-emerald-500';
-            }
-
-            return (
-              <button
-                key={act.key}
-                type="button"
-                onClick={act.onClick}
-                disabled={act.disabled}
-                className={`min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 shrink-0 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${colorClass}`}
-              >
-                {act.icon && <span className="w-3.5 h-3.5 flex items-center justify-center shrink-0">{act.icon}</span>}
-                <span>{act.label}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="h-4 w-px bg-slate-700 shrink-0" />
-
-        {/* 선택 취소 버튼 */}
-        <button
-          type="button"
-          onClick={onClearSelection}
-          className="p-1.5 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors shrink-0 cursor-pointer"
-          title="선택 해제"
-          aria-label="선택 해제"
+    <AnimatePresence>
+      {selectedCount > 0 && (
+        <motion.aside
+          initial={{ opacity: 0, y: 16, scale: 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: 12, scale: 0.98, transition: { duration: 0.14, ease: [0.4, 0, 1, 1] } }}
+          transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+          aria-label="선택 항목 일괄 작업 바"
+          className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-40 max-w-[95vw] sm:max-w-xl w-auto ${className}`}
         >
-          <X className="w-4 h-4" />
-        </button>
-      </div>
-    </aside>
+          <div className="bg-slate-900/95 backdrop-blur-md text-white px-3.5 sm:px-5 py-2.5 sm:py-3 rounded-2xl shadow-2xl border border-slate-700/80 flex items-center gap-2 sm:gap-4">
+            {/* 선택 카운터 */}
+            <div className="flex items-center gap-2 shrink-0">
+              <div className="w-7 h-7 rounded-lg bg-white/10 text-white flex items-center justify-center font-bold text-xs">
+                <CheckSquare className="w-4 h-4" />
+              </div>
+              <span className="text-xs sm:text-sm font-semibold tracking-tight text-slate-200 tabular-nums">
+                <strong className="text-white font-extrabold">{selectedCount}</strong>
+                {totalCount ? ` / ${totalCount}` : ''}개 {itemName} 선택됨
+              </span>
+            </div>
+
+            <div className="h-4 w-px bg-slate-700 shrink-0" />
+
+            {/* 액션 버튼 그룹 */}
+            <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar py-0.5">
+              {actions.map((act) => {
+                let colorClass = 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700';
+                if (act.variant === 'primary') {
+                  colorClass = 'bg-white text-slate-900 hover:bg-slate-100 border-white shadow-xs';
+                } else if (act.variant === 'danger') {
+                  colorClass = 'bg-rose-600 hover:bg-rose-500 text-white border-rose-500';
+                } else if (act.variant === 'success') {
+                  colorClass = 'bg-emerald-600 hover:bg-emerald-500 text-white border-emerald-500';
+                }
+
+                return (
+                  <button
+                    key={act.key}
+                    type="button"
+                    onClick={act.onClick}
+                    disabled={act.disabled}
+                    className={`min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-bold border transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.98] flex items-center gap-1.5 shrink-0 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${colorClass}`}
+                  >
+                    {act.icon && <span className="w-3.5 h-3.5 flex items-center justify-center shrink-0">{act.icon}</span>}
+                    <span>{act.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="h-4 w-px bg-slate-700 shrink-0" />
+
+            {/* 선택 취소 버튼 */}
+            <button
+              type="button"
+              onClick={onClearSelection}
+              className="min-h-[44px] min-w-[44px] sm:min-h-[36px] sm:min-w-[36px] flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 rounded-xl transition-colors shrink-0 cursor-pointer"
+              title="선택 해제"
+              aria-label="선택 해제"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </motion.aside>
+      )}
+    </AnimatePresence>
   );
 };

@@ -22,7 +22,7 @@ import { JoinRequestsPanel } from '@/core/organizations/components/JoinRequestsP
 import { PageHeader } from '@/shared/components';
 import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
 import { StandardDataTable } from '@/shared/components/ui/StandardDataTable';
-import { Select } from '@/shared/components/ui';
+import { Button, Input, Select } from '@/shared/components/ui';
 import { todayIsoLocal } from '@/shared/utils/localDate';
 import type { Teacher } from '@/types/teacher';
 import type { TeacherPayType } from '@/capabilities/billing/finance/billingLedgerTypes';
@@ -507,48 +507,19 @@ export const TeacherManagementView: React.FC = () => {
         badge={`${teachers.length}명`}
         description={`${labels.staff.singular} 목록과 담당 배정 및 정산 현황을 관리합니다.`}
         actions={
-          <button
+          <Button
             type="button"
+            variant="primary"
+            size="md"
             onClick={handleOpenCreate}
-            className="min-h-[36px] px-3.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg flex items-center justify-center gap-1.5 transition-colors shadow-2xs cursor-pointer"
+            leftIcon={<Plus className="w-4 h-4" />}
           >
-            <Plus className="w-3.5 h-3.5" />
-            <span>신규 {labels.staff.singular} 등록</span>
-          </button>
+            신규 {labels.staff.singular} 등록
+          </Button>
         }
       />
 
       {canManageAccounts && <JoinRequestsPanel />}
-
-      {/* 초대 시 부여 직급 선택 패널 (톤다운) */}
-      {canManageAccounts && tenantRoles.length > 0 && (
-        <div
-          className="flex flex-col sm:flex-row sm:items-center gap-2 rounded-lg border border-slate-200 bg-slate-50/80 px-3.5 py-2.5 text-xs"
-          data-testid="staff-invite-role-picker"
-        >
-          <label className="font-semibold text-slate-800 shrink-0" htmlFor="invite-role-select">
-            초대 시 부여 직급:
-          </label>
-          <div className="min-w-[140px]">
-            <Select
-              id="invite-role-select"
-              selectSize="sm"
-              value={inviteRoleId}
-              onChange={(e) => setInviteRoleId(e.target.value)}
-              className="bg-white"
-            >
-              {tenantRoles.map((role) => (
-                <option key={role.id} value={role.id}>
-                  {role.name}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <span className="text-[11px] text-slate-500">
-            (선택된 직급으로 초대 코드가 발급되며, 수락 시 직급 권한이 자동 부여됩니다)
-          </span>
-        </div>
-      )}
 
       {/* 2. 압축된 검색 & 필터 바 (Toolbar) */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white p-2.5 sm:p-3 rounded-lg border border-slate-200 shadow-2xs">
@@ -557,7 +528,7 @@ export const TeacherManagementView: React.FC = () => {
           <button
             type="button"
             onClick={() => setStatusFilter('all')}
-            className={`px-3 py-1.5 rounded-md text-xs font-semibold transition min-h-[32px] ${
+            className={`px-3 py-1.5 rounded-md text-xs font-semibold transition min-h-[44px] cursor-pointer ${
               statusFilter === 'all'
                 ? 'bg-white text-slate-900 shadow-2xs'
                 : 'text-slate-600 hover:text-slate-900'
@@ -568,7 +539,7 @@ export const TeacherManagementView: React.FC = () => {
           <button
             type="button"
             onClick={() => setStatusFilter('active')}
-            className={`px-3 py-1.5 rounded-md text-xs font-semibold transition min-h-[32px] ${
+            className={`px-3 py-1.5 rounded-md text-xs font-semibold transition min-h-[44px] cursor-pointer ${
               statusFilter === 'active'
                 ? 'bg-white text-slate-900 shadow-2xs'
                 : 'text-slate-600 hover:text-slate-900'
@@ -579,7 +550,7 @@ export const TeacherManagementView: React.FC = () => {
           <button
             type="button"
             onClick={() => setStatusFilter('inactive')}
-            className={`px-3 py-1.5 rounded-md text-xs font-semibold transition min-h-[32px] ${
+            className={`px-3 py-1.5 rounded-md text-xs font-semibold transition min-h-[44px] cursor-pointer ${
               statusFilter === 'inactive'
                 ? 'bg-white text-slate-900 shadow-2xs'
                 : 'text-slate-600 hover:text-slate-900'
@@ -592,19 +563,20 @@ export const TeacherManagementView: React.FC = () => {
         {/* 검색 인풋 & 결과 요약 */}
         <div className="flex items-center gap-2.5">
           <div className="relative w-full sm:w-64">
-            <Search className="w-4 h-4 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
-            <input
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none z-10" />
+            <Input
               type="text"
               placeholder={`${labels.staff.singular} 이름·연락처·전공 검색...`}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-8 pr-3 py-1.5 text-xs rounded-md border border-slate-200 bg-white text-slate-800 placeholder-slate-400 focus:border-slate-400 focus:outline-none transition-colors"
+              className="w-full pl-9 pr-11 text-xs min-h-[44px]"
             />
             {searchTerm && (
               <button
                 type="button"
                 onClick={() => setSearchTerm('')}
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5"
+                aria-label="검색어 지우기"
+                className="absolute right-0 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 min-w-[44px] min-h-[44px] flex items-center justify-center cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>

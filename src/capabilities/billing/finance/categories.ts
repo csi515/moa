@@ -77,12 +77,27 @@ export function getIncomeCategories(
   return COMMON_INCOME_CATEGORIES;
 }
 
+const CATEGORY_LABEL_FALLBACK: Record<string, string> = {
+  product: '교재/상품 판매',
+  products: '교재/상품 판매',
+  tuition: '수강료/회비',
+  pass: '회차권/수강권',
+  passes: '회차권/수강권',
+  rental: '연습실 대여',
+  event: '연주회/행사',
+  other: '기타',
+};
+
 export function getCategoryLabel(
   categories: CategoryOption[],
   value?: string
 ): string {
   if (!value) return '기타';
-  return categories.find((c) => c.value === value)?.label || value;
+  return (
+    categories.find((c) => c.value === value)?.label ||
+    CATEGORY_LABEL_FALLBACK[value] ||
+    value
+  );
 }
 
 const YEAR_MONTH_RE = /^\d{4}-\d{2}$/;

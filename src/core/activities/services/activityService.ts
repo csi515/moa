@@ -156,3 +156,87 @@ export async function listActivities(
 
   return [];
 }
+
+/**
+ * 활동(내부 메모) 내용 수정
+ */
+export async function updateActivityContent(
+  organizationId: string,
+  targetType: string,
+  targetId: string,
+  activityId: string,
+  content: string,
+  supabaseClient?: any
+): Promise<boolean> {
+  const trimmed = content.trim();
+  if (!trimmed) return false;
+
+  if (supabaseClient && typeof supabaseClient.from === 'function') {
+    try {
+      await supabaseClient
+        .from('activities')
+        .update({ content: trimmed })
+        .eq('id', activityId)
+        .eq('organization_id', organizationId);
+    } catch {
+      // 로컬 폴백 진행
+    }
+  }
+
+  if (typeof window !== 'undefined' && window.localStorage) {
+    try {
+      const key = getLocalActivityKey(organizationId, targetType, targetId);
+      const raw = window.localStorage.getItem(key);
+      if (raw) {
+        const existing: ActivityItem[] = JSON.parse(raw);
+        const updated = existing.map((item) =>
+          item.id === activityId ? { ...item, content: trimmed } : item
+        );
+        window.localStorage.setItem(key, JSON.stringify(updated));
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  return true;
+}
+
+/**
+ * 활동(내부 메모) 삭제
+ */
+export async function deleteActivity(
+  organizationId: string,
+  targetType: string,
+  targetId: string,
+  activityId: string,
+  supabaseClient?: any
+): Promise<boolean> {
+  if (supabaseClient && typeof supabaseClient.from === 'function') {
+    try {
+      await supabaseClient
+        .from('activities')
+        .delete()
+        .eq('id', activityId)
+        .eq('organization_id', organizationId);
+    } catch {
+      // 로컬 폴백 진행
+    }
+  }
+
+  if (typeof window !== 'undefined' && window.localStorage) {
+    try {
+      const key = getLocalActivityKey(organizationId, targetType, targetId);
+      const raw = window.localStorage.getItem(key);
+      if (raw) {
+        const existing: ActivityItem[] = JSON.parse(raw);
+        const filtered = existing.filter((item) => item.id !== activityId);
+        window.localStorage.setItem(key, JSON.stringify(filtered));
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  return true;
+}

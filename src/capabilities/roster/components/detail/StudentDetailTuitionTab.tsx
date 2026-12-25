@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import type { TuitionInvoice, StudentMonthlyBillingSummary, PaymentMethod, InvoiceStatus } from '@/capabilities/billing/finance/billingLedgerTypes';
 import type { TextbookSale } from '@/capabilities/commerce/textbookTypes';
 import { formatCurrency, getInvoiceStatusBadge } from '@/utils/formatters';
@@ -10,6 +10,7 @@ import {
 import { TuitionService } from '@/capabilities/finance';
 import { AlertCircle, CheckCircle2, Plus, Receipt } from 'lucide-react';
 import { Button } from '@/shared/components/ui/Button';
+import { PaginationBar } from '@/shared/components/ui';
 import { formatPaymentMethodLabel } from '@/capabilities/billing/finance/paymentMethodLabels';
 
 interface StudentDetailTuitionTabProps {
@@ -156,6 +157,15 @@ export const StudentDetailTuitionTab: React.FC<StudentDetailTuitionTabProps> = (
     return rows.sort((a, b) => b.date.localeCompare(a.date));
   }, [allInvoices, studentSales, tuitionPayments]);
 
+  const pageSize = 5;
+  const [currentPage, setCurrentPage] = useState(1);
+  const totalPages = Math.max(1, Math.ceil(historyList.length / pageSize));
+  const safePage = Math.min(currentPage, totalPages);
+  const pagedHistoryList = useMemo(
+    () => historyList.slice((safePage - 1) * pageSize, safePage * pageSize),
+    [historyList, safePage]
+  );
+
   return (
     <div className="space-y-3.5">
       {/* 1. 슬림 상태 배너 (미납 시 로즈 배너 + 간편 수납 / 완납 시 슬레이트 배너) */}
@@ -233,8 +243,8 @@ export const StudentDetailTuitionTab: React.FC<StudentDetailTuitionTabProps> = (
           <p className="text-[11px] text-slate-400 mt-0.5">신규 수강료가 청구되면 이곳에 자동으로 표시됩니다.</p>
         </div>
       ) : (
-        <div className="space-y-2 max-h-[380px] overflow-y-auto pr-0.5">
-          {historyList.map((item) => {
+        <div className="space-y-2">
+          {pagedHistoryList.map((item) => {
             const badge = getInvoiceStatusBadge(item.status);
             return (
               <div
@@ -319,6 +329,14 @@ export const StudentDetailTuitionTab: React.FC<StudentDetailTuitionTabProps> = (
               </div>
             );
           })}
+          {historyList.length > pageSize && (
+            <PaginationBar
+              currentPage={safePage}
+              totalItems={historyList.length}
+              pageSize={pageSize}
+              onPageChange={setCurrentPage}
+            />
+          )}
         </div>
       )}
 

@@ -498,6 +498,7 @@ export function useStudentDetailModal({
     attendanceEnabled,
     isAdmin,
     industryPlugin,
+    allClasses,
     enrolledClasses,
     allAttendance,
     allInvoices,

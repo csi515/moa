@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { Select } from './Select';
 
 export interface PaginationBarProps {
   currentPage: number;
@@ -50,22 +51,22 @@ export const PaginationBar: React.FC<PaginationBarProps> = ({
       <div className="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-start">
         {onPageSizeChange && (
           <div className="flex items-center gap-1.5">
-            <span className="text-slate-400 font-medium">페이지당</span>
-            <select
-              value={pageSize}
-              onChange={(e) => onPageSizeChange(Number(e.target.value))}
-              className="py-1 px-2 border border-slate-200 rounded-lg bg-slate-50 text-xs font-bold text-slate-700 focus:bg-white focus:outline-none min-h-[36px]"
-              aria-label="페이지당 항목 수"
-            >
-              {pageSizeOptions.map((opt) => (
-                <option key={opt} value={opt}>
-                  {opt}개
-                </option>
-              ))}
-            </select>
+            <span className="text-slate-400 font-medium whitespace-nowrap">페이지당</span>
+            <div className="w-24">
+              <Select
+                selectSize="sm"
+                value={String(pageSize)}
+                onChange={(e) => onPageSizeChange(Number(e.target.value))}
+                aria-label="페이지당 항목 수"
+                options={pageSizeOptions.map((opt) => ({
+                  value: String(opt),
+                  label: `${opt}개`,
+                }))}
+              />
+            </div>
           </div>
         )}
-        <span className="font-medium text-slate-500">
+        <span className="font-medium text-slate-500 tabular-nums">
           전체 <strong className="text-slate-900 font-bold">{totalItems}</strong>개 중{' '}
           <strong className="text-slate-900 font-bold">
             {startItem}~{endItem}
@@ -81,7 +82,7 @@ export const PaginationBar: React.FC<PaginationBarProps> = ({
           type="button"
           disabled={safePage <= 1}
           onClick={() => onPageChange(safePage - 1)}
-          className={`inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[36px] rounded-lg border font-semibold transition-colors ${
+          className={`inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[40px] sm:min-h-[36px] rounded-xl border font-semibold transition-colors ${
             safePage <= 1
               ? 'border-slate-100 text-slate-300 cursor-not-allowed bg-slate-50/50'
               : 'border-slate-200 text-slate-700 hover:bg-slate-100 active:bg-slate-200 cursor-pointer'
@@ -93,13 +94,13 @@ export const PaginationBar: React.FC<PaginationBarProps> = ({
         </button>
 
         {/* 데스크톱: 페이지 번호 리스트 */}
-        <div className="hidden sm:flex items-center gap-1">
+        <div className="hidden sm:flex items-center gap-1 tabular-nums">
           {pageNumbers[0] > 1 && (
             <>
               <button
                 type="button"
                 onClick={() => onPageChange(1)}
-                className="w-8 h-8 rounded-lg text-xs font-semibold hover:bg-slate-100 text-slate-700 cursor-pointer"
+                className="w-8 h-8 rounded-lg text-xs font-semibold hover:bg-slate-100 text-slate-700 transition-colors cursor-pointer"
               >
                 1
               </button>
@@ -114,7 +115,7 @@ export const PaginationBar: React.FC<PaginationBarProps> = ({
                 key={p}
                 type="button"
                 onClick={() => onPageChange(p)}
-                className={`w-8 h-8 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                className={`w-8 h-8 rounded-lg text-xs font-bold transition-[background-color,color,box-shadow] duration-150 cursor-pointer ${
                   isActive
                     ? 'bg-slate-900 text-white shadow-xs'
                     : 'text-slate-700 hover:bg-slate-100'
@@ -134,7 +135,7 @@ export const PaginationBar: React.FC<PaginationBarProps> = ({
               <button
                 type="button"
                 onClick={() => onPageChange(totalPages)}
-                className="w-8 h-8 rounded-lg text-xs font-semibold hover:bg-slate-100 text-slate-700 cursor-pointer"
+                className="w-8 h-8 rounded-lg text-xs font-semibold hover:bg-slate-100 text-slate-700 transition-colors cursor-pointer"
               >
                 {totalPages}
               </button>
@@ -152,7 +153,7 @@ export const PaginationBar: React.FC<PaginationBarProps> = ({
           type="button"
           disabled={safePage >= totalPages}
           onClick={() => onPageChange(safePage + 1)}
-          className={`inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[36px] rounded-lg border font-semibold transition-colors ${
+          className={`inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[40px] sm:min-h-[36px] rounded-xl border font-semibold transition-colors ${
             safePage >= totalPages
               ? 'border-slate-100 text-slate-300 cursor-not-allowed bg-slate-50/50'
               : 'border-slate-200 text-slate-700 hover:bg-slate-100 active:bg-slate-200 cursor-pointer'

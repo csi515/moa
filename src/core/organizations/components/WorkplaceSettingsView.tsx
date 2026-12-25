@@ -255,36 +255,6 @@ export const WorkplaceSettingsView: FC = () => {
 
   return (
     <div className={cn(DESKTOP_CONTAINERS.content, 'space-y-6')}>
-      {/* 0. 화면 밀도 설정 */}
-      <SettingsCard
-        className="sm:p-6"
-        title="화면 밀도"
-        icon={<SlidersHorizontal className={`w-4 h-4 ${accentIcon}`} />}
-        action={
-          <SegmentedControl
-            value={uiDensity}
-            options={[
-              { value: 'compact', label: '오밀조밀' },
-              { value: 'comfortable', label: '여유롭게' },
-            ]}
-            onChange={(next) => {
-              setUiDensity(next as UiDensity);
-              showToast(
-                next === 'compact'
-                  ? '오밀조밀한 화면 밀도로 전환했습니다.'
-                  : '여유로운 화면 밀도로 전환했습니다.',
-                'success',
-              );
-            }}
-            aria-label="화면 밀도 선택"
-          />
-        }
-      >
-        <p className="text-xs text-slate-500">
-          데스크톱 화면의 헤더·사이드바·여백과 테이블 행 간격을 조절합니다.
-        </p>
-      </SettingsCard>
-
       {/* 1. 기본 정보 요약 카드 */}
       <SettingsCard
         className="sm:p-6"
@@ -321,6 +291,36 @@ export const WorkplaceSettingsView: FC = () => {
             )}
           </div>
         </div>
+      </SettingsCard>
+
+      {/* 화면 밀도 설정 */}
+      <SettingsCard
+        className="sm:p-6"
+        title="화면 밀도"
+        icon={<SlidersHorizontal className={`w-4 h-4 ${accentIcon}`} />}
+        action={
+          <SegmentedControl
+            value={uiDensity}
+            options={[
+              { value: 'compact', label: '오밀조밀' },
+              { value: 'comfortable', label: '여유롭게' },
+            ]}
+            onChange={(next) => {
+              setUiDensity(next as UiDensity);
+              showToast(
+                next === 'compact'
+                  ? '오밀조밀한 화면 밀도로 전환했습니다.'
+                  : '여유로운 화면 밀도로 전환했습니다.',
+                'success',
+              );
+            }}
+            aria-label="화면 밀도 선택"
+          />
+        }
+      >
+        <p className="text-xs text-slate-500">
+          데스크톱 화면의 헤더·사이드바·여백과 테이블 행 간격을 조절합니다.
+        </p>
       </SettingsCard>
 
       {/* 2. 공간(강의실 · 연습실) 요약 카드 */}

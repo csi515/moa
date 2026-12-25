@@ -3,6 +3,7 @@ import { Settings } from 'lucide-react';
 import { useWorkUi as useApp } from '@/shared/navigation/useWorkUi';
 import type { NavTab } from '@/shared/navigation/navigationTypes';
 import { PageHeader, SegmentedControl } from '@/shared/components';
+import { DESKTOP_CONTAINERS } from '@/shared/styles/density';
 import { WorkplaceSettingsView } from './WorkplaceSettingsView';
 import { BillingSettingsView } from './BillingSettingsView';
 import { LessonToolsSettingsView } from './LessonToolsSettingsView';
@@ -77,7 +78,7 @@ export const SettingsHubView: FC<SettingsHubViewProps> = ({
   }
 
   return (
-    <div className="space-y-4 pb-4 min-w-0 w-full overflow-x-clip">
+    <div className={`${DESKTOP_CONTAINERS.content} space-y-4 pb-4 min-w-0 overflow-x-clip`}>
       <PageHeader
         density="compact"
         icon={<Settings className="w-5 h-5 text-slate-700" strokeWidth={1.5} />}
