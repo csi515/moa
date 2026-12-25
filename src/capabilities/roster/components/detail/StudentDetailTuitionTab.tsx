@@ -11,7 +11,7 @@ import { TuitionService } from '@/capabilities/finance';
 import { AlertCircle, CheckCircle2, Plus, Receipt } from 'lucide-react';
 import { Button } from '@/shared/components/ui/Button';
 import { PaginationBar } from '@/shared/components/ui';
-import { formatPaymentMethodLabel } from '@/capabilities/billing/finance/paymentMethodLabels';
+import { formatPaymentMethodLabel } from '@/shared/billing/paymentMethodLabels';
 
 interface StudentDetailTuitionTabProps {
   allInvoices: TuitionInvoice[];

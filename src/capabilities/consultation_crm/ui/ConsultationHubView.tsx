@@ -375,6 +375,7 @@ export const ConsultationHubView: FC<ConsultationHubViewProps> = ({
           <StandardDataTable
             data={paginatedRows}
             keyExtractor={(row) => row.id}
+            density="compact"
             onRowClick={(row) => setSelectedConsultationRow(row)}
             rowClassName={(row) =>
               selectedConsultationRow?.id === row.id ? 'bg-teal-50/50 ring-1 ring-teal-400' : ''
@@ -440,7 +441,11 @@ export const ConsultationHubView: FC<ConsultationHubViewProps> = ({
                         {hasSeparateStudent && (
                           <p className="text-[11px] text-slate-500 mt-0.5">
                             대상: <span className="font-semibold text-slate-700">{row.studentName}</span>
-                            {row.relationship && ` · ${row.relationship} 신청`}
+                            {row.sourceType === 'record'
+                              ? ' · 학원 기록'
+                              : row.relationship
+                                ? ` · ${row.relationship} 신청`
+                                : ''}
                           </p>
                         )}
                       </div>
@@ -476,7 +481,7 @@ export const ConsultationHubView: FC<ConsultationHubViewProps> = ({
               {
                 key: 'coursePreference',
                 header: '희망 과정 / 유형',
-                className: 'min-w-[140px] max-w-[180px]',
+                className: 'max-w-[155px]',
                 render: (row) => (
                   <div>
                     <div className="flex items-center gap-1.5 flex-wrap">

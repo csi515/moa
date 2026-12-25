@@ -625,6 +625,7 @@ export const CombinedPaymentModal: React.FC<CombinedPaymentModalProps> = ({
             <label className="block text-slate-700 font-semibold mb-1">수납 일자</label>
             <Input
               type="date"
+              aria-label="수납 일자"
               inputSize="md"
               value={paymentDate}
               onChange={(e) => setPaymentDate(e.target.value)}

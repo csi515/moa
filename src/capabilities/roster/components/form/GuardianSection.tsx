@@ -235,6 +235,7 @@ export const GuardianSection: React.FC<Props> = ({
             <div>
               <label className="block text-[10px] font-semibold text-slate-600 mb-1">관계</label>
               <select
+                aria-label="보호자 관계"
                 value={g.relationship}
                 onChange={(e) =>
                   onUpdateGuardian(idx, { relationship: e.target.value as GuardianRelationship })
@@ -255,6 +256,7 @@ export const GuardianSection: React.FC<Props> = ({
               <Input
                 id={STUDENT_FORM_FIELD_IDS.guardianEmail(idx)}
                 type="email"
+                aria-label="보호자 이메일"
                 value={g.email}
                 onChange={(e) => onUpdateGuardian(idx, { email: e.target.value })}
                 hasError={Boolean(fieldErrors[`guardian-${idx}-email`])}

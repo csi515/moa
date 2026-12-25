@@ -83,6 +83,10 @@ export const CommerceCatalogSalesView: React.FC<CommerceCatalogSalesViewProps> =
 
   const loadData = async () => {
     const seq = ++loadSeqRef.current;
+    // 캐시된 교재·판매·수납 데이터를 즉시 반영해 초기 0건 깜빡임 방지
+    setTextbooks(getItems());
+    setSales(getSales());
+    setPayments(getPayments());
     if (syncAllStockMirrors) {
       try {
         await syncAllStockMirrors();
@@ -97,6 +101,7 @@ export const CommerceCatalogSalesView: React.FC<CommerceCatalogSalesViewProps> =
     } catch {
       // DB 조회 실패 시 캐시/legacy로 표시
     }
+    if (seq !== loadSeqRef.current) return;
     setTextbooks(getItems());
     setSales(getSales());
     setPayments(getPayments());

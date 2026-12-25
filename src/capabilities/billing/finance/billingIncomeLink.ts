@@ -8,7 +8,8 @@ export type LinkedIncomeSource = 'tuition' | 'textbook' | 'booking' | 'retail' |
 
 function defaultCategory(sourceType: LinkedIncomeSource): string {
   if (sourceType === 'tuition') return 'membership';
-  if (sourceType === 'textbook' || sourceType === 'retail') return 'product';
+  if (sourceType === 'textbook') return 'textbook';
+  if (sourceType === 'retail') return 'product';
   if (sourceType === 'booking' || sourceType === 'session_pass') return 'session';
   return 'other';
 }

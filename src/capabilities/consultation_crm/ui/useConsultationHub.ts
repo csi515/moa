@@ -484,7 +484,7 @@ export function useConsultationHub(deps: ConsultationHubDeps) {
       if (matchedConsultationIds.has(c.id)) return;
 
       const student = studentMap.get(c.studentId);
-      const isRegistered = Boolean(student || studentNameSet.has(c.studentName));
+      const isRegistered = Boolean(c.studentId || student || studentNameSet.has(c.studentName));
       if (isScoped && !isRegistered) return;
 
       const typeLabel =
@@ -506,8 +506,8 @@ export function useConsultationHub(deps: ConsultationHubDeps) {
         rawStatus: 'completed',
         applicantName: c.parentName || c.studentName,
         studentName: c.studentName,
-        relationship: '학부모',
-        phone: student?.phone || '',
+        relationship: '',
+        phone: student?.parentPhone || student?.phone || '',
         coursePreference: typeLabel,
         notes: c.content,
         consultationRecord: c,

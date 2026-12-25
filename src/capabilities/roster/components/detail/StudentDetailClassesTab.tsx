@@ -111,13 +111,13 @@ export const StudentDetailClassesTab: React.FC<StudentDetailClassesTabProps> = (
                 type="button"
                 variant="ghost"
                 onClick={() => toggleClass(cls.id)}
-                className={`h-auto p-3.5 rounded-2xl border text-left flex items-start !justify-between gap-3 transition-all cursor-pointer ${
+                className={`w-full h-auto p-3.5 rounded-2xl border text-left transition-all cursor-pointer [&>span]:w-full [&>span]:justify-between [&>span]:items-center [&>span]:gap-3 ${
                   checked
                     ? 'bg-slate-900/5 border-slate-900 ring-1 ring-slate-900/15'
                     : 'bg-white border-slate-200 hover:bg-slate-50'
                 }`}
               >
-                <div className="min-w-0 space-y-1">
+                <div className="min-w-0 flex-1 space-y-1">
                   <div className="flex items-center gap-2">
                     <span className="font-bold text-xs text-slate-900 truncate">{cls.name}</span>
                     {cls.room && (

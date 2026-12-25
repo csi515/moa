@@ -78,12 +78,16 @@ export function getIncomeCategories(
 }
 
 const CATEGORY_LABEL_FALLBACK: Record<string, string> = {
-  product: '교재/상품 판매',
-  products: '교재/상품 판매',
+  textbook: '교재·악보비',
+  product: '교재·악보비',
+  products: '교재·악보비',
   tuition: '수강료/회비',
+  membership: '정규 수강료',
+  session: '특강·원데이 레슨',
   pass: '회차권/수강권',
   passes: '회차권/수강권',
-  rental: '연습실 대여',
+  rental: '연습실 이용료',
+  recital: '연주회·콩쿠르비',
   event: '연주회/행사',
   other: '기타',
 };

@@ -14,7 +14,7 @@ import {
   createPickupAddress,
   normalizePickupAddresses,
   sanitizePickupAddressesForSave,
-} from '@/capabilities/transport';
+} from '@/shared/transport/pickupAddressHelpers';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import type { Parent, Student } from '@/types/customer';
 import {

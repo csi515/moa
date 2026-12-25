@@ -112,6 +112,7 @@ export const StudentDetailConsultationsTab: React.FC<StudentDetailConsultationsT
               <label className="text-[11px] font-semibold text-slate-700 block mb-1">다음 상담 예정일</label>
               <Input
                 type="date"
+                aria-label="다음 상담 예정일"
                 value={newCstNextDate}
                 onChange={(e) => setNewCstNextDate(e.target.value)}
                 className="w-full text-xs min-h-[36px]"

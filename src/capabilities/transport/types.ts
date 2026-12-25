@@ -1,18 +1,5 @@
-/** 셔틀 픽업·하원 방향 */
-export type ShuttleDirection = 'pickup' | 'dropoff' | 'both';
-
-/** 학생별 픽업·하원 주소 */
-export interface PickupAddress {
-  id: string;
-  label: string;
-  address: string;
-  detail?: string;
-  contactName?: string;
-  contactPhone?: string;
-  directions?: string;
-  shuttleDirection: ShuttleDirection;
-  isDefault?: boolean;
-}
+import type { PickupAddress, ShuttleDirection } from '@/shared/transport/pickupAddressHelpers';
+export type { PickupAddress, ShuttleDirection };
 
 /** 일별 차량 운행 신청 상태 */
 export type ShuttleRideStatus = 'requested' | 'confirmed' | 'completed' | 'cancelled';

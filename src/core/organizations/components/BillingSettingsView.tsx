@@ -209,7 +209,9 @@ export const BillingSettingsView: FC = () => {
     if (Array.isArray(settings?.customIncomeCategories) && settings.customIncomeCategories.length > 0) {
       return settings.customIncomeCategories;
     }
-    return defaultIncomeCategories().map((c) => ({ value: c.value, label: c.label }));
+    const owned = getIndustryPlugin(industry).getIncomeCategories?.();
+    const source = owned ?? defaultIncomeCategories();
+    return source.map((c) => ({ value: c.value, label: c.label }));
   });
 
   const passPackages: SessionPassPackage[] =

@@ -4,7 +4,7 @@ import { usePermissions } from '@/core/auth/usePermissions';
 import { getCustomerLabel } from '@/core/industry/industryUi';
 import { useModuleLabels } from '@/core/labels';
 import { useStorageRefresh, useStudentNavigation } from '@/hooks';
-import { studentMatchesGuardianQuery } from '@/core/parent/guardianHelpers';
+import { getPrimaryGuardian, studentMatchesGuardianQuery } from '@/core/parent/guardianHelpers';
 import { billingStorage } from '@/capabilities/billing/infrastructure/billingStorage';
 import type { StudentUnpaidSummary } from '@/capabilities/billing/finance/billingLedgerTypes';
 import { StudentService } from '@/core/students';
@@ -96,12 +96,19 @@ export const UnpaidManagementView: React.FC<{ embedded?: boolean }> = ({ embedde
       {
         key: 'parentInfo',
         header: '학부모 / 연락처',
-        render: (s) => (
-          <div>
-            <span className="font-medium text-slate-700 block">{s.parentName}</span>
-            <span className="text-[11px] text-slate-400">{formatPhone(s.parentPhone)}</span>
-          </div>
-        ),
+        render: (s) => {
+          const primary = getPrimaryGuardian(s.studentId);
+          const parentName = s.parentName || primary?.parentName || '-';
+          const parentPhone = s.parentPhone || primary?.parentPhone || '';
+          return (
+            <div>
+              <span className="font-medium text-slate-700 block">{parentName}</span>
+              <span className="text-[11px] text-slate-400">
+                {parentPhone ? formatPhone(parentPhone) : '-'}
+              </span>
+            </div>
+          );
+        },
       },
       {
         key: 'tuitionUnpaid',

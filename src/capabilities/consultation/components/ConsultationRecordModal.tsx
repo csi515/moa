@@ -8,6 +8,7 @@ import { Button } from '@/shared/components/ui/Button';
 import { Input } from '@/shared/components/ui/Input';
 import { useTerminology } from '@/core/terminology';
 import { useConfirmDialog } from '@/shared/feedback/useConfirmDialog';
+import { withJosa } from '@/shared/utils/koreanJosa';
 import { useAsyncLock } from '@/shared/hooks';
 import { MessageSquareText, Calendar, User, Save, X, Phone, Tag, UserPlus } from 'lucide-react';
 import { mapConsultationToStudentDraft } from '../utils/consultationStudentMapper';
@@ -285,7 +286,7 @@ export const ConsultationRecordModal: React.FC<ConsultationRecordModalProps> = (
                 className="min-h-[44px]"
               >
                 <UserPlus className="w-3.5 h-3.5 text-slate-800" />
-                <span>{customerWord}으로 정식 등록하기</span>
+                <span>{withJosa(customerWord, '으로/로')} 정식 등록하기</span>
               </Button>
             )}
           </div>
