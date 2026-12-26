@@ -55,13 +55,16 @@ interface LedgerRow {
 
 const PAYROLL_RELATED_CATEGORIES = new Set(['teacher_salary', 'instructor_fee', 'salary']);
 
+const LINKED_INCOME_BADGES: Record<string, string> = {
+  tuition: '수강료 연동',
+  textbook: '교재 연동',
+  session_pass: '회차권 연동',
+  retail: '상품 판매',
+  booking: '예약 연동',
+};
+
 function getLinkedIncomeBadge(sourceType?: IncomeEntry['sourceType']): string | null {
-  if (sourceType === 'tuition') return '수강료 연동';
-  if (sourceType === 'textbook') return '교재 연동';
-  if (sourceType === 'session_pass') return '회차권 연동';
-  if (sourceType === 'retail') return '상품 판매';
-  if (sourceType === 'booking') return '예약 연동';
-  return null;
+  return sourceType ? (LINKED_INCOME_BADGES[sourceType] ?? null) : null;
 }
 
 function getPaymentMethodLabel(method?: PaymentMethod): string {

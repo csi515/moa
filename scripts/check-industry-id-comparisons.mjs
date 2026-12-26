@@ -6,7 +6,8 @@
  * 실행: node scripts/check-industry-id-comparisons.mjs [--self-test]
  */
 import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { join, relative, sep } from 'node:path';
+import { join, relative, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const ROOTS = ['src/core', 'src/capabilities'];
 const IDS = ['piano', 'pilates', 'gym', 'daycare', 'skin_clinic', 'retail', 'bath', 'academy', 'preschool', 'taekwondo'];
@@ -21,7 +22,6 @@ const PATTERNS = [
 export const BASELINE = {
   'src/capabilities/attendance/attendanceIndustryCopy.ts': 1, // attendanceCopy.parentEmpty 변형값 'academy' (업종 아님)
   'src/capabilities/billing/finance/billingIncomeLink.ts': 1, // sourceType 'retail' (업종 아님)
-  'src/capabilities/billing/finance/components/IncomeManagementView.tsx': 2, // sourceType 'retail' (업종 아님)
   'src/core/industry/genericPlugin.ts': 2, // 카탈로그 정의 → generic 매니페스트 생성(정의 측 값)
   'src/core/industry/industryUi.ts': 6, // isPianoIndustry·isRetailIndustry 등 업종 판별 헬퍼 정의
 };
@@ -74,7 +74,9 @@ function selfTest() {
   console.log('check-industry-id-comparisons: self-test ok');
 }
 
-const isMain = process.argv[1] && import.meta.url.endsWith(process.argv[1].split(sep).join('/'));
+const isMain =
+  process.argv[1] &&
+  resolve(fileURLToPath(import.meta.url)) === resolve(process.argv[1]);
 if (isMain) {
   if (process.argv.includes('--self-test')) selfTest();
   const counts = {};
