@@ -3,7 +3,7 @@ import { useWorkUi as useApp } from '@/shared/navigation/useWorkUi';
 import { usePermissions } from '@/core/auth/usePermissions';
 import type { NavTab } from '@/shared/navigation/navigationTypes';
 import { SettingsNavTile } from '@/shared/components/ui';
-import { RESPONSIVE_GRIDS } from '@/shared/styles/density';
+import { DESKTOP_CONTAINERS, RESPONSIVE_GRIDS } from '@/shared/styles/density';
 import {
   DoorOpen,
   Music,
@@ -21,6 +21,7 @@ import {
   Bus,
   Network,
   Package,
+  Ticket,
   LucideIcon,
   Layers,
 } from 'lucide-react';
@@ -114,6 +115,11 @@ const ACHIEVEMENT_MOTIVATION_TOOLS: ToolTileItem[] = [
 ];
 
 const EXTRA_KNOWN_TOOLS: Record<string, Omit<ToolTileItem, 'tab'>> = {
+  passes: {
+    label: '회차권 관리',
+    description: '회차권 상품 발급, 잔여 회차 및 차감 이력 관리',
+    icon: Ticket,
+  },
   retention: {
     label: '리텐션·만료 알림',
     description: '수강 만료 예정 원생 자동 알림 및 재등록 관리',
@@ -210,8 +216,19 @@ export const LessonToolsSettingsView: FC<{
     };
   });
 
+  const compactCoreTools: ToolTileItem[] = [
+    ...(lessonTools.length === 1 ? lessonTools : []),
+    ...(curriculumTools.length === 1 ? curriculumTools : []),
+    ...(achievementTools.length === 1 ? achievementTools : []),
+  ];
+  const mergeSingleExtra = extraTools.length === 1 && compactCoreTools.length > 0;
+  const mergedSecondaryTools = mergeSingleExtra
+    ? [...compactCoreTools, ...extraTools]
+    : compactCoreTools;
+  const standaloneExtraTools = mergeSingleExtra ? [] : extraTools;
+
   return (
-    <div className="space-y-6 max-w-5xl">
+    <div className={`${DESKTOP_CONTAINERS.content} space-y-6`}>
       <div>
         <h3 className="text-sm font-bold text-slate-800">수업 및 레슨 운영 도구</h3>
         <p className="text-xs text-slate-500 mt-1">
@@ -220,7 +237,7 @@ export const LessonToolsSettingsView: FC<{
         </p>
       </div>
 
-      {lessonTools.length > 0 && (
+      {lessonTools.length >= 2 && (
         <ToolSection
           title="레슨 & 공간 관리"
           description="연습실 공실 관리, 자율 연습 일지, 주간 과제 및 반 일정"
@@ -230,7 +247,7 @@ export const LessonToolsSettingsView: FC<{
         />
       )}
 
-      {curriculumTools.length > 0 && (
+      {curriculumTools.length >= 2 && (
         <ToolSection
           title="교재 & 진도 과정"
           description="교재 카탈로그, 단계별 커리큘럼 및 교육 자료실"
@@ -240,7 +257,7 @@ export const LessonToolsSettingsView: FC<{
         />
       )}
 
-      {achievementTools.length > 0 && (
+      {achievementTools.length >= 2 && (
         <ToolSection
           title="성취 & 동기부여"
           description="곡 완성 스탬프 보상, 연주회·콩쿠르 참가 및 월간 리포트"
@@ -250,12 +267,22 @@ export const LessonToolsSettingsView: FC<{
         />
       )}
 
-      {extraTools.length > 0 ? (
+      {mergedSecondaryTools.length > 0 && (
+        <ToolSection
+          title={mergeSingleExtra ? '자료 · 행사 · 부가 도구' : '자료 · 행사 · 성취 도구'}
+          description="자료실, 연주회·콩쿠르 및 핵심 운영 도구 바로가기"
+          icon={BookOpen}
+          tools={mergedSecondaryTools}
+          onNavigate={setActiveTab}
+        />
+      )}
+
+      {standaloneExtraTools.length > 0 ? (
         <ToolSection
           title="부가 운영 도구"
           description="사업장에서 활성화된 추가 확장 기능 바로가기"
           icon={Layers}
-          tools={extraTools}
+          tools={standaloneExtraTools}
           onNavigate={setActiveTab}
         />
       ) : null}

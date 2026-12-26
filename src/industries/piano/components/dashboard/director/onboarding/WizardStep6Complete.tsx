@@ -1,5 +1,8 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { motion } from 'motion/react';
+import confetti from 'canvas-confetti';
 import { CheckCircle2 } from 'lucide-react';
+import { Button } from '@/shared/components/ui';
 import { formatCurrency } from '@/utils/formatters';
 import { formatBirthDateWithAge } from '@/shared/utils/localDate';
 import type {
@@ -27,11 +30,32 @@ export const WizardStep6Complete: React.FC<WizardStep6CompleteProps> = ({
   placement,
   onOpenBulkImport,
 }) => {
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) return;
+    try {
+      confetti({
+        particleCount: 55,
+        spread: 70,
+        origin: { y: 0.6 },
+        zIndex: 80,
+      });
+    } catch {
+      // ignore non-browser canvas errors
+    }
+  }, []);
+
   return (
     <div className="text-center py-3 flex flex-col items-center gap-3.5">
-      <div className="w-14 h-14 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center">
+      <motion.div
+        initial={{ scale: 0.7, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        transition={{ type: 'spring', stiffness: 360, damping: 22 }}
+        className="w-14 h-14 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center"
+      >
         <CheckCircle2 className="w-8 h-8" />
-      </div>
+      </motion.div>
 
       <div>
         <span className="text-xs text-blue-600 font-bold tracking-wider">
@@ -86,13 +110,15 @@ export const WizardStep6Complete: React.FC<WizardStep6CompleteProps> = ({
             엑셀 파일이나 표를 복사해 한 번에 50명 이상 등록하고 시간표에 배정하세요.
           </p>
         </div>
-        <button
+        <Button
           type="button"
+          variant="primary"
+          size="md"
           onClick={onOpenBulkImport}
-          className="px-3.5 py-2 rounded-[10px] bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer whitespace-nowrap shadow-xs shrink-0"
+          className="whitespace-nowrap shrink-0"
         >
           엑셀 대량 등록 →
-        </button>
+        </Button>
       </div>
     </div>
   );

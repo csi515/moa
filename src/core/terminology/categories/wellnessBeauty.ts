@@ -1,0 +1,188 @@
+import type { TerminologyDictionary } from '../types';
+
+export const WELLNESS_BEAUTY_DICTIONARIES: Record<string, TerminologyDictionary> = {
+  fitness: {
+    customer: {
+      singular: '회원',
+      plural: '회원',
+      management: '회원 관리',
+      section: '회원',
+      add: '회원 등록',
+      search: '회원 검색',
+      statusActive: '이용중',
+      statusWithdrawn: '탈퇴',
+    },
+    contact: {
+      singular: '보호자',
+      plural: '보호자',
+      management: '보호자 관리',
+    },
+    staff: {
+      singular: '강사',
+      plural: '강사',
+      management: '강사 관리',
+      section: '강사',
+    },
+    service: {
+      singular: '수업',
+      plural: '수업',
+      management: '수업 종류',
+      section: '수업',
+    },
+    schedule: {
+      singular: '예약',
+      plural: '예약',
+      management: '예약 캘린더',
+      section: '예약',
+    },
+    billing: {
+      fee: '회비',
+      unpaid: '미납 회비',
+      pass: '이용권',
+      payment: '결제',
+    },
+    facility: {
+      place: '센터',
+      owner: '대표',
+      room: '스튜디오',
+    },
+  },
+  beauty: {
+    customer: {
+      singular: '고객',
+      plural: '고객',
+      management: '고객 관리',
+      section: '고객',
+      add: '고객 등록',
+      search: '고객 검색',
+      statusActive: '이용중',
+      statusWithdrawn: '만료',
+    },
+    contact: {
+      singular: '연락처',
+      plural: '연락처',
+      management: '연락처 관리',
+    },
+    staff: {
+      singular: '관리사',
+      plural: '관리사',
+      management: '관리사 관리',
+      section: '관리사',
+    },
+    service: {
+      singular: '시술',
+      plural: '시술',
+      management: '시술 관리',
+      section: '시술',
+    },
+    schedule: {
+      singular: '예약',
+      plural: '예약',
+      management: '예약 캘린더',
+      section: '예약',
+    },
+    billing: {
+      fee: '시술비',
+      unpaid: '미납금',
+      pass: '관리권',
+      payment: '결제',
+    },
+    facility: {
+      place: '샵',
+      owner: '대표',
+      room: '관리실',
+    },
+  },
+  wellness: {
+    customer: {
+      singular: '고객',
+      plural: '고객',
+      management: '고객 관리',
+      section: '고객',
+      add: '고객 등록',
+      search: '고객 검색',
+      statusActive: '이용중',
+      statusWithdrawn: '만료',
+    },
+    contact: {
+      singular: '연락처',
+      plural: '연락처',
+      management: '연락처 관리',
+    },
+    staff: {
+      singular: '테라피스트',
+      plural: '테라피스트',
+      management: '테라피스트 관리',
+      section: '근무 인력',
+    },
+    service: {
+      singular: '프로그램',
+      plural: '프로그램',
+      management: '프로그램 관리',
+      section: '프로그램',
+    },
+    schedule: {
+      singular: '예약',
+      plural: '예약',
+      management: '예약 일정',
+      section: '운영 일정',
+    },
+    billing: {
+      fee: '이용료',
+      unpaid: '미납금',
+      pass: '이용권',
+      payment: '결제',
+    },
+    facility: {
+      place: '스파',
+      owner: '대표',
+      room: '관리실',
+    },
+  },
+  healthcare: {
+    customer: {
+      singular: '환자',
+      plural: '환자',
+      management: '환자 관리',
+      section: '환자',
+      add: '환자 등록',
+      search: '환자 검색',
+      statusActive: '진료중',
+      statusWithdrawn: '완료',
+    },
+    contact: {
+      singular: '보호자',
+      plural: '보호자',
+      management: '보호자 관리',
+    },
+    staff: {
+      singular: '의료진',
+      plural: '의료진',
+      management: '의료진 관리',
+      section: '의료진',
+    },
+    service: {
+      singular: '진료',
+      plural: '진료',
+      management: '진료 관리',
+      section: '진료과목',
+    },
+    schedule: {
+      singular: '예약',
+      plural: '예약',
+      management: '진료 예약',
+      section: '진료 일정',
+    },
+    billing: {
+      fee: '진료비',
+      unpaid: '미수금',
+      pass: '진료권',
+      payment: '수납',
+    },
+    facility: {
+      place: '클리닉',
+      owner: '원장',
+      room: '진료실',
+    },
+  },
+};

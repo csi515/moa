@@ -3,10 +3,14 @@ import type { PaymentMethod, TuitionInvoice } from '@/capabilities/billing/finan
 import { showToast } from '@/shared/feedback/uiFeedback';
 import { TuitionService } from '@/capabilities/billing/finance/services/tuitionService';
 import { invalidateBillingQueries } from '@/core/query/tenantQueryKeys';
+import { useOptionalOrganization } from '@/core/organizations/OrganizationProvider';
+import { writeAuditLogSafe } from '@/core/audit';
 import { runTuitionInvoicePayment } from './submitTuitionInvoicePayment';
 
 /** 단일 청구서 수납의 요청 상태와 toast만 담당한다. */
 export function useTuitionInvoicePayment(customerLabel: string) {
+  const org = useOptionalOrganization();
+  const orgId = org?.currentOrganization?.id;
   const busy = useRef(false);
   const [submitting, setSubmitting] = useState(false);
 
@@ -28,6 +32,23 @@ export function useTuitionInvoicePayment(customerLabel: string) {
         ...params,
       });
       if (result.ok) {
+        if (orgId && params.invoice) {
+          void writeAuditLogSafe({
+            organizationId: orgId,
+            entityType: 'payment',
+            entityId: params.invoice.id,
+            action: 'tuition_payment_recorded',
+            beforeData: {
+              status: params.invoice.status,
+              amount: params.invoice.paidAmount,
+            },
+            afterData: {
+              status:
+                params.amount >= params.invoice.unpaidAmount ? 'paid' : 'partial',
+              amount: params.amount,
+            },
+          });
+        }
         invalidateBillingQueries();
         showToast(result.message, 'success');
         return true;

@@ -91,10 +91,18 @@ export function useWebPush(): UseWebPushReturn {
       const registration = await navigator.serviceWorker.register("/sw.js");
       await navigator.serviceWorker.ready;
 
-      // 3. VAPID 공개키 확인 (환경변수 또는 데모용 표준 공개키)
+      // 3. VAPID 공개키 확인 (프로덕션에서는 환경변수 필수)
       const vapidPublicKey =
         import.meta.env.VITE_VAPID_PUBLIC_KEY ||
-        "BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U";
+        (import.meta.env.DEV
+          ? "BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U"
+          : "");
+
+      if (!vapidPublicKey) {
+        setError("웹 푸시 VAPID 공개키가 설정되지 않았습니다.");
+        setLoading(false);
+        return false;
+      }
 
       const subOptions: PushSubscriptionOptionsInit = {
         userVisibleOnly: true,

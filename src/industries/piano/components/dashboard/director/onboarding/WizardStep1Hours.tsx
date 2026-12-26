@@ -49,7 +49,7 @@ export const WizardStep1Hours: React.FC<WizardStep1HoursProps> = ({
                 }}
                 className={`w-11 h-11 rounded-[10px] font-bold text-sm cursor-pointer transition-colors ${
                   isSelected
-                    ? 'border-2 border-slate-900 bg-slate-900 text-white'
+                    ? 'border-2 border-blue-500 bg-blue-500 text-white'
                     : 'border border-slate-300 bg-white text-slate-600 hover:bg-slate-50'
                 }`}
               >

@@ -37,15 +37,15 @@ installIndustryPlugins([
 const AREAS_A = [
   {
     id: 'billing',
-    label: '수강료 수납',
-    hint: '수강료 청구 · 미납',
+    label: '수납 관리',
+    hint: '수강료 · 교재·추가비 · 미납',
     entrySegment: 'tuition',
-    menuLabel: '수강료 수납 메뉴',
+    menuLabel: '수납 관리 메뉴',
     segments: [
       {
         value: 'tuition',
-        label: '수강료 수납',
-        description: '월 수강료 청구 및 즉시 수납 처리',
+        label: '수납 관리',
+        description: '월 수강료 및 교재·추가비 통합 수납 처리',
       },
       {
         value: 'unpaid',
@@ -63,19 +63,14 @@ const AREAS_A = [
     segments: [
       {
         value: 'income',
-        label: `${WORD_HAKWON} 수입`,
-        description: '수입 내역과 월별 합계를 확인',
-      },
-      {
-        value: 'expenses',
-        label: `${WORD_HAKWON} 지출`,
-        description: '운영비·임대료·강사료 지출 내역 관리',
+        label: '수입·지출 장부',
+        description: `${WORD_HAKWON} 수입과 지출 내역을 한 테이블에서 통합 관리`,
       },
     ],
   },
 ];
 
-assert.equal(indNavA.title, `수강료 수납 및 ${WORD_HAKWON} 장부`);
+assert.equal(indNavA.title, `수납 관리 및 ${WORD_HAKWON} 장부`);
 assert.equal(indNavA.financeTabSegment, 'tuition');
 assert.equal(indNavA.showLinkedBillingIncome, true);
 assert.deepEqual(indNavA.areas, AREAS_A);

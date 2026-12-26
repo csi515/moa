@@ -1,7 +1,8 @@
 import { useMemo, type FC } from 'react';
 import { DESKTOP_CONTAINERS } from '@/shared/styles/density';
 import { useApp } from '@/context/AppContext';
-import { StorageService } from '@/services/storage';
+import { useOptionalOrganization } from '@/core/organizations/OrganizationProvider';
+import { useTenantConsultations } from '@/core/query/useTenantEntities';
 import { ConsultationHubView, type UnifiedConsultationRow } from '@/capabilities/consultation_crm';
 import { AvailabilitySettingsView } from '@/capabilities/scheduling/availability';
 import { ConsultationRecordModal } from '@/capabilities/consultation';
@@ -16,14 +17,17 @@ import type { Student } from '@/capabilities/roster/types/customer';
  */
 export const PianoConsultationHubView: FC = () => {
   const { showToast, setActiveTab } = useApp();
+  const orgContext = useOptionalOrganization();
+  const orgId = orgContext?.currentOrganization?.id;
+  const { data: consultations } = useTenantConsultations(orgId);
 
   const deps = useMemo(
     () => ({
       showToast,
       setActiveTab,
-      getConsultations: () => StorageService.getConsultations(),
+      getConsultations: () => consultations,
     }),
-    [showToast, setActiveTab]
+    [showToast, setActiveTab, consultations]
   );
 
   return (

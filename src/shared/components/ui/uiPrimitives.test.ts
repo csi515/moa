@@ -11,6 +11,7 @@ import { AlertBanner } from './AlertBanner';
 import { StatusBadge, resolveSemanticStatusTone } from './StatusBadge';
 import { StandardDataTable } from './StandardDataTable';
 import { FormModal } from './FormModal';
+import { StepProgressBar } from './StepProgressBar';
 import { DENSITY, UI_SIZES, UI_RADIUS, UI_TYPOGRAPHY } from '@/shared/styles/density';
 
 console.log('[TEST] UI Primitives & Design Tokens suite starting...');
@@ -32,6 +33,7 @@ assert.equal(typeof Select, 'object', 'Select must be a React forwardRef compone
 assert.equal(typeof Textarea, 'object', 'Textarea must be a React forwardRef component');
 assert.equal(typeof PasswordInput, 'object', 'PasswordInput must be a React forwardRef component');
 assert.equal(typeof AlertBanner, 'function', 'AlertBanner must be a React functional component');
+assert.equal(typeof StepProgressBar, 'function', 'StepProgressBar must be a React functional component');
 
 // 2. 디자인 토큰 규격 검증
 assert.ok(UI_SIZES.sm.height.includes('36px'), 'sm size must support 36px min-height');

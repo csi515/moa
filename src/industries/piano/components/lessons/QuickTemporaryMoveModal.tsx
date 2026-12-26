@@ -181,7 +181,7 @@ export const QuickTemporaryMoveModal: React.FC<QuickTemporaryMoveModalProps> = (
             className={`min-h-[44px] px-6 py-2.5 rounded-xl text-white text-xs font-black shadow-md transition-all cursor-pointer flex items-center gap-1.5 ${
               !selectedTargetTime || (isShuttleStudent && !shuttleConfirmed)
                 ? 'bg-slate-300 cursor-not-allowed text-slate-500 shadow-none'
-                : 'bg-slate-900 hover:bg-slate-800 shadow-purple-600/20'
+                : 'bg-blue-500 hover:bg-blue-600 shadow-purple-600/20'
             }`}
           >
             <Check className="w-4 h-4" />
@@ -260,7 +260,7 @@ export const QuickTemporaryMoveModal: React.FC<QuickTemporaryMoveModalProps> = (
                         isBreak
                           ? 'opacity-40 bg-slate-100 border-slate-200 cursor-not-allowed'
                           : isSelected
-                            ? 'border-slate-900 bg-slate-50 ring-2 ring-slate-900'
+                            ? 'border-blue-500 bg-blue-50 ring-2 ring-blue-500/30'
                             : 'border-slate-200 hover:border-slate-200 hover:bg-slate-50'
                       }`}
                     >
@@ -305,7 +305,7 @@ export const QuickTemporaryMoveModal: React.FC<QuickTemporaryMoveModalProps> = (
                     value={handoverSong}
                     onChange={(e) => setHandoverSong(e.target.value)}
                     placeholder="예: 체르니 30번 5번"
-                    className="w-full text-xs border border-slate-200 rounded-xl px-2.5 py-1.5 bg-white focus:outline-hidden focus:ring-1 focus:ring-slate-900"
+                    className="w-full text-xs border border-slate-200 rounded-xl px-2.5 py-1.5 bg-white focus:outline-hidden focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
                   />
                 </div>
                 <div>
@@ -315,7 +315,7 @@ export const QuickTemporaryMoveModal: React.FC<QuickTemporaryMoveModalProps> = (
                     value={handoverProgress}
                     onChange={(e) => setHandoverProgress(e.target.value)}
                     placeholder="예: 8마디 손목 릴랙스"
-                    className="w-full text-xs border border-slate-200 rounded-xl px-2.5 py-1.5 bg-white focus:outline-hidden focus:ring-1 focus:ring-slate-900"
+                    className="w-full text-xs border border-slate-200 rounded-xl px-2.5 py-1.5 bg-white focus:outline-hidden focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
                   />
                 </div>
               </div>
@@ -326,7 +326,7 @@ export const QuickTemporaryMoveModal: React.FC<QuickTemporaryMoveModalProps> = (
                   value={handoverTeacherMemo}
                   onChange={(e) => setHandoverTeacherMemo(e.target.value)}
                   placeholder="예: 오늘 스타카토 위주로 점검 부탁드립니다."
-                  className="w-full text-xs border border-slate-200 rounded-xl px-2.5 py-1.5 bg-white focus:outline-hidden focus:ring-1 focus:ring-slate-900"
+                  className="w-full text-xs border border-slate-200 rounded-xl px-2.5 py-1.5 bg-white focus:outline-hidden focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
                 />
               </div>
             </div>
@@ -356,7 +356,7 @@ export const QuickTemporaryMoveModal: React.FC<QuickTemporaryMoveModalProps> = (
                         : isCurrent
                           ? 'opacity-30 bg-slate-100 text-slate-400 cursor-not-allowed'
                           : isSelected
-                            ? 'bg-slate-900 text-white shadow-xs'
+                            ? 'bg-blue-500 text-white shadow-xs'
                             : 'bg-slate-50 text-slate-700 hover:bg-slate-50'
                     }`}
                     title={isBreak ? '원내 휴게/소독 시간' : isCurrent ? '현재 수업 시간' : undefined}
@@ -378,7 +378,7 @@ export const QuickTemporaryMoveModal: React.FC<QuickTemporaryMoveModalProps> = (
               placeholder="예: 병원 진료로 1시간 늦게 등원, 학교 행사 등"
               value={memo}
               onChange={(e) => setMemo(e.target.value)}
-              className="w-full text-xs border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-hidden focus:ring-2 focus:ring-slate-900"
+              className="w-full text-xs border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
             />
           </div>
         </div>

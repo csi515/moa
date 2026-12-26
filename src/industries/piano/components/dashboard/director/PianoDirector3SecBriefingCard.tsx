@@ -7,9 +7,10 @@ import {
   type BriefingStudentLike,
   type BriefingInvoiceLike,
 } from './pianoTodayBriefingHelpers';
-import { Cake, CreditCard, ArrowRight, BarChart2 } from 'lucide-react';
+import { Cake, CreditCard } from 'lucide-react';
 import type { NavTab } from '@/context/AppContext';
 import { formatCurrency } from '@/utils/formatters';
+import { DailyBriefingCard, type DailyBriefingTile } from '@/shared/components/ui';
 
 export interface PianoDirector3SecBriefingCardProps {
   students: BriefingStudentLike[];
@@ -22,7 +23,8 @@ export interface PianoDirector3SecBriefingCardProps {
 }
 
 /**
- * 일일 운영 현황 요약 카드 (Linear / Toss 스타일의 차분하고 단정한 B2B ERP)
+ * 피아노 원장 일일 운영 현황 브리핑 카드
+ * - 공통 DailyBriefingCard(@/shared/components/ui)에 피아노 도메인 지표(생일/수강료)를 주입합니다.
  */
 export const PianoDirector3SecBriefingCard: React.FC<PianoDirector3SecBriefingCardProps> = ({
   students,
@@ -31,19 +33,16 @@ export const PianoDirector3SecBriefingCard: React.FC<PianoDirector3SecBriefingCa
   onNavigate,
   showFinance = true,
 }) => {
-  // 1. 오늘 생일 원생
   const birthdays = useMemo(
     () => resolveTodayBirthdayStudents(students, todayIso),
     [students, todayIso]
   );
 
-  // 2. 오늘 수강료 결제 & 미납 브리핑
   const payment = useMemo(
     () => resolveTodayPaymentBriefing(students, invoices, todayIso),
     [students, invoices, todayIso]
   );
 
-  // 3. 안심 케어 요약용 기본값
   const careAlert: TodayCareAlertBriefing = useMemo(
     () => ({
       makeupPendingCount: 0,
@@ -53,101 +52,59 @@ export const PianoDirector3SecBriefingCard: React.FC<PianoDirector3SecBriefingCa
     []
   );
 
-  // 4. 3초 한줄 브리핑 멘트
   const oneLineSummary = useMemo(
     () => buildDailyOneLineSummary(birthdays, payment, careAlert),
     [birthdays, payment, careAlert]
   );
 
-  return (
-    <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-xs transition-colors">
-      {/* 헤더 및 한줄 브리핑 */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3.5 border-b border-slate-100">
-        <div className="flex items-center gap-2">
-          <span className="flex items-center justify-center w-7 h-7 rounded-lg bg-slate-100 text-slate-700 border border-slate-200/80">
-            <BarChart2 className="w-4 h-4 text-slate-700" strokeWidth={1.5} />
+  const items = useMemo<DailyBriefingTile[]>(() => {
+    const list: DailyBriefingTile[] = [];
+
+    if (birthdays.length > 0) {
+      list.push({
+        id: 'birthdays',
+        label: '오늘 생일 원생',
+        icon: <Cake className="w-3.5 h-3.5 text-slate-400" strokeWidth={1.5} />,
+        value: (
+          <span className="text-slate-900 flex items-center gap-1">
+            <span>{birthdays[0].name}</span>
+            {birthdays.length > 1 && (
+              <span className="text-xs font-normal text-slate-500">
+                외 {birthdays.length - 1}명
+              </span>
+            )}
           </span>
-          <div>
-            <h3 className="text-sm sm:text-base font-bold tracking-tight text-slate-900 flex items-center gap-2">
-              <span>오늘의 운영 현황</span>
-            </h3>
-          </div>
-        </div>
-        <p className="text-xs text-slate-500 leading-snug font-medium line-clamp-2 sm:line-clamp-1 max-w-xl">
-          {oneLineSummary}
-        </p>
-      </div>
+        ),
+        caption: '축하 메시지를 전달할 수 있습니다',
+        onClick: () => onNavigate('students'),
+      });
+    }
 
-      {/* 핵심 브리핑 지표 카드 그리드 (재무 타일은 사업주만, 생일 카드는 생일자가 있을 때만) */}
-      {(showFinance || birthdays.length > 0) && (
-      <div
-        className={`grid gap-2.5 sm:gap-3.5 pt-3.5 ${
-          showFinance && birthdays.length > 0 ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1'
-        }`}
-      >
-        {/* 1. 오늘 생일 원생 (생일자가 있을 때만 노출) */}
-        {birthdays.length > 0 && (
-        <div
-          onClick={() => onNavigate('students')}
-          className="bg-slate-50/70 hover:bg-slate-100/70 border border-slate-200/80 rounded-lg p-3 sm:p-3.5 cursor-pointer transition-colors flex flex-col justify-between group"
-        >
-          <div>
-            <div className="flex items-center justify-between text-slate-500 text-xs font-medium mb-1">
-              <span className="flex items-center gap-1.5">
-                <Cake className="w-3.5 h-3.5 text-slate-400" strokeWidth={1.5} />
-                <span>오늘 생일 원생</span>
-              </span>
-              <ArrowRight className="w-3 h-3 text-slate-300 group-hover:text-slate-600 group-hover:translate-x-0.5 transition-transform" strokeWidth={1.5} />
-            </div>
-            <div className="text-xl sm:text-2xl font-bold text-slate-900 tabular-nums tracking-tight">
-              <span className="text-slate-900 flex items-center gap-1">
-                <span>{birthdays[0].name}</span>
-                {birthdays.length > 1 && (
-                  <span className="text-xs font-normal text-slate-500">
-                    외 {birthdays.length - 1}명
-                  </span>
-                )}
-              </span>
-            </div>
-          </div>
-          <div className="text-[11px] text-slate-500 mt-2 font-medium truncate">
-            축하 메시지를 전달할 수 있습니다
-          </div>
-        </div>
-        )}
+    if (showFinance) {
+      list.push({
+        id: 'payment',
+        label: '수강료 납부일',
+        icon: <CreditCard className="w-3.5 h-3.5 text-slate-400" strokeWidth={1.5} />,
+        value: (
+          <>
+            {payment.todayDueCount}
+            <span className="text-xs font-normal text-slate-500 ml-1">명 납부일</span>
+          </>
+        ),
+        caption:
+          payment.totalUnpaidCount > 0 ? (
+            <span className="text-amber-700 font-semibold tabular-nums">
+              미납 {payment.totalUnpaidCount}건 ({formatCurrency(payment.totalUnpaidAmount)})
+            </span>
+          ) : (
+            <span className="text-emerald-700 font-semibold">전체 완납 완료</span>
+          ),
+        onClick: () => onNavigate('unpaid'),
+      });
+    }
 
-        {/* 2. 오늘 수강료 결제 & 미납 (사업주 전용) */}
-        {showFinance ? (
-          <div
-            onClick={() => onNavigate('unpaid')}
-            className="bg-slate-50/70 hover:bg-slate-100/70 border border-slate-200/80 rounded-lg p-3 sm:p-3.5 cursor-pointer transition-colors flex flex-col justify-between group"
-          >
-            <div>
-              <div className="flex items-center justify-between text-slate-500 text-xs font-medium mb-1">
-                <span className="flex items-center gap-1.5">
-                  <CreditCard className="w-3.5 h-3.5 text-slate-400" strokeWidth={1.5} />
-                  <span>수강료 납부일</span>
-                </span>
-                <ArrowRight className="w-3 h-3 text-slate-300 group-hover:text-slate-600 group-hover:translate-x-0.5 transition-transform" strokeWidth={1.5} />
-              </div>
-              <div className="text-xl sm:text-2xl font-bold text-slate-900 tabular-nums tracking-tight">
-                {payment.todayDueCount}
-                <span className="text-xs font-normal text-slate-500 ml-1">명 납부일</span>
-              </div>
-            </div>
-            <div className="text-[11px] mt-2 font-medium flex items-center gap-1 truncate">
-              {payment.totalUnpaidCount > 0 ? (
-                <span className="text-amber-700 font-semibold">
-                  미납 {payment.totalUnpaidCount}건 ({formatCurrency(payment.totalUnpaidAmount)})
-                </span>
-              ) : (
-                <span className="text-emerald-700 font-semibold">전체 완납 완료</span>
-              )}
-            </div>
-          </div>
-        ) : null}
-      </div>
-      )}
-    </div>
-  );
+    return list;
+  }, [birthdays, payment, showFinance, onNavigate]);
+
+  return <DailyBriefingCard title="오늘의 운영 현황" summary={oneLineSummary} items={items} />;
 };

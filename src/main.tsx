@@ -4,6 +4,7 @@ import App from "./App";
 import "./index.css";
 import { setupVitePreloadErrorRecovery } from "@/shared/pwa/vitePreloadErrorRecovery";
 import { installGlobalRuntimeErrorHandlers } from "@/shared/errors/runtimeErrorReporter";
+import { validateStartupEnv } from "@/core/config/envValidation";
 import { initUiDensity } from "@/shared/theme/uiDensity";
 // Phase 2: 프리셋 레지스트리 + Wizard 시드 포트 등록
 import "@/app/presets/presetRegistry";
@@ -11,7 +12,14 @@ import "@/app/onboarding/organizationPresetSeed";
 
 setupVitePreloadErrorRecovery();
 installGlobalRuntimeErrorHandlers();
+validateStartupEnv();
 initUiDensity();
+
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    void navigator.serviceWorker.register('/sw.js').catch(() => undefined);
+  });
+}
 
 const rootElement = document.getElementById("root");
 if (!rootElement) {

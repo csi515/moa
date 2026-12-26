@@ -61,6 +61,8 @@ export const AbsentReasonModal: React.FC<AbsentReasonModalProps> = ({
       title="결석 사유 입력"
       description={studentSub ? `${student.name} ${customerWord} (${studentSub})` : `${student.name} ${customerWord}`}
       maxWidth="md"
+      intent="form"
+      dirty={Boolean(customReason.trim())}
     >
         {/* Form */}
         <form onSubmit={handleSubmit} className="p-4 sm:p-5 space-y-4">
@@ -77,7 +79,7 @@ export const AbsentReasonModal: React.FC<AbsentReasonModalProps> = ({
                     setSelectedReason(reason);
                     setCustomReason('');
                   }}
-                  className={`p-2.5 rounded-xl text-left text-xs font-semibold border transition-all cursor-pointer flex items-center justify-between ${
+                  className={`p-2.5 min-h-[44px] rounded-xl text-left text-xs font-semibold border transition-all cursor-pointer flex items-center justify-between ${
                     selectedReason === reason && !customReason
                       ? 'bg-rose-50 border-rose-300 text-rose-800 ring-1 ring-rose-400'
                       : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'

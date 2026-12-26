@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { type ReactNode } from 'react';
 
 type SummaryMetricVariant =
   | 'default'
@@ -14,6 +14,8 @@ interface SummaryMetricCardProps {
   value: string | number;
   variant?: SummaryMetricVariant;
   subtitle?: string;
+  icon?: ReactNode;
+  iconClassName?: string;
   onClick?: () => void;
   className?: string;
 }
@@ -64,6 +66,8 @@ export const SummaryMetricCard: React.FC<SummaryMetricCardProps> = ({
   value,
   variant = 'default',
   subtitle,
+  icon,
+  iconClassName = 'bg-slate-100 text-slate-700',
   onClick,
   className = '',
 }) => {
@@ -84,13 +88,20 @@ export const SummaryMetricCard: React.FC<SummaryMetricCardProps> = ({
             }
           : undefined
       }
-      className={`p-2.5 sm:p-3 lg:p-[var(--moa-card-pad)] rounded-xl border shadow-2xs ${styles.container} ${
+      className={`p-3 sm:p-3.5 lg:p-[var(--moa-card-pad)] rounded-2xl border shadow-2xs ${styles.container} ${
         onClick ? 'cursor-pointer hover:shadow-xs transition-shadow' : ''
-      } ${className}`}
+      } ${icon ? 'flex items-center justify-between gap-3' : ''} ${className}`}
     >
-      <p className={`text-xs ${styles.label} truncate`}>{label}</p>
-      <p className={`text-lg sm:text-xl font-extrabold mt-1 tracking-tight tabular-nums ${styles.value}`}>{value}</p>
-      {subtitle && <p className="text-xs text-slate-400 mt-0.5 truncate">{subtitle}</p>}
+      <div className="min-w-0">
+        <p className={`text-xs ${styles.label} truncate`}>{label}</p>
+        <p className={`text-lg sm:text-xl font-extrabold mt-1 tracking-tight tabular-nums ${styles.value}`}>{value}</p>
+        {subtitle && <p className="text-xs text-slate-400 mt-0.5 truncate">{subtitle}</p>}
+      </div>
+      {icon && (
+        <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${iconClassName}`}>
+          {icon}
+        </div>
+      )}
     </div>
   );
 };

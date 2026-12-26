@@ -555,9 +555,10 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
       </Button>
       <Button
         type="submit"
+        variant="primary"
         form="student-form"
         disabled={saveDisabled}
-        className="px-6 py-2.5 text-sm font-bold text-white bg-slate-900 rounded-xl flex items-center gap-2 disabled:opacity-50 min-h-[44px] cursor-pointer hover:bg-slate-800 transition-colors shadow-xs"
+        className="px-6 py-2.5 text-sm font-bold rounded-xl flex items-center gap-2 min-h-[44px]"
       >
         {isSubmitting ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
         {isSubmitting ? '저장 중…' : isEdit ? '수정 저장' : `${customerLabel} 등록`}
@@ -635,7 +636,7 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
             <label className="flex items-center gap-2.5 rounded-xl border border-slate-200/80 bg-slate-50/80 px-3.5 py-2.5 cursor-pointer hover:bg-slate-100/80 transition-colors">
               <input
                 type="checkbox"
-                className="w-4 h-4 rounded border-slate-300 text-slate-800 focus:ring-slate-900"
+                className="w-4 h-4 rounded border-slate-300 text-slate-800 focus:ring-blue-500"
                 checked={isAdultSelf}
                 onChange={(e) => {
                   setIsAdultSelf(e.target.checked);
@@ -769,7 +770,7 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
                   value={formData.specialNotes}
                   onChange={(e) => updateFormData({ specialNotes: e.target.value, memo: '' })}
                   placeholder={rosterNotesPlaceholder(contactLabel)}
-                  className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl resize-none focus:bg-white focus:ring-2 focus:ring-slate-900 focus:border-transparent focus:outline-none min-h-[88px] transition-all"
+                  className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl resize-none focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 focus:border-transparent focus:outline-none min-h-[88px] transition-all"
                 />
               </section>
 

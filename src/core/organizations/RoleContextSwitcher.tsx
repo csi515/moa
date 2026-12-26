@@ -165,7 +165,7 @@ export const RoleContextSwitcher: React.FC = () => {
           <Briefcase className="w-4 h-4" />
         </div>
         <div className="hidden sm:block min-w-0">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-700">전환</p>
+          <p className="text-xs font-bold uppercase tracking-wider text-slate-700">전환</p>
           <p className="text-xs font-bold text-slate-950 leading-tight truncate">
             {currentRoleLabel || '역할'}
           </p>
@@ -192,23 +192,23 @@ export const RoleContextSwitcher: React.FC = () => {
             </p>
             <div className="px-3 py-2.5 mb-1 rounded-xl bg-teal-50/80 border border-teal-100 space-y-2">
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-wider text-teal-700">사업장</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-teal-700">사업장</p>
                 <p className="text-sm font-bold text-slate-900 truncate">{currentOrgName || '사업장'}</p>
               </div>
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-wider text-teal-700">지점</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-teal-700">지점</p>
                 <p className="flex items-center gap-1 text-[11px] font-semibold text-slate-600">
                   <MapPin className="w-3.5 h-3.5 text-teal-600" />
                   {locationLabel}
                 </p>
               </div>
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-wider text-teal-700">역할</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-teal-700">역할</p>
                 <p className="text-[11px] font-semibold text-slate-700">{currentRoleLabel || '-'}</p>
               </div>
               {portalMode !== 'none' && (
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-violet-700">모드</p>
+                  <p className="text-xs font-bold uppercase tracking-wider text-violet-700">모드</p>
                   <p className="text-[11px] font-semibold text-violet-800">
                     {portalMode === 'parent' ? '학부모 포털' : '수강생 포털'}
                   </p>
@@ -292,7 +292,7 @@ export const RoleContextSwitcher: React.FC = () => {
                           </div>
                           <div className="min-w-0">
                             <p className="font-bold truncate">{roleLabel}</p>
-                            <p className="text-[10px] text-slate-500">{roleSectionLabel(membership.role, fullMembership?.organization.industry_type)}</p>
+                            <p className="text-xs text-slate-500">{roleSectionLabel(membership.role, fullMembership?.organization.industry_type)}</p>
                           </div>
                         </div>
                         {isSelected && !busy && <CheckCircle2 className="w-4 h-4 text-slate-800 shrink-0" />}

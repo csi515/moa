@@ -48,10 +48,10 @@ assert.match(pluginSources.pilates, /placeLabel:\s*'스튜디오'/);
 assert.match(pluginSources.pilates, /customerLabel:\s*'회원'/);
 assert.match(pluginSources.gym, /placeLabel:\s*'체육관'/);
 assert.match(pluginSources.gym, /customerLabel:\s*'회원'/);
-assert.match(pluginSources.retail, /placeLabel:\s*'학원'/);
-assert.match(pluginSources.retail, /customerLabel:\s*'원생'/);
-assert.match(pluginSources.bath, /placeLabel:\s*'학원'/);
-assert.match(pluginSources.bath, /customerLabel:\s*'원생'/);
+assert.match(pluginSources.retail, /placeLabel:\s*'매장'/);
+assert.match(pluginSources.retail, /customerLabel:\s*'고객'/);
+assert.match(pluginSources.bath, /placeLabel:\s*'사업장'/);
+assert.match(pluginSources.bath, /customerLabel:\s*'고객'/);
 
 function manifest(
   id: IndustryType,

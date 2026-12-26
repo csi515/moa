@@ -251,7 +251,7 @@ export const PianoAttendanceView: FC = () => {
               type="date"
               value={selectedDate}
               onChange={(e) => setSelectedDate(e.target.value)}
-              className="flex-1 sm:flex-none min-w-0 px-3 py-2 min-h-[44px] text-sm font-bold border border-slate-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-slate-900/20"
+              className="flex-1 sm:flex-none min-w-0 px-3 py-2 min-h-[44px] text-sm font-bold border border-slate-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
             />
             <button
               type="button"

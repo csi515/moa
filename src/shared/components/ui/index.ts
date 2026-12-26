@@ -58,6 +58,8 @@ export {
 export { Money, type MoneyProps } from './Money';
 export { AttendanceBadge, type AttendanceBadgeProps, type StandardAttendanceStatus } from './AttendanceBadge';
 export { ListToolbar, type ListToolbarProps, type ListToolbarTabItem, type ListToolbarFilterButtonProps } from './ListToolbar';
+export { DashboardGreetingCard, type DashboardGreetingCardProps } from './DashboardGreetingCard';
+export { DailyBriefingCard, type DailyBriefingCardProps, type DailyBriefingTile } from './DailyBriefingCard';
 export { StatusBadge, resolveSemanticStatusTone, type StatusBadgeProps, type StatusBadgeTone, type StatusBadgeSize } from './StatusBadge';
 export { StandardDataTable, type StandardDataTableProps, type StandardColumn } from './StandardDataTable';
 export { FormModal, type FormModalProps } from './FormModal';
@@ -70,5 +72,10 @@ export { Textarea, type TextareaProps } from './Textarea';
 export { TabBar, type TabBarProps, type TabBarItem } from './TabBar';
 export { SelectableCard, type SelectableCardProps } from './SelectableCard';
 export { AccordionTrigger, type AccordionTriggerProps } from './AccordionTrigger';
+export {
+  StepProgressBar,
+  type StepProgressBarProps,
+  type StepProgressItem,
+} from './StepProgressBar';
 
 

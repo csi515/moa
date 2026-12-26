@@ -7,9 +7,11 @@ import { DESKTOP_CONTAINERS } from '@/shared/styles/density';
 import { WorkplaceSettingsView } from './WorkplaceSettingsView';
 import { BillingSettingsView } from './BillingSettingsView';
 import { LessonToolsSettingsView } from './LessonToolsSettingsView';
+import { PolicyPermissionsSettingsView } from './PolicyPermissionsSettingsView';
 import { OrganizationDataSettingsView } from './OrganizationDataSettingsView';
+import { consumeRequestedSettingsSegment } from './SettingsSubpageShell';
 
-export type SettingsHubSegment = 'workplace' | 'billing' | 'lessons' | 'data';
+export type SettingsHubSegment = 'workplace' | 'billing' | 'lessons' | 'policies' | 'data';
 
 export interface SettingsHubViewProps {
   staffView?: FC;
@@ -22,10 +24,14 @@ export interface SettingsHubViewProps {
 
 function tabToSegment(tab: string): SettingsHubSegment {
   if (tab === 'billing' || tab === 'tuition' || tab === 'unpaid') return 'billing';
+  if (tab === 'security' || tab === 'roles' || tab === 'policies' || tab === 'fields') {
+    return 'policies';
+  }
   if (tab === 'data' || tab === 'export' || tab === 'backup') return 'data';
   if (
     tab === 'practice-rooms' ||
     tab === 'practice' ||
+    tab === 'passes' ||
     tab === 'assignments' ||
     tab === 'classes' ||
     tab === 'textbooks' ||
@@ -35,7 +41,11 @@ function tabToSegment(tab: string): SettingsHubSegment {
     tab === 'recitals' ||
     tab === 'achievements' ||
     tab === 'reports' ||
-    tab === 'bookings'
+    tab === 'bookings' ||
+    tab === 'retention' ||
+    tab === 'shuttle' ||
+    tab === 'family-tree' ||
+    tab === 'supplies'
   ) {
     return 'lessons';
   }
@@ -53,16 +63,20 @@ export const SettingsHubView: FC<SettingsHubViewProps> = ({
 }) => {
   const { activeTab } = useApp();
   const tabSegment = useMemo(() => tabToSegment(activeTab), [activeTab]);
-  const [uiSegment, setUiSegment] = useState<SettingsHubSegment>(tabSegment);
+  const [uiSegment, setUiSegment] = useState<SettingsHubSegment>(
+    () => consumeRequestedSettingsSegment() ?? tabSegment
+  );
 
   useEffect(() => {
-    setUiSegment(tabSegment);
+    const requested = consumeRequestedSettingsSegment();
+    setUiSegment(requested ?? tabSegment);
   }, [tabSegment]);
 
   const options = useMemo(() => [
     { value: 'workplace' as const, label: `${workplaceLabel} 기본·공간` },
     { value: 'billing' as const, label: `${feeLabel}·수납` },
     { value: 'lessons' as const, label: '수업·운영 도구' },
+    { value: 'policies' as const, label: '권한·정책' },
     { value: 'data' as const, label: '데이터 관리·기타' },
   ], [workplaceLabel, feeLabel]);
 
@@ -73,6 +87,8 @@ export const SettingsHubView: FC<SettingsHubViewProps> = ({
     body = <BillingSettingsView />;
   } else if (uiSegment === 'lessons') {
     body = <LessonToolsSettingsView extras={extras} />;
+  } else if (uiSegment === 'policies') {
+    body = <PolicyPermissionsSettingsView />;
   } else {
     body = <OrganizationDataSettingsView />;
   }
@@ -83,18 +99,15 @@ export const SettingsHubView: FC<SettingsHubViewProps> = ({
         density="compact"
         icon={<Settings className="w-5 h-5 text-slate-700" strokeWidth={1.5} />}
         title={`${workplaceLabel} 운영 설정`}
-        actions={
-          <div className="w-full min-w-0 max-w-full overflow-x-auto no-scrollbar py-0.5">
-            <SegmentedControl
-              value={uiSegment}
-              options={options}
-              onChange={(next) => setUiSegment(next as SettingsHubSegment)}
-              aria-label="설정 카테고리 메뉴"
-              fullWidth
-              className="w-full min-w-0 sm:min-w-[360px]"
-            />
-          </div>
-        }
+        description="사업장 기본 정보, 수강료·수납 정책, 수업 운영 도구를 한곳에서 관리합니다."
+      />
+      <SegmentedControl
+        value={uiSegment}
+        options={options}
+        onChange={(next) => setUiSegment(next as SettingsHubSegment)}
+        aria-label="설정 카테고리 메뉴"
+        fullWidth
+        className="w-full"
       />
       {body}
     </div>

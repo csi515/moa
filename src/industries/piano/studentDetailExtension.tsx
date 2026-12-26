@@ -42,7 +42,7 @@ function PianoHeaderActions({ student }: StudentDetailHeaderActionsProps) {
       <button
         type="button"
         onClick={() => setStampGrantOpen(true)}
-        className="min-h-[40px] px-3 rounded-xl text-[11px] font-bold bg-amber-50 border border-amber-200 text-amber-900 hover:border-amber-400 inline-flex items-center gap-1.5"
+        className="min-h-[44px] px-3 rounded-xl text-[11px] font-bold bg-amber-50 border border-amber-200 text-amber-900 hover:border-amber-400 inline-flex items-center gap-1.5"
       >
         <Stamp className="w-3.5 h-3.5" />
         완곡 스탬프

@@ -96,10 +96,12 @@ export async function requestTossAuthorizationCode(): Promise<string> {
     }
   }
 
-  // 3. Mock/개발 환경 지원 (VITE_TOSS_MOCK_CODE)
-  const mockCode = (import.meta.env.VITE_TOSS_MOCK_CODE as string | undefined)?.trim();
-  if (mockCode) {
-    return mockCode;
+  // 3. Mock/개발 환경 지원 (DEV 모드 전용)
+  if (import.meta.env.DEV) {
+    const mockCode = (import.meta.env.VITE_TOSS_MOCK_CODE as string | undefined)?.trim();
+    if (mockCode) {
+      return mockCode;
+    }
   }
 
   throw new Error('토스 앱 인증 브릿지를 호출할 수 없습니다. 토스 앱 최신 버전인지 확인해 주세요.');

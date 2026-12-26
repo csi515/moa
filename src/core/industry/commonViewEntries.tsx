@@ -1,6 +1,7 @@
 ﻿import React, { type ReactNode, Suspense } from 'react';
 import { MyAccountView } from '@/core/account';
 import { AttendanceManagementView } from '@/core/attendance';
+import { PageListSkeleton } from '@/shared/components/ui';
 
 const LazyFinanceHubView = React.lazy(async () => {
   const mod = await import('@/capabilities/billing/finance');
@@ -20,7 +21,7 @@ export function hubViewAliases(
 /** 재무 허브 — 수입·지출·수납·미납·정산 딥링크 탭도 동일 FinanceHubView */
 export const financeViewEntries = hubViewAliases(
   () => (
-    <Suspense fallback={null}>
+    <Suspense fallback={<div className="p-6"><PageListSkeleton rows={4} message="재무 관리 로딩" /></div>}>
       <LazyFinanceHubView />
     </Suspense>
   ),

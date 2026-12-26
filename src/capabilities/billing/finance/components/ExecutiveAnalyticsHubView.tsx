@@ -151,7 +151,7 @@ export const ExecutiveAnalyticsHubView: React.FC<{ embedded?: boolean }> = ({ em
           </div>
           <p className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight tabular-nums">92.4%</p>
           <div className="w-full bg-slate-100 h-1.5 rounded-full mt-2 overflow-hidden">
-            <div className="bg-slate-900 h-full rounded-full transition-all" style={{ width: '92.4%' }} />
+            <div className="bg-blue-500 h-full rounded-full transition-all" style={{ width: '92.4%' }} />
           </div>
         </div>
 
@@ -353,7 +353,7 @@ export const ExecutiveAnalyticsHubView: React.FC<{ embedded?: boolean }> = ({ em
                 <span className="w-2.5 h-2.5 rounded-xs bg-slate-100" />
                 <span className="w-2.5 h-2.5 rounded-xs bg-slate-200" />
                 <span className="w-2.5 h-2.5 rounded-xs bg-slate-300" />
-                <span className="w-2.5 h-2.5 rounded-xs bg-slate-900" />
+                <span className="w-2.5 h-2.5 rounded-xs bg-blue-500" />
               </div>
               <span>혼잡</span>
             </div>
@@ -376,7 +376,7 @@ export const ExecutiveAnalyticsHubView: React.FC<{ embedded?: boolean }> = ({ em
                       const rate = cell?.utilization ?? 0;
 
                       let bgClass = 'bg-slate-100 text-slate-400';
-                      if (rate >= 90) bgClass = 'bg-slate-900 text-white font-extrabold';
+                      if (rate >= 90) bgClass = 'bg-blue-500 text-white font-extrabold';
                       else if (rate >= 75) bgClass = 'bg-slate-300 text-white font-bold';
                       else if (rate >= 50) bgClass = 'bg-slate-200 text-slate-900 font-semibold';
                       else if (rate >= 25) bgClass = 'bg-slate-50 text-slate-700';

@@ -257,7 +257,7 @@ export const ParentInviteShareModal: React.FC<ParentInviteShareModalProps> = ({
                 value={editableMessage}
                 onChange={(e) => setEditableMessage(e.target.value)}
                 rows={7}
-                className="w-full p-3 text-xs bg-slate-50 border border-slate-200 rounded-xl font-mono leading-relaxed focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900"
+                className="w-full p-3 text-xs bg-slate-50 border border-slate-200 rounded-xl font-mono leading-relaxed focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
               />
             </div>
 
@@ -327,7 +327,7 @@ export const ParentInviteShareModal: React.FC<ParentInviteShareModalProps> = ({
                 onClick={() => setActiveTab('individual')}
                 className={`pb-2.5 px-3 rounded-none border-b-2 ${
                   activeTab === 'individual'
-                    ? 'border-slate-900 text-slate-800'
+                    ? 'border-blue-500 text-slate-800'
                     : 'border-transparent text-slate-500 hover:text-slate-700'
                 }`}
               >
@@ -341,7 +341,7 @@ export const ParentInviteShareModal: React.FC<ParentInviteShareModalProps> = ({
                 leftIcon={<FileSpreadsheet className="w-3.5 h-3.5" />}
                 className={`pb-2.5 px-3 rounded-none border-b-2 ${
                   activeTab === 'bulk'
-                    ? 'border-slate-900 text-slate-800'
+                    ? 'border-blue-500 text-slate-800'
                     : 'border-transparent text-slate-500 hover:text-slate-700'
                 }`}
               >

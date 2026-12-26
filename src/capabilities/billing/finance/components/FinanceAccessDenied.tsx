@@ -42,7 +42,7 @@ export const FinanceAccessDenied: FC<Props> = ({
         <Button
           type="button"
           onClick={() => setActiveTab('dashboard')}
-          className="min-h-[44px] px-4 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold hover:bg-slate-800 transition-colors"
+          className="min-h-[44px] px-4 py-2 bg-blue-500 text-white rounded-xl text-xs font-bold hover:bg-slate-800 transition-colors"
         >
           대시보드로 돌아가기
         </Button>

@@ -1,12 +1,15 @@
 import { useMemo } from 'react';
 import { StorageService } from '@/services/storage';
 import { useStorageRefresh } from '@/hooks';
+import { isSupabaseConfigured } from '@/lib/supabase';
+import { useOptionalOrganization } from '@/core/organizations/OrganizationProvider';
+import { useTenantCustomers, useTenantInvoices } from '@/core/query/useTenantEntities';
 import type { ClassItem } from '@/types/classItem';
 import type { Student } from '@/types/customer';
 import type { TuitionInvoice } from '@/capabilities/billing/finance/billingLedgerTypes';
 
 export interface DirectorTodayData {
-  /** 스토리지 파생 */
+  /** 스토리지 + 온라인 DB 단일 원천(SSOT) 병합 데이터 */
   stats: ReturnType<typeof StorageService.getDashboardStats>;
   students: Student[];
   todayClasses: ClassItem[];
@@ -16,9 +19,15 @@ export interface DirectorTodayData {
   makeupPendingCount: number;
 }
 
-/** 원장 홈 — 스토리지 파생 데이터 */
+/** 원장 홈 — 온라인 시 공통 SSOT 훅(customers, payments) 우선 조회 */
 export function useDirectorTodayDashboard(): DirectorTodayData {
   const refreshKey = useStorageRefresh();
+  const orgContext = useOptionalOrganization();
+  const orgId = orgContext?.currentOrganization?.id;
+  const useRemote = isSupabaseConfigured() && Boolean(orgId);
+
+  const customersQuery = useTenantCustomers(orgId);
+  const invoicesQuery = useTenantInvoices(orgId);
 
   /** 스토리지 파생 — refreshKey당 1회 읽기 */
   const storage = useMemo(() => {
@@ -46,5 +55,29 @@ export function useDirectorTodayDashboard(): DirectorTodayData {
     };
   }, [refreshKey]);
 
-  return storage;
+  return useMemo(() => {
+    if (!useRemote || customersQuery.isLoading || invoicesQuery.isLoading) {
+      return storage;
+    }
+    const remoteStudents = customersQuery.data;
+    const unpaidInvoices = invoicesQuery.data.filter(
+      (inv) => inv.status !== 'paid' && inv.unpaidAmount > 0
+    );
+    const unpaidStudentCount = new Set(unpaidInvoices.map((inv) => inv.studentId)).size;
+    const unpaidTotal = unpaidInvoices.reduce((sum, inv) => sum + inv.unpaidAmount, 0);
+    const activeStudents = remoteStudents.filter((s) => s.status === 'active').length;
+    return {
+      ...storage,
+      stats: {
+        ...storage.stats,
+        activeStudents,
+        unpaidStudentsCount: unpaidStudentCount,
+        totalUnpaidThisMonth: unpaidTotal,
+      },
+      students: remoteStudents,
+      unpaidInvoices,
+      unpaidStudentCount,
+      unpaidTotal,
+    };
+  }, [storage, useRemote, customersQuery.isLoading, customersQuery.data, invoicesQuery.isLoading, invoicesQuery.data]);
 }

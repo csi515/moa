@@ -261,8 +261,8 @@ export const TuitionManagementView: React.FC<{ embedded?: boolean }> = ({ embedd
         </>
       )}
 
-      {/* 수납 계좌 슬림 인라인 뱃지 */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 bg-slate-50 border border-slate-200/80 rounded-lg text-xs text-slate-700">
+      {/* 수납 계좌 슬림 인라인 뱃지 (모바일에서는 공간 절약을 위해 숨김) */}
+      <div className="hidden sm:flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 bg-slate-50 border border-slate-200/80 rounded-lg text-xs text-slate-700">
         <div className="flex items-center gap-2 min-w-0">
           <Building className="w-3.5 h-3.5 text-slate-500 shrink-0" />
           <span className="font-semibold text-slate-900 shrink-0">수납 계좌:</span>
@@ -410,7 +410,7 @@ export const TuitionManagementView: React.FC<{ embedded?: boolean }> = ({ embedd
                 type="text"
                 value={bankForm.holder}
                 onChange={(e) => setBankForm((prev) => ({ ...prev, holder: e.target.value }))}
-                placeholder="예: 테스트 피아노 학원"
+                placeholder="예: 모모 스튜디오"
               />
             </FormField>
           </form>

@@ -84,8 +84,8 @@ export const TuitionFilterBar: React.FC<TuitionFilterBarProps> = ({
         </div>
 
         {/* 우측: 월 선택 드롭다운 & 검색창 */}
-        <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
-          <div className="w-32 shrink-0">
+        <div className="flex items-center gap-2 w-full sm:w-auto">
+          <div className="w-28 sm:w-32 shrink-0">
             <Select
               selectSize="sm"
               value={selectedMonth}
@@ -100,7 +100,7 @@ export const TuitionFilterBar: React.FC<TuitionFilterBarProps> = ({
             </Select>
           </div>
 
-          <div className="w-full sm:w-56">
+          <div className="flex-1 min-w-0 sm:w-56 sm:flex-none">
             <Input
               type="text"
               inputSize="sm"

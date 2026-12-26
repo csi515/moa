@@ -1,7 +1,18 @@
 import React, { useState } from 'react';
 import { useWorkUi as useApp } from '@/shared/navigation/useWorkUi';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
-import { StorageService } from '@/services/storage';
+import {
+  fetchTenantExportAttendance,
+  fetchTenantExportConsultations,
+  fetchTenantExportInvoices,
+  fetchTenantExportStudents,
+  useTenantExportCounts,
+} from '@/core/query/useTenantExportData';
+import type { Student as StudentItem } from '@/types/customer';
+import type { AttendanceRecord as AttendanceItem } from '@/types/attendance';
+
+type InvoiceItem = Awaited<ReturnType<typeof fetchTenantExportInvoices>>[number];
+type ConsultationItem = Awaited<ReturnType<typeof fetchTenantExportConsultations>>[number];
 import { exportTableToCsv, type CsvColumn } from '@/core/utils/exportTableToCsv';
 import { todayIsoLocal } from '@/shared/utils/localDate';
 import { interceptExportWithAudit } from '@/core/audit/auditExportInterceptor';
@@ -17,11 +28,6 @@ import {
   Loader2,
   ShieldCheck,
 } from 'lucide-react';
-
-type StudentItem = ReturnType<typeof StorageService.getStudents>[number];
-type AttendanceItem = ReturnType<typeof StorageService.getAttendance>[number];
-type InvoiceItem = ReturnType<typeof StorageService.getInvoices>[number];
-type ConsultationItem = ReturnType<typeof StorageService.getConsultations>[number];
 
 export interface DataExportCenterCardProps {
   placeLabel?: string;
@@ -45,7 +51,7 @@ export const DataExportCenterCard: React.FC<DataExportCenterCardProps> = ({
 
   // 1. 원생 명부 대장 내보내기
   const exportStudents = async (): Promise<number> => {
-    const students = StorageService.getStudents();
+    const students = await fetchTenantExportStudents(currentOrganization?.id);
     const columns: CsvColumn<StudentItem>[] = [
       { header: `${customerLabel}명`, key: 'name' },
       {
@@ -86,7 +92,7 @@ export const DataExportCenterCard: React.FC<DataExportCenterCardProps> = ({
 
   // 2. 출결 기록 대장 내보내기
   const exportAttendance = async (): Promise<number> => {
-    const records = StorageService.getAttendance();
+    const records = await fetchTenantExportAttendance(currentOrganization?.id);
     const columns: CsvColumn<AttendanceItem>[] = [
       { header: '출결일자', key: 'date' },
       { header: `${customerLabel}명`, key: 'studentName' },
@@ -134,7 +140,7 @@ export const DataExportCenterCard: React.FC<DataExportCenterCardProps> = ({
 
   // 3. 수강료 수납·미납 장부 내보내기
   const exportInvoices = async (): Promise<number> => {
-    const invoices = StorageService.getInvoices();
+    const invoices = await fetchTenantExportInvoices(currentOrganization?.id);
     const columns: CsvColumn<InvoiceItem>[] = [
       { header: '청구월', key: 'yearMonth' },
       { header: `${customerLabel}명`, key: 'studentName' },
@@ -182,7 +188,7 @@ export const DataExportCenterCard: React.FC<DataExportCenterCardProps> = ({
 
   // 4. 상담 기록 대장 내보내기
   const exportConsultations = async (): Promise<number> => {
-    const consultations = StorageService.getConsultations();
+    const consultations = await fetchTenantExportConsultations(currentOrganization?.id);
     const columns: CsvColumn<ConsultationItem>[] = [
       { header: '상담일자', key: 'date' },
       { header: `${customerLabel}명`, key: 'studentName' },
@@ -273,11 +279,13 @@ export const DataExportCenterCard: React.FC<DataExportCenterCardProps> = ({
     }
   };
 
-  // 실시간 건수 조회
-  const studentCount = StorageService.getStudents().length;
-  const attendanceCount = StorageService.getAttendance().length;
-  const invoiceCount = StorageService.getInvoices().length;
-  const consultationCount = StorageService.getConsultations().length;
+  // 실시간 건수 조회 (DB 단일 원천, 오프라인/미설정 시 로컬 폴백)
+  const {
+    students: studentCount,
+    attendance: attendanceCount,
+    invoices: invoiceCount,
+    consultations: consultationCount,
+  } = useTenantExportCounts(currentOrganization?.id);
 
   return (
     <SettingsCard

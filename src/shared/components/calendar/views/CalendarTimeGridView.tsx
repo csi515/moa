@@ -588,14 +588,12 @@ export const CalendarTimeGridView: FC<CalendarTimeGridViewProps> = ({
   };
 
   const minGridWidthClass =
-    viewType === 'week' && columns.length >= 7
-      ? 'min-w-[640px] md:min-w-0'
-      : viewType === 'day' && columns.length > 3
-        ? 'min-w-[560px]'
-        : 'min-w-0';
+    viewType === 'day' && columns.length > 3
+      ? 'min-w-[560px]'
+      : 'min-w-0';
 
   return (
-    <div className={`${DESKTOP_CONTAINERS.wide} bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden select-none`}>
+    <div className={`${DESKTOP_CONTAINERS.wide} bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden select-none [--time-axis-w:34px] md:[--time-axis-w:56px]`}>
       <div
         ref={scrollContainerRef}
         className="overflow-x-auto overflow-y-auto max-h-[calc(100dvh-14.5rem)]"
@@ -606,22 +604,23 @@ export const CalendarTimeGridView: FC<CalendarTimeGridViewProps> = ({
             <div
               className="grid"
               style={{
-                gridTemplateColumns: `56px repeat(${columns.length}, minmax(0, 1fr))`,
+                gridTemplateColumns: `var(--time-axis-w) repeat(${columns.length}, minmax(0, 1fr))`,
               }}
             >
-              <div className="py-2 px-1 border-r border-slate-200 flex items-end justify-center text-[10px] font-bold text-slate-400">
-                KST
+              <div className="py-1.5 md:py-2 px-0.5 md:px-1 border-r border-slate-200 flex items-end justify-center text-[9px] md:text-[10px] font-bold text-slate-400">
+                <span className="hidden md:inline">KST</span>
+                <span className="md:hidden">시</span>
               </div>
               {columns.map((col) => (
                 <div
                   key={col.key}
-                  className={`py-2 px-1 border-r border-slate-100 last:border-r-0 flex flex-col items-center justify-center ${
+                  className={`py-1.5 md:py-2 px-0.5 md:px-1 border-r border-slate-100 last:border-r-0 flex flex-col items-center justify-center min-w-0 ${
                     col.isToday ? 'bg-blue-50/40' : ''
                   }`}
                 >
                   {col.subLabel && (
                     <span
-                      className={`text-[11px] font-bold ${
+                      className={`text-[10px] md:text-[11px] font-bold ${
                         col.isToday
                           ? 'text-blue-600'
                           : col.isSunday
@@ -637,8 +636,8 @@ export const CalendarTimeGridView: FC<CalendarTimeGridViewProps> = ({
                   <span
                     className={`mt-0.5 inline-flex items-center justify-center tabular-nums font-extrabold ${
                       col.subLabel
-                        ? 'w-8 h-8 rounded-full text-sm sm:text-base'
-                        : 'text-xs sm:text-sm py-1'
+                        ? 'w-6 h-6 text-xs md:w-8 md:h-8 md:text-base rounded-full'
+                        : 'text-[11px] md:text-sm py-0.5 md:py-1'
                     } ${
                       col.isToday
                         ? 'bg-blue-600 text-white shadow-xs'
@@ -658,10 +657,10 @@ export const CalendarTimeGridView: FC<CalendarTimeGridViewProps> = ({
               <div
                 className="grid border-t border-slate-100 bg-slate-50/50"
                 style={{
-                  gridTemplateColumns: `56px repeat(${columns.length}, minmax(0, 1fr))`,
+                  gridTemplateColumns: `var(--time-axis-w) repeat(${columns.length}, minmax(0, 1fr))`,
                 }}
               >
-                <div className="py-1.5 px-1 border-r border-slate-200 flex items-center justify-center text-[10px] font-bold text-slate-400">
+                <div className="py-1.5 px-0.5 md:px-1 border-r border-slate-200 flex items-center justify-center text-[9px] md:text-[10px] font-bold text-slate-400">
                   종일
                 </div>
                 {columns.map((col) => {
@@ -719,7 +718,7 @@ export const CalendarTimeGridView: FC<CalendarTimeGridViewProps> = ({
           <div
             className="grid relative"
             style={{
-              gridTemplateColumns: `56px repeat(${columns.length}, minmax(0, 1fr))`,
+              gridTemplateColumns: `var(--time-axis-w) repeat(${columns.length}, minmax(0, 1fr))`,
               height: `${gridHeightPx}px`,
             }}
           >
@@ -731,8 +730,9 @@ export const CalendarTimeGridView: FC<CalendarTimeGridViewProps> = ({
                   style={{ top: `${idx * HOUR_HEIGHT_PX}px`, height: `${HOUR_HEIGHT_PX}px` }}
                   className="absolute left-0 right-0 flex items-start justify-center"
                 >
-                  <span className="-mt-2 px-1 bg-white/80 rounded font-mono text-[10px] font-bold text-slate-500 tabular-nums">
-                    {`${String(h).padStart(2, '0')}:00`}
+                  <span className="-mt-2 px-0.5 md:px-1 bg-white/80 rounded font-mono text-[9px] md:text-[10px] font-bold text-slate-500 tabular-nums">
+                    <span className="hidden md:inline">{`${String(h).padStart(2, '0')}:00`}</span>
+                    <span className="md:hidden">{h}</span>
                   </span>
                 </div>
               ))}
@@ -867,10 +867,10 @@ export const CalendarTimeGridView: FC<CalendarTimeGridViewProps> = ({
                               className={`w-1 shrink-0 ${accentStyle ? '' : palette.accentBar}`}
                               style={accentStyle}
                             />
-                            <div className={`flex-1 min-w-0 px-1.5 flex ${isCompact ? 'py-0.5 flex-row items-center justify-between gap-1' : 'py-1 flex-col justify-start'}`}>
+                            <div className={`flex-1 min-w-0 px-0.5 md:px-1.5 flex ${isCompact ? 'py-0.5 flex-row items-center justify-between gap-0.5 md:gap-1' : 'py-0.5 md:py-1 flex-col justify-start'}`}>
                               <div className="flex items-center justify-between gap-1 leading-tight min-w-0">
                                 <span
-                                  className={`text-[11px] font-extrabold truncate ${palette.text}`}
+                                  className={`text-[9px] md:text-[11px] font-extrabold truncate ${palette.text}`}
                                 >
                                   {ev.title}
                                 </span>

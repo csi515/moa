@@ -132,7 +132,7 @@ export const TuitionInvoiceShareModal: React.FC<TuitionInvoiceShareModalProps> =
             <span>문구 복사</span>
           </Button>
           {typeof navigator !== 'undefined' && 'share' in navigator && (
-            <Button variant="primary" onClick={handleNativeShare} className="gap-1.5 bg-slate-900 hover:bg-slate-800">
+            <Button variant="secondary" onClick={handleNativeShare} className="gap-1.5">
               <Share2 className="w-4 h-4" />
               <span>외부 앱으로 바로 공유</span>
             </Button>
@@ -179,7 +179,7 @@ export const TuitionInvoiceShareModal: React.FC<TuitionInvoiceShareModalProps> =
             rows={10}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
-            className="w-full text-xs font-mono p-3 bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-slate-900 focus:outline-none text-slate-800 leading-relaxed shadow-inner"
+            className="w-full text-xs font-mono p-3 bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 focus:outline-none text-slate-800 leading-relaxed shadow-inner"
           />
         </div>
       </div>

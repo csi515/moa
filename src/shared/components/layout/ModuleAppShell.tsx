@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { SideDrawer } from '@/shared/components/ui/SideDrawer';
-import { Header } from './Header';
+import { Header } from '@/components/layout/Header';
 import type { ModuleTheme } from './moduleTheme';
 import { MODULE_THEMES } from './moduleTheme';
 import {

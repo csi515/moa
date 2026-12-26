@@ -104,11 +104,12 @@ export async function searchOmni(
 
       return results;
     } catch {
-      // DB 에러 시 로컬 폴백
+      // DB 장애 시 더미 고객/상품 데이터 노출 방지
+      return [];
     }
   }
 
-  // 2. 모의/로컬 데이터 폴백 검색
+  // 2. Supabase 미설정(로컬 데모) 환경에서만 모의 검색 폴백
   return filterMockOmniResults(q);
 }
 

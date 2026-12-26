@@ -7,6 +7,7 @@ import {
   isInvoiceVisibleToParent,
 } from '@/capabilities/billing/finance/paymentMethodLabels';
 import { Modal } from '@/shared/components/ui/Modal';
+import { Button } from '@/shared/components/ui';
 import { StatusBadge } from '@/shared/components/ui';
 import { useParentAttendanceSessions } from '@/core/parent/hooks/useParentAttendanceSessions';
 import {
@@ -154,31 +155,33 @@ export function CustomerHomeView({
   return (
     <div className="max-w-4xl mx-auto w-full space-y-4">
       {/* 키오스크 출결 PIN 번호 확인 카드 */}
-      <section className="rounded-2xl border border-slate-200 bg-gradient-to-r from-slate-50 via-white to-slate-50 p-4 shadow-sm">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-white shadow-sm">
-              <KeyRound className="h-4 w-4" />
+      <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600 shrink-0">
+              <KeyRound className="h-5 w-5" />
             </div>
             <div>
-              <p className="text-xs font-bold text-slate-800">매장 출결 번호 (PIN)</p>
-              <p className="text-[11px] text-slate-500">
+              <p className="text-sm font-bold text-slate-900">매장 출결 번호 (PIN)</p>
+              <p className="text-xs text-slate-500 mt-0.5">
                 {hasPinConfigured
                   ? '키오스크에 입력하여 즉시 출석 체크할 수 있습니다.'
                   : '휴대폰 번호 뒤 4자리가 기본 PIN으로 자동 연동됩니다.'}
               </p>
             </div>
           </div>
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="md"
             onClick={() => {
               setNewPin('');
               setIsPinModalOpen(true);
             }}
-            className="inline-flex h-8 items-center rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-bold text-slate-800 shadow-xs hover:bg-slate-50"
+            className="shrink-0"
           >
             {hasPinConfigured ? 'PIN 재설정' : '직접 번호 지정'}
-          </button>
+          </Button>
         </div>
       </section>
 

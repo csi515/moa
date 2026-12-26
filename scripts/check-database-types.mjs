@@ -17,6 +17,8 @@ const SCHEMAS = ['core', 'piano', 'bath', 'platform'];
 
 /** 누락 테이블 허용 목록 (Phase 1 완료: 100% 타이핑 달성으로 0개 유지) */
 const KNOWN_MISSING_TABLES = new Set([]);
+/** 누락 함수 상한선 래치 (기존 레거시 213개 이상 증가 시 CI 차단) */
+const MAX_MISSING_FUNCTIONS = 213;
 
 const CREATE_TABLE_RE =
   /CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?(core|piano|bath|platform)\.([A-Za-z_][A-Za-z0-9_]*)/gi;
@@ -142,7 +144,13 @@ function main() {
     for (const row of knownMissing) console.log(`  - ${row}`);
   }
   if (missingFunctions.length > 0) {
-    console.warn(`참고: 타입에 없는 함수 ${missingFunctions.length}개 (테이블 누락만 실패).`);
+    console.warn(`참고: 타입에 없는 함수 ${missingFunctions.length}개 (상한 ${MAX_MISSING_FUNCTIONS}개).`);
+  }
+  if (missingFunctions.length > MAX_MISSING_FUNCTIONS) {
+    console.error(
+      `database.types.ts 누락 함수가 상한(${MAX_MISSING_FUNCTIONS}개)을 초과했습니다: 현재 ${missingFunctions.length}개`
+    );
+    process.exit(1);
   }
 
   if (missingTables.length > 0) {

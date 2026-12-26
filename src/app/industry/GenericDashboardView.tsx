@@ -9,6 +9,7 @@ import { ScheduleService } from '@/core/services/scheduleService';
 import { yearMonthLocal } from '@/shared/utils/localDate';
 import { GettingStartedQuestWidget } from '@/app/onboarding/GettingStartedQuestWidget';
 import { BusinessHealthWidget } from '@/shared/components/diagnostics';
+import { DashboardGreetingCard, SummaryMetricCard } from '@/shared/components/ui';
 import { ExecutiveRiskDashboardWidget } from '@/shared/components/ExecutiveRiskDashboardWidget';
 
 const StudentFormModal = lazy(() =>
@@ -60,21 +61,12 @@ export function GenericDashboardView({ onNavigate, enabledCaps = [] }: GenericDa
 
   return (
     <div className="max-w-5xl mx-auto space-y-6 pt-2 sm:pt-4" data-testid="director-home">
-      {/* 환영 및 사업장 헤더 */}
-      <div className="bg-gradient-to-r from-slate-800 to-slate-950 rounded-xl p-6 sm:p-8 text-white shadow-md relative overflow-hidden">
-        <div className="relative z-10 space-y-2">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-white/20 backdrop-blur-md rounded-full text-xs font-semibold">
-            <Building2 className="w-3.5 h-3.5" />
-            <span>{industryLabel}</span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-            {currentOrganization?.name || placeWord}
-          </h1>
-          <p className="text-slate-200 text-sm max-w-xl">
-            {industryLabel} 운영을 위한 범용 워크스페이스입니다. {customerWord} 관리, 일정, 시설 및 설정을 효율적으로 운영해보세요.
-          </p>
-        </div>
-      </div>
+      {/* 환영 및 사업장 헤더 (공통 DashboardGreetingCard 사용) */}
+      <DashboardGreetingCard
+        dateText={industryLabel}
+        title={currentOrganization?.name || placeWord}
+        summary={`${industryLabel} 운영을 위한 범용 워크스페이스입니다. ${customerWord} 관리, 일정, 시설 및 설정을 효율적으로 운영해 보세요.`}
+      />
 
       {/* 사업장 맞춤형 첫걸음 퀘스트(Getting Started) 위젯 */}
       <GettingStartedQuestWidget
@@ -101,48 +93,41 @@ export function GenericDashboardView({ onNavigate, enabledCaps = [] }: GenericDa
 
       {/* 핵심 지표 카드 */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex items-center justify-between">
-          <div>
-            <p className="text-xs font-bold uppercase text-slate-400">전체 {customerWord}</p>
-            <p className="text-2xl font-black text-slate-900 mt-1">{allCustomers.length}명</p>
-          </div>
-          <div className="w-12 h-12 rounded-xl bg-slate-50 text-slate-800 flex items-center justify-center">
-            <Users className="w-6 h-6" />
-          </div>
-        </div>
-
-        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex items-center justify-between">
-          <div>
-            <p className="text-xs font-bold uppercase text-slate-400">활동 중인 {customerWord}</p>
-            <p className="text-2xl font-black text-emerald-600 mt-1">{activeCustomers.length}명</p>
-          </div>
-          <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-            <Sparkles className="w-6 h-6" />
-          </div>
-        </div>
-
-        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex items-center justify-between">
-          <div>
-            <p className="text-xs font-bold uppercase text-slate-400">운영 상태</p>
-            <p className="text-2xl font-black text-slate-800 mt-1">정상 운영 중</p>
-          </div>
-          <div className="w-12 h-12 rounded-xl bg-slate-50 text-slate-600 flex items-center justify-center">
-            <Building2 className="w-6 h-6" />
-          </div>
-        </div>
+        <SummaryMetricCard
+          label={`전체 ${customerWord}`}
+          value={`${allCustomers.length}명`}
+          icon={<Users className="w-5 h-5" />}
+          iconClassName="bg-slate-100 text-slate-800"
+          className="p-5 shadow-xs"
+        />
+        <SummaryMetricCard
+          label={`활동 중인 ${customerWord}`}
+          value={`${activeCustomers.length}명`}
+          variant="emerald"
+          icon={<Sparkles className="w-5 h-5" />}
+          iconClassName="bg-emerald-100 text-emerald-700"
+          className="p-5 shadow-xs"
+        />
+        <SummaryMetricCard
+          label="운영 상태"
+          value="정상 운영 중"
+          icon={<Building2 className="w-5 h-5" />}
+          iconClassName="bg-slate-100 text-slate-600"
+          className="p-5 shadow-xs"
+        />
       </div>
 
       {/* 전사 통합 경영 리스크 지수 위젯 (안전사고/위험평가 기능 활성화 시에만 노출) */}
       {showRiskWidget && <ExecutiveRiskDashboardWidget />}
 
       {/* 빠른 작업 */}
-      <div className="bg-white rounded-xl border border-slate-200 p-6 sm:p-8 space-y-4 shadow-xs">
+      <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 space-y-4 shadow-xs">
         <h2 className="text-lg font-bold text-slate-900">자주 쓰는 업무</h2>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <button
             type="button"
             onClick={() => setIsFormOpen(true)}
-            className="flex items-center justify-between p-4 rounded-2xl border border-slate-200 bg-slate-50/60 text-slate-900 hover:bg-slate-100/70 transition-colors text-left"
+            className="flex items-center justify-between p-4 rounded-2xl border border-slate-200 bg-slate-50/60 text-slate-900 hover:bg-slate-100/70 active:scale-[0.99] transition-[background-color,transform] cursor-pointer text-left"
           >
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center">

@@ -57,7 +57,7 @@ export const PianoAttendanceTimelineGroup: FC<PianoAttendanceTimelineGroupProps>
       aria-label={`${timeLabel} 시간대 출결`}
       className={`rounded-2xl border transition-all overflow-hidden ${
         isCurrentSlot
-          ? 'border-slate-300 ring-2 ring-slate-900 bg-white shadow-sm'
+          ? 'border-slate-300 ring-2 ring-blue-500/30 bg-white shadow-sm'
           : 'border-slate-200/90 bg-white shadow-xs'
       }`}
     >
@@ -75,7 +75,7 @@ export const PianoAttendanceTimelineGroup: FC<PianoAttendanceTimelineGroupProps>
           <div
             className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
               isCurrentSlot
-                ? 'bg-slate-900 text-white shadow-xs'
+                ? 'bg-blue-500 text-white shadow-xs'
                 : isAllCompleted
                   ? 'bg-emerald-100 text-emerald-700'
                   : 'bg-slate-200 text-slate-700'
@@ -101,7 +101,7 @@ export const PianoAttendanceTimelineGroup: FC<PianoAttendanceTimelineGroupProps>
 
           {/* 현재 시간대 펄스 배지 */}
           {isCurrentSlot && (
-            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-extrabold bg-slate-900 text-white shadow-xs animate-pulse">
+            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-extrabold bg-blue-500 text-white shadow-xs animate-pulse">
               <span className="w-1.5 h-1.5 rounded-full bg-white" />
               현재 수업
             </span>

@@ -17,6 +17,7 @@ import {
 import { issueStaffInviteToken } from '@/core/staff/services/issueStaffInviteToken';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { AccountStatusBadge } from '@/core/accounts/AccountStatusBadge';
+import { TeacherMobileCardList } from './TeacherMobileCardList';
 import { StaffInviteResultModal } from '@/core/staff/components/StaffInviteResultModal';
 import { JoinRequestsPanel } from '@/core/organizations/components/JoinRequestsPanel';
 import { PageHeader } from '@/shared/components';
@@ -605,7 +606,7 @@ export const TeacherManagementView: React.FC = () => {
               <button
                 type="button"
                 onClick={handleOpenCreate}
-                className="inline-flex items-center gap-1.5 px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold rounded-lg transition-colors shadow-xs"
+                className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[44px] bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold rounded-lg transition-colors shadow-xs"
               >
                 <Plus className="w-4 h-4" />
                 첫 {labels.staff.singular} 등록하기
@@ -736,7 +737,7 @@ export const TeacherManagementView: React.FC = () => {
                                   type="button"
                                   onClick={() => handleInvite(t)}
                                   disabled={isInviting}
-                                  className="px-2 py-1 text-[11px] font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded transition-colors disabled:opacity-50"
+                                  className="px-3 py-2 min-h-[44px] text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors disabled:opacity-50"
                                 >
                                   {isInviting ? <Loader2 className="w-3 h-3 animate-spin" /> : '초대'}
                                 </button>
@@ -747,7 +748,7 @@ export const TeacherManagementView: React.FC = () => {
                                     type="button"
                                     onClick={() => handleInvite(t)}
                                     disabled={isInviting}
-                                    className="text-[11px] text-slate-600 hover:text-slate-900 underline"
+                                    className="px-2 py-2 min-h-[44px] text-xs text-slate-600 hover:text-slate-900 underline"
                                   >
                                     재발급
                                   </button>
@@ -755,7 +756,7 @@ export const TeacherManagementView: React.FC = () => {
                                   <button
                                     type="button"
                                     onClick={() => handleRevokeInvite(t)}
-                                    className="text-[11px] text-rose-500 hover:text-rose-700 underline"
+                                    className="px-2 py-2 min-h-[44px] text-xs text-rose-500 hover:text-rose-700 underline"
                                   >
                                     취소
                                   </button>
@@ -797,106 +798,30 @@ export const TeacherManagementView: React.FC = () => {
           </div>
 
           {/* 모바일 카드 뷰 */}
-          <div className="md:hidden space-y-3">
-            {filteredTeachers.map((t) => {
-              const teacherClasses = classes.filter((c) => c.teacherId === t.id);
-              const teacherStudents = students.filter((s) => s.status === 'active' && s.teacherId === t.id);
-              const accountStatus = resolveStatus(t);
-              const isInviting = invitingStaffId === t.id;
-
-              return (
-                <div
-                  key={t.id}
-                  className="rounded-lg border border-slate-200 bg-white p-3.5 space-y-3 shadow-2xs"
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2.5">
-                      <div
-                        className="w-9 h-9 rounded-md text-white font-bold text-xs flex items-center justify-center shrink-0"
-                        style={{ backgroundColor: t.color || '#2563eb' }}
-                      >
-                        {t.name.slice(0, 1)}
-                      </div>
-                      <div>
-                        <div className="flex items-center gap-1.5 font-bold text-slate-900 text-sm">
-                          {t.name}
-                          {t.status === 'active' ? (
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                          ) : (
-                            <span className="text-[10px] text-slate-500 bg-slate-100 px-1 rounded">휴직</span>
-                          )}
-                        </div>
-                        <div className="text-[11px] text-slate-500">{t.specialty || '전공 미입력'}</div>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-1">
-                      <button
-                        type="button"
-                        onClick={() => handleOpenEdit(t)}
-                        className="p-1.5 text-slate-400 hover:text-slate-700 rounded-md"
-                      >
-                        <Edit className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDelete(t)}
-                        className="p-1.5 text-slate-400 hover:text-rose-600 rounded-md"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="text-xs text-slate-600 space-y-1 pt-2 border-t border-slate-100">
-                    <div className="flex items-center justify-between">
-                      <span className="text-slate-400">연락처</span>
-                      <span className="font-mono">{t.phone || '-'}</span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-slate-400">담당 현황</span>
-                      <span className="font-medium text-slate-800">
-                        원생 {teacherStudents.length}명 · {teacherClasses.length}개 반
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-slate-400">정산</span>
-                      <span className="font-medium text-slate-800">
-                        {(() => {
-                          const type =
-                            t.payType ||
-                            ((t.hourlyRate || 0) > 0
-                              ? 'hourly'
-                              : (t.salary || 0) > 0
-                                ? 'monthly'
-                                : 'none');
-                          if (type === 'none') return '미설정';
-                          if (type === 'monthly') return `월급 ${formatTeacherPay(t.salary)}`;
-                          return `${payTypeLabel(type)} ${formatTeacherPay(t.hourlyRate)}`;
-                        })()}
-                      </span>
-                    </div>
-                  </div>
-
-                  {canManageAccounts && (
-                    <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
-                      <AccountStatusBadge status={accountStatus} loading={statusLoading} />
-                      {accountStatus === 'none' && (
-                        <button
-                          type="button"
-                          onClick={() => handleInvite(t)}
-                          disabled={isInviting}
-                          className="px-2.5 py-1 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded"
-                        >
-                          {isInviting ? <Loader2 className="w-3 h-3 animate-spin" /> : '계정 초대'}
-                        </button>
-                      )}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
+          <TeacherMobileCardList
+            teachers={filteredTeachers}
+            classes={classes}
+            students={students}
+            canManageAccounts={canManageAccounts}
+            statusLoading={statusLoading}
+            invitingStaffId={invitingStaffId}
+            resolveStatus={resolveStatus}
+            formatSettlement={(t) => {
+              const type =
+                t.payType ||
+                ((t.hourlyRate || 0) > 0
+                  ? 'hourly'
+                  : (t.salary || 0) > 0
+                    ? 'monthly'
+                    : 'none');
+              if (type === 'none') return '미설정';
+              if (type === 'monthly') return `월급 ${formatTeacherPay(t.salary)}`;
+              return `${payTypeLabel(type)} ${formatTeacherPay(t.hourlyRate)}`;
+            }}
+            onEdit={handleOpenEdit}
+            onDelete={handleDelete}
+            onInvite={handleInvite}
+          />
         </>
       )}
 

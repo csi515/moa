@@ -33,19 +33,25 @@ export const LobbyAttendanceKioskView: React.FC<LobbyAttendanceKioskViewProps> =
   const [pin, setPin] = useState<string>('');
   const [currentTime, setCurrentTime] = useState<Date>(new Date());
   const [result, setResult] = useState<KioskAttendanceResult | null>(null);
+  const [syncStatus, setSyncStatus] = useState<'pending' | 'ok' | 'warn' | 'error'>('pending');
+  const [syncWarning, setSyncWarning] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const resetTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // 관리자 탈출 모달 상태
   const [isExitModalOpen, setIsExitModalOpen] = useState(false);
   const [adminPin, setAdminPin] = useState('');
   const [adminPinError, setAdminPinError] = useState(false);
 
-  // 실시간 시계 타이머
+  // 실시간 시계 타이머 및 언마운트 시 대기 타이머 정리
   useEffect(() => {
     const timer = setInterval(() => {
       setCurrentTime(new Date());
     }, 1000);
-    return () => clearInterval(timer);
+    return () => {
+      clearInterval(timer);
+      if (resetTimerRef.current) clearTimeout(resetTimerRef.current);
+    };
   }, []);
 
   // 번호 패드 입력
@@ -58,30 +64,39 @@ export const LobbyAttendanceKioskView: React.FC<LobbyAttendanceKioskViewProps> =
 
         // 4자리 완성 시 자동 출석 확인
         if (nextPin.length === 4) {
+          if (resetTimerRef.current) clearTimeout(resetTimerRef.current);
           const temporaryMoves = getActiveTemporaryMovesForDate(todayIsoLocal());
           const res = processKioskCheckin(nextPin, students, { temporaryMoves });
           if (res.success) {
             setResult(res);
             setPin('');
+            setSyncStatus('pending');
+            setSyncWarning(null);
             // 4번: 실제 출결 DB/스토리지 원자적 동기화
             if (res.studentId) {
               void syncDayAttendanceFromPinCheckIn(res.studentId)
                 .then((syncRes) => {
                   if (syncRes?.warning) {
-                    setErrorMessage(syncRes.warning);
+                    setSyncStatus('warn');
+                    setSyncWarning(syncRes.warning);
+                  } else {
+                    setSyncStatus('ok');
                   }
                 })
                 .catch(() => {
-                  setErrorMessage('출결 서버 동기화에 실패했습니다. 원장님께 확인해 주세요.');
+                  setSyncStatus('error');
+                  setSyncWarning('출결 서버 동기화에 실패했습니다. 원장님께 확인해 주세요.');
                 });
+            } else {
+              setSyncStatus('ok');
             }
             // 3.5초 후 결과 창 자동 해제
-            setTimeout(() => {
+            resetTimerRef.current = setTimeout(() => {
               setResult(null);
             }, 3500);
           } else {
             setErrorMessage(res.message);
-            setTimeout(() => {
+            resetTimerRef.current = setTimeout(() => {
               setPin('');
               setErrorMessage(null);
             }, 1500);
@@ -131,7 +146,7 @@ export const LobbyAttendanceKioskView: React.FC<LobbyAttendanceKioskViewProps> =
       {/* 상단 바: 학원 이름, 실시간 날짜/시계, 관리자 탈출 버튼 */}
       <header className="flex items-center justify-between border-b border-slate-800 pb-6">
         <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-slate-800 to-violet-500 flex items-center justify-center text-white shadow-lg shadow-indigo-500/20">
+          <div className="w-12 h-12 rounded-2xl bg-blue-600 flex items-center justify-center text-white shadow-sm">
             <Music className="w-6 h-6" />
           </div>
           <div>
@@ -232,7 +247,7 @@ export const LobbyAttendanceKioskView: React.FC<LobbyAttendanceKioskViewProps> =
           <button
             type="button"
             onClick={handleDelete}
-            className="h-16 sm:h-20 rounded-2xl bg-slate-900 border border-slate-800 hover:bg-slate-800 text-slate-400 hover:text-rose-400 transition-all active:scale-95 flex items-center justify-center cursor-pointer"
+            className="h-16 sm:h-20 rounded-2xl bg-slate-900 border border-slate-800 hover:bg-slate-800 text-slate-400 hover:text-rose-400 transition-colors transition-transform duration-100 active:scale-[0.97] flex items-center justify-center cursor-pointer"
             aria-label="한 글자 지우기"
           >
             <Delete className="w-7 h-7" />
@@ -247,20 +262,19 @@ export const LobbyAttendanceKioskView: React.FC<LobbyAttendanceKioskViewProps> =
 
       {/* 출석 성공 환영 팝업 모달 */}
       {result && result.success && (
-        <div className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-6 animate-in fade-in zoom-in duration-200">
-          <div className="bg-gradient-to-b from-slate-900 to-slate-950 border border-slate-400 rounded-xl p-8 sm:p-12 max-w-md w-full text-center shadow-2xl shadow-indigo-500/30">
-            <div className="w-20 h-20 rounded-full bg-emerald-500/20 border-2 border-emerald-400 text-emerald-400 flex items-center justify-center mx-auto mb-6 animate-bounce">
-              <CheckCircle2 className="w-12 h-12" />
+        <div className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-6 animate-in fade-in zoom-in-95 duration-200">
+          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-8 sm:p-12 max-w-md w-full text-center shadow-xl">
+            <div className="w-16 h-16 rounded-full bg-emerald-500/15 border border-emerald-400/50 text-emerald-400 flex items-center justify-center mx-auto mb-5">
+              <CheckCircle2 className="w-10 h-10" />
             </div>
 
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-slate-900/20 border border-slate-300 rounded-full text-slate-400 text-xs font-semibold mb-3">
-              <Sparkles className="w-3.5 h-3.5" />
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-slate-800 rounded-full text-slate-300 text-xs font-semibold mb-3">
               등원 확인 완료
             </div>
 
             {/* 엣지 6번: 당일 임시 슬롯 자동 배정 뱃지 */}
             {result.temporaryMoveApplied && (
-              <div className="mb-4 px-3.5 py-2 rounded-2xl bg-slate-900 border border-slate-400 text-slate-300 text-xs font-bold flex items-center justify-center gap-1.5">
+              <div className="mb-4 px-3.5 py-2 rounded-xl bg-slate-800/80 border border-slate-700 text-slate-200 text-xs font-bold flex items-center justify-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5 text-slate-500 shrink-0" />
                 <span>
                   오늘 임시 수업({result.assignedSlotTime})으로 자동 출결 배정되었습니다.
@@ -281,8 +295,14 @@ export const LobbyAttendanceKioskView: React.FC<LobbyAttendanceKioskViewProps> =
                 <span className="font-bold text-white">{result.timestamp}</span>
               </div>
               <div className="flex justify-between py-1 border-t border-slate-800/80 mt-1">
-                <span className="text-slate-400">보호자 알림톡:</span>
-                <span className="text-emerald-400 font-semibold">자동 전송됨</span>
+                <span className="text-slate-400">출결 동기화:</span>
+                {syncStatus === 'pending' ? (
+                  <span className="text-slate-300 font-semibold">처리 중...</span>
+                ) : syncStatus === 'ok' ? (
+                  <span className="text-emerald-400 font-semibold">기록 완료</span>
+                ) : (
+                  <span className="text-amber-400 font-semibold">{syncWarning || '원장님 확인 필요'}</span>
+                )}
               </div>
             </div>
 

@@ -127,7 +127,7 @@ export const FinanceOverviewView: React.FC<{ embedded?: boolean }> = ({ embedded
             <Button
               type="button"
               onClick={() => setActiveTab('income')}
-              className="min-h-[40px] px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold rounded-lg flex items-center gap-1.5 transition-colors shadow-xs"
+              className="min-h-[40px] px-3.5 py-2 bg-blue-500 hover:bg-blue-600 text-white text-xs sm:text-sm font-semibold rounded-lg flex items-center gap-1.5 transition-colors shadow-xs"
             >
               <Plus className="w-4 h-4" />
               수입 등록

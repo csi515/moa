@@ -5,6 +5,7 @@ import * as authService from "@/core/auth/services/authService";
 import * as tossAuthService from "@/core/auth/services/tossAuthService";
 import * as orgService from "@/core/organizations/services/organizationService";
 import { requestSignOut } from "@/core/auth/services/signOutCoordinator";
+import { openReAuthModal } from "./authInterceptor";
 
 export const authProvider: AuthProvider = {
   login: async ({ email, password, provider, rememberMe }: any) => {
@@ -224,7 +225,6 @@ export const authProvider: AuthProvider = {
     const message = String(error?.message ?? '');
     const sessionExpired = error?.status === 401 || (/jwt/i.test(message) && /expired/i.test(message));
     if (sessionExpired) {
-      const { openReAuthModal } = await import('./authInterceptor');
       openReAuthModal();
       return { error };
     }

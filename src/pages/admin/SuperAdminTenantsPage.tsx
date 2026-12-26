@@ -16,6 +16,8 @@ import {
   XCircle,
   LogOut,
   X,
+  Eye,
+  Activity,
 } from 'lucide-react';
 import { useAuth } from '@/core/auth/AuthProvider';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
@@ -23,23 +25,32 @@ import { startImpersonation } from '@/core/auth/impersonationCoordinator';
 import { logAdminAuditAction } from '@/services/admin/adminAuditLogService';
 import {
   fetchAdminTenantsWithMeta,
+  fetchAdminRegisteredUsers,
+  fetchAdminTenantDetail,
+  classifyTenantActivityTier,
   toggleTenantStatus,
   approveManualPayment,
   changeSubscriptionPlan,
   updateTenantAddons,
   isSampleTenantId,
   type AdminTenantSummary,
+  type AdminRegisteredUser,
+  type AdminTenantDetail,
   type SubscriptionPlan,
 } from '@/services/admin/adminTenantService';
 import {
   openConfirmDialog,
   showToast as showGlobalToast,
 } from '@/shared/feedback/uiFeedback';
-import { Button, Input, PageListSkeleton } from '@/shared/components/ui';
+import { Button, Input, PageListSkeleton, Select } from '@/shared/components/ui';
 import { ManualPaymentModal } from './components/ManualPaymentModal';
 import { TenantAddonManagerModal } from './components/TenantAddonManagerModal';
+import { AdminUsersTab } from './components/AdminUsersTab';
+import { TenantDetailDrawer } from './components/TenantDetailDrawer';
+import { formatRelativeTimeKo } from './components/adminDateUtils';
 
 type KpiFilter = 'all' | 'active' | 'suspended' | 'overdue' | 'trial';
+type ConsoleTab = 'tenants' | 'users';
 
 export const SuperAdminTenantsPage: React.FC = () => {
   const navigate = useNavigate();
@@ -70,6 +81,92 @@ export const SuperAdminTenantsPage: React.FC = () => {
   const [selectedTenantForAddon, setSelectedTenantForAddon] =
     useState<AdminTenantSummary | null>(null);
   const [isAddonModalOpen, setIsAddonModalOpen] = useState<boolean>(false);
+
+  // 관제 탭 및 가입 계정·사업장 상세 드로어 상태
+  const [activeConsoleTab, setActiveConsoleTab] = useState<ConsoleTab>('tenants');
+  const [registeredUsers, setRegisteredUsers] = useState<AdminRegisteredUser[]>([]);
+  const [usersLoading, setUsersLoading] = useState<boolean>(false);
+  const [usersLoadedOnce, setUsersLoadedOnce] = useState<boolean>(false);
+  const [usersRpcUnavailable, setUsersRpcUnavailable] = useState<boolean>(false);
+  const [usersError, setUsersError] = useState<string | undefined>(undefined);
+
+  const [detailTenant, setDetailTenant] = useState<AdminTenantSummary | null>(null);
+  const [tenantDetail, setTenantDetail] = useState<AdminTenantDetail | null>(null);
+  const [detailLoading, setDetailLoading] = useState<boolean>(false);
+  const [isDetailDrawerOpen, setIsDetailDrawerOpen] = useState<boolean>(false);
+
+  const loadRegisteredUsers = async () => {
+    try {
+      setUsersLoading(true);
+      setUsersError(undefined);
+      const res = await fetchAdminRegisteredUsers();
+      setRegisteredUsers(res.users);
+      setUsersRpcUnavailable(res.rpcUnavailable);
+      setUsersError(res.errorMessage);
+      setUsersLoadedOnce(true);
+    } finally {
+      setUsersLoading(false);
+    }
+  };
+
+  const handleSelectConsoleTab = (tab: ConsoleTab) => {
+    setActiveConsoleTab(tab);
+    if (tab === 'users' && !usersLoadedOnce && !usersLoading) {
+      void loadRegisteredUsers();
+    }
+  };
+
+  const handleOpenTenantDetail = async (tenantOrId: AdminTenantSummary | string) => {
+    const target =
+      typeof tenantOrId === 'string'
+        ? tenants.find((t) => t.id === tenantOrId) ?? null
+        : tenantOrId;
+    if (!target) {
+      showGlobalToast.warning('해당 사업장 정보를 목록에서 찾을 수 없습니다.');
+      return;
+    }
+    setDetailTenant(target);
+    setTenantDetail(null);
+    setIsDetailDrawerOpen(true);
+    setDetailLoading(true);
+    try {
+      const detail = await fetchAdminTenantDetail(target.id);
+      setTenantDetail(detail);
+    } finally {
+      setDetailLoading(false);
+    }
+  };
+
+  const renderActivityPill = (tenant: AdminTenantSummary) => {
+    const tier = classifyTenantActivityTier(tenant.lastActivityAt, tenant.lastSignInAt);
+    const labelMap = {
+      today: '오늘 활동',
+      week: '최근 7일',
+      quiet: '휴면/저활동',
+      none: '활동 없음',
+    } as const;
+    const styleMap = {
+      today: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+      week: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+      quiet: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+      none: 'bg-slate-700/70 text-slate-400 border-slate-600/70',
+    } as const;
+    const latestIso = tenant.lastActivityAt || tenant.lastSignInAt;
+    return (
+      <span
+        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-bold ${styleMap[tier]}`}
+        title={
+          latestIso
+            ? `최근 활동/로그인: ${formatRelativeTimeKo(latestIso)}`
+            : '기록된 활동이 없습니다'
+        }
+      >
+        <Activity className="w-2.5 h-2.5" />
+        {labelMap[tier]}
+        {latestIso ? ` · ${formatRelativeTimeKo(latestIso)}` : ''}
+      </span>
+    );
+  };
 
   const loadTenants = async () => {
     try {
@@ -389,11 +486,16 @@ export const SuperAdminTenantsPage: React.FC = () => {
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={() => void loadTenants()}
-              disabled={loading}
+              onClick={() => {
+                void loadTenants();
+                if (activeConsoleTab === 'users' || usersLoadedOnce) {
+                  void loadRegisteredUsers();
+                }
+              }}
+              disabled={loading || usersLoading}
               className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-bold transition-colors border border-slate-600 cursor-pointer disabled:opacity-50"
             >
-              <RotateCcw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+              <RotateCcw className={`w-4 h-4 ${loading || usersLoading ? 'animate-spin' : ''}`} />
               새로고침
             </button>
 
@@ -419,6 +521,82 @@ export const SuperAdminTenantsPage: React.FC = () => {
           </div>
         </header>
 
+        {/* 관제 탭 전환 바 (사업장 관제 | 가입 계정 현황) */}
+        <div
+          role="tablist"
+          aria-label="관리자 관제 뷰 전환"
+          className="inline-flex p-1 rounded-2xl bg-slate-800/90 border border-slate-700/80 gap-1"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeConsoleTab === 'tenants'}
+            onClick={() => handleSelectConsoleTab('tenants')}
+            className={`inline-flex items-center gap-2 min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+              activeConsoleTab === 'tenants'
+                ? 'bg-white text-slate-900 shadow-xs'
+                : 'text-slate-300 hover:text-white hover:bg-slate-700/60'
+            }`}
+          >
+            <Building2 className="w-4 h-4" />
+            <span>사업장 관제</span>
+            <span
+              className={`px-1.5 py-0.5 rounded-full text-[10px] tabular-nums ${
+                activeConsoleTab === 'tenants'
+                  ? 'bg-slate-900 text-white'
+                  : 'bg-slate-700 text-slate-300'
+              }`}
+            >
+              {tenants.length}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeConsoleTab === 'users'}
+            onClick={() => handleSelectConsoleTab('users')}
+            className={`inline-flex items-center gap-2 min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+              activeConsoleTab === 'users'
+                ? 'bg-white text-slate-900 shadow-xs'
+                : 'text-slate-300 hover:text-white hover:bg-slate-700/60'
+            }`}
+          >
+            <Users className="w-4 h-4" />
+            <span>가입 계정 현황</span>
+            {usersLoadedOnce && (
+              <span
+                className={`px-1.5 py-0.5 rounded-full text-[10px] tabular-nums ${
+                  activeConsoleTab === 'users'
+                    ? 'bg-slate-900 text-white'
+                    : 'bg-slate-700 text-slate-300'
+                }`}
+              >
+                {registeredUsers.length}
+              </span>
+            )}
+          </button>
+        </div>
+
+        {activeConsoleTab === 'users' ? (
+          <AdminUsersTab
+            users={registeredUsers}
+            loading={usersLoading}
+            rpcUnavailable={usersRpcUnavailable}
+            errorMessage={usersError}
+            onRefresh={() => void loadRegisteredUsers()}
+            onImpersonateOrg={(orgId) => {
+              const target = tenants.find((t) => t.id === orgId);
+              if (target) {
+                void handleImpersonate(target);
+              } else {
+                showGlobalToast.warning('사업장 정보를 먼저 새로고침해 주세요.');
+              }
+            }}
+            onOpenTenantDetail={(orgId) => void handleOpenTenantDetail(orgId)}
+          />
+        ) : (
+          <>
         {/* Fallback / 조회 경고 배너 */}
         {fallbackMeta.isFallback && (
           <div className="rounded-2xl border border-amber-500/40 bg-amber-950/50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-amber-100">
@@ -543,42 +721,44 @@ export const SuperAdminTenantsPage: React.FC = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <select
-              aria-label="업종 필터"
-              value={industryFilter}
-              onChange={(e) => setIndustryFilter(e.target.value)}
-              className="min-h-[44px] px-3 py-2 bg-slate-900 border border-slate-600 rounded-xl text-xs font-semibold text-slate-200 focus:outline-none focus:border-blue-400"
-            >
-              <option value="all">전체 업종 ({availableIndustries.length})</option>
-              {availableIndustries.map((ind) => (
-                <option key={ind} value={ind}>
-                  {ind}
-                </option>
-              ))}
-            </select>
+            <div className="w-36">
+              <Select
+                aria-label="업종 필터"
+                value={industryFilter}
+                onChange={(e) => setIndustryFilter(e.target.value)}
+                options={[
+                  { value: 'all', label: `전체 업종 (${availableIndustries.length})` },
+                  ...availableIndustries.map((ind) => ({ value: ind, label: ind })),
+                ]}
+              />
+            </div>
 
-            <select
-              aria-label="운영 상태 필터"
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="min-h-[44px] px-3 py-2 bg-slate-900 border border-slate-600 rounded-xl text-xs font-semibold text-slate-200 focus:outline-none focus:border-blue-400"
-            >
-              <option value="all">운영 상태 전체</option>
-              <option value="active">정상 운영 (Active)</option>
-              <option value="suspended">일시 정지 (Suspended)</option>
-            </select>
+            <div className="w-40">
+              <Select
+                aria-label="운영 상태 필터"
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+                options={[
+                  { value: 'all', label: '운영 상태 전체' },
+                  { value: 'active', label: '정상 운영 (Active)' },
+                  { value: 'suspended', label: '일시 정지 (Suspended)' },
+                ]}
+              />
+            </div>
 
-            <select
-              aria-label="구독 상태 필터"
-              value={subscriptionFilter}
-              onChange={(e) => setSubscriptionFilter(e.target.value)}
-              className="min-h-[44px] px-3 py-2 bg-slate-900 border border-slate-600 rounded-xl text-xs font-semibold text-slate-200 focus:outline-none focus:border-blue-400"
-            >
-              <option value="all">구독 상태 전체</option>
-              <option value="Active">정상 구독</option>
-              <option value="Overdue">만료/연체</option>
-              <option value="Trial">체험중</option>
-            </select>
+            <div className="w-36">
+              <Select
+                aria-label="구독 상태 필터"
+                value={subscriptionFilter}
+                onChange={(e) => setSubscriptionFilter(e.target.value)}
+                options={[
+                  { value: 'all', label: '구독 상태 전체' },
+                  { value: 'Active', label: '정상 구독' },
+                  { value: 'Overdue', label: '만료/연체' },
+                  { value: 'Trial', label: '체험중' },
+                ]}
+              />
+            </div>
 
             {hasActiveFilters && (
               <button
@@ -635,6 +815,7 @@ export const SuperAdminTenantsPage: React.FC = () => {
                           <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-700 text-slate-200">
                             {tenant.industryLabel}
                           </span>
+                          {renderActivityPill(tenant)}
                         </div>
                       </div>
                       {tenant.isActive ? (
@@ -668,20 +849,22 @@ export const SuperAdminTenantsPage: React.FC = () => {
                     </div>
 
                     <div className="flex items-center justify-between gap-2">
-                      <select
-                        aria-label={`${tenant.name} 구독 플랜`}
-                        disabled={isBusy}
-                        value={tenant.subscriptionPlan}
-                        onChange={(e) =>
-                          handlePlanChange(tenant, e.target.value as SubscriptionPlan)
-                        }
-                        className="flex-1 min-h-[44px] bg-slate-900 border border-slate-600 rounded-xl px-3 py-2 text-xs font-bold text-slate-100 focus:outline-none focus:border-blue-400"
-                      >
-                        <option value="Basic">Basic</option>
-                        <option value="Pro">Pro</option>
-                        <option value="Enterprise">Enterprise</option>
-                        <option value="Free Trial">Free Trial</option>
-                      </select>
+                      <div className="flex-1">
+                        <Select
+                          aria-label={`${tenant.name} 구독 플랜`}
+                          disabled={isBusy}
+                          value={tenant.subscriptionPlan}
+                          onChange={(e) =>
+                            handlePlanChange(tenant, e.target.value as SubscriptionPlan)
+                          }
+                          options={[
+                            { value: 'Basic', label: 'Basic' },
+                            { value: 'Pro', label: 'Pro' },
+                            { value: 'Enterprise', label: 'Enterprise' },
+                            { value: 'Free Trial', label: 'Free Trial' },
+                          ]}
+                        />
+                      </div>
 
                       {tenant.subscriptionStatus === 'Active' && (
                         <span className="text-xs px-2.5 py-2 rounded-xl bg-emerald-500/20 text-emerald-300 font-bold">
@@ -701,6 +884,15 @@ export const SuperAdminTenantsPage: React.FC = () => {
                     </div>
 
                     <div className="grid grid-cols-2 gap-2 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => void handleOpenTenantDetail(tenant)}
+                        className="col-span-2 min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-950 text-slate-100 border border-slate-600 text-xs font-bold cursor-pointer"
+                      >
+                        <Eye className="w-3.5 h-3.5 text-blue-300" />
+                        사용 현황 · 소속 계정 상세 보기
+                      </button>
+
                       <button
                         type="button"
                         onClick={() => handleImpersonate(tenant)}
@@ -791,9 +983,12 @@ export const SuperAdminTenantsPage: React.FC = () => {
                                 <div className="font-bold text-white text-sm">
                                   {tenant.name}
                                 </div>
-                                <span className="text-[11px] text-slate-400 font-mono">
-                                  코드: {tenant.publicCode}
-                                </span>
+                                <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
+                                  <span className="text-[11px] text-slate-400 font-mono">
+                                    코드: {tenant.publicCode}
+                                  </span>
+                                  {renderActivityPill(tenant)}
+                                </div>
                               </div>
                             </div>
                           </div>
@@ -831,20 +1026,23 @@ export const SuperAdminTenantsPage: React.FC = () => {
 
                           <div className="px-3 py-3.5" role="cell">
                             <div className="flex items-center gap-1.5 mb-1">
-                              <select
-                                aria-label={`${tenant.name} 구독 플랜`}
-                                disabled={isBusy}
-                                value={tenant.subscriptionPlan}
-                                onChange={(e) =>
-                                  handlePlanChange(tenant, e.target.value as SubscriptionPlan)
-                                }
-                                className="bg-slate-900 border border-slate-600 rounded-lg px-2 py-1 text-[11px] font-bold text-slate-100 focus:outline-none focus:border-blue-400 cursor-pointer"
-                              >
-                                <option value="Basic">Basic</option>
-                                <option value="Pro">Pro</option>
-                                <option value="Enterprise">Enterprise</option>
-                                <option value="Free Trial">Free Trial</option>
-                              </select>
+                              <div className="w-28">
+                                <Select
+                                  selectSize="sm"
+                                  aria-label={`${tenant.name} 구독 플랜`}
+                                  disabled={isBusy}
+                                  value={tenant.subscriptionPlan}
+                                  onChange={(e) =>
+                                    handlePlanChange(tenant, e.target.value as SubscriptionPlan)
+                                  }
+                                  options={[
+                                    { value: 'Basic', label: 'Basic' },
+                                    { value: 'Pro', label: 'Pro' },
+                                    { value: 'Enterprise', label: 'Enterprise' },
+                                    { value: 'Free Trial', label: 'Free Trial' },
+                                  ]}
+                                />
+                              </div>
 
                               {tenant.subscriptionStatus === 'Active' && (
                                 <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">
@@ -884,6 +1082,16 @@ export const SuperAdminTenantsPage: React.FC = () => {
 
                           <div className="px-4 py-3.5 text-right" role="cell">
                             <div className="inline-flex items-center justify-end gap-1.5 flex-wrap">
+                              <button
+                                type="button"
+                                onClick={() => void handleOpenTenantDetail(tenant)}
+                                className="inline-flex items-center gap-1 min-h-[36px] px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-950 text-slate-100 border border-slate-600 text-[11px] font-bold transition-colors cursor-pointer"
+                                title="소속 계정, 기능별 사용 건수 및 최근 감사 로그를 확인합니다"
+                              >
+                                <Eye className="w-3.5 h-3.5 text-blue-300" />
+                                상세
+                              </button>
+
                               <button
                                 type="button"
                                 onClick={() => handleImpersonate(tenant)}
@@ -953,7 +1161,32 @@ export const SuperAdminTenantsPage: React.FC = () => {
             </div>
           </>
         )}
+          </>
+        )}
       </div>
+
+      {/* 사업장 상세 사용 현황 · 소속 계정 드로어 */}
+      <TenantDetailDrawer
+        tenant={detailTenant}
+        detail={tenantDetail}
+        loading={detailLoading}
+        isOpen={isDetailDrawerOpen}
+        onClose={() => {
+          setIsDetailDrawerOpen(false);
+        }}
+        onImpersonate={(t) => {
+          setIsDetailDrawerOpen(false);
+          void handleImpersonate(t);
+        }}
+        onOpenAddons={(t) => {
+          setSelectedTenantForAddon(t);
+          setIsAddonModalOpen(true);
+        }}
+        onOpenPayment={(t) => {
+          setSelectedTenantForPayment(t);
+          setIsPaymentModalOpen(true);
+        }}
+      />
 
       {/* 수동 납부 확인 모달 */}
       <ManualPaymentModal

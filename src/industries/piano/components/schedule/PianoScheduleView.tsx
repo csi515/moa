@@ -22,13 +22,19 @@ export const PianoScheduleView: FC = () => {
 
   const [showMakeupModal, setShowMakeupModal] = useState(false);
 
-  // makeups 딥링크로 진입한 경우 캘린더로 전환하면서 보강 모달 자동 오픈
+  // makeups 딥링크 진입 시 탭 상태를 덮어쓰지 않고 모달을 열며, 닫을 때 캘린더로 전환
   useEffect(() => {
     if (activeTab === 'makeups') {
       setShowMakeupModal(true);
+    }
+  }, [activeTab]);
+
+  const handleCloseMakeupModal = () => {
+    setShowMakeupModal(false);
+    if (activeTab === 'makeups') {
       setActiveTab('calendar');
     }
-  }, [activeTab, setActiveTab]);
+  };
 
   useEffect(() => {
     if (!canRooms && activeTab === 'practice-rooms') {
@@ -55,7 +61,7 @@ export const PianoScheduleView: FC = () => {
       {showMakeupModal && (
         <Modal
           isOpen={showMakeupModal}
-          onClose={() => setShowMakeupModal(false)}
+          onClose={handleCloseMakeupModal}
           title="보강 레슨 일정 추가 및 관리"
           maxWidth="4xl"
         >

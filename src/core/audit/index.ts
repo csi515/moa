@@ -1,7 +1,7 @@
 export { auditCapability } from './auditCapability';
 export type { AuditCapability } from './auditCapability';
 export { auditService } from './auditService';
-export { writeAuditLog } from './auditWriter';
+export { writeAuditLog, writeAuditLogSafe } from './auditWriter';
 export { buildAuditWriteArgs } from './auditArgs';
 export { listAuditLogs } from './auditRepository';
 export { rowToAuditLog } from './auditMappers';

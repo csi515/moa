@@ -98,7 +98,7 @@ export const TextbookFormModal: React.FC<TextbookFormModalProps> = ({
       isOpen={true}
       onClose={onClose}
       title={isEditing ? '교재 정보 수정' : '신규 교재 등록'}
-      description={isEditing ? '교재 정보 및 재고 기준을 수정합니다.' : '학원에서 고객에게 지급할 새 교재와 초기 재고를 등록합니다.'}
+      description={isEditing ? '교재 정보 및 재고 기준을 수정합니다.' : '고객에게 지급할 새 교재와 초기 재고를 등록합니다.'}
       maxWidth="xl"
     >
         {/* Form Body */}
@@ -186,7 +186,7 @@ export const TextbookFormModal: React.FC<TextbookFormModalProps> = ({
                 min="0"
                 value={stock}
                 onChange={(e) => setStock(Number(e.target.value))}
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-900 font-bold focus:outline-hidden focus:ring-2 focus:ring-slate-900"
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-900 font-bold focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
               />
             </div>
 
@@ -199,7 +199,7 @@ export const TextbookFormModal: React.FC<TextbookFormModalProps> = ({
                 min="0"
                 value={minStock}
                 onChange={(e) => setMinStock(Number(e.target.value))}
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-slate-900"
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
               />
               <p className="text-[10px] text-slate-400 mt-1">이하 도달 시 재고 부족 알림</p>
             </div>
@@ -231,7 +231,7 @@ export const TextbookFormModal: React.FC<TextbookFormModalProps> = ({
               value={memo}
               onChange={(e) => setMemo(e.target.value)}
               placeholder="예: 초등 저학년 추천, 바이엘 후반 필수 진도"
-              className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-slate-900 resize-none"
+              className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 resize-none"
             />
           </div>
 

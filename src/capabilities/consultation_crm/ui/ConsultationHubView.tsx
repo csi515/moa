@@ -271,7 +271,7 @@ export const ConsultationHubView: FC<ConsultationHubViewProps> = ({
           onClick={() => setFilterStatus(filterStatus === 'COMPLETED' ? 'ALL' : 'COMPLETED')}
           className={`p-3 rounded-2xl border text-left transition-all cursor-pointer ${
             filterStatus === 'COMPLETED'
-              ? 'bg-slate-800 text-white border-slate-900 shadow-sm'
+              ? 'bg-blue-50 text-blue-700 border-blue-200 font-bold'
               : 'bg-white border-slate-200/80 hover:border-slate-300 hover:bg-slate-50'
           }`}
         >
@@ -439,7 +439,7 @@ export const ConsultationHubView: FC<ConsultationHubViewProps> = ({
                           <p className="text-[11px] text-slate-500 mt-0.5">
                             대상: <span className="font-semibold text-slate-700">{row.studentName}</span>
                             {row.sourceType === 'record'
-                              ? ' · 학원 기록'
+                              ? ' · 내부 기록'
                               : row.relationship
                                 ? ` · ${row.relationship} 신청`
                                 : ''}
@@ -577,83 +577,68 @@ export const ConsultationHubView: FC<ConsultationHubViewProps> = ({
                 <div
                   onClick={() => setSelectedConsultationRow(row)}
                   className={cn(
-                    'p-4 space-y-3 bg-white hover:bg-slate-50/60 transition-colors cursor-pointer rounded-xl border border-slate-200',
-                    selectedConsultationRow?.id === row.id && 'bg-teal-50/50 ring-1 ring-teal-400'
+                    'p-3.5 space-y-2 bg-white hover:bg-slate-50/60 transition-colors cursor-pointer rounded-xl border border-slate-200 shadow-2xs',
+                    selectedConsultationRow?.id === row.id && 'bg-blue-50/50 ring-1 ring-blue-400'
                   )}
                 >
                   {/* 1. 상단: 고객 정보 & 상태 뱃지 */}
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="font-bold text-sm text-slate-900 truncate">
-                            {row.applicantName}
+                        <span className="font-bold text-sm text-slate-900 truncate">
+                          {row.applicantName}
+                        </span>
+                        {row.isRegisteredStudent && (
+                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">
+                            {customerWord}
                           </span>
-                          {row.isRegisteredStudent && (
-                            <span className="text-[10px] px-1.5 py-0.2 rounded bg-slate-50 text-slate-700 font-semibold">
-                              {customerWord}
-                            </span>
-                          )}
-                        </div>
-                        {row.studentName && row.studentName !== row.applicantName && (
-                          <p className="text-[11px] text-slate-500 mt-0.5 truncate">
-                            대상: <span className="font-semibold text-slate-700">{row.studentName}</span>
-                            {row.relationship && ` (${row.relationship})`}
-                          </p>
                         )}
+                        {row.studentName && row.studentName !== row.applicantName && (
+                          <span className="text-[11px] text-slate-500 truncate">
+                            ({row.studentName}{row.relationship ? ` · ${row.relationship}` : ''})
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] text-slate-600 mt-1">
+                        <span className="inline-flex items-center gap-1">
+                          <Calendar className={`w-3 h-3 shrink-0 ${scheduleInfo.isToday ? 'text-amber-500' : 'text-slate-400'}`} />
+                          <span className={scheduleInfo.isToday ? 'font-bold text-amber-700' : 'font-medium'}>
+                            {scheduleInfo.display}
+                          </span>
+                        </span>
+                        <span className="inline-flex items-center gap-1 truncate">
+                          <GraduationCap className="w-3 h-3 text-slate-400 shrink-0" />
+                          <span>{row.coursePreference || '과정 미지정'}</span>
+                        </span>
+                      </div>
                     </div>
                     <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold shrink-0 ${statusBadge.badgeClass}`}>
                       {statusBadge.label}
                     </span>
                   </div>
 
-                  {/* 2. 일정 및 세부 내용 */}
-                  <div className="grid grid-cols-1 gap-1.5 text-xs bg-slate-50/70 p-2.5 rounded-xl border border-slate-100">
-                    <div className="flex items-center gap-2">
-                      <Calendar className={`w-3.5 h-3.5 shrink-0 ${scheduleInfo.isToday ? 'text-amber-500' : 'text-slate-400'}`} />
-                      <span className={scheduleInfo.isToday ? 'font-black text-amber-700 bg-amber-50 px-1.5 py-0.2 rounded' : 'font-semibold text-slate-700'}>
-                        {scheduleInfo.display}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <GraduationCap className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                      <span className="text-slate-700 font-medium truncate">
-                        {row.coursePreference || '과정 미지정'}
-                      </span>
-                    </div>
-                    {row.phone && (
-                      <div className="flex items-center gap-2">
-                        <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                        <a href={`tel:${row.phone}`} className="text-slate-800 font-mono font-medium hover:underline">
-                          {row.phone}
-                        </a>
-                      </div>
-                    )}
-                    {row.notes && (
-                      <p className="text-[11px] text-slate-500 mt-1 pt-1 border-t border-slate-200/60 line-clamp-2">
-                        {row.notes}
-                      </p>
-                    )}
-                  </div>
+                  {row.notes && (
+                    <p className="text-[11px] text-slate-500 line-clamp-1">
+                      {row.notes}
+                    </p>
+                  )}
 
                   {/* 3. 모바일 하단 액션 버튼 그룹 */}
-                  <div className="flex items-center gap-2 pt-1" onClick={(e) => e.stopPropagation()}>
-                    {row.phone && (
+                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100" onClick={(e) => e.stopPropagation()}>
+                    {row.phone ? (
                       <a
                         href={`tel:${row.phone}`}
-                        className="lg:hidden min-h-[44px] px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs inline-flex items-center justify-center gap-1.5 flex-1 transition-colors shadow-2xs"
+                        className="inline-flex items-center gap-1 text-xs font-mono font-medium text-slate-600 hover:text-slate-900"
                       >
                         <Phone className="w-3.5 h-3.5 text-emerald-600" />
-                        <span>전화</span>
+                        <span>{row.phone}</span>
                       </a>
-                    )}
-                    <Button variant="ghost"
+                    ) : <span />}
+                    <Button variant="outline"
+                      size="sm"
                       type="button"
                       onClick={() => handleOpenRecord(row)}
-                      className={`min-h-[44px] px-3 rounded-xl border font-bold text-xs inline-flex items-center justify-center gap-1.5 flex-1 transition-colors ${
-                        row.hasRecord
-                          ? 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
-                          : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 shadow-2xs'
-                      }`}
+                      className="rounded-lg text-xs font-bold shrink-0 gap-1"
                     >
                       {row.hasRecord ? <FileText className="w-3.5 h-3.5 text-slate-800" /> : <Plus className="w-3.5 h-3.5 text-slate-800" />}
                       <span>{row.hasRecord ? '기록 보기' : '+ 일지 기록'}</span>

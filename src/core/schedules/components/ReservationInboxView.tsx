@@ -1,5 +1,5 @@
 import { EmptyState } from '@/shared/components';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useWorkUi as useApp } from '@/shared/navigation/useWorkUi';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { reservationService } from '@/core/schedules';
@@ -42,6 +42,9 @@ export const ReservationInboxView: React.FC<{
   
   const [reservations, setReservations] = useState<ReservationDetail[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [isCancelling, setIsCancelling] = useState(false);
+  const loadSeqRef = useRef(0);
   const [statusFilter, setStatusFilter] = useState<ReservationStatus | 'all'>('requested');
   const [selectedReservation, setSelectedReservation] = useState<ReservationDetail | null>(null);
   const [showDetailModal, setShowDetailModal] = useState(false);
@@ -49,31 +52,41 @@ export const ReservationInboxView: React.FC<{
   const [showCancelModal, setShowCancelModal] = useState(false);
   const [cancellingReservation, setCancellingReservation] = useState<ReservationDetail | null>(null);
 
-  useEffect(() => {
-    if (currentOrganization) {
-      loadReservations();
+  const loadReservations = useCallback(async () => {
+    if (!currentOrganization) {
+      setReservations([]);
+      setLoadError(null);
+      setLoading(false);
+      return;
     }
-  }, [currentOrganization, statusFilter, includeReservation]);
 
-  const loadReservations = async () => {
-    if (!currentOrganization) return;
-    
+    const seq = ++loadSeqRef.current;
     try {
       setLoading(true);
+      setLoadError(null);
       const status = statusFilter === 'all' ? undefined : statusFilter;
       const data = await reservationService.getOrganizationReservations(
         currentOrganization.id,
         status
       );
+      if (seq !== loadSeqRef.current) return;
       setReservations(includeReservation ? data.filter(includeReservation) : data);
     } catch (err) {
+      if (seq !== loadSeqRef.current) return;
       setReservations([]);
+      setLoadError('예약 목록을 불러오는데 실패했습니다.');
       if (!includeReservation) showToast('예약 목록을 불러오는데 실패했습니다.', 'error');
       console.error(err);
     } finally {
-      setLoading(false);
+      if (seq === loadSeqRef.current) {
+        setLoading(false);
+      }
     }
-  };
+  }, [currentOrganization, statusFilter, includeReservation, showToast]);
+
+  useEffect(() => {
+    void loadReservations();
+  }, [loadReservations]);
 
   const handleConfirm = (reservation: ReservationDetail) => {
     openConfirmDialog({
@@ -101,9 +114,10 @@ export const ReservationInboxView: React.FC<{
   };
 
   const handleCancelSubmit = async () => {
-    if (!cancellingReservation) return;
+    if (!cancellingReservation || isCancelling) return;
 
     try {
+      setIsCancelling(true);
       await reservationService.cancelReservation(
         cancellingReservation.id,
         cancelReason || undefined
@@ -111,10 +125,12 @@ export const ReservationInboxView: React.FC<{
       showToast('예약이 취소되었습니다.', 'info');
       setShowCancelModal(false);
       setCancellingReservation(null);
-      loadReservations();
+      void loadReservations();
     } catch (err) {
       showToast('예약 취소에 실패했습니다.', 'error');
       console.error(err);
+    } finally {
+      setIsCancelling(false);
     }
   };
 
@@ -237,8 +253,8 @@ export const ReservationInboxView: React.FC<{
 
       {/* Filter */}
       <div className="flex items-center gap-2">
-        <Filter className="w-4 h-4 text-slate-400" />
-        <div className="flex gap-2">
+        <Filter className="w-4 h-4 text-slate-400 shrink-0" />
+        <div className="flex flex-wrap gap-2">
           {(['all', 'requested', 'confirmed', 'cancelled'] as const).map((status) => (
             <button
               key={status}
@@ -260,6 +276,18 @@ export const ReservationInboxView: React.FC<{
       </div>
 
       {/* Reservation List */}
+      {loadError ? (
+        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 flex items-center justify-between gap-3">
+          <span>{loadError}</span>
+          <button
+            type="button"
+            onClick={() => void loadReservations()}
+            className="px-3 py-1.5 min-h-[36px] rounded-lg bg-white border border-red-200 text-xs font-semibold text-red-700 hover:bg-red-100 transition-colors shrink-0"
+          >
+            다시 시도
+          </button>
+        </div>
+      ) : null}
       {reservations.length === 0 ? (
         <EmptyState
           icon={<Inbox className="w-12 h-12 text-slate-300" />}
@@ -378,6 +406,8 @@ export const ReservationInboxView: React.FC<{
         isOpen={Boolean(showCancelModal && cancellingReservation)}
         onClose={() => setShowCancelModal(false)}
         title="예약 취소"
+        intent="form"
+        dirty={Boolean(cancelReason.trim())}
       >
         {cancellingReservation && (
             <div className="p-6 space-y-4">
@@ -406,10 +436,12 @@ export const ReservationInboxView: React.FC<{
                   닫기
                 </button>
                 <button
+                  type="button"
                   onClick={handleCancelSubmit}
-                  className="flex-1 py-3 bg-red-600 text-white rounded-xl font-semibold hover:bg-red-700 transition-colors"
+                  disabled={isCancelling}
+                  className="flex-1 py-3 bg-red-600 text-white rounded-xl font-semibold hover:bg-red-700 transition-colors disabled:opacity-50"
                 >
-                  취소 확정
+                  {isCancelling ? '취소 처리 중...' : '취소 확정'}
                 </button>
               </div>
             </div>

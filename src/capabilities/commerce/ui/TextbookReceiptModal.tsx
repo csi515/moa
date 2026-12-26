@@ -70,7 +70,7 @@ export const TextbookReceiptModal: React.FC<TextbookReceiptModalProps> = ({
           {/* Academy Info Header */}
           <div className="text-center pb-4 border-b-2 border-slate-800">
             <h2 className="text-xl font-bold text-slate-900 tracking-tight">
-              {academySettings.name || '하모니 피아노 음악학원'}
+              {academySettings.name || '모아 스튜디오'}
             </h2>
             <p className="text-xs text-slate-500 mt-1">교재비 수납 영수증 (간이)</p>
           </div>
@@ -182,7 +182,7 @@ export const TextbookReceiptModal: React.FC<TextbookReceiptModalProps> = ({
             <div className="inline-flex items-center justify-center gap-2">
               <p className="font-medium text-slate-700 whitespace-nowrap">
                 {formatIssuerLabel({
-                  organizationName: academySettings?.name || '학원',
+                  organizationName: academySettings?.name || '사업장',
                   representative:
                     academySettings?.representative || academySettings?.directorName || '',
                 })}

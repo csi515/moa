@@ -29,7 +29,7 @@ export const FormField: React.FC<Props> = ({
       </label>
       {children}
       {error ? (
-        <p id={errorId} className="mt-1 text-xs text-rose-600" role="alert">
+        <p id={errorId} className="mt-1 text-xs text-rose-600 animate-shake" role="alert">
           {error}
         </p>
       ) : hint ? (

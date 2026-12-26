@@ -92,6 +92,25 @@
   }
 }
 
+@keyframes moa-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20%,
+  60% {
+    transform: translateX(-4px);
+  }
+  40%,
+  80% {
+    transform: translateX(4px);
+  }
+}
+
+.animate-shake {
+  animation: moa-shake 260ms var(--ease-out-expo, cubic-bezier(0.22, 1, 0.36, 1)) 1;
+}
+
 .moa-skeleton-shimmer {
   background-color: rgb(226 232 240 / 0.75);
   background-image: linear-gradient(

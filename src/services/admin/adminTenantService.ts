@@ -44,6 +44,76 @@ export interface AdminTenantSummary {
   paymentLogs: TenantPaymentLog[];
   customAddons: string[];
   addonBilling: AddonBillingInfo;
+  activeCapabilities?: string[];
+  lastSignInAt?: string | null;
+  lastActivityAt?: string | null;
+}
+
+export type TenantActivityTier = 'today' | 'week' | 'quiet' | 'none';
+
+export interface AdminUserMembership {
+  organizationId: string;
+  organizationName: string;
+  industryType: string;
+  industryLabel: string;
+  publicCode: string;
+  role: string;
+  isActive: boolean;
+  orgIsActive: boolean;
+  joinedAt: string;
+}
+
+export interface AdminRegisteredUser {
+  userId: string;
+  email: string;
+  fullName: string;
+  provider: string;
+  emailConfirmedAt: string | null;
+  createdAt: string;
+  lastSignInAt: string | null;
+  memberships: AdminUserMembership[];
+}
+
+export interface AdminRegisteredUsersResult {
+  users: AdminRegisteredUser[];
+  rpcUnavailable: boolean;
+  errorMessage?: string;
+}
+
+export interface AdminTenantMemberDetail {
+  userId: string;
+  email: string;
+  fullName: string;
+  role: string;
+  isActive: boolean;
+  joinedAt: string;
+  lastSignInAt: string | null;
+}
+
+export interface AdminTenantUsageMetric {
+  key: string;
+  label: string;
+  count: number;
+  lastAt: string | null;
+}
+
+export interface AdminTenantAuditItem {
+  id: string;
+  action: string;
+  entityType: string | null;
+  actorUserId: string | null;
+  actorEmail: string;
+  createdAt: string;
+  afterData: Record<string, unknown> | null;
+}
+
+export interface AdminTenantDetail {
+  organizationId: string;
+  members: AdminTenantMemberDetail[];
+  usage: AdminTenantUsageMetric[];
+  recentAuditLogs: AdminTenantAuditItem[];
+  rpcUnavailable?: boolean;
+  errorMessage?: string;
 }
 
 export interface AdminTenantsFetchResult {
@@ -66,6 +136,9 @@ interface RawAdminOrgRow {
   updated_at?: string | null;
   staff_count?: number | null;
   customer_count?: number | null;
+  owner_email_resolved?: string | null;
+  last_sign_in_at?: string | null;
+  last_activity_at?: string | null;
 }
 
 /** 예시(Fallback) 샘플 테넌트 ID 여부를 판별합니다. */
@@ -205,6 +278,7 @@ function mapOrgRowToAdminSummary(
     createdAt: org.created_at || new Date().toISOString(),
     updatedAt: org.updated_at || org.created_at || new Date().toISOString(),
     ownerEmail:
+      (typeof org.owner_email_resolved === 'string' && org.owner_email_resolved) ||
       (typeof settings.owner_email === 'string' && settings.owner_email) ||
       (typeof settings.director_email === 'string' && settings.director_email) ||
       'owner@tenant.io',
@@ -220,7 +294,220 @@ function mapOrgRowToAdminSummary(
     paymentLogs,
     customAddons,
     addonBilling,
+    activeCapabilities: Array.isArray(org.active_capabilities) ? org.active_capabilities : undefined,
+    lastSignInAt: org.last_sign_in_at ?? null,
+    lastActivityAt: org.last_activity_at ?? null,
   };
+}
+
+/**
+ * 사업장의 최근 로그인/업무 활동 일시를 기준으로 활성 티어를 판별합니다.
+ */
+export function classifyTenantActivityTier(
+  lastActivityAt?: string | null,
+  lastSignInAt?: string | null,
+  now: Date = new Date()
+): TenantActivityTier {
+  const candidates = [lastActivityAt, lastSignInAt]
+    .map((v) => (v ? new Date(v).getTime() : NaN))
+    .filter((t) => !isNaN(t));
+
+  if (candidates.length === 0) return 'none';
+  const latestMs = Math.max(...candidates);
+  const diffDays = (now.getTime() - latestMs) / (1000 * 60 * 60 * 24);
+  if (diffDays <= 1) return 'today';
+  if (diffDays <= 7) return 'week';
+  return 'quiet';
+}
+
+interface RawAdminUserRow {
+  user_id?: string | null;
+  email?: string | null;
+  full_name?: string | null;
+  provider?: string | null;
+  email_confirmed_at?: string | null;
+  created_at?: string | null;
+  last_sign_in_at?: string | null;
+  memberships?: Array<{
+    organization_id?: string | null;
+    organization_name?: string | null;
+    industry_type?: string | null;
+    public_code?: string | null;
+    role?: string | null;
+    is_active?: boolean | null;
+    org_is_active?: boolean | null;
+    joined_at?: string | null;
+  }> | null;
+}
+
+/**
+ * 전체 회원가입 계정 목록과 각 계정의 소속 사업장·역할·최근 로그인 일시를 조회합니다.
+ */
+export async function fetchAdminRegisteredUsers(): Promise<AdminRegisteredUsersResult> {
+  try {
+    const client = getCoreClient() as unknown as {
+      rpc: (
+        fn: string,
+        args?: Record<string, unknown>
+      ) => Promise<{ data: unknown; error: { message: string; code?: string } | null }>;
+    };
+    const { data, error } = await client.rpc('admin_list_registered_users');
+    if (error) {
+      if (isRpcUnavailableError(error)) {
+        return { users: [], rpcUnavailable: true, errorMessage: error.message };
+      }
+      return { users: [], rpcUnavailable: false, errorMessage: error.message };
+    }
+
+    const rows = Array.isArray(data) ? (data as unknown as RawAdminUserRow[]) : [];
+    const users: AdminRegisteredUser[] = rows.map((row) => ({
+      userId: String(row.user_id || ''),
+      email: String(row.email || ''),
+      fullName: String(row.full_name || ''),
+      provider: String(row.provider || 'email'),
+      emailConfirmedAt: row.email_confirmed_at ?? null,
+      createdAt: row.created_at || new Date().toISOString(),
+      lastSignInAt: row.last_sign_in_at ?? null,
+      memberships: Array.isArray(row.memberships)
+        ? row.memberships.map((m) => {
+            const industryType = String(m.industry_type || 'general_academy');
+            const preset = getIndustryPreset(industryType);
+            return {
+              organizationId: String(m.organization_id || ''),
+              organizationName: String(m.organization_name || '미설정 사업장'),
+              industryType,
+              industryLabel: preset?.name || industryType,
+              publicCode: String(m.public_code || ''),
+              role: String(m.role || 'staff'),
+              isActive: m.is_active !== false,
+              orgIsActive: m.org_is_active !== false,
+              joinedAt: m.joined_at || new Date().toISOString(),
+            };
+          })
+        : [],
+    }));
+
+    return { users, rpcUnavailable: false };
+  } catch (err) {
+    return {
+      users: [],
+      rpcUnavailable: false,
+      errorMessage: err instanceof Error ? err.message : '가입 계정 목록을 조회하지 못했습니다.',
+    };
+  }
+}
+
+interface RawTenantDetailResponse {
+  organization_id?: string;
+  members?: Array<{
+    user_id?: string;
+    email?: string;
+    full_name?: string;
+    role?: string;
+    is_active?: boolean;
+    joined_at?: string;
+    last_sign_in_at?: string | null;
+  }>;
+  usage?: Array<{
+    key?: string;
+    label?: string;
+    count?: number;
+    last_at?: string | null;
+  }>;
+  recent_audit_logs?: Array<{
+    id?: string;
+    action?: string;
+    entity_type?: string | null;
+    actor_user_id?: string | null;
+    actor_email?: string;
+    created_at?: string;
+    after_data?: Record<string, unknown> | null;
+  }>;
+}
+
+/**
+ * 특정 사업장의 소속 계정, 기능별 데이터 사용량, 최근 감사 로그를 상세 조회합니다.
+ */
+export async function fetchAdminTenantDetail(
+  organizationId: string
+): Promise<AdminTenantDetail> {
+  if (!organizationId || isSampleTenantId(organizationId)) {
+    return {
+      organizationId,
+      members: [],
+      usage: [],
+      recentAuditLogs: [],
+      rpcUnavailable: false,
+    };
+  }
+
+  try {
+    const client = getCoreClient() as unknown as {
+      rpc: (
+        fn: string,
+        args?: Record<string, unknown>
+      ) => Promise<{ data: unknown; error: { message: string; code?: string } | null }>;
+    };
+    const { data, error } = await client.rpc('admin_get_tenant_detail', {
+      p_organization_id: organizationId,
+    });
+    if (error) {
+      return {
+        organizationId,
+        members: [],
+        usage: [],
+        recentAuditLogs: [],
+        rpcUnavailable: isRpcUnavailableError(error),
+        errorMessage: error.message,
+      };
+    }
+
+    const raw = (data && typeof data === 'object' && !Array.isArray(data)
+      ? data
+      : {}) as RawTenantDetailResponse;
+
+    return {
+      organizationId: raw.organization_id || organizationId,
+      members: Array.isArray(raw.members)
+        ? raw.members.map((m) => ({
+            userId: String(m.user_id || ''),
+            email: String(m.email || ''),
+            fullName: String(m.full_name || ''),
+            role: String(m.role || 'staff'),
+            isActive: m.is_active !== false,
+            joinedAt: m.joined_at || '',
+            lastSignInAt: m.last_sign_in_at ?? null,
+          }))
+        : [],
+      usage: Array.isArray(raw.usage)
+        ? raw.usage.map((u) => ({
+            key: String(u.key || ''),
+            label: String(u.label || ''),
+            count: typeof u.count === 'number' ? u.count : 0,
+            lastAt: u.last_at ?? null,
+          }))
+        : [],
+      recentAuditLogs: Array.isArray(raw.recent_audit_logs)
+        ? raw.recent_audit_logs.map((a) => ({
+            id: String(a.id || ''),
+            action: String(a.action || ''),
+            entityType: a.entity_type ?? null,
+            actorUserId: a.actor_user_id ?? null,
+            actorEmail: String(a.actor_email || ''),
+            createdAt: a.created_at || '',
+            afterData: a.after_data ?? null,
+          }))
+        : [],
+    };
+  } catch (err) {
+    return {
+      organizationId,
+      members: [],
+      usage: [],
+      recentAuditLogs: [],
+      errorMessage: err instanceof Error ? err.message : '상세 조회 오류',
+    };
+  }
 }
 
 /**

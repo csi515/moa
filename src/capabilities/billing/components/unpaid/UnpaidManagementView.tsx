@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useWorkUi as useApp } from '@/shared/navigation/useWorkUi';
 import { usePermissions } from '@/core/auth/usePermissions';
 import { getCustomerLabel } from '@/core/industry/industryUi';
@@ -14,7 +14,6 @@ import {
   FilterTabs,
   PageHeader,
   SearchField,
-  SummaryMetricCard,
   StandardDataTable,
   type StandardColumn,
   StatusBadge,
@@ -27,8 +26,6 @@ import { DESKTOP_CONTAINERS } from '@/shared/styles/density';
 import { CombinedPaymentModal } from '../tuition/CombinedPaymentModal';
 import {
   AlertCircle,
-  CreditCard,
-  BookOpen,
   Phone,
 } from 'lucide-react';
 
@@ -49,6 +46,8 @@ export const UnpaidManagementView: React.FC<{ embedded?: boolean }> = ({ embedde
   const [searchQuery, setSearchQuery] = useState('');
   const [filterMode, setFilterMode] = useState<UnpaidFilter>('all');
   const [payStudent, setPayStudent] = useState<Student | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(15);
 
   const stats = billingStorage.getUnifiedUnpaidStats();
   const summaries = billingStorage.getUnifiedUnpaidSummaries();
@@ -70,6 +69,19 @@ export const UnpaidManagementView: React.FC<{ embedded?: boolean }> = ({ embedde
       return true;
     });
   }, [summaries, filterMode, searchQuery, refreshKey]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const safePage = Math.min(Math.max(1, currentPage), totalPages);
+  const paged = useMemo(() => {
+    const start = (safePage - 1) * pageSize;
+    return filtered.slice(start, start + pageSize);
+  }, [filtered, safePage, pageSize]);
+
+  useEffect(() => {
+    if (currentPage > totalPages) {
+      setCurrentPage(totalPages);
+    }
+  }, [currentPage, totalPages]);
 
   const openPayment = (studentId: string) => {
     const st = StudentService.getStudentById(studentId);
@@ -119,7 +131,7 @@ export const UnpaidManagementView: React.FC<{ embedded?: boolean }> = ({ embedde
       },
       {
         key: 'textbookUnpaid',
-        header: '교재비 미납',
+        header: '교재·추가비 미납',
         align: 'right',
         className: 'font-semibold text-amber-700 tabular-nums',
         render: (s) => (s.textbookUnpaid > 0 ? formatCurrency(s.textbookUnpaid) : '-'),
@@ -128,7 +140,7 @@ export const UnpaidManagementView: React.FC<{ embedded?: boolean }> = ({ embedde
         key: 'totalUnpaid',
         header: '합계',
         align: 'right',
-        className: 'font-black text-rose-600 tabular-nums',
+        className: 'font-extrabold text-slate-900 tabular-nums',
         render: (s) => formatCurrency(s.totalUnpaid),
       },
       {
@@ -174,10 +186,10 @@ export const UnpaidManagementView: React.FC<{ embedded?: boolean }> = ({ embedde
   );
 
   const renderMobileCard = (s: StudentUnpaidSummary) => (
-    <div className="bg-white rounded-xl border border-slate-200/90 shadow-2xs p-4 sm:p-5 space-y-3">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <div className="flex items-center gap-2 flex-wrap">
+    <div className="bg-white rounded-xl border border-slate-200/90 shadow-2xs p-3.5 space-y-2">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <div className="flex items-center gap-1.5 flex-wrap">
             <Button
               type="button"
               variant="ghost"
@@ -193,19 +205,39 @@ export const UnpaidManagementView: React.FC<{ embedded?: boolean }> = ({ embedde
               </StatusBadge>
             )}
           </div>
-          <p className="text-xs text-slate-500 mt-0.5">
-            {s.parentName} · {formatPhone(s.parentPhone)}
+          <p className="text-[11px] text-slate-400 mt-0.5 truncate">
+            {s.parentName} {s.parentPhone ? `· ${formatPhone(s.parentPhone)}` : ''}
           </p>
         </div>
-        <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2.5 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
-          <div className="text-left sm:text-right min-w-[140px]">
-            <p className="text-base sm:text-lg font-black text-rose-600 tabular-nums">
-              {formatCurrency(s.totalUnpaid)}
-            </p>
-            <p className="text-[10px] sm:text-[11px] text-slate-400">
-              수강료 {formatCurrency(s.tuitionUnpaid)} + 교재 {formatCurrency(s.textbookUnpaid)}
-            </p>
-          </div>
+        <div className="text-right shrink-0 tabular-nums">
+          <span className="text-[10px] text-slate-400 block">총 미납액</span>
+          <span className="text-sm font-extrabold text-slate-900">
+            {formatCurrency(s.totalUnpaid)}
+          </span>
+        </div>
+      </div>
+
+      <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
+        <p className="text-[11px] text-slate-500 tabular-nums truncate">
+          {s.tuitionUnpaid > 0 && (
+            <span>수강료 <strong className="text-slate-700 font-semibold">{formatCurrency(s.tuitionUnpaid)}</strong></span>
+          )}
+          {s.tuitionUnpaid > 0 && s.textbookUnpaid > 0 && ' · '}
+          {s.textbookUnpaid > 0 && (
+            <span>교재·추가비 <strong className="text-slate-700 font-semibold">{formatCurrency(s.textbookUnpaid)}</strong></span>
+          )}
+        </p>
+        <div className="flex items-center gap-1.5 shrink-0">
+          {s.parentPhone && (
+            <a
+              href={`tel:${s.parentPhone}`}
+              className="inline-flex items-center justify-center p-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors"
+              title="전화 연결"
+              aria-label="전화 연결"
+            >
+              <Phone className="w-3.5 h-3.5" />
+            </a>
+          )}
           <Button
             variant="primary"
             size="sm"
@@ -215,44 +247,6 @@ export const UnpaidManagementView: React.FC<{ embedded?: boolean }> = ({ embedde
           </Button>
         </div>
       </div>
-
-      <div className="mt-3 pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-        {s.tuitionItems.length > 0 && (
-          <div className="space-y-1">
-            <p className="font-bold text-slate-800 flex items-center gap-1">
-              <CreditCard className="w-3.5 h-3.5 text-slate-600" /> 수강료
-            </p>
-            {s.tuitionItems.map((inv) => (
-              <div key={inv.id} className="flex justify-between text-slate-600 pl-5">
-                <span>{inv.yearMonth} (기한 {inv.dueDate.slice(5)})</span>
-                <span className="font-bold text-rose-600">{formatCurrency(inv.unpaidAmount)}</span>
-              </div>
-            ))}
-          </div>
-        )}
-        {s.textbookItems.length > 0 && (
-          <div className="space-y-1">
-            <p className="font-bold text-amber-700 flex items-center gap-1">
-              <BookOpen className="w-3.5 h-3.5" /> 교재비
-            </p>
-            {s.textbookItems.map((sale) => (
-              <div key={sale.id} className="flex justify-between text-slate-600 pl-5">
-                <span>{sale.textbookTitle}</span>
-                <span className="font-bold text-rose-600">{formatCurrency(sale.unpaidAmount)}</span>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {s.parentPhone && (
-        <a
-          href={`tel:${s.parentPhone}`}
-          className="mt-2 inline-flex items-center gap-1 text-[11px] text-slate-700 font-semibold hover:underline"
-        >
-          <Phone className="w-3 h-3" /> 전화 연결
-        </a>
-      )}
     </div>
   );
 
@@ -267,31 +261,47 @@ export const UnpaidManagementView: React.FC<{ embedded?: boolean }> = ({ embedde
         />
       )}
 
-      {/* KPI 카드 (4열 1행 그리드 통일) */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <SummaryMetricCard
-          label={`미납 ${customerLabel}`}
-          value={`${stats.studentCount}명`}
-          subtitle={stats.studentCount > 0 ? '납부 안내 필요' : '모두 완납'}
-          variant={stats.studentCount > 0 ? 'rose' : 'default'}
-        />
-        <SummaryMetricCard
-          label="총 미납액"
-          value={formatCurrency(stats.grandTotal)}
-          variant={stats.grandTotal > 0 ? 'rose' : 'default'}
-          subtitle={`수강료 ${formatCurrency(stats.tuitionTotal)}`}
-        />
-        <SummaryMetricCard
-          label="교재비 미납"
-          value={formatCurrency(stats.textbookTotal)}
-          subtitle="교재·교구 포함"
-        />
-        <SummaryMetricCard
-          label="연체 건수"
-          value={`${stats.overdueInvoices}건`}
-          variant={stats.overdueInvoices > 0 ? 'rose' : 'default'}
-          subtitle={stats.overdueStudents > 0 ? `${stats.overdueStudents}명 연체` : '연체 없음'}
-        />
+      {/* 1줄 컴팩트 요약 스트립 */}
+      <div className="bg-white rounded-xl border border-slate-200/90 px-4 py-2.5 shadow-2xs flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-xs tabular-nums">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
+          <div className="flex items-center gap-1.5">
+            <span className="text-slate-500 font-medium">미납 {customerLabel}</span>
+            <strong className="font-bold text-sm text-slate-900">
+              {stats.studentCount}명
+            </strong>
+          </div>
+          <span className="text-slate-200 hidden sm:inline">|</span>
+          <div className="flex items-center gap-1.5">
+            <span className="text-slate-500 font-medium">총 미납액</span>
+            <strong className="font-bold text-sm text-slate-900">
+              {formatCurrency(stats.grandTotal)}
+            </strong>
+          </div>
+          <span className="text-slate-200 hidden sm:inline">|</span>
+          <div className="flex items-center gap-1.5">
+            <span className="text-slate-500 font-medium">수강료</span>
+            <strong className="text-slate-800 font-bold text-sm">
+              {formatCurrency(stats.tuitionTotal)}
+            </strong>
+          </div>
+          <span className="text-slate-200 hidden sm:inline">|</span>
+          <div className="flex items-center gap-1.5">
+            <span className="text-slate-500 font-medium">교재·추가비</span>
+            <strong className="text-slate-800 font-bold text-sm">
+              {formatCurrency(stats.textbookTotal)}
+            </strong>
+          </div>
+          <span className="text-slate-200 hidden sm:inline">|</span>
+          <div className="flex items-center gap-1.5">
+            <span className="text-slate-500 font-medium">연체</span>
+            <strong className={`font-bold text-sm ${stats.overdueInvoices > 0 ? 'text-rose-600' : 'text-slate-700'}`}>
+              {stats.overdueInvoices}건
+            </strong>
+          </div>
+        </div>
+        <span className="text-[11px] text-slate-400 font-medium">
+          검색결과 {filtered.length}명
+        </span>
       </div>
 
       {/* 필터 툴바 */}
@@ -299,12 +309,18 @@ export const UnpaidManagementView: React.FC<{ embedded?: boolean }> = ({ embedde
         <FilterTabs
           tabs={filterTabs}
           active={filterMode}
-          onChange={(tabId) => setFilterMode(tabId as UnpaidFilter)}
+          onChange={(tabId) => {
+            setFilterMode(tabId as UnpaidFilter);
+            setCurrentPage(1);
+          }}
         />
         <div className="w-full sm:w-64">
           <SearchField
             value={searchQuery}
-            onChange={setSearchQuery}
+            onChange={(q) => {
+              setSearchQuery(q);
+              setCurrentPage(1);
+            }}
             placeholder={`${customerLabel}명 또는 학부모 연락처`}
           />
         </div>
@@ -312,9 +328,21 @@ export const UnpaidManagementView: React.FC<{ embedded?: boolean }> = ({ embedde
 
       {/* 데이터 테이블 */}
       <StandardDataTable
-        data={filtered}
+        data={paged}
         columns={columns}
+        density="compact"
         keyExtractor={(s) => s.studentId}
+        pagination={{
+          currentPage: safePage,
+          totalItems: filtered.length,
+          pageSize,
+          pageSizeOptions: [15, 30, 50],
+          onPageChange: setCurrentPage,
+          onPageSizeChange: (nextSize) => {
+            setPageSize(nextSize);
+            setCurrentPage(1);
+          },
+        }}
         emptyTitle="미납 내역이 없습니다."
         emptyDescription={
           searchQuery

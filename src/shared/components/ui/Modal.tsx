@@ -105,9 +105,11 @@ export const Modal: React.FC<ModalProps> = ({
     const layer = openModalLayer;
     const active = document.activeElement;
     triggerRef.current = active instanceof HTMLElement ? active : null;
-    const prevOverflow = document.body.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
     if (layer === 1) {
       document.body.style.overflow = 'hidden';
+      document.documentElement.style.overflow = 'hidden';
     }
     const frame = window.requestAnimationFrame(() => {
       if (dialogRef.current) {
@@ -131,7 +133,8 @@ export const Modal: React.FC<ModalProps> = ({
       document.removeEventListener('keydown', onKeyDown);
       openModalLayer = Math.max(0, openModalLayer - 1);
       if (openModalLayer === 0) {
-        document.body.style.overflow = prevOverflow;
+        document.body.style.overflow = prevBodyOverflow;
+        document.documentElement.style.overflow = prevHtmlOverflow;
       }
       triggerRef.current?.focus?.();
     };

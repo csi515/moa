@@ -23,7 +23,7 @@ import {
 } from '../industry/industryUi';
 import { StorageService } from '@/services/storage';
 import { Modal } from '@/shared/components/ui/Modal';
-import { AlertBanner, Button, Input } from '@/shared/components/ui';
+import { AlertBanner, Button, Input, StepProgressBar } from '@/shared/components/ui';
 import { userFacingErrorMessage } from '@/shared/errors/userFacingError';
 import {
   OrganizationLocationSetupError,
@@ -197,45 +197,18 @@ export const CreateOrganizationWizard: React.FC<CreateOrganizationWizardProps> =
       maxWidth="lg"
     >
       <div>
-        <div className="pb-4">
-          <div className="flex items-center gap-2">
-            {steps.map((s, i) => {
-              const Icon = s.icon;
-              const isActive = i === step;
-              const isDone = i < step;
-              return (
-                <React.Fragment key={s.label}>
-                  <div
-                    className={`flex items-center gap-1.5 text-xs font-bold ${
-                      isActive ? 'text-slate-800' : isDone ? 'text-emerald-600' : 'text-slate-400'
-                    }`}
-                  >
-                    <div
-                      className={`w-7 h-7 rounded-lg flex items-center justify-center ${
-                        isActive ? 'bg-slate-100' : isDone ? 'bg-emerald-50' : 'bg-slate-100'
-                      }`}
-                    >
-                      <Icon className="w-3.5 h-3.5" />
-                    </div>
-                    <span className="hidden sm:inline">{s.label}</span>
-                  </div>
-                  {i < steps.length - 1 && <div className="flex-1 h-0.5 bg-slate-100 mx-1" />}
-                </React.Fragment>
-              );
-            })}
-          </div>
-        </div>
+        <StepProgressBar steps={steps} currentIndex={step} />
 
         {/* Step 0: 업종 선택 단계 (업종 선택 강제, 이름/주소 입력은 차단) */}
         {step === 0 && (
           <div className="p-6 space-y-5">
             {/* 업종 선택 및 맞춤 기능 안내 배너 */}
-            <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/90 flex items-center gap-2.5 shadow-2xs">
+            <AlertBanner variant="info" className="flex items-center gap-2.5">
               <Sparkles className="w-4 h-4 text-slate-800 shrink-0" />
-              <p className="text-xs text-slate-900 font-medium">
+              <span className="text-xs text-slate-900 font-medium">
                 운영하시는 업종을 먼저 선택해 주세요. 선택하신 업종에 맞춰 필수 도구와 명칭({guideFeatureText})이 자동으로 최적화됩니다.
-              </p>
-            </div>
+              </span>
+            </AlertBanner>
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-2">
@@ -355,7 +328,7 @@ export const CreateOrganizationWizard: React.FC<CreateOrganizationWizardProps> =
               </div>
             )}
 
-            <div className="flex justify-between items-center pt-2">
+            <div className="flex justify-between items-center pt-3 border-t border-slate-100">
               <Button
                 type="button"
                 variant="ghost"

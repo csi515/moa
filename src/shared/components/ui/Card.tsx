@@ -7,10 +7,10 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
 
 const CARD_VARIANTS = {
   default: 'bg-white rounded-2xl border border-slate-200/80 shadow-2xs',
-  flat: 'bg-slate-50/70 rounded-2xl border border-slate-200/60',
+  flat: 'bg-slate-50/80 rounded-xl',
   elevated: 'bg-white rounded-2xl border border-slate-100 shadow-md',
   interactive:
-    'bg-white rounded-2xl border border-slate-200/80 shadow-2xs hover:border-slate-300 hover:shadow-xs transition-[border-color,box-shadow] duration-150 cursor-pointer',
+    'bg-white rounded-2xl border border-slate-200/80 shadow-2xs hover:border-blue-300/80 hover:shadow-xs active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 transition-[border-color,box-shadow,transform] duration-150 cursor-pointer',
 };
 
 export const Card = forwardRef<HTMLDivElement, CardProps>(

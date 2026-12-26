@@ -1,4 +1,5 @@
 import type { ReactNode, FC } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { cn } from '@/shared/lib/utils';
 import { DESKTOP_CONTAINERS } from '@/shared/styles/density';
 
@@ -62,11 +63,31 @@ export const MasterDetailLayout: FC<MasterDetailLayoutProps> = ({
         - 항목 선택 시: 디테일(상세) 전체 표시
       */}
       <div className="block lg:hidden">
-        {isSelected ? (
-          <div data-testid="mobile-detail-pane">{detail}</div>
-        ) : (
-          <div data-testid="mobile-master-pane">{master}</div>
-        )}
+        <AnimatePresence mode="wait" initial={false}>
+          {isSelected ? (
+            <motion.div
+              key="detail"
+              initial={{ opacity: 0, x: 12 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 12 }}
+              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+              data-testid="mobile-detail-pane"
+            >
+              {detail}
+            </motion.div>
+          ) : (
+            <motion.div
+              key="master"
+              initial={{ opacity: 0, x: -8 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -8 }}
+              transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+              data-testid="mobile-master-pane"
+            >
+              {master}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
       {/* 

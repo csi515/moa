@@ -16,6 +16,7 @@ import { usePermissions } from '@/core/auth/usePermissions';
 import { useUiDensity } from '@/shared/theme/uiDensity';
 import type { NavTab } from '@/context/AppContext';
 import { todayIsoLocal } from '../../attendance/pianoAttendanceHelpers';
+import { Button, DashboardGreetingCard } from '@/shared/components/ui';
 /** 원장 홈 — Getting Started → 오늘 일정 → 미납 */
 export const DirectorTodayHome: FC = () => {
   const queryClient = useQueryClient();
@@ -58,59 +59,71 @@ export const DirectorTodayHome: FC = () => {
   const maxWidthClass = uiDensity === 'comfortable' ? 'max-w-5xl' : 'max-w-6xl';
 
   return (
-    <div className={`space-y-2.5 sm:space-y-3 lg:space-y-[var(--moa-section-gap)] pb-3 ${maxWidthClass} mx-auto w-full`} data-testid="director-home">
-      <section className="bg-white border border-slate-200 rounded-xl p-3 sm:p-4 shadow-xs">
-        <p className="text-xs text-slate-400 font-medium">
-          {formatKoreanDate(new Date().toISOString())}
-        </p>
-        <h2 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight truncate mt-0.5">
-          안녕하세요, {greetingName}님
-        </h2>
-        <p className="text-xs sm:text-sm text-slate-600 mt-1 leading-snug">
-          {isEmpty
-            ? '신규 학생을 등록하고 수업을 시작해보세요.'
-            : [
-                todayClasses.length > 0
-                  ? `오늘 수업 ${todayClasses.length}개 반`
-                  : '오늘 수업 없음',
-                isOwner
-                  ? unpaidStudentCount > 0
-                    ? `미납 ${unpaidStudentCount}명(${formatCurrency(unpaidTotal)})`
-                    : '미납 없음'
-                  : null,
-              ]
-                .filter(Boolean)
-                .join(' · ')}
-        </p>
-        <div className="flex flex-wrap items-center gap-2 mt-3">
-          {isEmpty ? (
+    <div className={`space-y-4 sm:space-y-5 pb-4 ${maxWidthClass} mx-auto w-full`} data-testid="director-home">
+      <DashboardGreetingCard
+        dateText={formatKoreanDate(new Date().toISOString())}
+        title={`안녕하세요, ${greetingName}님`}
+        summary={
+          isEmpty ? (
+            '초기 설정 마법사 또는 첫 원생 등록으로 학원 운영을 시작해 보세요.'
+          ) : (
             <>
-              <button
+              <span>
+                {todayClasses.length > 0 ? (
+                  <>
+                    오늘 수업 <strong className="font-semibold text-slate-900">{todayClasses.length}개 반</strong>
+                  </>
+                ) : (
+                  '오늘 수업 없음'
+                )}
+              </span>
+              {isOwner && (
+                <>
+                  <span className="mx-1.5 text-slate-300">·</span>
+                  {unpaidStudentCount > 0 ? (
+                    <span className="text-amber-700 font-semibold">
+                      미납 {unpaidStudentCount}명 ({formatCurrency(unpaidTotal)})
+                    </span>
+                  ) : (
+                    <span className="text-emerald-700 font-medium">미납 없음</span>
+                  )}
+                </>
+              )}
+            </>
+          )
+        }
+        actions={
+          isEmpty ? (
+            <>
+              <Button
                 type="button"
+                variant="primary"
+                size="md"
                 onClick={() => setIsOnboardingWizardOpen(true)}
-                className="min-h-[36px] px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer"
               >
-                <span>초기 설정 마법사 시작</span>
-              </button>
-              <button
+                초기 설정 마법사 시작
+              </Button>
+              <Button
                 type="button"
+                variant="secondary"
+                size="md"
                 onClick={() => navigate('students')}
-                className="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition-colors cursor-pointer min-h-[36px]"
               >
                 원생 직접 등록
-              </button>
+              </Button>
             </>
           ) : (
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="md"
               onClick={() => setIsOnboardingWizardOpen(true)}
-              className="min-h-[36px] px-3.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium transition-colors cursor-pointer flex items-center gap-1.5 shadow-2xs"
             >
-              <span>학원 설정 마법사</span>
-            </button>
-          )}
-        </div>
-      </section>
+              학원 설정 마법사
+            </Button>
+          )
+        }
+      />
 
       <PianoDirector3SecBriefingCard
         students={students}

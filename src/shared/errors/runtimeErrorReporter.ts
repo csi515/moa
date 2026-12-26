@@ -1,8 +1,15 @@
 export type RuntimeErrorSource =
   | 'app_error_boundary'
+  | 'workspace_error_boundary'
+  | 'public_route_error_boundary'
   | 'plugin_error_boundary'
   | 'window_error'
   | 'unhandled_rejection';
+
+export interface ErrorReporterTransport {
+  id: string;
+  send: (event: RuntimeErrorEvent) => void | Promise<void>;
+}
 
 export interface RuntimeErrorEvent {
   source: RuntimeErrorSource;
@@ -24,6 +31,18 @@ export interface ReportRuntimeErrorInput {
 const MAX_BUFFER_SIZE = 30;
 const THROTTLE_MS = 5000;
 const recentFingerprints = new Map<string, number>();
+const registeredTransports = new Map<string, ErrorReporterTransport>();
+
+export function registerErrorReporterTransport(transport: ErrorReporterTransport): () => void {
+  registeredTransports.set(transport.id, transport);
+  return () => {
+    registeredTransports.delete(transport.id);
+  };
+}
+
+export function unregisterErrorReporterTransport(id: string): void {
+  registeredTransports.delete(id);
+}
 
 declare global {
   interface Window {
@@ -125,6 +144,14 @@ export function reportRuntimeError(input: ReportRuntimeErrorInput): RuntimeError
         }
       } catch {
         // telemetry failure must never crash the app
+      }
+    }
+
+    for (const transport of registeredTransports.values()) {
+      try {
+        void Promise.resolve(transport.send(event)).catch(() => {});
+      } catch {
+        // transport failure must never crash the app
       }
     }
   }

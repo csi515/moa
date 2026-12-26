@@ -1,5 +1,7 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { StorageService } from '@/services/storage';
+import { isSupabaseConfigured } from '@/lib/supabase';
+import { useStorageRefresh } from '@/hooks';
 import {
   lastTuitionPaymentSummaryText,
   TuitionService,
@@ -137,17 +139,36 @@ export function ParentTuitionView({
   student: Student;
   industryType?: IndustryType | string;
 }) {
+  const refreshKey = useStorageRefresh();
   const industry = normalizeIndustryType(industryType);
   const showTextbooks = showsTextbooksLink(industry);
+
+  useEffect(() => {
+    if (
+      showTextbooks &&
+      isSupabaseConfigured() &&
+      typeof StorageService.refreshTextbookCommerceFromDb === 'function'
+    ) {
+      void StorageService.refreshTextbookCommerceFromDb();
+    }
+  }, [showTextbooks]);
+
   const settings = TuitionService.getSettings();
   const bankAccountText = formatBankAccountText(settings.bankAccount);
 
   const allSummary = TuitionService.getStudentBillingSummary(student.id);
   const invoices = TuitionService.getInvoicesByStudent(student.id).filter(isInvoiceVisibleToParent);
-  const sales = showTextbooks ? StorageService.getTextbookSalesByStudentId(student.id) : [];
-  const payments = showTextbooks
-    ? StorageService.getTextbookPayments().filter((p) => p.studentId === student.id)
-    : [];
+  const sales = useMemo(
+    () => (showTextbooks ? StorageService.getTextbookSalesByStudentId(student.id) : []),
+    [showTextbooks, student.id, refreshKey]
+  );
+  const payments = useMemo(
+    () =>
+      showTextbooks
+        ? StorageService.getTextbookPayments().filter((p) => p.studentId === student.id)
+        : [],
+    [showTextbooks, student.id, refreshKey]
+  );
 
   const monthOptions = useMemo(
     () =>

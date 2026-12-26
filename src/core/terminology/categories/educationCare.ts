@@ -1,0 +1,193 @@
+import type { TerminologyDictionary } from '../types';
+
+export const EDUCATION_CARE_DICTIONARIES: Record<string, TerminologyDictionary> = {
+  education: {
+    customer: {
+      singular: '학생',
+      plural: '학생',
+      management: '학생 관리',
+      section: '학생',
+      add: '학생 등록',
+      search: '학생 검색',
+      statusActive: '재원',
+      statusWithdrawn: '퇴원',
+    },
+    contact: {
+      singular: '학부모',
+      plural: '학부모',
+      management: '학부모 관리',
+    },
+    staff: {
+      singular: '선생님',
+      plural: '선생님',
+      management: '선생님 관리',
+      section: '선생님',
+    },
+    service: {
+      singular: '수업',
+      plural: '수업',
+      management: '수업 관리',
+      section: '수업',
+    },
+    schedule: {
+      singular: '일정',
+      plural: '일정',
+      management: '주간 시간표',
+      section: '일정',
+    },
+    billing: {
+      fee: '수강료',
+      unpaid: '미납 수강료',
+      pass: '수강권',
+      payment: '수납',
+    },
+    facility: {
+      place: '학원',
+      owner: '원장',
+      room: '강의실',
+    },
+  },
+  daycare: {
+    customer: {
+      singular: '원아',
+      plural: '원아',
+      management: '원아 관리',
+      section: '원아 및 보호자',
+      add: '원아 등록',
+      search: '원아 검색',
+      statusActive: '재원',
+      statusWithdrawn: '퇴소',
+    },
+    contact: {
+      singular: '보호자',
+      plural: '보호자',
+      management: '보호자 관리',
+    },
+    staff: {
+      singular: '교사',
+      plural: '교사',
+      management: '교사 관리',
+      section: '보육 인력',
+    },
+    service: {
+      singular: '반',
+      plural: '반',
+      management: '반 관리',
+      section: '반·출결',
+    },
+    schedule: {
+      singular: '시간표',
+      plural: '시간표',
+      management: '주간 시간표',
+      section: '일과',
+    },
+    billing: {
+      fee: '보육료',
+      unpaid: '미납 보육료',
+      pass: '이용권',
+      payment: '수납',
+    },
+    facility: {
+      place: '어린이집',
+      owner: '원장',
+      room: '보육실',
+    },
+  },
+  childcare: {
+    customer: {
+      singular: '원아',
+      plural: '원아',
+      management: '원아 관리',
+      section: '원아 및 보호자',
+      add: '원아 등록',
+      search: '원아 검색',
+      statusActive: '재원',
+      statusWithdrawn: '퇴소',
+    },
+    contact: {
+      singular: '보호자',
+      plural: '보호자',
+      management: '보호자 관리',
+    },
+    staff: {
+      singular: '교사',
+      plural: '교사',
+      management: '교사 관리',
+      section: '보육 인력',
+    },
+    service: {
+      singular: '반',
+      plural: '반',
+      management: '반 관리',
+      section: '반·출결',
+    },
+    schedule: {
+      singular: '시간표',
+      plural: '시간표',
+      management: '주간 시간표',
+      section: '일과',
+    },
+    billing: {
+      fee: '보육료',
+      unpaid: '미납 보육료',
+      pass: '이용권',
+      payment: '수납',
+    },
+    facility: {
+      place: '어린이집',
+      owner: '원장',
+      room: '보육실',
+    },
+  },
+  lesson: {
+    customer: {
+      singular: '수강생',
+      plural: '수강생',
+      management: '수강생 관리',
+      section: '수강생',
+      add: '수강생 등록',
+      search: '수강생 검색',
+      statusActive: '수강중',
+      statusWithdrawn: '수료',
+    },
+    contact: {
+      singular: '연락처',
+      plural: '연락처',
+      management: '연락처 관리',
+    },
+    staff: {
+      singular: '강사',
+      plural: '강사',
+      management: '강사 관리',
+      section: '강사진',
+    },
+    service: {
+      singular: '레슨',
+      plural: '레슨',
+      management: '레슨 관리',
+      section: '레슨',
+    },
+    schedule: {
+      singular: '레슨 일정',
+      plural: '레슨 일정',
+      management: '레슨 시간표',
+      section: '일정',
+    },
+    attendance: {
+      noun: '출결',
+      checkIn: '출석',
+      checkOut: '종료',
+    },
+    billing: {
+      fee: '레슨비',
+      unpaid: '미납 레슨비',
+      pass: '레슨권',
+      payment: '수납',
+    },
+    facility: {
+      place: '스튜디오',
+      owner: '대표',
+      room: '레슨실',
+    },
+  },
+};

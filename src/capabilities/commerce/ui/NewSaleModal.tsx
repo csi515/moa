@@ -164,7 +164,7 @@ export const NewSaleModal: React.FC<NewSaleModalProps> = ({
       isOpen={true}
       onClose={onClose}
       title="학생 교재 지급 / 배부"
-      description="학생에게 교재를 배부하며, 학원 재고 차감 및 교재비 수납(현장 결제 / 나중에 수납)을 등록합니다."
+      description="고객에게 교재를 배부하며, 보유 재고 차감 및 교재비 수납(현장 결제 / 나중에 수납)을 등록합니다."
       maxWidth="2xl"
     >
         {/* Form Body */}
@@ -189,7 +189,7 @@ export const NewSaleModal: React.FC<NewSaleModalProps> = ({
               <select
                 value={selectedStudentId}
                 onChange={(e) => setSelectedStudentId(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-900 font-medium focus:outline-hidden focus:ring-2 focus:ring-slate-900"
+                className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-900 font-medium focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
               >
                 {filteredStudents.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -213,7 +213,7 @@ export const NewSaleModal: React.FC<NewSaleModalProps> = ({
                 type="date"
                 value={saleDate}
                 onChange={(e) => setSaleDate(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-slate-900"
+                className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
               />
             </div>
           </div>
@@ -229,14 +229,16 @@ export const NewSaleModal: React.FC<NewSaleModalProps> = ({
                     교재를 먼저 등록한 뒤 고객에게 지급할 수 있습니다.
                   </p>
                 </div>
-                <Button variant="ghost"
+                <Button
+                  variant="primary"
+                  size="sm"
                   type="button"
                   onClick={() => {
                     onClose();
                     if (onRegisterTextbooks) onRegisterTextbooks();
                     else setActiveTab('textbooks');
                   }}
-                  className="inline-flex items-center justify-center px-4 py-2.5 min-h-[44px] text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-xl"
+                  className="min-h-[44px] text-xs font-bold rounded-xl"
                 >
                   교재 등록하기
                 </Button>
@@ -261,7 +263,7 @@ export const NewSaleModal: React.FC<NewSaleModalProps> = ({
               <select
                 value={selectedTextbookId}
                 onChange={(e) => setSelectedTextbookId(e.target.value)}
-                className="w-full px-3 py-2.5 min-h-[44px] rounded-xl border border-slate-200 bg-white text-slate-900 font-semibold focus:outline-hidden focus:ring-2 focus:ring-slate-900"
+                className="w-full px-3 py-2.5 min-h-[44px] rounded-xl border border-slate-200 bg-white text-slate-900 font-semibold focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
               >
                 {filteredTextbooks.map((t) => (
                   <option key={t.id} value={t.id}>
@@ -303,7 +305,7 @@ export const NewSaleModal: React.FC<NewSaleModalProps> = ({
                 min="1"
                 value={quantity}
                 onChange={(e) => setQuantity(Math.max(1, Number(e.target.value)))}
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-900 font-bold focus:outline-hidden focus:ring-2 focus:ring-slate-900"
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-900 font-bold focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
               />
             </div>
 

@@ -1,15 +1,24 @@
 /**
- * 간이 장부·일일 시재 마감 UI (tenant localStorage + 도메인 엔진).
- * POS 매출과 장부는 분리되어 있으며, 여기서는 수기 시재 대조만 담당한다.
+ * 간이 장부·일일 시재 마감 UI (Supabase core.ledger_closings DB 우선 + 오프라인 localStorage 폴백).
+ * POS 매출과 장부는 분리되어 있으며, 여기서는 수기 시재 대조 및 서버 기간 잠금을 담당한다.
  */
-import { useCallback, useMemo, useState, type FC } from 'react';
-import { BookOpenCheck, Lock, Unlock, ShoppingCart, CheckCircle2, ArrowRight } from 'lucide-react';
-import { PageHeader } from '@/shared/components';
+import { useCallback, useEffect, useMemo, useState, type FC } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { BookOpenCheck, Lock, Unlock, ShoppingCart, CheckCircle2 } from 'lucide-react';
+import { LocalStorageNoticeBanner, PageHeader } from '@/shared/components';
 import { Button, Input } from '@/shared/components/ui';
+import { StatusBadge } from '@/shared/components/ui/StatusBadge';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
+import { isSupabaseConfigured } from '@/lib/supabase';
+import { createTenantQueryKey } from '@/core/query/tenantQueryKeys';
 import { getTenantStorageKey } from '@/shared/utils/tenantStorage';
 import { todayIsoLocal } from '@/shared/utils/localDate';
 import { formatCurrency } from '@/utils/formatters';
+import {
+  fetchDailyLedgerClosing,
+  lockDailyLedgerRemote,
+  saveDailyLedgerEntriesRemote,
+} from '../infrastructure/ledgerClosingRepository';
 import {
   aggregateDailyLedger,
   calculateCashVariance,
@@ -68,7 +77,10 @@ export const LedgerClosingView: FC<LedgerClosingViewProps> = ({
   handoverHint,
   posDailySummary = null,
 }) => {
-  useOrganization();
+  const { currentOrganization } = useOrganization();
+  const orgId = currentOrganization?.id;
+  const online = isSupabaseConfigured() && Boolean(orgId);
+  const queryClient = useQueryClient();
   const date = todayIsoLocal();
   const [data, setData] = useState(() => loadLedger(date));
   const [openingCash, setOpeningCash] = useState('0');
@@ -77,6 +89,29 @@ export const LedgerClosingView: FC<LedgerClosingViewProps> = ({
   const [amount, setAmount] = useState('');
   const [entryType, setEntryType] = useState<'INCOME' | 'EXPENSE'>('INCOME');
   const [error, setError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const closingQueryKey = useMemo(
+    () => createTenantQueryKey(orgId, 'ledger_closing', date),
+    [orgId, date]
+  );
+
+  const { data: remoteRecord } = useQuery({
+    queryKey: closingQueryKey,
+    enabled: online,
+    staleTime: 15_000,
+    queryFn: async () => {
+      if (!orgId) return null;
+      return fetchDailyLedgerClosing(orgId, date);
+    },
+  });
+
+  useEffect(() => {
+    if (!remoteRecord) return;
+    setData({ entries: remoteRecord.entries, closing: remoteRecord.closing });
+    setOpeningCash(String(remoteRecord.openingCash));
+    setCountedCash(remoteRecord.closing.countedCash ? String(remoteRecord.closing.countedCash) : '');
+  }, [remoteRecord]);
 
   const isPosCashImported = useMemo(() => {
     return data.entries.some((e) => e.description.includes('POS 현금'));
@@ -84,15 +119,36 @@ export const LedgerClosingView: FC<LedgerClosingViewProps> = ({
 
   const agg = useMemo(() => aggregateDailyLedger(data.entries), [data.entries]);
 
-  const persist = useCallback(
-    (next: StoredLedger) => {
+  const persistEntries = useCallback(
+    async (next: StoredLedger) => {
+      if (online && orgId) {
+        setIsSubmitting(true);
+        try {
+          const saved = await saveDailyLedgerEntriesRemote({
+            organizationId: orgId,
+            closingDate: date,
+            openingCash: Number(openingCash) || 0,
+            entries: next.entries,
+          });
+          setData({ entries: saved.entries, closing: saved.closing });
+          queryClient.setQueryData(closingQueryKey, saved);
+          return true;
+        } catch (err) {
+          setError(err instanceof Error ? err.message : '장부 저장에 실패했습니다.');
+          return false;
+        } finally {
+          setIsSubmitting(false);
+        }
+      }
       saveLedger(date, next);
       setData(next);
+      return true;
     },
-    [date]
+    [online, orgId, date, openingCash, queryClient, closingQueryKey]
   );
 
-  const onImportPosCash = () => {
+  const onImportPosCash = async () => {
+    if (isSubmitting) return;
     if (!posDailySummary || posDailySummary.cashNet <= 0) {
       setError('오늘 발생한 POS 현금 매출이 없습니다.');
       return;
@@ -109,11 +165,12 @@ export const LedgerClosingView: FC<LedgerClosingViewProps> = ({
       description: `당일 POS 현금 매출 (${posDailySummary.count}건)`,
       timestamp: new Date().toISOString(),
     };
-    persist({ ...data, entries: [...data.entries, entry] });
-    setError(null);
+    const ok = await persistEntries({ ...data, entries: [...data.entries, entry] });
+    if (ok) setError(null);
   };
 
-  const onAddEntry = () => {
+  const onAddEntry = async () => {
+    if (isSubmitting) return;
     const n = Number(amount);
     if (!Number.isFinite(n) || n <= 0) {
       setError('금액을 확인하세요.');
@@ -132,13 +189,16 @@ export const LedgerClosingView: FC<LedgerClosingViewProps> = ({
       description: desc.trim() || defaultDesc,
       timestamp: new Date().toISOString(),
     };
-    persist({ ...data, entries: [...data.entries, entry] });
-    setAmount('');
-    setDesc('');
-    setError(null);
+    const ok = await persistEntries({ ...data, entries: [...data.entries, entry] });
+    if (ok) {
+      setAmount('');
+      setDesc('');
+      setError(null);
+    }
   };
 
-  const onLock = () => {
+  const onLock = async () => {
+    if (isSubmitting) return;
     const counted = Number(countedCash);
     const opening = Number(openingCash) || 0;
     if (!Number.isFinite(counted)) {
@@ -151,6 +211,27 @@ export const LedgerClosingView: FC<LedgerClosingViewProps> = ({
       cashExpense: agg.cashExpense,
       countedCash: counted,
     });
+    if (online && orgId) {
+      setIsSubmitting(true);
+      try {
+        const locked = await lockDailyLedgerRemote({
+          organizationId: orgId,
+          closingDate: date,
+          openingCash: opening,
+          countedCash: counted,
+          varianceAmount: variance.varianceAmount,
+          entries: data.entries,
+        });
+        setData({ entries: locked.entries, closing: locked.closing });
+        queryClient.setQueryData(closingQueryKey, locked);
+        setError(null);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : '마감 잠금에 실패했습니다.');
+      } finally {
+        setIsSubmitting(false);
+      }
+      return;
+    }
     const result = lockDailyClosing(data.closing, {
       countedCash: counted,
       varianceAmount: variance.varianceAmount,
@@ -160,7 +241,9 @@ export const LedgerClosingView: FC<LedgerClosingViewProps> = ({
       setError(result.error ?? '마감 실패');
       return;
     }
-    persist({ ...data, closing: result.updatedState });
+    const next = { ...data, closing: result.updatedState };
+    saveLedger(date, next);
+    setData(next);
     setError(null);
   };
 
@@ -178,7 +261,14 @@ export const LedgerClosingView: FC<LedgerClosingViewProps> = ({
         iconClassName="text-teal-600"
         title="간이 장부·시재 마감"
         description={`${date} 현금 시재 대조 및 일일 마감`}
+        actions={
+          <StatusBadge status={online ? 'success' : 'warning'} size="sm">
+            {online ? 'DB 실시간 동기화' : '로컬 기록 전용'}
+          </StatusBadge>
+        }
       />
+
+      {!online && <LocalStorageNoticeBanner featureName="간이 장부·시재 마감" />}
 
       {/* 당일 POS 매출 실시간 연동 현황 카드 (Retail 등 POS 활성 업종) */}
       {posDailySummary && (
@@ -326,7 +416,7 @@ export const LedgerClosingView: FC<LedgerClosingViewProps> = ({
             variant="primary"
             size="default"
             onClick={onAddEntry}
-            disabled={data.closing.isLocked}
+            disabled={data.closing.isLocked || isSubmitting}
             className="w-full sm:w-auto rounded-xl bg-teal-600 hover:bg-teal-700 font-bold"
           >
             {entryType === 'INCOME' ? '수입 추가' : '지출 추가'}
@@ -388,7 +478,7 @@ export const LedgerClosingView: FC<LedgerClosingViewProps> = ({
             variant="primary"
             size="default"
             onClick={onLock}
-            disabled={data.closing.isLocked}
+            disabled={data.closing.isLocked || isSubmitting}
             className="w-full sm:w-auto rounded-xl font-bold"
           >
             {data.closing.isLocked ? '마감 완료' : '마감 잠금'}

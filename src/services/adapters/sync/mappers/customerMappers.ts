@@ -205,7 +205,7 @@ export function studentContactRow(
   };
 }
 
-export function isStudentCustomer(metadata: Json): boolean {
+export function isStudentCustomer(metadata: unknown): boolean {
   const meta = (metadata || {}) as CustomerMetadata;
   return meta.entityType !== 'parent';
 }

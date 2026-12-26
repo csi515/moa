@@ -68,9 +68,11 @@ export const SupplyRestockView: React.FC = () => {
   });
   const quotesList = quoteQuery?.data?.data ?? [];
 
-  const { mutate: createItem } = useCreate();
-  const { mutate: createPr } = useCreate();
+  const { mutate: createItem, mutation: createItemMutation } = useCreate();
+  const { mutate: createPr, mutation: createPrMutation } = useCreate();
   const { mutate: updateQuote } = useUpdate();
+  const isCreatingItem = createItemMutation?.isPending ?? false;
+  const isCreatingPr = createPrMutation?.isPending ?? false;
 
   useEffect(() => {
     if (!orgId || !approvalPr) return;
@@ -105,7 +107,7 @@ export const SupplyRestockView: React.FC = () => {
 
   const handleCreateItem = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!itemName || !vendorName) return;
+    if (!itemName || !vendorName || isCreatingItem) return;
 
     createItem(
       {
@@ -130,13 +132,16 @@ export const SupplyRestockView: React.FC = () => {
           restockQuery?.refetch();
           showToast('소모품 품목이 등록되었습니다.', 'success');
         },
+        onError: (err) => {
+          showToast.error(err, '소모품 품목 등록에 실패했습니다.');
+        },
       }
     );
   };
 
   const handleCreatePr = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!prTitle.trim()) return;
+    if (!prTitle.trim() || isCreatingPr) return;
 
     const prNumber = `PR-${todayIsoLocal().slice(2, 10).replace(/-/g, '')}-${Math.floor(
       100 + Math.random() * 900
@@ -161,6 +166,9 @@ export const SupplyRestockView: React.FC = () => {
           setPrTitle('');
           prQuery?.refetch();
           showToast(`구매 요청서 '${prNumber}'가 생성되었습니다.`, 'success');
+        },
+        onError: (err) => {
+          showToast.error(err, '구매 요청서 생성에 실패했습니다.');
         },
       }
     );
@@ -631,6 +639,7 @@ export const SupplyRestockView: React.FC = () => {
         onClose={() => setIsPrModalOpen(false)}
         title="신규 구매 요청서 (PR) 기안"
         intent="form"
+        dirty={Boolean(prTitle.trim() || prJustification.trim())}
         maxWidth="md"
       >
         <form onSubmit={handleCreatePr} className="space-y-3.5">
@@ -681,6 +690,8 @@ export const SupplyRestockView: React.FC = () => {
                   type="submit"
                   variant="primary"
                   size="sm"
+                  disabled={isCreatingPr}
+                  isLoading={isCreatingPr}
                 >
                   요청서 등록
                 </Button>

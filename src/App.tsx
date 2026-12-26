@@ -36,27 +36,31 @@ import { ToastContainer, ConfirmDialog, AppErrorBoundary } from "@/shared/compon
 import { LoadingScreen } from "@/shared/components/LoadingScreen";
 import { OverlayProvider } from "@/shared/overlay";
 
-import { FinanceRouteGate } from "@/pages/settings/DynamicRoleSettingsPage";
+import { FinanceRouteGate } from "@/pages/settings/FinanceRouteGate";
 import { registerCombinedPaymentModal } from "@/shared/billing/combinedPaymentPort";
 import { registerStudentInvoiceDueDateSync } from "@/shared/billing/tuitionDueDatePort";
-import { billingStorage } from "@/capabilities/billing/infrastructure/billingStorage";
-import { defaultDueDateForMonth } from "@/capabilities/billing/components/tuition/tuitionUtils";
 import { yearMonthLocal } from "@/shared/utils/localDate";
+import { stashOAuthCallbackErrorFromLocation } from "@/core/auth/oauthCallbackError";
 
 registerStudentInvoiceDueDateSync((studentId, paymentDay) => {
-  const currentYm = yearMonthLocal();
-  const invoices = billingStorage.getInvoices();
-  const target = invoices.find(
-    (inv) =>
-      inv.studentId === studentId &&
-      inv.yearMonth === currentYm &&
-      inv.status === "unpaid" &&
-      (inv.paidAmount || 0) <= 0,
-  );
-  if (!target) return;
-  const nextDueDate = defaultDueDateForMonth(currentYm, paymentDay);
-  if (target.dueDate === nextDueDate) return;
-  billingStorage.saveInvoice({ ...target, dueDate: nextDueDate });
+  void Promise.all([
+    import("@/capabilities/billing/infrastructure/billingStorage"),
+    import("@/capabilities/billing/components/tuition/tuitionUtils"),
+  ]).then(([{ billingStorage }, { defaultDueDateForMonth }]) => {
+    const currentYm = yearMonthLocal();
+    const invoices = billingStorage.getInvoices();
+    const target = invoices.find(
+      (inv) =>
+        inv.studentId === studentId &&
+        inv.yearMonth === currentYm &&
+        inv.status === "unpaid" &&
+        (inv.paidAmount || 0) <= 0,
+    );
+    if (!target) return;
+    const nextDueDate = defaultDueDateForMonth(currentYm, paymentDay);
+    if (target.dueDate === nextDueDate) return;
+    billingStorage.saveInvoice({ ...target, dueDate: nextDueDate });
+  });
 });
 const DynamicRoleSettingsPage = lazy(() => import("@/pages/settings/DynamicRoleSettingsPage").then((m) => ({ default: m.DynamicRoleSettingsPage })));
 const ConsentSignatureModal = lazy(() => import("@/capabilities/safety_consent/ui/ConsentSignatureModal").then((m) => ({ default: m.ConsentSignatureModal })));
@@ -73,8 +77,8 @@ registerCombinedPaymentModal((props) => (
 
 import { Header } from "./components/layout/Header";
 import { Layout } from "./components/layout/Layout";
-import { LoginPage } from "./pages/auth/LoginPage";
-import { AuthPage } from "./core/auth/AuthPage";
+const LoginPage = lazy(() => import("./pages/auth/LoginPage").then((m) => ({ default: m.LoginPage })));
+const AuthPage = lazy(() => import("./core/auth/AuthPage").then((m) => ({ default: m.AuthPage })));
 import { SuperAdminGuard } from "./pages/admin/SuperAdminGuard";
 import { ImpersonationFloatingBanner } from "./components/layout/ImpersonationFloatingBanner";
 
@@ -451,9 +455,7 @@ export const App: React.FC = () => {
   React.useEffect(() => {
     installAuthInterceptor();
     // OAuth 콜백 오류를 URL에서 치우고 sessionStorage에 남겨 login/signup 이 소비한다
-    void import("@/core/auth/oauthCallbackError").then((m) => {
-      m.stashOAuthCallbackErrorFromLocation();
-    });
+    stashOAuthCallbackErrorFromLocation();
   }, []);
   return (
     <QueryClientProvider client={queryClient}>

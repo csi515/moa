@@ -14,9 +14,11 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { showToast } from '@/shared/feedback/uiFeedback';
-import { Button, Input, Modal } from '@/shared/components/ui';
+import { LocalStorageNoticeBanner } from '@/shared/components';
+import { Button, EmptyState, Input, Modal } from '@/shared/components/ui';
+import { StatusBadge } from '@/shared/components/ui/StatusBadge';
 import { formatCurrency } from '@/utils/formatters';
-import { todayIsoLocal, shiftDateIso } from '@/shared/utils/localDate';
+import { todayIsoLocal } from '@/shared/utils/localDate';
 import {
   normalizeTreatmentEntry,
   predictNextVisitDate,
@@ -25,45 +27,6 @@ import {
 } from '../domain/treatmentChartEngine';
 
 const STORAGE_KEY_CHARTS = 'moa_treatment_chart_entries';
-
-const SAMPLE_ENTRIES: NormalizedTreatmentEntry[] = [
-  {
-    id: 'tc-001',
-    customerId: 'cust-김서연',
-    practitionerId: '헤어 디자이너 민지',
-    category: '헤어 염색 & 케어',
-    formulaSummary: '밀본 올디브 7-45(체리레드) + 6% 산화제 1:1, 단백질 앰플 5ml 혼합',
-    colorCodes: ['#991b1b', '7-45'],
-    photoUrls: { before: [], after: [] },
-    price: 130000,
-    performedDate: shiftDateIso(todayIsoLocal(), -25),
-    performedAt: new Date(Date.now() - 25 * 24 * 3600 * 1000).toISOString(),
-  },
-  {
-    id: 'tc-002',
-    customerId: 'cust-박지민',
-    practitionerId: '네일 아티스트 수진',
-    category: '젤네일 아트',
-    formulaSummary: '시럽 핑크 베이스 2콧 + 글리터 그라데이션 포인트 + 논와이프 탑젤',
-    colorCodes: ['#fbcfe8', 'Syrup-04'],
-    photoUrls: { before: [], after: [] },
-    price: 65000,
-    performedDate: shiftDateIso(todayIsoLocal(), -32),
-    performedAt: new Date(Date.now() - 32 * 24 * 3600 * 1000).toISOString(),
-  },
-  {
-    id: 'tc-003',
-    customerId: 'cust-이지은',
-    practitionerId: '원장 은영',
-    category: '피부 재생 케어',
-    formulaSummary: '물광 LDM 리프팅 + 아줄렌 진정 마스크팩 15분 + 재생 크림 도포',
-    colorCodes: [],
-    photoUrls: { before: [], after: [] },
-    price: 90000,
-    performedDate: shiftDateIso(todayIsoLocal(), -10),
-    performedAt: new Date(Date.now() - 10 * 24 * 3600 * 1000).toISOString(),
-  },
-];
 
 export const TreatmentChartManagementView: React.FC = () => {
   const [entries, setEntries] = useState<NormalizedTreatmentEntry[]>([]);
@@ -74,13 +37,13 @@ export const TreatmentChartManagementView: React.FC = () => {
     try {
       const saved = localStorage.getItem(getTenantStorageKey(STORAGE_KEY_CHARTS));
       if (saved) {
-        setEntries(JSON.parse(saved));
+        const parsed = JSON.parse(saved);
+        setEntries(Array.isArray(parsed) ? parsed : []);
       } else {
-        setEntries(SAMPLE_ENTRIES);
-        localStorage.setItem(getTenantStorageKey(STORAGE_KEY_CHARTS), JSON.stringify(SAMPLE_ENTRIES));
+        setEntries([]);
       }
     } catch {
-      setEntries(SAMPLE_ENTRIES);
+      setEntries([]);
     }
   }, []);
 
@@ -110,9 +73,12 @@ export const TreatmentChartManagementView: React.FC = () => {
       {/* 헤더 */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-pink-50 text-pink-700 rounded-full text-xs font-semibold mb-1.5">
-            <Palette className="w-3.5 h-3.5" />
-            <span>고객 맞춤 시술 이력</span>
+          <div className="flex flex-wrap items-center gap-2 mb-1.5">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-pink-50 text-pink-700 rounded-full text-xs font-semibold">
+              <Palette className="w-3.5 h-3.5" />
+              <span>고객 맞춤 시술 이력</span>
+            </div>
+            <StatusBadge status="warning" size="sm">로컬 기록 전용</StatusBadge>
           </div>
           <h1 className="text-2xl font-black text-slate-900 tracking-tight">시술·관리 차트</h1>
           <p className="text-xs text-slate-500 mt-1">
@@ -130,6 +96,8 @@ export const TreatmentChartManagementView: React.FC = () => {
           <span>신규 시술 차트 기록</span>
         </Button>
       </div>
+
+      <LocalStorageNoticeBanner featureName="시술·관리 차트" />
 
       {/* 검색 & 통계 바 */}
       <div className="flex items-center justify-between gap-4 bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs">
@@ -149,6 +117,22 @@ export const TreatmentChartManagementView: React.FC = () => {
       </div>
 
       {/* 차트 카드 그리드 */}
+      {filteredEntries.length === 0 ? (
+        <EmptyState
+          icon={<FileText className="w-8 h-8" />}
+          title={searchTerm.trim() ? '검색된 시술 차트가 없습니다' : '등록된 시술 차트가 없습니다'}
+          description={
+            searchTerm.trim()
+              ? '다른 검색어로 조회하거나 검색어를 초기화해 보세요.'
+              : '신규 시술 차트를 기록해 고객별 이력을 관리해 보세요.'
+          }
+          action={
+            searchTerm.trim()
+              ? { label: '검색 초기화', onClick: () => setSearchTerm('') }
+              : { label: '신규 시술 차트 기록', onClick: () => setIsModalOpen(true), icon: <Plus className="w-4 h-4" /> }
+          }
+        />
+      ) : (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {filteredEntries.map((entry) => {
           // 재방문 예측 (기본 4주 주기)
@@ -245,6 +229,7 @@ export const TreatmentChartManagementView: React.FC = () => {
           );
         })}
       </div>
+      )}
 
       {/* 신규 시술 차트 모달 */}
       {isModalOpen && (

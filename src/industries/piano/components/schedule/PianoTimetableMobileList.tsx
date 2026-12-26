@@ -179,7 +179,7 @@ export const PianoTimetableMobileList: FC<PianoTimetableMobileListProps> = ({
                             <button
                               type="button"
                               onClick={() => onRemove(p, group.day, slot)}
-                              className="p-2 min-h-[40px] min-w-[40px] rounded-xl text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                              className="p-2 min-h-[44px] min-w-[44px] rounded-xl text-slate-400 hover:bg-rose-50 hover:text-rose-600"
                               aria-label="배치 제거"
                             >
                               <X className="w-4 h-4" />
@@ -235,7 +235,7 @@ export const PianoTimetableMobileList: FC<PianoTimetableMobileListProps> = ({
                       ? onPlacePending(selectedDay, slot)
                       : onPickSlotForAdd(selectedDay, slot)
                   }
-                  className="inline-flex items-center gap-1 px-3 py-2 min-h-[40px] rounded-xl bg-slate-900 text-white text-[11px] font-bold"
+                  className="inline-flex items-center gap-1 px-3 py-2 min-h-[44px] rounded-xl bg-slate-900 text-white text-[11px] font-bold"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   {pendingStudentId ? '여기에 배치' : '학생 추가'}

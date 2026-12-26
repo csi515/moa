@@ -38,7 +38,7 @@ export interface UnifiedMonthlyRevenueSummary {
 /**
  * 월간 수납(월회비 청구서 · 교재 판매 · 회차권 발급) 및 기타 수입을
  * 단일 기준으로 집계하는 순수 헬퍼.
- * 수강료 수납 KPI와 학원 수입 장부 간의 집계 불일치를 방지합니다.
+ * 수강료 수납 KPI와 사업장 수입 장부 간의 집계 불일치를 방지합니다.
  */
 export function calculateUnifiedMonthlyRevenue(params: {
   month: string;

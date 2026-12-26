@@ -440,7 +440,7 @@ export const MakeupScheduleManagementView: React.FC<MakeupScheduleManagementView
                 type="text"
                 value={room}
                 onChange={(e) => setRoom(e.target.value)}
-                placeholder="학원 설정에서 실을 등록하거나 직접 입력"
+                placeholder="운영 설정에서 공간을 등록하거나 직접 입력"
                 className={FORM_CONTROL_CLASS}
               />
             ) : (

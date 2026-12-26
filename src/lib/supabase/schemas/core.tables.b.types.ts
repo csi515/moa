@@ -3684,4 +3684,56 @@ export type CoreTablesB = {
       },
     ];
   };
+  ledger_closings: {
+    Row: {
+      id: string;
+      organization_id: string;
+      closing_date: string;
+      opening_cash: number;
+      counted_cash: number;
+      variance_amount: number;
+      is_locked: boolean;
+      locked_at: string | null;
+      locked_by: string | null;
+      entries: Json;
+      created_at: string;
+      updated_at: string;
+    };
+    Insert: {
+      id?: string;
+      organization_id: string;
+      closing_date: string;
+      opening_cash?: number;
+      counted_cash?: number;
+      variance_amount?: number;
+      is_locked?: boolean;
+      locked_at?: string | null;
+      locked_by?: string | null;
+      entries?: Json;
+      created_at?: string;
+      updated_at?: string;
+    };
+    Update: {
+      id?: string;
+      organization_id?: string;
+      closing_date?: string;
+      opening_cash?: number;
+      counted_cash?: number;
+      variance_amount?: number;
+      is_locked?: boolean;
+      locked_at?: string | null;
+      locked_by?: string | null;
+      entries?: Json;
+      created_at?: string;
+      updated_at?: string;
+    };
+    Relationships: [
+      {
+        foreignKeyName: 'ledger_closings_organization_id_fkey';
+        columns: ['organization_id'];
+        referencedRelation: 'organizations';
+        referencedColumns: ['id'];
+      },
+    ];
+  };
 }

@@ -125,7 +125,7 @@ export const PianoRoomTuningModal: FC<PianoRoomTuningModalProps> = ({
                   onClick={() => setCurrentRecord({ ...currentRecord, pianoType: type })}
                   className={`py-2 px-3 rounded-xl border text-center font-bold text-xs transition-all cursor-pointer ${
                     active
-                      ? 'bg-slate-900 text-white border-slate-900 shadow-2xs'
+                      ? 'bg-blue-50 text-blue-700 border-blue-200 shadow-2xs'
                       : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
                   }`}
                 >
@@ -147,7 +147,7 @@ export const PianoRoomTuningModal: FC<PianoRoomTuningModalProps> = ({
               type="date"
               value={currentRecord.lastTunedAt}
               onChange={(e) => setCurrentRecord({ ...currentRecord, lastTunedAt: e.target.value })}
-              className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl min-h-[40px] font-semibold"
+              className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl min-h-[44px] font-semibold"
             />
           </div>
           <div>
@@ -157,7 +157,7 @@ export const PianoRoomTuningModal: FC<PianoRoomTuningModalProps> = ({
             <select
               value={currentRecord.tuningCycleMonths}
               onChange={(e) => setCurrentRecord({ ...currentRecord, tuningCycleMonths: Number(e.target.value) })}
-              className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl min-h-[40px] font-semibold"
+              className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl min-h-[44px] font-semibold"
             >
               <option value={3}>3개월 (연주회/콩쿠르 집중실)</option>
               <option value={6}>6개월 (일반 학원 표준)</option>
@@ -196,7 +196,7 @@ export const PianoRoomTuningModal: FC<PianoRoomTuningModalProps> = ({
             value={currentRecord.issueNotes || ''}
             onChange={(e) => setCurrentRecord({ ...currentRecord, issueNotes: e.target.value })}
             placeholder="예: 3옥타브 솔 건반 뻑뻑함, 서스테인 페달 삐걱거림"
-            className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-900 focus:outline-none placeholder:text-slate-400"
+            className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 focus:outline-none placeholder:text-slate-400"
           />
         </div>
 

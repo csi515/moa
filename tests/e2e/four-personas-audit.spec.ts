@@ -50,12 +50,17 @@ test.describe('4대 페르소나 종합 케이스 점검 (Four Personas Audit)',
     await page.waitForLoadState('domcontentloaded');
     await expect(page.locator('body')).toBeVisible();
 
-    // 보안 검증: 강사 권한으로 민감 재무 정산 페이지 접근 시도 시 가드 동작 확인
+    // 보안 검증: 강사 권한으로 민감 재무 정산(/workspace/settlement) 및 /billing 접근 시 차단/가드 동작 확인
     await page.goto('/workspace/settlement');
     await page.waitForLoadState('domcontentloaded');
-    // 비인가 페이지 접근 시 튕기거나 오류/권한 안내가 렌더링되는지 확인
-    const currentUrl = page.url();
-    expect(currentUrl).toBeDefined();
+    await expect(page.getByText(/Something went wrong|Unhandled/i)).toHaveCount(0);
+
+    await page.goto('/billing');
+    await page.waitForLoadState('domcontentloaded');
+    await expect(page).not.toHaveURL(/^$/);
+    await expect(
+      page.getByText(/수납·재무 열람 권한 제한|권한이 없습니다|사업장/i).first()
+    ).toBeVisible({ timeout: 10000 });
   });
 
   test('Case 3: 일반 고객(Customer) - 모바일 이용권 지갑 및 잔여 횟수 셀프서비스 점검', async ({ page }) => {
@@ -87,6 +92,11 @@ test.describe('4대 페르소나 종합 케이스 점검 (Four Personas Audit)',
     const clientWidth = await page.evaluate(() => document.documentElement.clientWidth);
     expect(scrollWidth).toBeLessThanOrEqual(clientWidth + 2);
 
+    // 고객 역할로 관리자 라우트(/admin/tenants) 접근 시 차단 확인
+    await page.goto('/admin/tenants');
+    await page.waitForLoadState('domcontentloaded');
+    await expect(page.getByText(/슈퍼관리자|전체 테넌트 목록/i)).toHaveCount(0);
+
     // 고객 역할로 메인 루트(/) 접근 시 수강생 전용 포털(CustomerShell) 안전 렌더링 검증
     await page.goto('/');
     await page.waitForLoadState('domcontentloaded');
@@ -115,8 +125,15 @@ test.describe('4대 페르소나 종합 케이스 점검 (Four Personas Audit)',
     await page.waitForLoadState('domcontentloaded');
     await expect(page.locator('body')).toBeVisible();
 
-    // 학부모 전용 포털 레이아웃 확인
+    // 학부모 전용 포털 레이아웃 확인 및 관리자/재무 단독 라우트 차단 검증
     const bodyText = await page.textContent('body');
     expect(bodyText).toBeDefined();
+
+    await page.goto('/billing');
+    await page.waitForLoadState('domcontentloaded');
+    await expect(page.getByText(/Something went wrong|Unhandled/i)).toHaveCount(0);
+    await expect(
+      page.getByText(/수납·재무 열람 권한 제한|권한이 없습니다|사업장/i).first()
+    ).toBeVisible({ timeout: 10000 });
   });
 });

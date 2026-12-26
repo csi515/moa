@@ -50,10 +50,11 @@ export function useOpsTable<T extends { id: string; department_id?: string | nul
 
   const update = useCallback(
     async (id: string, patch: Partial<T>) => {
-      await updateOpsRow(table, id, patch as Record<string, unknown>);
+      if (!orgId) throw new Error('organization required');
+      await updateOpsRow(table, id, patch as Record<string, unknown>, orgId);
       await reload();
     },
-    [reload, table],
+    [orgId, reload, table],
   );
 
   return { rows, loading, error, reload, create, update, organizationId: orgId };

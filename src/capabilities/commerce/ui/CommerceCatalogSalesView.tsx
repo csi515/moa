@@ -136,15 +136,8 @@ export const CommerceCatalogSalesView: React.FC<CommerceCatalogSalesViewProps> =
         syncFromLocalCache();
       }
     });
-    const saleModalDeps = useMemo(
-    () => ({
-      ...deps,
-      getActiveItems: () => textbooks.filter((t) => t.isForSale !== false),
-    }),
-    [deps, textbooks]
-  );
 
-  return () => unsubscribe();
+    return () => unsubscribe();
   }, [refreshKey]);
 
   const currentYM = yearMonthLocal();
@@ -227,7 +220,7 @@ export const CommerceCatalogSalesView: React.FC<CommerceCatalogSalesViewProps> =
   const handleCancelSale = (sale: TextbookSale) => {
     openConfirmDialog({
       title: '교재 지급 취소',
-      message: `${sale.studentName} 고객에게 지급된 "${sale.textbookTitle}" ${sale.quantity}권을 취소할까요?\n차감되었던 학원 재고가 다시 복구됩니다.`,
+      message: `${sale.studentName} 고객에게 지급된 "${sale.textbookTitle}" ${sale.quantity}권을 취소할까요?\n차감되었던 보유 재고가 다시 복구됩니다.`,
       confirmText: '지급 취소',
       isDestructive: true,
       onConfirm: () => {

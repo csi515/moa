@@ -24,6 +24,7 @@ export interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
   hasError?: boolean;
   selectSize?: 'sm' | 'md' | 'lg';
   placeholder?: string;
+  dropdownClassName?: string;
 }
 
 const SIZE_CLASSES = {
@@ -78,6 +79,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
       hasError = false,
       selectSize = 'md',
       placeholder,
+      dropdownClassName = '',
       className = '',
       children,
       disabled = false,
@@ -283,7 +285,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
               transition={{ duration: 0.15, ease: [0.22, 1, 0.36, 1] }}
               className={`absolute left-0 w-full min-w-[140px] z-50 rounded-xl border border-slate-200/90 bg-white shadow-lg shadow-slate-900/10 py-1 max-h-60 overflow-y-auto ${
                 openUpward ? 'bottom-full mb-1.5 origin-bottom' : 'top-full mt-1.5 origin-top'
-              }`}
+              } ${dropdownClassName}`}
             >
               {parsedOptions.map((opt, idx) => {
                 const isSelected = opt.value === currentValue;

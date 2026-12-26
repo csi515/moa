@@ -182,15 +182,15 @@ export const OmniSearchModal: React.FC<OmniSearchModalProps> = ({
   const getCategoryBadge = (category: string) => {
     switch (category) {
       case 'customer':
-        return <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] bg-blue-50 text-blue-700 font-semibold"><User className="w-2.5 h-2.5" />{customerLabel}</span>;
+        return <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] bg-blue-50 text-blue-700 font-semibold"><User className="w-2.5 h-2.5" />{customerLabel}</span>;
       case 'product':
-        return <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] bg-emerald-50 text-emerald-700 font-semibold"><Package className="w-2.5 h-2.5" />상품</span>;
+        return <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] bg-emerald-50 text-emerald-700 font-semibold"><Package className="w-2.5 h-2.5" />상품</span>;
       case 'pass':
-        return <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] bg-emerald-50 text-emerald-700 font-semibold"><Package className="w-2.5 h-2.5" />이용권</span>;
+        return <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] bg-emerald-50 text-emerald-700 font-semibold"><Package className="w-2.5 h-2.5" />이용권</span>;
       case 'policy':
-        return <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] bg-slate-50 text-slate-800 font-semibold"><BookOpen className="w-2.5 h-2.5" />규정</span>;
+        return <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] bg-slate-50 text-slate-800 font-semibold"><BookOpen className="w-2.5 h-2.5" />규정</span>;
       default:
-        return <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] bg-slate-100 text-slate-700 font-semibold"><Layers className="w-2.5 h-2.5" />메뉴</span>;
+        return <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] bg-slate-100 text-slate-700 font-semibold"><Layers className="w-2.5 h-2.5" />메뉴</span>;
     }
   };
 
@@ -224,7 +224,7 @@ export const OmniSearchModal: React.FC<OmniSearchModalProps> = ({
               지우기
             </button>
           )}
-          <kbd className="hidden sm:inline-flex items-center gap-0.5 px-2 py-0.5 text-[10px] font-mono text-slate-400 bg-slate-100 rounded border border-slate-200">
+          <kbd className="hidden sm:inline-flex items-center gap-0.5 px-2 py-0.5 text-[11px] font-mono text-slate-400 bg-slate-100 rounded border border-slate-200">
             ESC
           </kbd>
           <button

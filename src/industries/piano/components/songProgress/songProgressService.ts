@@ -2,8 +2,19 @@ import type { RealtimeChannel } from '@supabase/supabase-js';
 import { getPianoClient, supabase } from '@/lib/supabase';
 import type { SongProgressRow, SongProgressStatus } from './songProgressTypes';
 
+interface UntypedRpcCaller {
+  rpc: (
+    fn: string,
+    args: Record<string, unknown>
+  ) => Promise<{ data: unknown; error: { message: string } | null }>;
+}
+
 function client() {
   return getPianoClient();
+}
+
+function rpcClient(): UntypedRpcCaller {
+  return getPianoClient() as unknown as UntypedRpcCaller;
 }
 
 function mapError(message: string, fallback: string): Error {
@@ -85,30 +96,30 @@ export const songProgressService = {
     songTitle: string;
     memo?: string;
   }): Promise<string> {
-    const { data, error } = await client().rpc('request_song_completion' as never, {
+    const { data, error } = await rpcClient().rpc('request_song_completion', {
       p_org_id: params.organizationId,
       p_customer_id: params.customerId,
       p_book_name: params.bookName,
       p_song_title: params.songTitle,
       p_memo: params.memo ?? null,
-    } as never);
+    });
     if (error) throw mapError(error.message, '완곡 신청에 실패했습니다.');
     return data as string;
   },
 
   async approve(progressId: string, stamps = 1): Promise<void> {
-    const { error } = await client().rpc('approve_song_progress' as never, {
+    const { error } = await rpcClient().rpc('approve_song_progress', {
       p_progress_id: progressId,
       p_stamps: stamps,
-    } as never);
+    });
     if (error) throw mapError(error.message, '승인에 실패했습니다.');
   },
 
   async approveBulk(progressIds: string[], stamps = 1): Promise<number> {
-    const { data, error } = await client().rpc('approve_song_progress_bulk' as never, {
+    const { data, error } = await rpcClient().rpc('approve_song_progress_bulk', {
       p_progress_ids: progressIds,
       p_stamps: stamps,
-    } as never);
+    });
     if (error) throw mapError(error.message, '일괄 승인에 실패했습니다.');
     return Number(data ?? 0);
   },
@@ -121,13 +132,13 @@ export const songProgressService = {
     songTitle: string;
     stamps?: number;
   }): Promise<string> {
-    const { data, error } = await client().rpc('grant_song_stamp_direct' as never, {
+    const { data, error } = await rpcClient().rpc('grant_song_stamp_direct', {
       p_org_id: params.organizationId,
       p_customer_id: params.customerId,
       p_book_name: params.bookName,
       p_song_title: params.songTitle,
       p_stamps: params.stamps ?? 1,
-    } as never);
+    });
     if (error) throw mapError(error.message, '스탬프 수여에 실패했습니다.');
     return data as string;
   },

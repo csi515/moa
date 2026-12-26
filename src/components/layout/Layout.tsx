@@ -1,12 +1,18 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useLogout, useMenu } from "@refinedev/core";
 import { LayoutDashboard, LogOut } from "lucide-react";
 import { cn } from "@/shared/lib/utils";
 import { SideDrawer } from "@/shared/components/ui/SideDrawer";
 import { MOBILE_SIDEBAR_EVENTS } from "@/shared/components/layout/mobileSidebarContext";
-import { OmniSearchModal } from "@/core/search/components/OmniSearchModal";
-import { KeyboardShortcutsModal } from "@/core/platform/KeyboardShortcutsModal";
+const OmniSearchModal = lazy(() =>
+  import("@/core/search/components/OmniSearchModal").then((m) => ({ default: m.OmniSearchModal }))
+);
+const KeyboardShortcutsModal = lazy(() =>
+  import("@/core/platform/KeyboardShortcutsModal").then((m) => ({
+    default: m.KeyboardShortcutsModal,
+  }))
+);
 import { useOptionalOrganization } from "@/core/organizations/OrganizationProvider";
 import { shouldUseModuleChrome } from "@/app/industry/resolveModuleIndustry";
 import { getIndustryPreset } from "@/app/presets/presetRegistry";
@@ -157,12 +163,14 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
     return (
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
         {children}
-        <OmniSearchModal
-          onNavigate={(route) => navigate(route)}
-          customerRoutePrefix={customerRoutePrefix}
-          customerLabel={customerLabel}
-        />
-        <KeyboardShortcutsModal />
+        <Suspense fallback={null}>
+          <OmniSearchModal
+            onNavigate={(route) => navigate(route)}
+            customerRoutePrefix={customerRoutePrefix}
+            customerLabel={customerLabel}
+          />
+          <KeyboardShortcutsModal />
+        </Suspense>
       </div>
     );
   }
@@ -183,8 +191,10 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
       >
         <Sidebar isDrawer onNavigate={() => setMobileMenuOpen(false)} />
       </SideDrawer>
-      <OmniSearchModal />
-      <KeyboardShortcutsModal />
+      <Suspense fallback={null}>
+        <OmniSearchModal />
+        <KeyboardShortcutsModal />
+      </Suspense>
     </div>
   );
 };

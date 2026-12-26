@@ -580,7 +580,7 @@ export const BulkScheduleAssignModal: React.FC<BulkScheduleAssignModalProps> = (
                       type="checkbox"
                       checked={customTimePerDay}
                       onChange={(e) => setCustomTimePerDay(e.target.checked)}
-                      className="rounded text-slate-800 focus:ring-slate-900"
+                      className="rounded text-slate-800 focus:ring-blue-500"
                     />
                     <span>요일마다 다른 시간에 시작하기 (요일별 개별 시간 지정)</span>
                   </label>
@@ -622,7 +622,7 @@ export const BulkScheduleAssignModal: React.FC<BulkScheduleAssignModalProps> = (
                   <select
                     value={durationMinutes}
                     onChange={(e) => setDurationMinutes(Number(e.target.value))}
-                    className="w-full text-xs font-semibold border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-slate-900"
+                    className="w-full text-xs font-semibold border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                   >
                     {DURATION_OPTIONS.map((opt) => (
                       <option key={opt.minutes} value={opt.minutes}>
@@ -694,7 +694,7 @@ export const BulkScheduleAssignModal: React.FC<BulkScheduleAssignModalProps> = (
                           onClick={() => setSelectedExistingClassId(cls.id)}
                           className={`w-full h-auto text-left p-3 rounded-2xl justify-between gap-2 ${
                             isSelected
-                              ? 'border-slate-900 bg-slate-50 ring-1 ring-slate-900'
+                              ? 'border-blue-500 bg-blue-50 ring-1 ring-blue-500'
                               : 'border-slate-200 hover:bg-slate-50'
                           }`}
                         >

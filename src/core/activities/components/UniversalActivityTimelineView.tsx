@@ -114,6 +114,8 @@ export const UniversalActivityTimelineView: React.FC<UniversalActivityTimelineVi
       setNewComment('');
       setCurrentPage(1);
       onActivityAdded?.(added);
+    } catch (err) {
+      showToast.error(err, '내부 메모 등록에 실패했습니다.');
     } finally {
       setIsSubmitting(false);
     }

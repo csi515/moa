@@ -419,7 +419,7 @@ export const PassManagementView: React.FC<PassManagementViewProps> = (props) => 
                 type="checkbox"
                 checked={linkIncome}
                 onChange={(e) => setLinkIncome(e.target.checked)}
-                className="mt-0.5 w-4 h-4 rounded border-slate-300 text-slate-800 focus:ring-slate-900"
+                className="mt-0.5 w-4 h-4 rounded border-slate-300 text-slate-800 focus:ring-blue-500"
               />
               <span>
                 <span className="block text-xs font-bold text-slate-800">

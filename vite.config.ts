@@ -4,7 +4,7 @@ import tailwindcss from "@tailwindcss/vite";
 import path from "path";
 
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
@@ -33,6 +33,7 @@ export default defineConfig({
               return "icons-vendor";
             }
             if (
+              id.includes("/motion/") ||
               id.includes("/framer-motion/") ||
               id.includes("/motion-dom/") ||
               id.includes("/motion-utils/")
@@ -86,12 +87,19 @@ export default defineConfig({
               return "react-vendor";
             }
           }
+          if (id.includes("/src/app/presets/data/")) {
+            return "presets-data";
+          }
+          if (id.includes("/src/services/adapters/sync/")) {
+            return "sync-adapters";
+          }
         },
       },
     },
     chunkSizeWarningLimit: 600,
   },
   esbuild: {
-    drop: process.env.NODE_ENV === "production" ? ["console", "debugger"] : [],
+    pure: mode === "production" ? ["console.log", "console.debug", "console.info"] : [],
+    drop: mode === "production" ? ["debugger"] : [],
   },
-});
+}));

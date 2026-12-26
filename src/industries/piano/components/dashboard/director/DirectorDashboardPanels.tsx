@@ -70,7 +70,7 @@ export const DirectorDashboardPanels: React.FC<DirectorDashboardPanelsProps> = (
                   key={cls.id}
                   className={`p-4 border rounded-xl flex flex-col gap-2 transition-all ${
                     isCurrent
-                      ? 'border-slate-900 bg-slate-50/60 ring-1 ring-slate-900 ring-offset-2'
+                      ? 'border-blue-500 bg-blue-50/60 ring-1 ring-blue-500 ring-offset-2'
                       : 'border-slate-100 bg-slate-50'
                   }`}
                 >
@@ -78,7 +78,7 @@ export const DirectorDashboardPanels: React.FC<DirectorDashboardPanelsProps> = (
                     <span
                       className={`text-[10px] px-2 py-0.5 rounded-md font-bold uppercase tracking-wider ${
                         isCurrent
-                          ? 'bg-slate-900 text-white'
+                          ? 'bg-blue-500 text-white'
                           : 'bg-slate-100 text-slate-700'
                       }`}
                     >
@@ -96,7 +96,7 @@ export const DirectorDashboardPanels: React.FC<DirectorDashboardPanelsProps> = (
                     <button
                       onClick={() => setActiveTab('attendance')}
                       className={`text-[11px] font-bold px-2 py-0.5 rounded-md transition-colors ${
-                        isCurrent ? 'bg-slate-900 text-white' : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50'
+                        isCurrent ? 'bg-blue-500 text-white' : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50'
                       }`}
                     >
                       출결

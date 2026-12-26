@@ -1,7 +1,13 @@
 import { useMemo } from 'react';
-import { useStorageRefresh, useStaffScope } from '@/hooks';
+import { useStaffScope } from '@/hooks';
 import { todayIsoLocal } from '@/shared/utils/localDate';
-import { StorageService } from '@/services/storage';
+import { useOptionalOrganization } from '@/core/organizations/OrganizationProvider';
+import {
+  useTenantCheckedInCount,
+  useTenantClasses,
+  useTenantCustomers,
+  useTenantStaff,
+} from '@/core/query/useTenantEntities';
 import type { ClassItem } from '@/types/classItem';
 import type { Student } from '@/types/customer';
 import type { Teacher } from '@/types/teacher';
@@ -12,33 +18,45 @@ export interface IndustryDashboardMetrics {
   checkedInToday: number;
   teachers: Teacher[];
   classes: ClassItem[];
+  isLoading: boolean;
 }
 
-/** 업종 공통 대시보드 지표 (원생·출입·강사·반) */
+/**
+ * 업종 공통 대시보드 지표 (원생·출입·강사·반)
+ * 공통 useTenantEntities 훅을 통해 DB 단일 원천(SSOT)을 재사용합니다.
+ */
 export function useIndustryDashboardMetrics(): IndustryDashboardMetrics {
-  const refreshKey = useStorageRefresh();
   const { scopeStudents } = useStaffScope();
+  const orgContext = useOptionalOrganization();
+  const orgId = orgContext?.currentOrganization?.id;
   const today = todayIsoLocal();
 
-  const students = useMemo(
-    () => scopeStudents(StorageService.getStudents()).filter((student) => student.status === 'active'),
-    [scopeStudents, refreshKey]
-  );
+  const customersQuery = useTenantCustomers(orgId);
+  const staffQuery = useTenantStaff(orgId);
+  const classesQuery = useTenantClasses(orgId);
+  const checkedInQuery = useTenantCheckedInCount(orgId, today);
 
-  const checkedInToday = useMemo(() => {
-    const sessions = StorageService.getAttendanceSessions().filter(
-      (session) => session.sessionDate === today
-    );
-    return new Set(sessions.filter((session) => session.checkInAt).map((session) => session.customerId))
-      .size;
-  }, [refreshKey, today]);
+  const students = useMemo(
+    () =>
+      scopeStudents(customersQuery.data).filter((student) => student.status === 'active'),
+    [customersQuery.data, scopeStudents]
+  );
 
   const teachers = useMemo(
-    () => StorageService.getTeachers().filter((teacher) => teacher.status === 'active'),
-    [refreshKey]
+    () => staffQuery.data.filter((teacher) => teacher.status === 'active'),
+    [staffQuery.data]
   );
 
-  const classes = useMemo(() => StorageService.getClasses(), [refreshKey]);
-
-  return { today, students, checkedInToday, teachers, classes };
+  return {
+    today,
+    students,
+    checkedInToday: checkedInQuery.data,
+    teachers,
+    classes: classesQuery.data,
+    isLoading:
+      customersQuery.isLoading ||
+      staffQuery.isLoading ||
+      classesQuery.isLoading ||
+      checkedInQuery.isLoading,
+  };
 }

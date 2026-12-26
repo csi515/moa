@@ -1,7 +1,10 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
+import { isSupabaseConfigured } from '@/lib/supabase';
 import { DESKTOP_CONTAINERS } from '@/shared/styles/density';
 import { StorageService } from '@/services/storage';
 import { useApp } from '@/context/AppContext';
+import { useOptionalOrganization } from '@/core/organizations/OrganizationProvider';
+import { useTenantCustomers } from '@/core/query/useTenantEntities';
 import { textbookCoreStock } from '@/industries/piano/services/textbookCoreStock';
 import type { PaymentMethod } from '@/capabilities/billing/finance/billingLedgerTypes';
 import {
@@ -19,6 +22,8 @@ export const TextbookManagementView: React.FC = () => {
   const { openConfirmDialog, showToast, triggerRefresh, setActiveTab, academySettings } = useApp() as ReturnType<typeof useApp> & {
     academySettings?: CommerceAcademySettings;
   };
+  const org = useOptionalOrganization();
+  const { data: customers } = useTenantCustomers(org?.currentOrganization?.id);
 
   const deps = useMemo<CommerceCatalogDeps>(
     () => ({
@@ -27,7 +32,7 @@ export const TextbookManagementView: React.FC = () => {
       triggerRefresh,
       setActiveTab,
       academySettings,
-      getCustomers: () => StorageService.getStudents(),
+      getCustomers: () => customers,
       getItems: () => StorageService.getTextbooks(),
       getActiveItems: () =>
         StorageService.getActiveTextbooks
@@ -68,8 +73,14 @@ export const TextbookManagementView: React.FC = () => {
         ),
       adjustStock: (itemId, delta, type, memo) => StorageService.adjustStock(itemId, delta, type, memo),
     }),
-    [openConfirmDialog, showToast, triggerRefresh, setActiveTab, academySettings]
+    [openConfirmDialog, showToast, triggerRefresh, setActiveTab, academySettings, customers]
   );
+
+  useEffect(() => {
+    if (isSupabaseConfigured() && typeof StorageService.refreshTextbookCommerceFromDb === 'function') {
+      void StorageService.refreshTextbookCommerceFromDb();
+    }
+  }, []);
 
   return (
     <div className={DESKTOP_CONTAINERS.wide}>

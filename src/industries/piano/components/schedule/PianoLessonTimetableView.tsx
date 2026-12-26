@@ -15,6 +15,7 @@ import {
   type SlotPlacement,
 } from './pianoTimetablePlacement';
 import { PianoTimetableMobileList } from './PianoTimetableMobileList';
+import { PianoTimetableTeacherChips } from './PianoTimetableTeacherChips';
 import { PianoTimetableStudentPicker } from './PianoTimetableStudentPicker';
 import { StudentTimetableMoveModal } from './StudentTimetableMoveModal';
 import { usePianoLessonTimetable } from './usePianoLessonTimetable';
@@ -52,7 +53,6 @@ export const PianoLessonTimetableView: FC = () => {
   const [tempMovesVersion, setTempMovesVersion] = useState(0);
 
   const {
-    useDragGrid,
     todayDay,
     selectedDay,
     setSelectedDay,
@@ -148,7 +148,7 @@ export const PianoLessonTimetableView: FC = () => {
   );
 
   const renderTimetable = (sectionClasses: ClassItem[], sectionTeacherId?: string, sectionRoom?: string) => {
-    if (useDragGrid && selectedDayFilter === 'ALL') {
+    if (selectedDayFilter === 'ALL') {
       const slots = resolveTimetableSlots(sectionClasses);
       const sectionEvents: CalendarEventItem<SlotPlacement>[] = [];
 
@@ -235,7 +235,7 @@ export const PianoLessonTimetableView: FC = () => {
             const tempMoveId = p.__tempMoveId;
             return (
               <div
-                className={`group h-full w-full flex flex-col justify-between overflow-hidden rounded-lg px-2 py-1 text-left text-white shadow-2xs ${
+                className={`group h-full w-full flex flex-col justify-between overflow-hidden rounded-md md:rounded-lg px-0.5 py-0.5 md:px-2 md:py-1 text-left text-white shadow-2xs ${
                   p.editable || tempMoveId ? 'cursor-pointer hover:ring-2 hover:ring-white/40' : 'cursor-default opacity-95'
                 }`}
                 style={{ backgroundColor: tempMoveId ? '#d97706' : p.classItem.color || '#4f46e5' }}
@@ -261,10 +261,10 @@ export const PianoLessonTimetableView: FC = () => {
                     : undefined
                 }
               >
-                <div className="flex items-start justify-between gap-1 min-w-0">
+                <div className="flex items-start justify-between gap-0.5 md:gap-1 min-w-0">
                   <div className="min-w-0 flex-1">
-                    <p className="text-[11px] font-bold truncate leading-tight">{p.student.name}</p>
-                    <p className="text-[10px] text-white/85 truncate leading-tight mt-0.5">
+                    <p className="text-[9px] md:text-[11px] font-bold truncate leading-tight">{p.student.name}</p>
+                    <p className="hidden md:block text-[10px] text-white/85 truncate leading-tight mt-0.5">
                       {(p.classItem.teacherId && teacherNameById.get(p.classItem.teacherId)) ||
                         p.classItem.teacherName ||
                         p.classItem.name}
@@ -281,7 +281,7 @@ export const PianoLessonTimetableView: FC = () => {
                         e.stopPropagation();
                         handleRemove(p, event.dayOfWeek!, event.startTime);
                       }}
-                      className="opacity-90 lg:opacity-0 lg:group-hover:opacity-100 p-1 rounded bg-black/25 hover:bg-black/40 shrink-0 cursor-pointer transition-opacity"
+                      className="hidden md:inline-flex opacity-0 group-hover:opacity-100 p-1 rounded bg-black/25 hover:bg-black/40 shrink-0 cursor-pointer transition-opacity"
                       aria-label={`${p.student.name} 배치 제거`}
                     >
                       <X className="w-3 h-3" />
@@ -302,9 +302,9 @@ export const PianoLessonTimetableView: FC = () => {
 
     return (
       <PianoTimetableMobileList
-        selectedDay={selectedDayFilter === 'ALL' ? selectedDay : selectedDayFilter}
+        selectedDay={selectedDayFilter}
         todayDay={todayDay}
-        showAllDays={selectedDayFilter === 'ALL'}
+        showAllDays={false}
         classes={sectionClasses}
         students={students}
         pendingStudentId={pendingStudentId}
@@ -390,7 +390,7 @@ export const PianoLessonTimetableView: FC = () => {
             <button
               type="button"
               onClick={() => setLayoutMode('week')}
-              className={`px-3 py-1.5 min-h-[38px] rounded-lg transition-all cursor-pointer ${
+              className={`px-3 py-1.5 min-h-[44px] rounded-lg transition-all cursor-pointer ${
                 layoutMode === 'week' ? 'bg-white text-slate-800 shadow-xs' : 'hover:text-slate-900'
               }`}
             >
@@ -399,7 +399,7 @@ export const PianoLessonTimetableView: FC = () => {
             <button
               type="button"
               onClick={() => setLayoutMode('byTeacher')}
-              className={`px-3 py-1.5 min-h-[38px] rounded-lg transition-all cursor-pointer ${
+              className={`px-3 py-1.5 min-h-[44px] rounded-lg transition-all cursor-pointer ${
                 layoutMode === 'byTeacher'
                   ? 'bg-white text-slate-800 shadow-xs'
                   : 'hover:text-slate-900'
@@ -410,7 +410,7 @@ export const PianoLessonTimetableView: FC = () => {
             <button
               type="button"
               onClick={() => setLayoutMode('byRoom')}
-              className={`px-3 py-1.5 min-h-[38px] rounded-lg transition-all cursor-pointer ${
+              className={`px-3 py-1.5 min-h-[44px] rounded-lg transition-all cursor-pointer ${
                 layoutMode === 'byRoom'
                   ? 'bg-white text-slate-800 shadow-xs'
                   : 'hover:text-slate-900'
@@ -427,7 +427,7 @@ export const PianoLessonTimetableView: FC = () => {
             <select
               value={teacherFilter}
               onChange={(e) => setTeacherFilter(e.target.value)}
-              className={`${FORM_CONTROL_CLASS} !min-h-[38px] !py-1.5 !text-xs w-auto min-w-[7.5rem]`}
+              className={`${FORM_CONTROL_CLASS} !min-h-[44px] !py-1.5 !text-xs w-auto min-w-[7.5rem]`}
               aria-label="선생님 필터"
             >
               <option value="ALL">전체 선생님</option>
@@ -444,7 +444,7 @@ export const PianoLessonTimetableView: FC = () => {
             <select
               value={roomFilter}
               onChange={(e) => setRoomFilter(e.target.value)}
-              className={`${FORM_CONTROL_CLASS} !min-h-[38px] !py-1.5 !text-xs w-auto min-w-[7.5rem]`}
+              className={`${FORM_CONTROL_CLASS} !min-h-[44px] !py-1.5 !text-xs w-auto min-w-[7.5rem]`}
               aria-label="강의실 필터"
             >
               <option value="ALL">전체 강의실</option>
@@ -466,7 +466,7 @@ export const PianoLessonTimetableView: FC = () => {
           <button
             type="button"
             onClick={() => navigate('students')}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold transition shadow-2xs cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[44px] rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold transition shadow-2xs cursor-pointer"
             title="원생 목록으로 이동하여 시간표 일괄 배정"
           >
             <UserPlus className="w-3.5 h-3.5 text-slate-800" />
@@ -475,7 +475,7 @@ export const PianoLessonTimetableView: FC = () => {
           <button
             type="button"
             onClick={() => window.print()}
-            className="no-print hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold transition shadow-2xs cursor-pointer"
+            className="no-print hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[44px] rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold transition shadow-2xs cursor-pointer"
             title="A4 가로 시간표 인쇄"
           >
             <Printer className="w-3.5 h-3.5 text-slate-500" />
@@ -493,7 +493,7 @@ export const PianoLessonTimetableView: FC = () => {
               setSelectedDayFilter('ALL');
               setCalendarView('week');
             }}
-            className={`px-2.5 sm:px-3 py-1.5 min-h-[36px] rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 text-center ${
+            className={`px-2.5 sm:px-3 py-1.5 min-h-[44px] rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 text-center ${
               selectedDayFilter === 'ALL'
                 ? 'bg-blue-50 text-blue-700 border border-blue-200/80 shadow-2xs'
                 : 'bg-slate-100/80 text-slate-600 border border-transparent hover:bg-slate-200/70 hover:text-slate-900'
@@ -511,7 +511,7 @@ export const PianoLessonTimetableView: FC = () => {
                   setSelectedDayFilter(day);
                   setSelectedDay(day);
                 }}
-                className={`px-2.5 sm:px-3 py-1.5 min-h-[36px] rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 text-center ${
+                className={`px-2.5 sm:px-3 py-1.5 min-h-[44px] rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 text-center ${
                   selected
                     ? 'bg-blue-50 text-blue-700 border border-blue-200/80 shadow-2xs'
                     : 'bg-slate-100/80 text-slate-600 border border-transparent hover:bg-slate-200/70 hover:text-slate-900'
@@ -574,58 +574,22 @@ export const PianoLessonTimetableView: FC = () => {
 
       {/* 직원 모아보기 칩 바 + 빈 시간 접기 (2단 컴팩트 헤더의 직원 레인) */}
       {(layoutMode === 'byTeacher' || layoutMode === 'week') && teachers.length > 0 && (
-        <div className="bg-white p-2 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-wrap items-center gap-2 min-w-0">
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar min-w-0 flex-1">
-            <button
-              type="button"
-              onClick={() => {
-                setTeacherFilter('ALL');
-                setSelectedStaffIds([]);
-              }}
-              className={`px-2.5 py-1.5 min-h-[36px] rounded-lg text-[11px] font-bold shrink-0 border ${
-                teacherFilter === 'ALL' && selectedStaffIds.length === 0
-                  ? 'bg-blue-50 text-blue-700 border-blue-200'
-                  : 'bg-slate-50 text-slate-600 border-slate-200'
-              }`}
-            >
-              ☑ 전체
-            </button>
-            {teachers.map((tItem, idx) => {
-              const active =
-                teacherFilter === tItem.id || selectedStaffIds.includes(tItem.id);
-              const chipColors = [
-                'border-blue-200 bg-blue-50 text-blue-800',
-                'border-emerald-200 bg-emerald-50 text-emerald-800',
-                'border-slate-300 bg-slate-100 text-slate-800',
-                'border-amber-200 bg-amber-50 text-amber-800',
-              ];
-              const color = chipColors[idx % chipColors.length];
-              return (
-                <button
-                  key={tItem.id}
-                  type="button"
-                  onClick={() => {
-                    setLayoutMode('byTeacher');
-                    setTeacherFilter(tItem.id);
-                    setSelectedStaffIds([tItem.id]);
-                  }}
-                  className={`px-2.5 py-1.5 min-h-[36px] rounded-lg text-[11px] font-bold shrink-0 border ${
-                    active ? `${color} ring-1 ring-slate-300` : 'bg-white text-slate-600 border-slate-200'
-                  }`}
-                >
-                  ☑ {tItem.name}
-                </button>
-              );
-            })}
-          </div>
-          <button
-            type="button"
-            onClick={() => setCollapseEmptySlots((v) => !v)}
-            className="px-2.5 py-1.5 min-h-[36px] rounded-lg text-[11px] font-bold shrink-0 border border-slate-200 bg-slate-50 text-slate-700"
-          >
-            {collapseEmptySlots ? '빈 시간 펼치기' : '빈 시간 접기'}
-          </button>
-        </div>
+        <PianoTimetableTeacherChips
+          teachers={teachers}
+          teacherFilter={teacherFilter}
+          selectedStaffIds={selectedStaffIds}
+          collapseEmptySlots={collapseEmptySlots}
+          onSelectAll={() => {
+            setTeacherFilter('ALL');
+            setSelectedStaffIds([]);
+          }}
+          onSelectTeacher={(teacherId) => {
+            setLayoutMode('byTeacher');
+            setTeacherFilter(teacherId);
+            setSelectedStaffIds([teacherId]);
+          }}
+          onToggleCollapseEmptySlots={() => setCollapseEmptySlots((v) => !v)}
+        />
       )}
 
       {/* 단일 통합 타임라인 (선생님별 세로 스택 폐기) */}

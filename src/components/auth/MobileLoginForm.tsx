@@ -9,7 +9,7 @@ import {
   Globe,
 } from "lucide-react";
 import { isAppsInToss } from "@/core/auth/domain/platformDetector";
-import { AlertBanner, Button, Input, PasswordInput } from "@/shared/components/ui";
+import { AlertBanner, Button, Input, PasswordInput, SegmentedControl } from "@/shared/components/ui";
 
 /** SNS(OAuth) 로그인 — 아직 활성화할 수 없으므로 비활성화 유지 */
 const SNS_LOGIN_ENABLED = false;
@@ -270,7 +270,7 @@ export const MobileLoginForm: React.FC<MobileLoginFormProps> = ({
           data-testid="btn-email-submit"
           disabled={isLoading}
           isLoading={isLoading}
-          className="w-full mt-2 shadow-md shadow-indigo-600/20"
+          className="w-full mt-2 shadow-sm"
         >
           {isLoading
             ? (isEn ? "Signing in..." : "로그인 중...")
@@ -312,26 +312,19 @@ export const MobileLoginForm: React.FC<MobileLoginFormProps> = ({
         </Link>
 
         {onLanguageChange && (
-          <div className="inline-flex items-center gap-1 p-0.5 bg-slate-100 rounded-lg text-xs font-semibold text-slate-600 shrink-0">
-            <Globe className="w-3.5 h-3.5 ml-1.5 text-slate-400" />
-            <button
-              type="button"
-              onClick={() => onLanguageChange('ko')}
-              className={`min-h-[44px] min-w-[44px] px-2 rounded-md transition-all ${
-                !isEn ? 'bg-white text-slate-800 shadow-xs' : 'hover:text-slate-900'
-              }`}
-            >
-              KO
-            </button>
-            <button
-              type="button"
-              onClick={() => onLanguageChange('en')}
-              className={`min-h-[44px] min-w-[44px] px-2 rounded-md transition-all ${
-                isEn ? 'bg-white text-slate-800 shadow-xs' : 'hover:text-slate-900'
-              }`}
-            >
-              EN
-            </button>
+          <div className="inline-flex items-center gap-1.5 shrink-0">
+            <Globe className="w-3.5 h-3.5 text-slate-400" />
+            <SegmentedControl
+              value={language}
+              onChange={(next) => onLanguageChange(next as 'ko' | 'en')}
+              variant="light"
+              size="sm"
+              aria-label="언어 선택"
+              options={[
+                { value: 'ko', label: 'KO' },
+                { value: 'en', label: 'EN' },
+              ]}
+            />
           </div>
         )}
       </div>

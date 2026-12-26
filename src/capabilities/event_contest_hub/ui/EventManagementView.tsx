@@ -245,7 +245,7 @@ export const EventManagementView: React.FC<EventManagementViewProps> = ({
           canManageRecitals ? (
           <Button variant="ghost"
             onClick={() => setIsCreateOpen(true)}
-            className="px-4 py-2.5 min-h-[44px] bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold rounded-xl flex items-center gap-2 w-full sm:w-auto"
+            className="px-4 py-2.5 min-h-[44px] bg-blue-500 hover:bg-blue-600 text-white text-xs sm:text-sm font-bold rounded-xl flex items-center gap-2 w-full sm:w-auto"
           >
             <Plus className="w-4 h-4" />
             행사 등록
@@ -511,7 +511,7 @@ export const EventManagementView: React.FC<EventManagementViewProps> = ({
                             )}
                             <Button variant="ghost"
                               onClick={() => openStudent(p.studentId, 'videos')}
-                              className="px-2.5 py-1.5 text-[11px] font-bold bg-slate-900 text-white rounded-lg hover:bg-slate-800"
+                              className="px-2.5 py-1.5 text-[11px] font-bold bg-blue-500 text-white rounded-lg hover:bg-slate-800"
                             >
                               {p.hasVideo ? '학생 보기' : '영상 등록'}
                             </Button>
@@ -646,7 +646,7 @@ export const EventManagementView: React.FC<EventManagementViewProps> = ({
           </div>
           <Button variant="ghost"
             type="submit"
-            className="w-full py-2.5 text-sm font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-xl"
+            className="w-full py-2.5 text-sm font-bold text-white bg-blue-500 hover:bg-blue-600 rounded-xl"
           >
             등록
           </Button>

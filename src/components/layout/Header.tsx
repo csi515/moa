@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useGetIdentity, useLogout } from "@refinedev/core";
 import {
@@ -36,8 +36,16 @@ const THEME_BADGE_STYLES: Record<string, string> = {
   indigo: "text-slate-700 bg-slate-50 border-slate-200/80",
 };
 import { customerJoinService } from "@/core/customer/services/customerJoinService";
-import { CustomerJoinRequestsPanel } from "@/core/customer/CustomerJoinRequestsPanel";
-import { NotificationDrawer } from "@/core/notifications";
+const CustomerJoinRequestsPanel = lazy(() =>
+  import("@/core/customer/CustomerJoinRequestsPanel").then((m) => ({
+    default: m.CustomerJoinRequestsPanel,
+  }))
+);
+const NotificationDrawer = lazy(() =>
+  import("@/core/notifications").then((m) => ({
+    default: m.NotificationDrawer,
+  }))
+);
 
 export const Header: React.FC = () => {
   const { data: user } = useGetIdentity<{ name?: string; email?: string }>();
@@ -378,20 +386,24 @@ export const Header: React.FC = () => {
         maxWidth="2xl"
       >
         <div className="p-6">
-          <CustomerJoinRequestsPanel
-            title={`${getCustomerLabel(currentOrganization?.industry_type)} 가입 신청`}
-            onUpdated={() => {
-              void checkPendingRequests();
-            }}
-          />
+          <Suspense fallback={null}>
+            <CustomerJoinRequestsPanel
+              title={`${getCustomerLabel(currentOrganization?.industry_type)} 가입 신청`}
+              onUpdated={() => {
+                void checkPendingRequests();
+              }}
+            />
+          </Suspense>
         </div>
       </Modal>
 
       {/* 고객용 알림함 드로어 */}
-      <NotificationDrawer
-        isOpen={isNotificationOpen}
-        onClose={() => setIsNotificationOpen(false)}
-      />
+      <Suspense fallback={null}>
+        <NotificationDrawer
+          isOpen={isNotificationOpen}
+          onClose={() => setIsNotificationOpen(false)}
+        />
+      </Suspense>
     </>
   );
 };

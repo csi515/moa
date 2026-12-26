@@ -3,7 +3,6 @@ import React, { useEffect, useState, useMemo } from 'react';
 import { useList, useCreate, useDelete } from '@refinedev/core';
 import type { Database } from '@/lib/supabase/database.types';
 import { useApp } from '@/context/AppContext';
-import { StudentService } from '@/core/students';
 import { useStaffScope } from '@/hooks';
 import { PageHeader, SummaryMetricCard, FilterBar, SearchField, StandardDataTable, Modal, StatusBadge, Select } from '@/shared/components';
 import type { PracticeRecord } from '@/core/lessons/types';
@@ -37,10 +36,6 @@ export const PracticeRecordsView: React.FC = () => {
   });
 
   const allStudents = (studentsList.query?.data?.data as CustomerRow[]) || [];
-  const activeStudentIdSet = useMemo(
-    () => new Set(StudentService.getActiveStudents().map((s) => s.id)),
-    [allStudents]
-  );
   const studentRowsOnly = useMemo(
     () =>
       allStudents.filter((row) => {
@@ -51,12 +46,9 @@ export const PracticeRecordsView: React.FC = () => {
         if (meta?.role === 'parent' || meta?.isParent === true || meta?.customerType === 'parent') {
           return false;
         }
-        if (activeStudentIdSet.size > 0 && !activeStudentIdSet.has(row.id)) {
-          return false;
-        }
         return true;
       }),
-    [allStudents, activeStudentIdSet]
+    [allStudents]
   );
   const isLoadingStudents = studentsList.query?.isLoading ?? false;
   const students = useMemo(() => scopeStudents(studentRowsOnly as unknown as Student[]), [studentRowsOnly, scopeStudents]);
@@ -217,7 +209,7 @@ export const PracticeRecordsView: React.FC = () => {
         actions={
           <button
             onClick={handleOpenCreate}
-            className="px-3.5 py-1.5 min-h-[36px] bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer"
+            className="px-3.5 py-1.5 min-h-[44px] bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>기록 추가</span>
@@ -381,7 +373,7 @@ export const PracticeRecordsView: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => handleDelete(p)}
-                      className="p-2 min-h-[36px] min-w-[36px] flex items-center justify-center text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                      className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
                       title="삭제"
                       aria-label="연습 기록 삭제"
                     >

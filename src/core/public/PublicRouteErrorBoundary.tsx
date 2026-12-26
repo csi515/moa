@@ -1,5 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { Building2 } from 'lucide-react';
+import { reportRuntimeError } from '@/shared/errors/runtimeErrorReporter';
 
 interface Props {
   children: ReactNode;
@@ -23,6 +24,11 @@ export class PublicRouteErrorBoundary extends Component<Props, State> {
 
   componentDidCatch(error: Error, info: ErrorInfo) {
     console.error('Public route error:', error, info.componentStack);
+    reportRuntimeError({
+      source: 'public_route_error_boundary',
+      error,
+      componentStack: info.componentStack,
+    });
   }
 
   render() {

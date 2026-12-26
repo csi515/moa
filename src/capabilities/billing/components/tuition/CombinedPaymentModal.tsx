@@ -252,7 +252,14 @@ export const CombinedPaymentModal: React.FC<CombinedPaymentModalProps> = ({
   };
 
   return (
-    <Modal isOpen onClose={onClose} title={`${student.name} · 통합 수납`} maxWidth="xl">
+    <Modal
+      isOpen
+      onClose={onClose}
+      title={`${student.name} · 통합 수납`}
+      maxWidth="xl"
+      intent="form"
+      dirty={Boolean(memo.trim() || addedTextbooks.length > 0 || addedEventFees.length > 0)}
+    >
       <form onSubmit={handleSubmit} className="p-6 space-y-4 text-xs">
         <p className="text-xs text-slate-500 -mt-2 flex items-center gap-2">
           <CreditCard className="w-4 h-4 text-slate-800" />
@@ -498,7 +505,7 @@ export const CombinedPaymentModal: React.FC<CombinedPaymentModalProps> = ({
         <div className="space-y-2 pt-2 border-t border-slate-100">
           <div className="flex items-center justify-between gap-2">
             <span className="font-bold text-slate-800">
-              콩쿨 · 연주회 참가비 ({addedEventFees.length})
+              추가 비용 (콩쿨·연주회·특강 등) ({addedEventFees.length})
             </span>
             <Button
               type="button"
@@ -507,7 +514,7 @@ export const CombinedPaymentModal: React.FC<CombinedPaymentModalProps> = ({
               leftIcon={<Plus className="w-3.5 h-3.5" />}
               onClick={() => setShowFeePicker((prev) => !prev)}
             >
-              참가비 추가
+              추가 비용 입력
             </Button>
           </div>
 
@@ -655,16 +662,16 @@ export const CombinedPaymentModal: React.FC<CombinedPaymentModalProps> = ({
           </span>
         </label>
 
-        <div className="p-4 bg-slate-900 text-white rounded-xl flex items-center justify-between">
+        <div className="p-4 bg-blue-50 text-blue-900 border border-blue-200 rounded-xl flex items-center justify-between">
           <div>
-            <span className="text-slate-400 block text-[11px]">이번 납부 합계</span>
-            <span className="text-xs text-slate-300 tabular-nums">
+            <span className="text-blue-700 font-semibold block text-[11px]">이번 납부 합계</span>
+            <span className="text-xs text-blue-600 tabular-nums">
               수강료 {formatCurrency(selectedInvoiceTotal)} + 교재{' '}
               {formatCurrency(selectedSaleTotal)}
-              {addedEventFeeTotal > 0 ? ` + 참가비 ${formatCurrency(addedEventFeeTotal)}` : ''}
+              {addedEventFeeTotal > 0 ? ` + 추가비 ${formatCurrency(addedEventFeeTotal)}` : ''}
             </span>
           </div>
-          <span className="text-xl font-black text-emerald-400 tabular-nums">
+          <span className="text-xl font-black text-blue-700 tabular-nums">
             {formatCurrency(grandSelectedTotal)}
           </span>
         </div>

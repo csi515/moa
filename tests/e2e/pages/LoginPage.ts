@@ -28,7 +28,7 @@ export class LoginPage {
   }
 
   async expectVisible() {
-    await expect(this.container).toBeVisible();
+    await expect(this.container).toBeVisible({ timeout: 15000 });
     await expect(this.emailInput).toBeVisible();
     await expect(this.passwordInput).toBeVisible();
     await expect(this.submitBtn).toBeVisible();

@@ -27,7 +27,17 @@ import { useStaffScope, useStorageRefresh } from '@/hooks';
 import { StorageService } from '@/services/storage';
 import { StudentService } from '@/core/students';
 import { LessonService } from '@/core/lessons';
-import { PageHeader, FilterBar, SearchField, Modal, Button } from '@/shared/components';
+import {
+  PageHeader,
+  FilterBar,
+  SearchField,
+  Modal,
+  Button,
+  Input,
+  StandardDataTable,
+  type StandardColumn,
+  EmptyState,
+} from '@/shared/components';
 import { formatAgeBadge } from '@/shared/utils/localDate';
 import type { LessonRecord } from '@/core/lessons/types';
 import { removeById, upsertById } from '@/shared/utils/listUpdate';
@@ -68,6 +78,8 @@ export const LessonRecordsView: React.FC<{ embedded?: boolean }> = ({ embedded =
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedStudentFilter, setSelectedStudentFilter] = useState('ALL');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(15);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingLesson, setEditingLesson] = useState<LessonRecord | null>(null);
@@ -93,20 +105,35 @@ export const LessonRecordsView: React.FC<{ embedded?: boolean }> = ({ embedded =
   });
 
   const filteredLessons = useMemo(() => {
-    return lessons.filter((l) => {
-      if (selectedStudentFilter !== 'ALL' && l.studentId !== selectedStudentFilter) {
-        return false;
-      }
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase();
-        const matchStudent = l.studentName.toLowerCase().includes(q);
-        const matchSong = l.songTitle.toLowerCase().includes(q);
-        const matchContent = l.lessonContent.toLowerCase().includes(q);
-        if (!matchStudent && !matchSong && !matchContent) return false;
-      }
-      return true;
-    });
+    return lessons
+      .filter((l) => {
+        if (selectedStudentFilter !== 'ALL' && l.studentId !== selectedStudentFilter) {
+          return false;
+        }
+        if (searchQuery.trim()) {
+          const q = searchQuery.toLowerCase();
+          const matchStudent = l.studentName.toLowerCase().includes(q);
+          const matchSong = l.songTitle.toLowerCase().includes(q);
+          const matchContent = l.lessonContent.toLowerCase().includes(q);
+          if (!matchStudent && !matchSong && !matchContent) return false;
+        }
+        return true;
+      })
+      .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   }, [lessons, selectedStudentFilter, searchQuery]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredLessons.length / pageSize));
+  const safePage = Math.min(Math.max(1, currentPage), totalPages);
+  const pagedLessons = useMemo(() => {
+    const start = (safePage - 1) * pageSize;
+    return filteredLessons.slice(start, start + pageSize);
+  }, [filteredLessons, safePage, pageSize]);
+
+  useEffect(() => {
+    if (currentPage > totalPages) {
+      setCurrentPage(totalPages);
+    }
+  }, [currentPage, totalPages]);
 
   const handleOpenCreate = () => {
     setEditingLesson(null);
@@ -202,15 +229,110 @@ export const LessonRecordsView: React.FC<{ embedded?: boolean }> = ({ embedded =
   };
 
   const createButton = (
-    <button
+    <Button
       type="button"
+      variant="primary"
+      size="md"
       onClick={handleOpenCreate}
-      className="px-4 py-2.5 min-h-[44px] bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold rounded-xl transition-all shadow-md flex items-center gap-2 cursor-pointer"
+      className="rounded-xl font-bold gap-2"
     >
       <Plus className="w-4 h-4" />
       수업 일지 작성
-    </button>
+    </Button>
   );
+
+  const columns: StandardColumn<LessonRecord>[] = [
+    {
+      key: 'date',
+      header: '일자',
+      width: '105px',
+      className: 'font-mono text-xs font-semibold text-slate-600 whitespace-nowrap',
+      render: (l) => l.date,
+    },
+    {
+      key: 'student',
+      header: '학생 · 강사',
+      width: '130px',
+      render: (l) => (
+        <div className="min-w-0">
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setSelectedStudentId(l.studentId);
+              setActiveTab('students');
+            }}
+            className="font-bold text-slate-900 hover:text-blue-600 hover:underline text-left truncate block cursor-pointer"
+          >
+            {l.studentName}
+          </button>
+          <span className="text-[11px] text-slate-400">{l.teacherName}</span>
+        </div>
+      ),
+    },
+    {
+      key: 'song',
+      header: '곡명 · 진도',
+      width: '210px',
+      render: (l) => (
+        <div className="min-w-0">
+          <p className="font-semibold text-slate-900 truncate">{l.songTitle}</p>
+          {l.progress && (
+            <p className="text-[11px] text-slate-500 truncate mt-0.5">{l.progress}</p>
+          )}
+        </div>
+      ),
+    },
+    {
+      key: 'content',
+      header: '수업 내용 · 과제',
+      render: (l) => (
+        <div className="min-w-0 space-y-0.5 text-xs">
+          {l.lessonContent && (
+            <p className="text-slate-700 line-clamp-1">{l.lessonContent}</p>
+          )}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-slate-500">
+            {l.strengths && <span className="text-emerald-700">잘한 점: {l.strengths}</span>}
+            {l.weaknesses && <span className="text-amber-700">보완: {l.weaknesses}</span>}
+            {l.homework && <span className="text-blue-700 font-medium">과제: {l.homework}</span>}
+          </div>
+        </div>
+      ),
+    },
+    {
+      key: 'actions',
+      header: '관리',
+      align: 'right',
+      width: '88px',
+      render: (l) => (
+        <div
+          className="flex items-center justify-end gap-0.5"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-md"
+            onClick={() => handleOpenEdit(l)}
+            className="text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg"
+            aria-label="수정"
+          >
+            <Edit className="w-3.5 h-3.5" />
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-md"
+            onClick={() => handleDelete(l)}
+            className="text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg"
+            aria-label="삭제"
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+          </Button>
+        </div>
+      ),
+    },
+  ];
 
   return (
     <div className={embedded ? 'max-w-6xl mx-auto w-full space-y-4 pb-2' : 'max-w-6xl mx-auto w-full space-y-4 pb-4'}>
@@ -228,7 +350,10 @@ export const LessonRecordsView: React.FC<{ embedded?: boolean }> = ({ embedded =
       <FilterBar>
         <select
           value={selectedStudentFilter}
-          onChange={(e) => setSelectedStudentFilter(e.target.value)}
+          onChange={(e) => {
+            setSelectedStudentFilter(e.target.value);
+            setCurrentPage(1);
+          }}
           className="px-3.5 py-2 min-h-[44px] text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none font-bold"
         >
           <option value="ALL">전체 학생</option>
@@ -240,89 +365,93 @@ export const LessonRecordsView: React.FC<{ embedded?: boolean }> = ({ embedded =
         </select>
         <SearchField
           value={searchQuery}
-          onChange={setSearchQuery}
+          onChange={(q) => {
+            setSearchQuery(q);
+            setCurrentPage(1);
+          }}
           placeholder="학생, 수업 곡명, 내용 검색..."
           className="flex-1 min-w-[200px]"
         />
         <span className="text-xs text-slate-500 font-medium shrink-0">
-          총 <strong className="text-slate-800">{filteredLessons.length}개</strong>
+          총 <strong className="text-slate-800">{filteredLessons.length}건</strong>
         </span>
       </FilterBar>
 
-      {/* Lesson Records List */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        {filteredLessons.map((l) => (
+      {/* Lesson Records Compact Table + Pagination */}
+      <StandardDataTable
+        data={pagedLessons}
+        columns={columns}
+        density="compact"
+        keyExtractor={(l) => l.id}
+        onRowClick={(l) => handleOpenEdit(l)}
+        pagination={{
+          currentPage: safePage,
+          totalItems: filteredLessons.length,
+          pageSize,
+          pageSizeOptions: [15, 30, 50],
+          onPageChange: setCurrentPage,
+          onPageSizeChange: (nextSize) => {
+            setPageSize(nextSize);
+            setCurrentPage(1);
+          },
+        }}
+        emptyState={
+          <EmptyState
+            icon={<Piano className="w-8 h-8 text-slate-300" />}
+            title="등록된 수업 일지가 없습니다"
+            description="상단의 '수업 일지 작성' 버튼으로 학생별 레슨 기록을 남겨보세요."
+            action={{
+              label: '수업 일지 작성',
+              onClick: handleOpenCreate,
+            }}
+            className="border-dashed"
+          />
+        }
+        renderMobileCard={(l) => (
           <div
-            key={l.id}
-            className="bg-white rounded-xl p-5 sm:p-6 border border-slate-200/80 shadow-xs hover:border-slate-200 transition-all flex flex-col justify-between space-y-4"
+            onClick={() => handleOpenEdit(l)}
+            className="bg-white rounded-xl border border-slate-200/90 p-3 space-y-1.5 shadow-2xs"
           >
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h4
-                      onClick={() => {
-                        setSelectedStudentId(l.studentId);
-                        setActiveTab('students');
-                      }}
-                      className="font-bold text-slate-900 text-sm hover:text-slate-800 cursor-pointer"
-                    >
-                      {l.studentName}
-                    </h4>
-                    <p className="text-xs text-slate-400 font-mono">{l.date} | {l.teacherName}</p>
-                  </div>
-
-                <div className="flex items-center gap-1">
-                  <button
-                    onClick={() => handleOpenEdit(l)}
-                    className="p-1.5 text-slate-400 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors"
-                  >
-                    <Edit className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    onClick={() => handleDelete(l)}
-                    className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-slate-100 rounded-lg transition-colors"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                </div>
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <span className="font-mono text-[11px] font-semibold text-slate-500">{l.date}</span>
+                <span className="font-bold text-sm text-slate-900 truncate">{l.studentName}</span>
+                <span className="text-[11px] text-slate-400">· {l.teacherName}</span>
               </div>
-
-              <div className="p-3 bg-slate-50/50 rounded-2xl border border-slate-200 text-xs">
-                <p className="font-bold text-slate-900 flex items-center gap-1.5">
-                  <MusicIcon className="w-3.5 h-3.5 text-slate-800" />
-                  {l.songTitle}
-                </p>
-                <p className="text-slate-700 font-medium mt-0.5">진도 상태: {l.progress}</p>
-              </div>
-
-              <div className="text-xs text-slate-700 space-y-2 leading-relaxed">
-                <p>{l.lessonContent}</p>
-
-                <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100 text-[11px]">
-                  {l.strengths && (
-                    <div className="p-2 bg-emerald-50 rounded-xl text-emerald-900">
-                      <strong className="text-emerald-700 block mb-0.5">👏 잘한 점</strong>
-                      {l.strengths}
-                    </div>
-                  )}
-                  {l.weaknesses && (
-                    <div className="p-2 bg-amber-50 rounded-xl text-amber-900">
-                      <strong className="text-amber-700 block mb-0.5">💡 보완할 점</strong>
-                      {l.weaknesses}
-                    </div>
-                  )}
-                </div>
-
-                {l.homework && (
-                  <div className="p-2.5 bg-slate-50 rounded-xl text-slate-900 text-xs">
-                    <strong>📝 숙제:</strong> {l.homework}
-                  </div>
-                )}
+              <div
+                className="flex items-center gap-0.5 shrink-0"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-md"
+                  onClick={() => handleOpenEdit(l)}
+                  aria-label="수정"
+                >
+                  <Edit className="w-3.5 h-3.5" />
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-md"
+                  onClick={() => handleDelete(l)}
+                  className="text-rose-500 hover:bg-rose-50"
+                  aria-label="삭제"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </Button>
               </div>
             </div>
+            <p className="text-xs font-semibold text-slate-800 truncate">
+              {l.songTitle} {l.progress ? `· ${l.progress}` : ''}
+            </p>
+            {l.homework && (
+              <p className="text-[11px] text-blue-700 truncate">과제: {l.homework}</p>
+            )}
           </div>
-        ))}
-      </div>
+        )}
+      />
 
       {/* Lesson Form Modal */}
       <Modal
@@ -330,9 +459,11 @@ export const LessonRecordsView: React.FC<{ embedded?: boolean }> = ({ embedded =
         onClose={() => setIsModalOpen(false)}
         title={editingLesson ? '수업 일지 수정' : '새 수업 일지 작성'}
         maxWidth="lg"
+        intent="form"
+        dirty={Boolean(formData.songTitle.trim() || formData.lessonContent.trim() || formData.homework.trim())}
       >
             <form onSubmit={handleSubmit} className="p-6 space-y-4">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">학생 선택</label>
                   <select
@@ -352,36 +483,36 @@ export const LessonRecordsView: React.FC<{ embedded?: boolean }> = ({ embedded =
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">수업 일자</label>
-                  <input
+                  <Input
                     type="date"
                     required
                     value={formData.date}
                     onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                    className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none"
+                    className="text-xs"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">수업 곡 / 교재</label>
-                  <input
+                  <Input
                     type="text"
                     required
                     placeholder="예: 체르니 100번 25번"
                     value={formData.songTitle}
                     onChange={(e) => setFormData({ ...formData, songTitle: e.target.value })}
-                    className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none font-semibold"
+                    className="text-xs font-semibold"
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">진도 상태</label>
-                  <input
+                  <Input
                     type="text"
                     placeholder="예: 양손 완성, 페달 연습 중"
                     value={formData.progress}
                     onChange={(e) => setFormData({ ...formData, progress: e.target.value })}
-                    className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none"
+                    className="text-xs"
                   />
                 </div>
               </div>
@@ -401,34 +532,36 @@ export const LessonRecordsView: React.FC<{ embedded?: boolean }> = ({ embedded =
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">잘한 점 (칭찬)</label>
-                  <input
+                  <Input
                     type="text"
                     placeholder="예: 강약 조절이 매우 돋보임"
                     value={formData.strengths}
                     onChange={(e) => setFormData({ ...formData, strengths: e.target.value })}
-                    className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none"
+                    className="text-xs"
                   />
                   <div className="flex flex-wrap gap-1 mt-1.5">
                     {QUICK_STRENGTH_TAGS.map((tag) => (
-                      <button
+                      <Button
                         key={tag}
                         type="button"
+                        variant="outline"
+                        size="sm"
                         onClick={() => appendTag("strengths", tag)}
-                        className="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-50 hover:text-slate-800 font-medium transition-colors cursor-pointer"
+                        className="min-h-0 h-auto text-[11px] px-2.5 py-1 rounded-full font-medium"
                       >
                         +{tag}
-                      </button>
+                      </Button>
                     ))}
                   </div>
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">보완할 점</label>
-                  <input
+                  <Input
                     type="text"
                     placeholder="예: 손목에 힘 빼고 가볍게 타건"
                     value={formData.weaknesses}
                     onChange={(e) => setFormData({ ...formData, weaknesses: e.target.value })}
-                    className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none"
+                    className="text-xs"
                   />
                   <div className="flex flex-wrap gap-1 mt-1.5">
                     {QUICK_WEAKNESS_TAGS.map((tag) => (
@@ -449,42 +582,46 @@ export const LessonRecordsView: React.FC<{ embedded?: boolean }> = ({ embedded =
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">홈워크 / 과제</label>
-                <input
+                <Input
                   type="text"
                   placeholder="예: 매일 오른손 따로 3번, 양손 5번 연습"
                   value={formData.homework}
                   onChange={(e) => setFormData({ ...formData, homework: e.target.value })}
-                  className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none"
+                  className="text-xs"
                 />
                 <div className="flex flex-wrap gap-1 mt-1.5">
                   {QUICK_HOMEWORK_TAGS.map((tag) => (
-                    <button
+                    <Button
                       key={tag}
                       type="button"
+                      variant="outline"
+                      size="sm"
                       onClick={() => appendTag("homework", tag)}
-                      className="text-[10px] px-2 py-0.5 rounded-full bg-slate-50 text-slate-700 hover:bg-slate-100 font-medium transition-colors cursor-pointer"
+                      className="min-h-0 h-auto text-[11px] px-2.5 py-1 rounded-full font-medium"
                     >
                       +{tag}
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </div>
 
-              <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
-                <button
+              <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                <Button
                   type="button"
+                  variant="secondary"
+                  size="md"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 rounded-xl"
                 >
                   취소
-                </button>
-                <button
+                </Button>
+                <Button
                   type="submit"
-                  className="px-5 py-2 text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-xl shadow-md flex items-center gap-1.5"
+                  variant="primary"
+                  size="md"
+                  leftIcon={<Save className="w-4 h-4" />}
                 >
-                  <Save className="w-3.5 h-3.5" />
                   일지 저장
-                </button>
+                </Button>
               </div>
             </form>
       </Modal>

@@ -1317,6 +1317,14 @@ export type CoreFunctions = {
     Args: Record<string, never>;
     Returns: Json;
   };
+  admin_list_registered_users: {
+    Args: Record<string, never>;
+    Returns: Json;
+  };
+  admin_get_tenant_detail: {
+    Args: { p_organization_id: string };
+    Returns: Json;
+  };
   admin_get_tenant_for_impersonation: {
     Args: { p_organization_id: string };
     Returns: Json;
@@ -1363,6 +1371,52 @@ export type CoreFunctions = {
       p_organization_id: string;
       p_event_id: string;
       p_slots: Json;
+    };
+    Returns: Json;
+  };
+  fn_book_event_plan_with_turnaround_atomic: {
+    Args: {
+      p_organization_id: string;
+      p_entity_type: string;
+      p_record_key: string;
+      p_room_id: string;
+      p_event_date: string;
+      p_setup_start_time: string;
+      p_teardown_end_time: string;
+      p_payload: Json;
+    };
+    Returns: Json;
+  };
+  deduct_inventory_stock_atomic: {
+    Args: {
+      p_tenant_id: string;
+      p_product_id: string;
+      p_quantity: number;
+      p_variant_id?: string | null;
+      p_reference_type?: string;
+      p_reference_id?: string | null;
+      p_reason?: string | null;
+      p_stock_location_id?: string | null;
+    };
+    Returns: Json;
+  };
+  upsert_ledger_closing_entries: {
+    Args: {
+      p_organization_id: string;
+      p_closing_date: string;
+      p_opening_cash: number;
+      p_entries: Json;
+    };
+    Returns: Json;
+  };
+  lock_ledger_closing: {
+    Args: {
+      p_organization_id: string;
+      p_closing_date: string;
+      p_opening_cash: number;
+      p_counted_cash: number;
+      p_variance_amount: number;
+      p_entries?: Json | null;
     };
     Returns: Json;
   };

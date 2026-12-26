@@ -45,10 +45,15 @@ export async function recordTextbookPaymentAtomic(params: {
     throw new Error('온라인 교재 수납 경로가 아닙니다.');
   }
   const orgId = requireTextbookOrgId();
-  const client = getCoreClient();
+  const client = getCoreClient() as unknown as {
+    rpc: (
+      fn: string,
+      args: Record<string, unknown>
+    ) => Promise<{ data: unknown; error: { message?: string } | null }>;
+  };
   const key = params.idempotencyKey || newTextbookPaymentIdempotencyKey();
 
-  const { data, error } = await client.rpc('record_textbook_payment' as never, {
+  const { data, error } = await client.rpc('record_textbook_payment', {
     p_organization_id: orgId,
     p_sale_id: params.sale.id,
     p_amount: params.amount,
@@ -58,7 +63,7 @@ export async function recordTextbookPaymentAtomic(params: {
     p_idempotency_key: key,
     p_student_name: params.sale.studentName,
     p_textbook_title: params.sale.textbookTitle,
-  } as never);
+  });
 
   if (error) {
     throw new Error(error.message || '교재비 수납에 실패했습니다.');

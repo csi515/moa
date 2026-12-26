@@ -2,6 +2,8 @@ import React, { useMemo, useState } from 'react';
 import { showToast, openConfirmDialog, triggerRefresh } from '@/shared/feedback/uiFeedback';
 import { useAppNavigation } from '@/shared/navigation/useAppNavigation';
 import { usePermissions } from '@/core/auth/usePermissions';
+import { useOptionalOrganization } from '@/core/organizations/OrganizationProvider';
+import { writeAuditLogSafe } from '@/core/audit';
 import { useStorageRefresh } from '@/hooks';
 import { billingStorage } from '@/capabilities/billing/infrastructure/billingStorage';
 import { rosterStorage } from '@/capabilities/roster/infrastructure/rosterStorage';
@@ -24,6 +26,8 @@ import {
 export function useTeacherPayroll() {
   const { setActiveTab } = useAppNavigation();
   const { industry } = usePermissions();
+  const org = useOptionalOrganization();
+  const orgId = org?.currentOrganization?.id;
   const refreshKey = useStorageRefresh('finance');
 
   const [selectedMonth, setSelectedMonth] = useState(() => toLocalYearMonth());
@@ -158,7 +162,7 @@ export function useTeacherPayroll() {
       }\n최종 ${formatCurrency(finalAmount)}\n\n금액을 확정할까요? (지출 등록은 별도)`,
       confirmText: '정산 확정',
       onConfirm: () => {
-        saveTeacherPayrollSettlement({
+        const settled = saveTeacherPayrollSettlement({
           teacherId: teacher.id,
           yearMonth: selectedMonth,
           payType: row.payType,
@@ -169,6 +173,18 @@ export function useTeacherPayroll() {
           adjustmentReason: adj.reason,
           finalAmount,
         });
+        if (orgId) {
+          void writeAuditLogSafe({
+            organizationId: orgId,
+            entityType: 'payment',
+            entityId: settled.id,
+            action: 'teacher_payroll_confirmed',
+            afterData: {
+              status: 'confirmed',
+              amount: finalAmount,
+            },
+          });
+        }
         clearDraftsFor(teacher.id);
         triggerRefresh();
         showToast(`${teacher.name} 정산이 확정되었습니다.`, 'success');
@@ -203,6 +219,18 @@ export function useTeacherPayroll() {
         });
         const saved = billingStorage.saveExpense(draft);
         linkPayrollSettlementExpense(teacher.id, selectedMonth, saved.id);
+        if (orgId) {
+          void writeAuditLogSafe({
+            organizationId: orgId,
+            entityType: 'payment',
+            entityId: saved.id,
+            action: 'teacher_payroll_expensed',
+            afterData: {
+              status: 'expensed',
+              amount: row.finalAmount,
+            },
+          });
+        }
         triggerRefresh();
         showToast(`${teacher.name} 정산이 지출로 등록되었습니다.`, 'success');
         setSelectedTeacherId(null);

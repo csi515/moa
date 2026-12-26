@@ -122,7 +122,7 @@ export const EventQuickBoard: React.FC<EventQuickBoardProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="p-1.5 bg-slate-900 text-white rounded-lg shadow-xs">
+              <span className="p-1.5 bg-blue-500 text-white rounded-lg shadow-xs">
                 <Sparkles className="w-4 h-4" />
               </span>
               <h3 className="font-bold text-slate-900 text-sm sm:text-base">
@@ -139,7 +139,7 @@ export const EventQuickBoard: React.FC<EventQuickBoardProps> = ({
             onClick={handleSyncToEvent}
             className={`min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all shadow-xs ${
               hasUnsyncedChanges
-                ? 'bg-slate-900 hover:bg-slate-800 text-white ring-2 ring-slate-300 animate-pulse'
+                ? 'bg-blue-500 hover:bg-blue-600 text-white ring-2 ring-slate-300 animate-pulse'
                 : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200'
             }`}
           >
@@ -271,7 +271,7 @@ export const EventQuickBoard: React.FC<EventQuickBoardProps> = ({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="학생명, 곡명, 학년 검색..."
-            className="w-full pl-8 pr-3 py-1.5 text-xs bg-white border border-slate-200 rounded-lg text-slate-800 placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-slate-900 focus:border-transparent"
+            className="w-full pl-8 pr-3 py-1.5 text-xs bg-white border border-slate-200 rounded-lg text-slate-800 placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 focus:border-transparent"
           />
         </div>
       </div>
@@ -368,7 +368,7 @@ export const EventQuickBoard: React.FC<EventQuickBoardProps> = ({
                       placeholder={
                         isParticipating ? '연주곡명 입력 (예: 쇼팽 녹턴 9-2)' : '희망곡 또는 비고'
                       }
-                      className="w-full pl-7 pr-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg text-slate-800 placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-slate-900"
+                      className="w-full pl-7 pr-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg text-slate-800 placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
                     />
                   </div>
 

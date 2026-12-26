@@ -1,4 +1,5 @@
 import { useState, type FC } from 'react';
+import { DESKTOP_CONTAINERS } from '@/shared/styles/density';
 import { useWorkUi as useApp } from '@/shared/navigation/useWorkUi';
 import { usePermissions } from '@/core/auth/usePermissions';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
@@ -19,7 +20,6 @@ import {
 } from '../settingsTypes';
 import {
   Wallet,
-  BookOpen,
   Plus,
   Trash2,
   Ticket,
@@ -27,7 +27,6 @@ import {
   Tags,
   RotateCcw,
   Pencil,
-  Building,
 } from 'lucide-react';
 import { getIndustryPlugin } from '@/core/industry/pluginHost';
 import {
@@ -40,7 +39,6 @@ import {
   getFeeLabel,
   getBankAccountPlaceholder,
   supportsDeposit as industrySupportsDeposit,
-  showsTextbooksLink as industryShowsTextbooksLink,
 } from '@/core/industry/industryUi';
 import { renderStaffHoursFields } from '@/core/staff/staffUi';
 import { useModuleLabels } from '@/core/labels';
@@ -49,11 +47,7 @@ import { buildWorkplaceSettingsSavePayload } from '../workplaceSettingsSave';
 import { getConfiguredRooms } from '../utils/academyRooms';
 import { formatCurrency } from '@/utils/formatters';
 
-type BankInfoState = {
-  bankName: string;
-  accountNumber: string;
-  accountHolder: string;
-};
+import { BillingBankAccountModal, type BankInfoState } from './BillingBankAccountModal';
 
 function parseBankAccount(rawValue: unknown): BankInfoState {
   const raw = typeof rawValue === 'string' ? rawValue.trim() : '';
@@ -113,8 +107,8 @@ const CategoryEditorPanel: FC<CategoryEditorPanelProps> = ({
   onRemove,
   onReset,
 }) => (
-  <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/50 p-4">
-    <div className="flex items-center justify-between pb-2 border-b border-slate-200">
+  <div className="space-y-3 rounded-xl bg-slate-50/70 p-4">
+    <div className="flex items-center justify-between pb-2 border-b border-slate-200/70">
       <div>
         <h4 className="text-xs sm:text-sm font-bold text-slate-900 flex items-center gap-1.5">
           <span>{title}</span>
@@ -184,14 +178,13 @@ const CategoryEditorPanel: FC<CategoryEditorPanelProps> = ({
 );
 
 export const BillingSettingsView: FC = () => {
-  const { showToast, triggerRefresh, setActiveTab } = useApp();
+  const { showToast, triggerRefresh } = useApp();
   const { industry } = usePermissions();
   const labels = useModuleLabels();
   const customerLabel = labels.customer.singular || getCustomerLabel(industry);
   const feeLabel = getFeeLabel(industry);
   const org = useOrganization();
   const depositSupported = industrySupportsDeposit(industry);
-  const textbooksLinkVisible = industryShowsTextbooksLink(industry);
   const bankAccountPlaceholder = getBankAccountPlaceholder(industry);
 
   const [settings, setSettings] = useState<AcademySettings>(
@@ -425,8 +418,8 @@ export const BillingSettingsView: FC = () => {
       : '';
 
   return (
-    <div className="space-y-6 max-w-4xl">
-      {/* 1. 수강료 및 수납 기본 정책 요약 카드 */}
+    <div className={`${DESKTOP_CONTAINERS.content} space-y-6`}>
+      {/* 1. 수강료 및 수납 기본 정책 + 계좌 요약 카드 */}
       <SettingsCard
         className="sm:p-6"
         title={`${feeLabel} 및 수납 기본 정책`}
@@ -480,18 +473,28 @@ export const BillingSettingsView: FC = () => {
               </span>
             </div>
           )}
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 py-2.5">
+            <span className="text-xs font-semibold text-slate-500 shrink-0">수납용 계좌번호</span>
+            <div className="flex items-center justify-between sm:justify-end gap-2 min-w-0">
+              {savedBankText ? (
+                <span className="font-mono text-xs sm:text-sm font-semibold text-slate-900 truncate">
+                  {savedBankText}
+                </span>
+              ) : (
+                <span className="text-xs sm:text-sm text-slate-400">미등록</span>
+              )}
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => openModal('bank')}
+                className="shrink-0 text-xs"
+              >
+                {savedBankText ? '계좌 수정' : '계좌 등록'}
+              </Button>
+            </div>
+          </div>
         </div>
-
-        {textbooksLinkVisible && (
-          <button
-            type="button"
-            onClick={() => setActiveTab('textbooks')}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 hover:underline min-h-[36px]"
-          >
-            <BookOpen className="w-4 h-4 text-slate-500" />
-            사용 교재 및 판매가는 교재 관리에서 설정
-          </button>
-        )}
       </SettingsCard>
 
       {/* 2. 회차권 상품 요약 카드 */}
@@ -500,15 +503,26 @@ export const BillingSettingsView: FC = () => {
         title={`회차권(이용권) 상품 및 가격 (${passPackages.length}개)`}
         icon={<Ticket className="w-4 h-4 text-slate-700" />}
         action={
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            leftIcon={<Pencil className="w-3.5 h-3.5" />}
-            onClick={() => openModal('packages')}
-          >
-            관리
-          </Button>
+          <div className="flex items-center gap-2">
+            <span
+              className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+                billingMode === 'session_pass'
+                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                  : 'bg-slate-100 text-slate-500 border border-slate-200'
+              }`}
+            >
+              {billingMode === 'session_pass' ? '현재 사용 중' : '보조 수단'}
+            </span>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              leftIcon={<Pencil className="w-3.5 h-3.5" />}
+              onClick={() => openModal('packages')}
+            >
+              관리
+            </Button>
+          </div>
         }
       >
         <div className="divide-y divide-slate-100 rounded-xl border border-slate-100 bg-slate-50/50 px-4">
@@ -520,32 +534,6 @@ export const BillingSettingsView: FC = () => {
               </span>
             </div>
           ))}
-        </div>
-      </SettingsCard>
-
-      {/* 3. 수납용 계좌번호 요약 카드 */}
-      <SettingsCard
-        className="sm:p-6"
-        title="수납용 계좌번호 안내"
-        icon={<Building className="w-4 h-4 text-slate-700" />}
-        action={
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            leftIcon={<Pencil className="w-3.5 h-3.5" />}
-            onClick={() => openModal('bank')}
-          >
-            수정
-          </Button>
-        }
-      >
-        <div className="rounded-xl border border-slate-100 bg-slate-50/50 px-4 py-3 text-sm">
-          {savedBankText ? (
-            <span className="font-mono font-semibold text-slate-900">{savedBankText}</span>
-          ) : (
-            <span className="text-slate-400">등록된 계좌 정보가 없습니다.</span>
-          )}
         </div>
       </SettingsCard>
 
@@ -820,7 +808,7 @@ export const BillingSettingsView: FC = () => {
                   className="flex flex-col sm:flex-row sm:items-center gap-2.5 p-3 hover:bg-slate-50/50 transition-colors"
                 >
                   <div className="flex-1 min-w-0">
-                    <span className="sm:hidden block text-[10px] font-semibold text-slate-500 mb-1">
+                    <span className="sm:hidden block text-xs font-semibold text-slate-500 mb-1">
                       상품명
                     </span>
                     <input
@@ -834,7 +822,7 @@ export const BillingSettingsView: FC = () => {
                     />
                   </div>
                   <div className="w-full sm:w-28 shrink-0">
-                    <span className="sm:hidden block text-[10px] font-semibold text-slate-500 mb-1">
+                    <span className="sm:hidden block text-xs font-semibold text-slate-500 mb-1">
                       이용 횟수
                     </span>
                     <div className="relative">
@@ -855,7 +843,7 @@ export const BillingSettingsView: FC = () => {
                     </div>
                   </div>
                   <div className="w-full sm:w-44 shrink-0">
-                    <span className="sm:hidden block text-[10px] font-semibold text-slate-500 mb-1">
+                    <span className="sm:hidden block text-xs font-semibold text-slate-500 mb-1">
                       판매 금액
                     </span>
                     <CurrencyInput
@@ -882,15 +870,14 @@ export const BillingSettingsView: FC = () => {
       </FormModal>
 
       {/* 모달 3: 수납 계좌 수정 */}
-      <FormModal
+      <BillingBankAccountModal
         isOpen={activeModal === 'bank'}
-        onClose={() => setActiveModal(null)}
-        title="수납용 계좌번호 수정"
         description={`고객이 수강료를 이체할 은행 계좌 정보를 입력해 주세요. (${bankAccountPlaceholder})`}
-        maxWidth="lg"
         dirty={isModalDirty}
         isSubmitting={isSaving}
-        submitLabel="저장"
+        draftBankInfo={draftBankInfo}
+        onChange={setDraftBankInfo}
+        onClose={() => setActiveModal(null)}
         onSubmit={() =>
           persistSettings(
             { ...settings, bankAccount: formatBankAccount(draftBankInfo) },
@@ -899,51 +886,7 @@ export const BillingSettingsView: FC = () => {
             '수납 계좌 정보가 저장되었습니다.'
           )
         }
-      >
-        <div className="p-4 sm:p-6 space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
-            <div className="sm:col-span-4">
-              <FormField label="은행명">
-                <input
-                  type="text"
-                  placeholder="예: 국민은행"
-                  value={draftBankInfo.bankName}
-                  onChange={(e) =>
-                    setDraftBankInfo((prev) => ({ ...prev, bankName: e.target.value }))
-                  }
-                  className={`${FORM_CONTROL_CLASS} h-11`}
-                />
-              </FormField>
-            </div>
-            <div className="sm:col-span-5">
-              <FormField label="계좌번호">
-                <input
-                  type="text"
-                  placeholder="계좌번호 (- 포함)"
-                  value={draftBankInfo.accountNumber}
-                  onChange={(e) =>
-                    setDraftBankInfo((prev) => ({ ...prev, accountNumber: e.target.value }))
-                  }
-                  className={`${FORM_CONTROL_CLASS} h-11 font-mono`}
-                />
-              </FormField>
-            </div>
-            <div className="sm:col-span-3">
-              <FormField label="예금주 (선택)">
-                <input
-                  type="text"
-                  placeholder="예금주"
-                  value={draftBankInfo.accountHolder}
-                  onChange={(e) =>
-                    setDraftBankInfo((prev) => ({ ...prev, accountHolder: e.target.value }))
-                  }
-                  className={`${FORM_CONTROL_CLASS} h-11`}
-                />
-              </FormField>
-            </div>
-          </div>
-        </div>
-      </FormModal>
+      />
 
       {/* 모달 4: 학원 장부 카테고리 관리 */}
       <FormModal

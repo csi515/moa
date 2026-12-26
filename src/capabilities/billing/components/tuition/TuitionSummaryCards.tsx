@@ -1,7 +1,7 @@
 import React from 'react';
+import { Button } from '@/shared/components/ui';
 import { formatCurrency } from '@/utils/formatters';
 import { TuitionStats } from './tuitionViewTypes';
-import { Check } from 'lucide-react';
 
 export type TuitionSummaryFilterType = 'all' | 'paid' | 'unpaid';
 
@@ -29,121 +29,85 @@ export const TuitionSummaryCards: React.FC<TuitionSummaryCardsProps> = ({
     }
   };
 
-  const isAllActive = activeFilter === 'all';
-  const isPaidActive = activeFilter === 'paid';
-  const isUnpaidActive = activeFilter === 'unpaid';
+  const chipClass = (active: boolean, tone: 'blue' | 'emerald' | 'rose') => {
+    if (!active) {
+      return 'border-transparent hover:bg-slate-50';
+    }
+    if (tone === 'rose') return 'bg-rose-50 border-rose-200 text-rose-800';
+    if (tone === 'emerald') return 'bg-emerald-50 border-emerald-200 text-emerald-800';
+    return 'bg-blue-50 border-blue-200 text-blue-700';
+  };
 
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-      {/* 1. 총 청구액 (전체) */}
-      <div
-        role={isInteractive ? 'button' : undefined}
-        tabIndex={isInteractive ? 0 : undefined}
-        onClick={isInteractive ? () => handleCardClick('all') : undefined}
-        className={`p-3.5 sm:p-4 rounded-lg border bg-white flex flex-col justify-between transition-colors shadow-2xs text-left ${
-          isInteractive ? 'cursor-pointer hover:border-slate-300' : ''
-        } ${
-          isAllActive
-            ? 'border-slate-900 ring-1 ring-slate-900/10 bg-slate-50/50'
-            : 'border-slate-200'
-        }`}
-      >
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-semibold text-slate-500">총 청구액 ({selectedMonth})</span>
-          {isInteractive && isAllActive && (
-            <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700">
-              <Check className="w-2.5 h-2.5" /> 전체
-            </span>
-          )}
-        </div>
-        <div className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 tabular-nums my-1">
-          {formatCurrency(stats.totalBilled)}
-        </div>
-        <p className="text-[11px] text-slate-500 font-normal truncate">
-          발행 청구서 {stats.totalCount}건
-        </p>
+    <div className="bg-white rounded-xl border border-slate-200/90 px-3.5 py-2 shadow-2xs flex flex-wrap items-center justify-between gap-x-5 gap-y-2 text-xs tabular-nums">
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          disabled={!isInteractive}
+          onClick={() => handleCardClick('all')}
+          className={`min-h-0 h-auto px-2.5 py-1 rounded-lg border transition-colors flex items-center gap-1.5 ${chipClass(
+            isInteractive && activeFilter === 'all',
+            'blue'
+          )} ${isInteractive ? 'cursor-pointer' : 'cursor-default'}`}
+        >
+          <span className="text-slate-500 font-medium">{selectedMonth} 청구</span>
+          <strong className="text-slate-900 font-bold text-sm">
+            {formatCurrency(stats.totalBilled)}
+          </strong>
+          <span className="text-[11px] text-slate-400">({stats.totalCount}건)</span>
+        </Button>
+
+        <span className="text-slate-200 hidden sm:inline">|</span>
+
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          disabled={!isInteractive}
+          onClick={() => handleCardClick('paid')}
+          className={`min-h-0 h-auto px-2.5 py-1 rounded-lg border transition-colors flex items-center gap-1.5 ${chipClass(
+            isInteractive && activeFilter === 'paid',
+            'emerald'
+          )} ${isInteractive ? 'cursor-pointer' : 'cursor-default'}`}
+        >
+          <span className="text-slate-500 font-medium">수납 완료</span>
+          <strong className="text-emerald-600 font-bold text-sm">
+            {formatCurrency(stats.totalPaid)}
+          </strong>
+        </Button>
+
+        <span className="text-slate-200 hidden sm:inline">|</span>
+
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          disabled={!isInteractive}
+          onClick={() => handleCardClick('unpaid')}
+          className={`min-h-0 h-auto px-2.5 py-1 rounded-lg border transition-colors flex items-center gap-1.5 ${chipClass(
+            isInteractive && activeFilter === 'unpaid',
+            'rose'
+          )} ${isInteractive ? 'cursor-pointer' : 'cursor-default'}`}
+        >
+          <span className="text-slate-500 font-medium">미납</span>
+          <strong className="text-slate-900 font-bold text-sm">
+            {formatCurrency(stats.totalUnpaid)}
+          </strong>
+          <span className="text-[11px] font-semibold text-amber-700">({stats.unpaidCount}건)</span>
+        </Button>
       </div>
 
-      {/* 2. 수납 완료액 (완납) */}
-      <div
-        role={isInteractive ? 'button' : undefined}
-        tabIndex={isInteractive ? 0 : undefined}
-        onClick={isInteractive ? () => handleCardClick('paid') : undefined}
-        className={`p-3.5 sm:p-4 rounded-lg border bg-white flex flex-col justify-between transition-colors shadow-2xs text-left ${
-          isInteractive ? 'cursor-pointer hover:border-slate-300' : ''
-        } ${
-          isPaidActive
-            ? 'border-slate-900 ring-1 ring-slate-900/10 bg-slate-50/50'
-            : 'border-slate-200'
-        }`}
-      >
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-semibold text-slate-500">수납 완료액</span>
-          {isInteractive && isPaidActive && (
-            <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700">
-              <Check className="w-2.5 h-2.5" /> 완납
-            </span>
-          )}
-        </div>
-        <div className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 tabular-nums my-1">
-          {formatCurrency(stats.totalPaid)}
-        </div>
-        <p className="text-[11px] text-slate-500 font-normal truncate">
-          수납률 {stats.collectionRate}%
-          {stats.sessionPassPaid && stats.sessionPassPaid > 0
-            ? ` · 회차권 ${formatCurrency(stats.sessionPassPaid)} 포함`
-            : ''}
-        </p>
-      </div>
-
-      {/* 3. 미납 수강료 (미납 포인트) */}
-      <div
-        role={isInteractive ? 'button' : undefined}
-        tabIndex={isInteractive ? 0 : undefined}
-        onClick={isInteractive ? () => handleCardClick('unpaid') : undefined}
-        className={`p-3.5 sm:p-4 rounded-lg border bg-white flex flex-col justify-between transition-colors shadow-2xs text-left ${
-          isInteractive ? 'cursor-pointer hover:border-slate-300' : ''
-        } ${
-          isUnpaidActive
-            ? 'border-rose-400 ring-1 ring-rose-400/20 bg-rose-50/30'
-            : 'border-slate-200'
-        }`}
-      >
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-semibold text-slate-500">미납 금액</span>
-          {isInteractive && isUnpaidActive && (
-            <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-800">
-              <Check className="w-2.5 h-2.5" /> 미납
-            </span>
-          )}
-        </div>
-        <div className="text-xl sm:text-2xl font-bold tracking-tight text-rose-600 tabular-nums my-1">
-          {formatCurrency(stats.totalUnpaid)}
-        </div>
-        <p className="text-[11px] text-rose-600/80 font-medium truncate">
-          미납 {stats.unpaidCount}건
-        </p>
-      </div>
-
-      {/* 4. 수납 진행률 (게이지) */}
-      <div className="p-3.5 sm:p-4 rounded-lg border border-slate-200 bg-white flex flex-col justify-between shadow-2xs text-left">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-semibold text-slate-500">수납 진행률</span>
-          <span className="text-xs font-bold text-slate-900 tabular-nums">
-            {stats.collectionRate}%
-          </span>
-        </div>
-        <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden my-2">
+      <div className="flex items-center gap-2 shrink-0">
+        <span className="text-[11px] text-slate-500 font-medium">수납률</span>
+        <div className="w-20 bg-slate-100 h-1.5 rounded-full overflow-hidden">
           <div
-            className="bg-slate-900 h-full rounded-full transition-all duration-300"
+            className="bg-blue-500 h-full rounded-full transition-all duration-300"
             style={{ width: `${Math.min(100, Math.max(0, stats.collectionRate))}%` }}
           />
         </div>
-        <p className="text-[11px] text-slate-500 font-normal truncate">
-          {stats.totalCount > 0
-            ? `${stats.totalCount - stats.unpaidCount}/${stats.totalCount}건 납부 완료`
-            : '청구 내역 없음'}
-        </p>
+        <strong className="text-xs font-bold text-blue-600">{stats.collectionRate}%</strong>
       </div>
     </div>
   );

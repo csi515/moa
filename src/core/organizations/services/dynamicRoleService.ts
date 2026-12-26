@@ -84,14 +84,22 @@ export async function saveDynamicRole(input: {
     updated_at: new Date().toISOString(),
   };
   const result = input.id
-    ? await client.from('organization_roles').update(payload).eq('id', input.id)
+    ? await client
+        .from('organization_roles')
+        .update(payload)
+        .eq('id', input.id)
+        .eq('tenant_id', input.organizationId)
     : await client.from('organization_roles').insert(payload);
   if (result.error) throw new Error(result.error.message);
 }
 
-export async function deleteDynamicRole(id: string): Promise<void> {
+export async function deleteDynamicRole(id: string, organizationId?: string): Promise<void> {
   const client = getCoreClient();
-  const result = await client.from('organization_roles').delete().eq('id', id);
+  let query = client.from('organization_roles').delete().eq('id', id);
+  if (organizationId) {
+    query = query.eq('tenant_id', organizationId);
+  }
+  const result = await query;
   if (result.error) throw new Error(result.error.message);
 }
 
@@ -113,16 +121,7 @@ export async function assignOrganizationRole(
   });
 
   if (rpcRes.error) {
-    const msg = rpcRes.error.message || '';
-    if (msg.includes('does not exist') || msg.includes('not found in schema')) {
-      const result = await client
-        .from('organization_members')
-        .update({ organization_role_id: roleId })
-        .eq('id', memberId);
-      if (result.error) throw new Error(result.error.message);
-      return;
-    }
-    throw new Error(msg);
+    throw new Error(rpcRes.error.message || '직급 변경 권한 처리에 실패했습니다.');
   }
 }
 
@@ -143,22 +142,6 @@ export async function grantMemberFeaturePermission(
   });
 
   if (rpcRes.error) {
-    const msg = rpcRes.error.message || '';
-    if (msg.includes('does not exist') || msg.includes('not found in schema')) {
-      // 로컬/테스트 환경 fallback
-      const { data: member } = await client
-        .from('organization_members')
-        .select('feature_permissions')
-        .eq('id', memberId)
-        .single();
-      const nextPerms = { ...((member?.feature_permissions as Record<string, boolean> | undefined) || {}), [featureKey]: enabled };
-      const { error } = await client
-        .from('organization_members')
-        .update({ feature_permissions: nextPerms })
-        .eq('id', memberId);
-      if (error) throw new Error(error.message);
-      return;
-    }
-    throw new Error(msg);
+    throw new Error(rpcRes.error.message || '기능 권한 변경에 실패했습니다.');
   }
 }

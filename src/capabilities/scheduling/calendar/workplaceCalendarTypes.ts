@@ -51,7 +51,7 @@ export interface WorkplaceCalendarViewProps {
   hideEventItems?: boolean;
   /** 상단 일정 검색 입력창 숨김 */
   hideSearchFilter?: boolean;
-  /** 상단 공개 범위 필터(전체 일정/학원 공개/내 개인 일정) 숨김 */
+  /** 상단 공개 범위 필터(전체 일정/사업장 공개/내 개인 일정) 숨김 */
   hideVisibilityFilter?: boolean;
   /** 데스크톱 좌측 사이드바 기본 열림 여부 */
   defaultSidebarOpen?: boolean;

@@ -19,27 +19,27 @@ export function AuthLayout({ mode, children }: AuthLayoutProps) {
 
   return (
     <main
-      className="min-h-screen bg-gradient-to-b from-slate-50 via-white to-slate-50 flex justify-center items-center p-4"
+      className="min-h-screen bg-slate-50/70 flex justify-center items-center p-4 py-10"
       data-testid="auth-page"
     >
-      <div className="w-full max-w-md">
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-14 h-14 bg-slate-900 rounded-2xl text-white shadow-lg mb-4">
-            <Layers className="w-7 h-7" />
+      <div className="w-full max-w-md space-y-6">
+        <div className="text-center">
+          <div className="inline-flex items-center justify-center w-12 h-12 bg-blue-600 rounded-2xl text-white shadow-sm mb-3.5">
+            <Layers className="w-6 h-6" />
           </div>
-          <h1 className="text-2xl font-bold text-slate-900">모아</h1>
-          <p className="text-sm text-slate-500 mt-2">{subtitle}</p>
+          <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">모아</h1>
+          <p className="text-sm text-slate-600 mt-1.5">{subtitle}</p>
           <p className="text-xs text-slate-400 mt-1">{appBrand.description}</p>
         </div>
 
-        <div className="bg-white rounded-xl shadow-xl border border-slate-100 p-6 sm:p-8">
+        <div className="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-8">
           {children}
         </div>
 
-        <p className="text-center text-xs text-slate-400 mt-6">
+        <p className="text-center text-xs text-slate-500">
           역할은 사업장 멤버십에서 결정되며, 소속 사업장 데이터만 접근할 수 있습니다.
         </p>
-        <div className="mt-4">
+        <div>
           <LegalLinks />
         </div>
       </div>

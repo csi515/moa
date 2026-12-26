@@ -296,7 +296,7 @@ export const PianoTimetableStudentPicker: FC<PianoTimetableStudentPickerProps> =
                     key={day}
                     type="button"
                     onClick={() => toggleDay(day)}
-                    className={`flex-1 py-1.5 min-h-[36px] rounded-lg text-xs font-bold transition-all ${
+                    className={`flex-1 py-1.5 min-h-[44px] rounded-lg text-xs font-bold transition-all ${
                       checked
                         ? 'bg-slate-900 text-white shadow-xs'
                         : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'
@@ -318,7 +318,7 @@ export const PianoTimetableStudentPicker: FC<PianoTimetableStudentPickerProps> =
               <select
                 value={selectedTeacherId}
                 onChange={(e) => setSelectedTeacherId(e.target.value)}
-                className="w-full px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl min-h-[38px] focus:outline-none focus:ring-2 focus:ring-slate-900 font-medium"
+                className="w-full px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl min-h-[44px] focus:outline-none focus:ring-2 focus:ring-slate-900 font-medium"
               >
                 <option value="">선생님 미지정</option>
                 {teachers.map((t) => (
@@ -336,7 +336,7 @@ export const PianoTimetableStudentPicker: FC<PianoTimetableStudentPickerProps> =
               <select
                 value={selectedRoom}
                 onChange={(e) => setSelectedRoom(e.target.value)}
-                className="w-full px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl min-h-[38px] focus:outline-none focus:ring-2 focus:ring-slate-900 font-medium"
+                className="w-full px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl min-h-[44px] focus:outline-none focus:ring-2 focus:ring-slate-900 font-medium"
               >
                 <option value="">강의실 미지정 (선택 안 함)</option>
                 {rooms.map((roomName) => (

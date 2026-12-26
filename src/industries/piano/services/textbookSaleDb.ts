@@ -36,9 +36,33 @@ export function isTextbookSaleDbAvailable(): boolean {
   return Boolean(isSupabaseConfigured() && getOrganizationId());
 }
 
+interface UntypedPianoMutationTable {
+  upsert: (row: Record<string, unknown>) => Promise<{ error: { message: string } | null }>;
+  insert: (row: Record<string, unknown>) => {
+    select: (cols: string) => {
+      single: () => Promise<{ data: unknown; error: { message: string } | null }>;
+    };
+  };
+  update: (row: Record<string, unknown>) => {
+    eq: (col: string, val: string) => {
+      eq: (col2: string, val2: string) => {
+        select: (cols: string) => {
+          single: () => Promise<{ data: unknown; error: { message: string } | null }>;
+        };
+      };
+    };
+  };
+}
+
 function coreClient() {
   if (!supabase) throw new Error('Supabase client unavailable');
   return supabase.schema('core');
+}
+
+function pianoMutationTable(table: string): UntypedPianoMutationTable {
+  return (getPianoClient() as unknown as { from: (t: string) => UntypedPianoMutationTable }).from(
+    table
+  );
 }
 
 export const textbookSaleDb = {
@@ -70,9 +94,8 @@ export const textbookSaleDb = {
         `교재 "${textbook.title}" ID가 UUID가 아닙니다. 교재를 새로 등록한 뒤 판매하세요.`
       );
     }
-    const client = getPianoClient();
     const row = textbookToPianoRow(textbook, organizationId);
-    const { error } = await client.from('textbooks').upsert(row as never);
+    const { error } = await pianoMutationTable('textbooks').upsert(row);
     if (error) throw new Error(`교재 마스터 DB 저장 실패: ${error.message}`);
   },
 
@@ -116,15 +139,13 @@ export const textbookSaleDb = {
   },
 
   async insertSale(organizationId: string, sale: TextbookSale): Promise<TextbookSale> {
-    const client = getPianoClient();
     // staff_id → core.staff FK. 강사 id가 staff 행이 아닐 수 있어 null 유지(이름은 metadata).
     const row = {
       ...saleToPianoRow(sale, organizationId),
       staff_id: null,
     };
-    const { data, error } = await client
-      .from('textbook_sales')
-      .insert(row as never)
+    const { data, error } = await pianoMutationTable('textbook_sales')
+      .insert(row)
       .select('*')
       .single();
     if (error) throw new Error(`교재 판매 DB 저장 실패: ${error.message}`);
@@ -136,15 +157,13 @@ export const textbookSaleDb = {
     saleId: string,
     sale: TextbookSale
   ): Promise<TextbookSale> {
-    const client = getPianoClient();
     const row = {
       ...saleToPianoRow(sale, organizationId),
       staff_id: null,
       id: saleId,
     };
-    const { data, error } = await client
-      .from('textbook_sales')
-      .update(row as never)
+    const { data, error } = await pianoMutationTable('textbook_sales')
+      .update(row)
       .eq('organization_id', organizationId)
       .eq('id', saleId)
       .select('*')
@@ -167,10 +186,8 @@ export const textbookSaleDb = {
     organizationId: string,
     payment: TextbookPayment
   ): Promise<TextbookPayment> {
-    const client = getPianoClient();
-    const { data, error } = await client
-      .from('textbook_payments')
-      .insert(paymentToPianoRow(payment, organizationId) as never)
+    const { data, error } = await pianoMutationTable('textbook_payments')
+      .insert(paymentToPianoRow(payment, organizationId))
       .select('*')
       .single();
     if (error) throw new Error(`교재 수납 DB 저장 실패: ${error.message}`);

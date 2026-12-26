@@ -150,7 +150,7 @@ export const TeacherDirectPassModal: FC<TeacherDirectPassModalProps> = ({
                       key={b}
                       type="button"
                       onClick={() => setBookName(b)}
-                      className={`min-h-[40px] px-2.5 rounded-xl text-xs font-bold border ${
+                      className={`min-h-[44px] px-2.5 rounded-xl text-xs font-bold border ${
                         selected
                           ? 'bg-blue-50 text-blue-700 border-blue-200'
                           : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300'
@@ -182,7 +182,7 @@ export const TeacherDirectPassModal: FC<TeacherDirectPassModalProps> = ({
                       key={n}
                       type="button"
                       onClick={() => setSongNumber(String(n))}
-                      className={`min-h-[40px] min-w-[40px] px-2 rounded-xl text-xs font-bold border tabular-nums ${
+                      className={`min-h-[44px] min-w-[44px] px-2 rounded-xl text-xs font-bold border tabular-nums ${
                         selected
                           ? 'bg-amber-500 text-white border-amber-500'
                           : 'bg-white text-slate-700 border-slate-200 hover:border-amber-300'

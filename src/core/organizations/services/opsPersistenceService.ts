@@ -69,31 +69,30 @@ export async function updateOpsRow(
   table: OpsTableName,
   id: string,
   patch: Record<string, unknown>,
-  organizationId?: string,
+  organizationId: string,
 ): Promise<void> {
+  if (!organizationId) throw new Error('organizationId is required');
   const client = getCoreClient();
-  let query = client
+  const { error } = await client
     .from(table as never)
     .update({ ...patch, updated_at: new Date().toISOString() } as never)
-    .eq('id', id);
-  if (organizationId) {
-    query = query.eq('organization_id', organizationId);
-  }
-  const { error } = await query;
+    .eq('id', id)
+    .eq('organization_id', organizationId);
   if (error) throw new Error(error.message);
 }
 
 export async function deleteOpsRow(
   table: OpsTableName,
   id: string,
-  organizationId?: string,
+  organizationId: string,
 ): Promise<void> {
+  if (!organizationId) throw new Error('organizationId is required');
   const client = getCoreClient();
-  let query = client.from(table as never).delete().eq('id', id);
-  if (organizationId) {
-    query = query.eq('organization_id', organizationId);
-  }
-  const { error } = await query;
+  const { error } = await client
+    .from(table as never)
+    .delete()
+    .eq('id', id)
+    .eq('organization_id', organizationId);
   if (error) throw new Error(error.message);
 }
 

@@ -90,7 +90,7 @@ export const TuitionInvoiceListView: React.FC<TuitionInvoiceListViewProps> = ({
       {
         key: 'discount',
         header: '할인/감면',
-        className: 'tabular-nums text-rose-500 font-medium',
+        className: 'tabular-nums text-slate-500 font-medium',
         render: (inv) =>
           (inv.discountAmount ?? inv.discount ?? 0) > 0
             ? `-${formatCurrency(inv.discountAmount ?? inv.discount ?? 0)}`
@@ -125,7 +125,7 @@ export const TuitionInvoiceListView: React.FC<TuitionInvoiceListViewProps> = ({
             <div>
               <span className="font-semibold text-emerald-700">{formatCurrency(inv.paidAmount)}</span>
               {inv.unpaidAmount > 0 && (
-                <span className="text-rose-600 font-bold ml-1">
+                <span className="text-amber-700 font-semibold ml-1">
                   (미납: {formatCurrency(inv.unpaidAmount)})
                 </span>
               )}

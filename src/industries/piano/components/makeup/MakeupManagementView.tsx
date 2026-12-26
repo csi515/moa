@@ -2,6 +2,12 @@ import React, { useMemo } from 'react';
 import { DESKTOP_CONTAINERS } from '@/shared/styles/density';
 import { useApp } from '@/context/AppContext';
 import { StorageService } from '@/services/storage';
+import { useOptionalOrganization } from '@/core/organizations/OrganizationProvider';
+import {
+  useTenantClasses,
+  useTenantCustomers,
+  useTenantStaff,
+} from '@/core/query/useTenantEntities';
 import {
   findMakeupSlotConflicts,
   formatConflictSummary,
@@ -15,23 +21,29 @@ import {
 
 /**
  * 피아노 보강 관리 뷰
- * - 공통 MakeupScheduleManagementView(makeup_lesson_pass Capability)에 StorageService·충돌·알림 어댑터 주입
+ * - 공통 MakeupScheduleManagementView(makeup_lesson_pass Capability)에 useTenantEntities·충돌·알림 어댑터 주입
  */
 export const MakeupManagementView: React.FC<{ embedded?: boolean }> = ({ embedded = false }) => {
   const { showToast } = useApp();
+  const orgContext = useOptionalOrganization();
+  const orgId = orgContext?.currentOrganization?.id;
+
+  const { data: customers } = useTenantCustomers(orgId);
+  const { data: teachers } = useTenantStaff(orgId);
+  const { data: classes } = useTenantClasses(orgId);
 
   const deps = useMemo<MakeupScheduleManagementDeps>(
     () => ({
       showToast,
-      getCustomers: () => StorageService.getStudents(),
-      getTeachers: () => StorageService.getTeachers(),
-      getClasses: () => StorageService.getClasses(),
+      getCustomers: () => customers,
+      getTeachers: () => teachers,
+      getClasses: () => classes,
       getSettings: () => StorageService.getSettings(),
       getMakeupItems: () => StorageService.getMakeupItems(),
       completeMakeup: (attendanceId) => StorageService.completeMakeup(attendanceId),
-      checkSlotConflicts: ({ classes, makeups, candidate }) => {
+      checkSlotConflicts: ({ classes: clsList, makeups, candidate }) => {
         const conflicts = findMakeupSlotConflicts({
-          classes: classes as Parameters<typeof findMakeupSlotConflicts>[0]['classes'],
+          classes: clsList as Parameters<typeof findMakeupSlotConflicts>[0]['classes'],
           makeups: makeups as unknown as MakeupItem[],
           candidate,
         });
@@ -41,7 +53,7 @@ export const MakeupManagementView: React.FC<{ embedded?: boolean }> = ({ embedde
         notifyParentMakeupScheduled(item as unknown as MakeupItem);
       },
     }),
-    [showToast]
+    [showToast, customers, teachers, classes]
   );
 
   return (

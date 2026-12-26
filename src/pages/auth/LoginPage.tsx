@@ -26,6 +26,7 @@ import { consumeOAuthCallbackError } from "@/core/auth/oauthCallbackError";
 import * as authService from "@/core/auth/services/authService";
 import { appBrand } from "@/core/brand";
 import { useOrganization } from "@/core/organizations/OrganizationProvider";
+import { AlertBanner, Button } from "@/shared/components/ui";
 
 export const LoginPage: React.FC = () => {
   const [email, setEmail] = useState("");
@@ -187,7 +188,7 @@ export const LoginPage: React.FC = () => {
         {/* 브랜드 헤더 */}
         <div className="relative z-10">
           <div className="flex items-center space-x-3 mb-6">
-            <div className="w-11 h-11 rounded-2xl bg-slate-900 flex items-center justify-center text-white shadow-lg shadow-indigo-500/30">
+            <div className="w-11 h-11 rounded-2xl bg-slate-900 flex items-center justify-center text-white shadow-md">
               <Layers className="w-6 h-6" />
             </div>
             <div>
@@ -200,7 +201,7 @@ export const LoginPage: React.FC = () => {
 
           <div className="inline-flex items-center space-x-2 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-md text-slate-300 text-xs font-medium mb-6">
             <Sparkles className="w-3.5 h-3.5 text-slate-400" />
-            <span>{appBrand.tagline}</span>
+            <span>{isEn ? "Uniting business and customers" : appBrand.tagline}</span>
           </div>
 
           {/* 서비스 가치 메인 카피 */}
@@ -224,7 +225,7 @@ export const LoginPage: React.FC = () => {
           </h1>
           <p className="text-sm xl:text-base text-slate-400 leading-relaxed max-w-lg">
             {isEn
-              ? `${appBrand.description}. Attendance, passes, and payments stay on the owner screen.`
+              ? "All-in-one SaaS uniting business operations and customer experience. Attendance, passes, and payments stay on the owner screen."
               : `${appBrand.description}. 출결·회원권·수납을 사업주 화면에서 바로 이어갑니다.`}
           </p>
         </div>
@@ -280,7 +281,7 @@ export const LoginPage: React.FC = () => {
         <div className="w-full max-w-[420px] lg:max-w-md bg-white rounded-xl shadow-xl lg:shadow-none border border-slate-100 lg:border-none p-6 sm:p-10">
           {/* 모바일 전용 로고 헤더 (< lg) */}
           <div className="lg:hidden text-center mb-8">
-            <div className="inline-flex items-center justify-center w-13 h-13 bg-slate-900 rounded-2xl text-white shadow-lg shadow-indigo-100 mb-3">
+            <div className="inline-flex items-center justify-center w-13 h-13 bg-slate-900 rounded-2xl text-white shadow-md mb-3">
               <Layers className="w-7 h-7" />
             </div>
             <h2 className="text-2xl font-bold text-slate-900">모아</h2>
@@ -313,23 +314,27 @@ export const LoginPage: React.FC = () => {
 
           {/* 모바일 최적화 로그인 폼 컴포넌트 */}
           {infoMessage && (
-            <div
-              className="mb-4 p-3 rounded-xl bg-emerald-50 border border-emerald-100 text-sm text-emerald-800"
+            <AlertBanner
+              variant="success"
+              className="mb-4"
               data-testid="login-info-banner"
             >
               {infoMessage}
-            </div>
+            </AlertBanner>
           )}
           {isEmailNotConfirmedError(errorMessage) && (
             <div className="mb-4" data-testid="login-email-pending-cta">
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="md"
                 onClick={() => void handleResendConfirmation()}
                 disabled={resendLoading}
-                className="w-full py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-xs font-bold min-h-[44px] disabled:opacity-50"
+                isLoading={resendLoading}
+                className="w-full"
               >
-                {resendLoading ? "재발송 중..." : "확인 메일 다시 받기"}
-              </button>
+                확인 메일 다시 받기
+              </Button>
             </div>
           )}
           <MobileLoginForm

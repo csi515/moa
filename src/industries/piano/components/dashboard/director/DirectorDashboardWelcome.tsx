@@ -1,7 +1,7 @@
 import React from 'react';
 import type { NavTab } from '@/context/AppContext';
 import { formatKoreanDate } from '@/utils/formatters';
-import { CalendarCheck, Sparkles, UserPlus } from 'lucide-react';
+import { CalendarCheck, UserPlus } from 'lucide-react';
 import type { DirectorDashboardData } from './useDirectorDashboard';
 
 interface DirectorDashboardWelcomeProps {
@@ -22,16 +22,12 @@ export const DirectorDashboardWelcome: React.FC<DirectorDashboardWelcomeProps> =
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 sm:gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="px-2 py-0.5 bg-slate-50 text-slate-700 text-[11px] font-semibold rounded-full flex items-center gap-1">
-              <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-              오늘의 학원 브리핑
-            </span>
-            <span className="text-xs text-slate-400 font-medium">
+            <span className="text-xs text-slate-500 font-medium">
               {formatKoreanDate(new Date().toISOString())}
             </span>
           </div>
           <h2 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight mt-0.5">
-            안녕하세요, {currentUserName}님! 🎹
+            안녕하세요, {currentUserName}님
           </h2>
           {isEmptyState ? (
             <p className="text-xs sm:text-sm text-slate-600 mt-1 leading-snug max-w-2xl">
@@ -53,7 +49,7 @@ export const DirectorDashboardWelcome: React.FC<DirectorDashboardWelcomeProps> =
               <button
                 type="button"
                 onClick={() => setActiveTab('students')}
-                className="px-3 sm:px-3.5 py-1.5 min-h-[38px] bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer"
+                className="px-3 sm:px-3.5 py-1.5 min-h-[44px] bg-blue-500 hover:bg-blue-600 text-white font-bold text-xs rounded-xl transition-colors transition-transform active:scale-[0.98] shadow-2xs flex items-center gap-1.5 cursor-pointer"
               >
                 <UserPlus className="w-4 h-4" />
                 첫 학생 등록하기
@@ -61,7 +57,7 @@ export const DirectorDashboardWelcome: React.FC<DirectorDashboardWelcomeProps> =
               <button
                 type="button"
                 onClick={() => setActiveTab('classes')}
-                className="px-3 sm:px-3.5 py-1.5 min-h-[38px] bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-xs rounded-xl border border-slate-200 transition-all flex items-center gap-1.5 cursor-pointer"
+                className="px-3 sm:px-3.5 py-1.5 min-h-[44px] bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-xs rounded-xl border border-slate-200 transition-colors transition-transform active:scale-[0.98] flex items-center gap-1.5 cursor-pointer"
               >
                 <CalendarCheck className="w-4 h-4 text-slate-500" />
                 수업 클래스 개설
@@ -72,7 +68,7 @@ export const DirectorDashboardWelcome: React.FC<DirectorDashboardWelcomeProps> =
               <button
                 type="button"
                 onClick={() => setActiveTab('attendance')}
-                className="px-3 sm:px-3.5 py-1.5 min-h-[38px] bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer"
+                className="px-3 sm:px-3.5 py-1.5 min-h-[44px] bg-blue-500 hover:bg-blue-600 text-white font-bold text-xs rounded-xl transition-colors transition-transform active:scale-[0.98] shadow-2xs flex items-center gap-1.5 cursor-pointer"
               >
                 <CalendarCheck className="w-4 h-4" />
                 오늘 출결 체크
@@ -80,7 +76,7 @@ export const DirectorDashboardWelcome: React.FC<DirectorDashboardWelcomeProps> =
               <button
                 type="button"
                 onClick={() => setActiveTab('students')}
-                className="px-3 sm:px-3.5 py-1.5 min-h-[38px] bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-xs rounded-xl border border-slate-200 transition-all flex items-center gap-1.5 cursor-pointer"
+                className="px-3 sm:px-3.5 py-1.5 min-h-[44px] bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-xs rounded-xl border border-slate-200 transition-colors transition-transform active:scale-[0.98] flex items-center gap-1.5 cursor-pointer"
               >
                 <UserPlus className="w-4 h-4 text-slate-500" />
                 신규 학생 등록

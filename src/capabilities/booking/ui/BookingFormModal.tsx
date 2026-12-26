@@ -104,7 +104,7 @@ export const BookingFormModal: React.FC<BookingFormModalProps> = ({
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="새 예약 등록">
+    <Modal isOpen={isOpen} onClose={onClose} title="새 예약 등록" intent="form">
       <form onSubmit={handleFormSubmit} className="p-6 space-y-4">
         <div>
           <label className="block text-xs font-semibold text-slate-700 mb-1">{staffLabel} *</label>

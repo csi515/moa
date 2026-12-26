@@ -100,7 +100,7 @@ export const TuitionCombinedBillingView: React.FC<TuitionCombinedBillingViewProp
             <div>
               <p className="font-bold text-slate-900">{formatCurrency(tuitionBilled)}</p>
               {tuitionUnpaid > 0 ? (
-                <p className="text-[11px] font-bold text-rose-600">미납: {formatCurrency(tuitionUnpaid)}</p>
+                <p className="text-[11px] font-medium text-slate-500">미납: {formatCurrency(tuitionUnpaid)}</p>
               ) : tuitionBilled > 0 ? (
                 <p className="text-[11px] text-emerald-600 font-semibold">전액 완납</p>
               ) : (
@@ -112,19 +112,28 @@ export const TuitionCombinedBillingView: React.FC<TuitionCombinedBillingViewProp
       },
       {
         key: 'textbookFee',
-        header: '교재비 (구매/미납)',
+        header: '교재·추가비 (청구/미납)',
         align: 'right',
         className: 'tabular-nums',
         render: (student) => {
           const summary = TuitionService.getStudentBillingSummary(student.id, selectedMonth);
+          const monthInv = findMonthlyTuitionInvoice(invoices, student.id, selectedMonth);
+          const textbookBilled = summary.textbookBilled || 0;
+          const extraFee = monthInv?.extraFee || 0;
+          const combinedOtherBilled = textbookBilled + extraFee;
           return (
             <div>
               <p className="font-bold text-slate-900">
-                {(summary.textbookBilled || 0) > 0 ? formatCurrency(summary.textbookBilled || 0) : '-'}
+                {combinedOtherBilled > 0 ? formatCurrency(combinedOtherBilled) : '-'}
               </p>
+              {textbookBilled > 0 && extraFee > 0 && (
+                <p className="text-[10px] text-slate-400">
+                  교재 {formatCurrency(textbookBilled)} · 추가비 {formatCurrency(extraFee)}
+                </p>
+              )}
               {summary.textbookUnpaid > 0 ? (
-                <p className="text-[11px] font-bold text-rose-600">미납: {formatCurrency(summary.textbookUnpaid)}</p>
-              ) : (summary.textbookBilled || 0) > 0 ? (
+                <p className="text-[11px] font-medium text-slate-500">미납: {formatCurrency(summary.textbookUnpaid)}</p>
+              ) : combinedOtherBilled > 0 ? (
                 <p className="text-[11px] text-emerald-600 font-semibold">전액 완납</p>
               ) : (
                 <p className="text-[11px] text-slate-400">-</p>
@@ -151,7 +160,7 @@ export const TuitionCombinedBillingView: React.FC<TuitionCombinedBillingViewProp
         render: (student) => {
           const summary = TuitionService.getStudentBillingSummary(student.id, selectedMonth);
           return (summary.totalUnpaid || 0) > 0 ? (
-            <span className="text-rose-600 font-bold">{formatCurrency(summary.totalUnpaid)}</span>
+            <span className="text-slate-900 font-extrabold">{formatCurrency(summary.totalUnpaid)}</span>
           ) : (
             <span className="text-slate-400 font-normal">₩0</span>
           );
@@ -214,56 +223,53 @@ export const TuitionCombinedBillingView: React.FC<TuitionCombinedBillingViewProp
     const totalPaid = summary.totalPaid || 0;
 
     return (
-      <div className="bg-white rounded-xl border border-slate-200/90 shadow-2xs p-4 space-y-3">
+      <div className="bg-white rounded-xl border border-slate-200/90 shadow-2xs p-3.5 space-y-2">
         <div className="flex items-start justify-between gap-2">
-          <div>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => onSelectStudent(student.id)}
-              className="min-h-0 h-auto px-0 py-0 font-bold text-slate-900 hover:underline hover:bg-transparent text-sm text-left"
-            >
-              {student.name}
-            </Button>
-            <p className="text-[11px] text-slate-400 mt-0.5">
-              {student.parentName} ({student.parentPhone})
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => onSelectStudent(student.id)}
+                className="min-h-0 h-auto px-0 py-0 font-bold text-slate-900 hover:underline hover:bg-transparent text-sm text-left"
+              >
+                {student.name}
+              </Button>
+              {totalUnpaid === 0 ? (
+                <StatusBadge semantic="완납" size="sm" dot />
+              ) : totalPaid > 0 ? (
+                <StatusBadge semantic="일부미납" size="sm" dot />
+              ) : (
+                <StatusBadge semantic="전액미납" size="sm" dot />
+              )}
+            </div>
+            <p className="text-[11px] text-slate-400 mt-0.5 truncate">
+              {student.parentPhone ? `${student.parentName} · ${student.parentPhone}` : student.parentName}
             </p>
           </div>
-          {totalUnpaid === 0 ? (
-            <StatusBadge semantic="완납" dot />
-          ) : totalPaid > 0 ? (
-            <StatusBadge semantic="일부미납" dot />
-          ) : (
-            <StatusBadge semantic="전액미납" dot />
-          )}
-        </div>
-
-        <div className="grid grid-cols-2 gap-2 text-xs tabular-nums">
-          <div className="bg-slate-50 rounded-xl p-2.5">
-            <p className="text-slate-500 font-semibold mb-0.5">수강료</p>
-            <p className="font-bold text-slate-900">{formatCurrency(summary.tuitionBilled || 0)}</p>
-            {summary.tuitionUnpaid > 0 && (
-              <p className="text-[11px] font-bold text-rose-600">미납 {formatCurrency(summary.tuitionUnpaid)}</p>
-            )}
-          </div>
-          <div className="bg-slate-50 rounded-xl p-2.5">
-            <p className="text-slate-500 font-semibold mb-0.5">교재비</p>
-            <p className="font-bold text-slate-900">{formatCurrency(summary.textbookBilled || 0)}</p>
-            {summary.textbookUnpaid > 0 && (
-              <p className="text-[11px] font-bold text-rose-600">미납 {formatCurrency(summary.textbookUnpaid)}</p>
-            )}
-          </div>
-        </div>
-
-        <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
-          <div className="tabular-nums">
-            <span className="text-slate-500">합산 미납: </span>
-            <span className="font-black text-rose-600">
-              {summary.totalUnpaid > 0 ? formatCurrency(summary.totalUnpaid) : '₩0'}
+          <div className="text-right shrink-0 tabular-nums">
+            <span className="text-[10px] text-slate-400 block">미납 합계</span>
+            <span className={`text-sm font-extrabold ${totalUnpaid > 0 ? 'text-slate-900' : 'text-slate-400'}`}>
+              {totalUnpaid > 0 ? formatCurrency(totalUnpaid) : '₩0'}
             </span>
           </div>
-          <div className="flex items-center gap-1.5">
+        </div>
+
+        <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
+          <p className="text-[11px] text-slate-500 tabular-nums truncate">
+            수강료 <strong className="text-slate-700 font-semibold">{formatCurrency(summary.tuitionBilled || 0)}</strong>
+            {' · '}
+            교재·추가비 <strong className="text-slate-700 font-semibold">{formatCurrency(summary.textbookBilled || 0)}</strong>
+          </p>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => onSelectStudent(student.id)}
+            >
+              상세
+            </Button>
             {hasUnpaid && (
               <Button
                 variant="primary"
@@ -273,13 +279,6 @@ export const TuitionCombinedBillingView: React.FC<TuitionCombinedBillingViewProp
                 통합 수납
               </Button>
             )}
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => onSelectStudent(student.id)}
-            >
-              상세
-            </Button>
           </div>
         </div>
       </div>

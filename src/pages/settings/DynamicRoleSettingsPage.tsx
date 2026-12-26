@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState, type ReactNode } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { Modal } from '@/shared/components/ui/Modal';
@@ -15,7 +15,6 @@ import {
 } from '@/core/organizations/services/dynamicRoleService';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { useAuthorization } from '@/hooks/useAuthorization';
-import { isOrgOwner } from '@/core/auth/permissionsRole';
 import {
   canManageRoles,
   EMPTY_ROLE_PERMISSIONS,
@@ -30,7 +29,7 @@ import { getPlaceLabel } from '@/core/industry/industryUi';
 import { RolePermissionMatrix } from './RolePermissionMatrix';
 import { OwnershipTransferCard } from './OwnershipTransferCard';
 import { AuthorizationGrantsCard } from '@/core/organizations/components/AuthorizationGrantsCard';
-import { FinanceAccessDenied } from '@/capabilities/billing/finance/components/FinanceAccessDenied';
+import { writeAuditLogSafe } from '@/core/audit';
 
 type RoleRow = DynamicRoleRow;
 type MemberRow = DynamicMemberRow;
@@ -49,15 +48,6 @@ export function AccessDeniedBanner() {
       이 직급에는 해당 화면 권한이 없습니다.
     </div>
   );
-}
-
-/** /billing 등 재무 단독 라우트 — 사업주(owner/director)만 통과 */
-export function FinanceRouteGate({ children }: { children: ReactNode }) {
-  const { role } = useAuthorization();
-  if (!isOrgOwner(role)) {
-    return <FinanceAccessDenied title="수납·재무 열람 권한 제한" showDashboardCta={false} />;
-  }
-  return <>{children}</>;
 }
 
 export function DynamicRoleSettingsPage() {
@@ -107,12 +97,24 @@ export function DynamicRoleSettingsPage() {
 
   async function saveRole() {
     if (!orgId || !name.trim()) return;
+    const isUpdate = Boolean(editingId);
+    const trimmedName = name.trim();
     try {
       await saveDynamicRole({
         organizationId: orgId,
         id: editingId,
-        name: name.trim(),
+        name: trimmedName,
         permissions,
+      });
+      void writeAuditLogSafe({
+        organizationId: orgId,
+        entityType: 'permissions',
+        entityId: editingId ?? trimmedName,
+        action: isUpdate ? 'role_updated' : 'role_created',
+        afterData: {
+          permission: trimmedName,
+          is_active: true,
+        },
       });
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : '저장에 실패했습니다.');
@@ -129,6 +131,22 @@ export function DynamicRoleSettingsPage() {
     if (roleRow.is_system) return;
     try {
       await deleteDynamicRole(roleRow.id);
+      if (orgId) {
+        void writeAuditLogSafe({
+          organizationId: orgId,
+          entityType: 'permissions',
+          entityId: roleRow.id,
+          action: 'role_deleted',
+          beforeData: {
+            permission: roleRow.name,
+            is_active: true,
+          },
+          afterData: {
+            permission: roleRow.name,
+            is_active: false,
+          },
+        });
+      }
       await reload();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : '삭제에 실패했습니다.');
@@ -138,6 +156,18 @@ export function DynamicRoleSettingsPage() {
   async function assign(memberId: string, roleId: string) {
     try {
       await assignOrganizationRole(memberId, roleId || null);
+      if (orgId) {
+        void writeAuditLogSafe({
+          organizationId: orgId,
+          entityType: 'membership',
+          entityId: memberId,
+          action: 'role_assigned',
+          afterData: {
+            role: roleId || 'default',
+            is_active: true,
+          },
+        });
+      }
       await reload();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : '배정에 실패했습니다.');

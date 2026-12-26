@@ -11,6 +11,8 @@ export interface SideDrawerProps {
   description?: string;
   side?: 'left' | 'right';
   widthClassName?: string;
+  panelClassName?: string;
+  headerClassName?: string;
   children: ReactNode;
 }
 
@@ -25,6 +27,8 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({
   description,
   side = 'left',
   widthClassName = 'w-[min(86vw,20rem)]',
+  panelClassName = 'bg-white border-slate-200',
+  headerClassName = 'border-slate-100 bg-gradient-to-r from-slate-50 to-white text-slate-900',
   children,
 }) => {
   const titleId = useId();
@@ -104,17 +108,17 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({
             aria-modal="true"
             aria-labelledby={titleId}
             aria-describedby={description ? descriptionId : undefined}
-            className={`${widthClassName} h-full max-h-dvh bg-white shadow-2xl border-slate-200 ${
+            className={`${widthClassName} h-full max-h-dvh shadow-2xl ${
               isLeft ? 'border-r' : 'border-l'
-            } flex flex-col overflow-hidden pt-[env(safe-area-inset-top)]`}
+            } flex flex-col overflow-hidden pt-[env(safe-area-inset-top)] ${panelClassName}`}
           >
-            <div className="px-4 py-3 border-b border-slate-100 bg-gradient-to-r from-slate-50 to-white flex items-center justify-between gap-2 shrink-0">
+            <div className={`px-4 py-3 border-b flex items-center justify-between gap-2 shrink-0 ${headerClassName}`}>
               <div className="min-w-0">
-                <h3 id={titleId} className="font-bold text-slate-900 text-sm truncate">
+                <h3 id={titleId} className="font-bold text-sm truncate">
                   {title}
                 </h3>
                 {description ? (
-                  <p id={descriptionId} className="text-[11px] text-slate-500 truncate mt-0.5">
+                  <p id={descriptionId} className="text-[11px] opacity-75 truncate mt-0.5">
                     {description}
                   </p>
                 ) : null}

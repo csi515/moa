@@ -122,7 +122,7 @@ export function createFinanceStorage(api: StorageApi) {
     },
 
     saveIncomeEntry(entry: Omit<IncomeEntry, 'id'> & { id?: string }): IncomeEntry {
-      const list = (api.getIncomeEntries as () => IncomeEntry[])();
+      const list = [...(api.getIncomeEntries as () => IncomeEntry[])()];
       let saved: IncomeEntry;
       if (entry.id) {
         const idx = list.findIndex((e) => e.id === entry.id);

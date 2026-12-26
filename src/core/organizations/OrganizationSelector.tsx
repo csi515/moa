@@ -190,18 +190,18 @@ export const OrganizationSelector: React.FC = () => {
           {isNewUser ? (
             <div className="space-y-4">
               {/* 1. 사업장으로 시작 (사업주 또는 직원) */}
-              <div className="rounded-2xl border-2 border-slate-400 bg-gradient-to-br from-slate-50 via-white to-slate-50 p-4 sm:p-5 shadow-xs">
+              <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-2xs">
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center shrink-0 shadow-sm shadow-indigo-200">
+                    <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
                       <Building2 className="w-5 h-5" />
                     </div>
                     <div>
                       <div className="flex items-center gap-1.5">
                         <h3 className="text-base font-bold text-slate-900">사업장으로 시작</h3>
-                        <span className="text-xs px-2.5 py-0.5 rounded-full bg-slate-900 text-white font-extrabold">
+                        <StatusBadge status="info" size="sm" pill>
                           사업장 운영·근무
-                        </span>
+                        </StatusBadge>
                       </div>
                       <p className="text-xs text-slate-500 mt-0.5">
                         사업장을 직접 개설·운영하거나, 직원/강사로 합류합니다
@@ -211,12 +211,11 @@ export const OrganizationSelector: React.FC = () => {
                 </div>
 
                 {/* 사업장 내부: 사업주 vs 직원 2분기 */}
-                <div className="mt-4 pt-3.5 border-t border-slate-200/80 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div className="mt-4 pt-3.5 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {/* 사업주 / 원장님 */}
-                  <div className="p-3 bg-white rounded-xl border border-slate-200 hover:border-slate-400 transition-all flex flex-col justify-between">
+                  <div className="p-3.5 bg-slate-50/70 rounded-xl border border-slate-200/70 hover:border-blue-300 transition-colors flex flex-col justify-between">
                     <div>
                       <div className="flex items-center gap-1.5 mb-1">
-                        <Sparkles className="w-3.5 h-3.5 text-slate-800" />
                         <span className="text-xs font-bold text-slate-900">사업주 · 대표님</span>
                       </div>
                       <p className="text-xs text-slate-500 leading-normal">
@@ -227,7 +226,7 @@ export const OrganizationSelector: React.FC = () => {
                       type="button"
                       data-testid="btn-open-create-org-wizard"
                       onClick={() => setShowWizard(true)}
-                      className="mt-3 w-full inline-flex items-center justify-center gap-1 px-3 py-2 bg-slate-900 hover:bg-slate-800 active:bg-slate-900 text-white text-xs font-bold rounded-lg shadow-2xs transition-all min-h-[44px]"
+                      className="mt-3 w-full inline-flex items-center justify-center gap-1 px-3 py-2 bg-blue-500 hover:bg-blue-600 active:scale-[0.98] text-white text-xs font-bold rounded-lg shadow-2xs transition-colors transition-transform min-h-[44px] cursor-pointer"
                     >
                       <span>새 사업장 개설하기</span>
                       <ChevronRight className="w-3.5 h-3.5" />

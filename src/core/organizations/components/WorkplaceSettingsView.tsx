@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type FC } from 'react';
-import { cn } from '@/shared/lib/utils';
 import { DESKTOP_CONTAINERS } from '@/shared/styles/density';
 import { useWorkUi as useApp } from '@/shared/navigation/useWorkUi';
 import { usePermissions } from '@/core/auth/usePermissions';
@@ -10,27 +9,22 @@ import {
   Button,
   FORM_CONTROL_CLASS,
   FormModal,
-  SegmentedControl,
   Select,
   SettingsCard,
 } from '@/shared/components/ui';
-import { useUiDensity, type UiDensity } from '@/shared/theme/uiDensity';
 import type { AcademySettings, AcademyRoomKind } from '../settingsTypes';
 import {
   Building,
   Trash2,
   DoorOpen,
   Plus,
-  BookOpen,
   Pencil,
-  SlidersHorizontal,
 } from 'lucide-react';
 import {
   getIndustryAccent,
   getCustomerLabel,
   getOwnerLabel,
   getPlaceLabel,
-  showsTextbooksLink as industryShowsTextbooksLink,
   getRoomConfig,
 } from '@/core/industry/industryUi';
 import { useModuleLabels } from '@/core/labels';
@@ -65,7 +59,7 @@ const InfoRow: FC<InfoRowProps> = ({ label, value }) => (
 );
 
 export const WorkplaceSettingsView: FC = () => {
-  const { showToast, triggerRefresh, setActiveTab } = useApp();
+  const { showToast, triggerRefresh } = useApp();
   const { industry } = usePermissions();
   const labels = useModuleLabels();
   const placeLabel = getPlaceLabel(industry);
@@ -74,7 +68,6 @@ export const WorkplaceSettingsView: FC = () => {
   const ownerLabel = getOwnerLabel(industry);
   const org = useOrganization();
   const roomCfg = getRoomConfig(industry);
-  const textbooksLinkVisible = industryShowsTextbooksLink(industry);
 
   const accent = getIndustryAccent(industry);
   const accentIcon = accent.icon;
@@ -253,10 +246,8 @@ export const WorkplaceSettingsView: FC = () => {
     (settings as { stampImageUrl?: string })?.stampImageUrl ||
     null;
 
-  const [uiDensity, setUiDensity] = useUiDensity();
-
   return (
-    <div className={cn(DESKTOP_CONTAINERS.content, 'space-y-6')}>
+    <div className={`${DESKTOP_CONTAINERS.content} space-y-6`}>
       {/* 1. 기본 정보 요약 카드 */}
       <SettingsCard
         className="sm:p-6"
@@ -295,36 +286,6 @@ export const WorkplaceSettingsView: FC = () => {
         </div>
       </SettingsCard>
 
-      {/* 화면 밀도 설정 */}
-      <SettingsCard
-        className="sm:p-6"
-        title="화면 밀도"
-        icon={<SlidersHorizontal className={`w-4 h-4 ${accentIcon}`} />}
-        action={
-          <SegmentedControl
-            value={uiDensity}
-            options={[
-              { value: 'compact', label: '오밀조밀' },
-              { value: 'comfortable', label: '여유롭게' },
-            ]}
-            onChange={(next) => {
-              setUiDensity(next as UiDensity);
-              showToast(
-                next === 'compact'
-                  ? '오밀조밀한 화면 밀도로 전환했습니다.'
-                  : '여유로운 화면 밀도로 전환했습니다.',
-                'success',
-              );
-            }}
-            aria-label="화면 밀도 선택"
-          />
-        }
-      >
-        <p className="text-xs text-slate-500">
-          데스크톱 화면의 헤더·사이드바·여백과 테이블 행 간격을 조절합니다.
-        </p>
-      </SettingsCard>
-
       {/* 2. 공간(강의실 · 연습실) 요약 카드 */}
       <SettingsCard
         className="sm:p-6"
@@ -361,16 +322,6 @@ export const WorkplaceSettingsView: FC = () => {
               </span>
             ))}
           </div>
-        )}
-        {textbooksLinkVisible && (
-          <button
-            type="button"
-            onClick={() => setActiveTab('textbooks')}
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-800 min-h-[44px] hover:underline"
-          >
-            <BookOpen className="w-4 h-4" />
-            사용 교재는 교재 관리에서 등록
-          </button>
         )}
       </SettingsCard>
 

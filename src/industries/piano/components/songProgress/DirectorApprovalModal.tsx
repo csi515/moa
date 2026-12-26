@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type FC } from 'react';
-import { Check, Loader2, Stamp } from 'lucide-react';
+import { Check, Stamp } from 'lucide-react';
 import { Modal, StandardDataTable, PageListSkeleton } from '@/shared/components';
+import { Button } from '@/shared/components/ui';
 import { StudentService } from '@/core/students';
 import { songProgressService } from './songProgressService';
 import { SONG_PROGRESS_COPY, type SongProgressRow } from './songProgressTypes';
@@ -118,15 +119,18 @@ export const DirectorApprovalModal: FC<DirectorApprovalModalProps> = ({
         ) : (
           <>
             <div className="flex justify-end">
-              <button
+              <Button
                 type="button"
+                variant="primary"
+                size="sm"
                 disabled={bulkBusy || selected.size === 0}
                 onClick={() => void approveSelected()}
-                className="min-h-[44px] px-3 rounded-xl text-xs font-bold bg-blue-500 hover:bg-blue-600 text-white disabled:opacity-40 inline-flex items-center gap-1.5"
+                isLoading={bulkBusy}
+                leftIcon={!bulkBusy ? <Check className="w-3.5 h-3.5" /> : undefined}
+                className="min-h-[44px]"
               >
-                {bulkBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
                 {SONG_PROGRESS_COPY.approveBulkCta} ({selected.size})
-              </button>
+              </Button>
             </div>
 
             <div className="max-h-[50vh] overflow-auto">
@@ -179,19 +183,18 @@ export const DirectorApprovalModal: FC<DirectorApprovalModalProps> = ({
                     header: '',
                     align: 'right',
                     render: (r) => (
-                      <button
+                      <Button
                         type="button"
+                        variant="ghost"
+                        size="sm"
                         disabled={busyId === r.id}
                         onClick={() => void approveOne(r.id)}
-                        className="min-h-[44px] px-2.5 rounded-lg text-[11px] font-bold bg-amber-100 text-amber-900 hover:bg-amber-200 inline-flex items-center gap-1 disabled:opacity-50"
+                        isLoading={busyId === r.id}
+                        leftIcon={busyId !== r.id ? <Stamp className="w-3 h-3" /> : undefined}
+                        className="min-h-[44px] bg-amber-100 text-amber-900 hover:bg-amber-200 text-[11px] font-bold"
                       >
-                        {busyId === r.id ? (
-                          <Loader2 className="w-3 h-3 animate-spin" />
-                        ) : (
-                          <Stamp className="w-3 h-3" />
-                        )}
                         {SONG_PROGRESS_COPY.approveCta}
-                      </button>
+                      </Button>
                     ),
                   },
                 ]}

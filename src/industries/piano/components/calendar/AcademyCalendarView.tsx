@@ -22,6 +22,7 @@ import {
   type CalendarEventItem,
   type CalendarSlotTarget,
 } from '@/shared/components';
+import { AcademyCalendarRemoveScopeModal } from './AcademyCalendarRemoveScopeModal';
 import { PianoTimetableStudentPicker } from '../schedule/PianoTimetableStudentPicker';
 import { StudentTimetableMoveModal } from '../schedule/StudentTimetableMoveModal';
 import {
@@ -608,80 +609,29 @@ export const AcademyCalendarView: React.FC<{ embedded?: boolean }> = ({ embedded
       />
 
       {/* 주기적 일정 배치 제거 범위 선택 모달 */}
-      <Modal
-        isOpen={Boolean(removeScopeTarget)}
+      <AcademyCalendarRemoveScopeModal
+        target={removeScopeTarget}
+        customerWord={customerWord}
         onClose={() => setRemoveScopeTarget(null)}
-        title="주기적 일정 배치 제거"
-        maxWidth="sm"
-      >
-        <div className="p-4 sm:p-5 space-y-3">
-          {removeScopeTarget && (
-            <p className="text-xs text-slate-600 leading-relaxed">
-              <strong className="text-slate-900">{removeScopeTarget.placement.student.name}</strong>{' '}
-              {customerWord}의{' '}
-              <strong className="text-slate-900">
-                {removeScopeTarget.dateIso} ({removeScopeTarget.day}요일) {removeScopeTarget.startTime}
-              </strong>{' '}
-              일정을 어떻게 제거할까요?
-              <br />
-              <span className="text-[11px] text-slate-400">
-                (기존 출결 기록은 변경되지 않습니다.)
-              </span>
-            </p>
-          )}
-          <div className="space-y-2 pt-1">
-            <Button
-              type="button"
-              variant="outline"
-              size="md"
-              className="w-full justify-start"
-              onClick={() => {
-                if (!removeScopeTarget) return;
-                saveLessonSkip({
-                  studentId: removeScopeTarget.placement.student.id,
-                  classId: removeScopeTarget.placement.classItem.id,
-                  date: removeScopeTarget.dateIso,
-                  startTime: removeScopeTarget.startTime,
-                });
-                setSkipsVersion((v) => v + 1);
-                showToast(
-                  `${removeScopeTarget.dateIso} 일정만 제거되었습니다. 다음 주부터는 기존 시간표대로 유지됩니다.`,
-                  'info'
-                );
-                setRemoveScopeTarget(null);
-              }}
-            >
-              이번 일정만 제거 ({removeScopeTarget?.dateIso})
-            </Button>
-            <Button
-              type="button"
-              variant="destructive"
-              size="md"
-              className="w-full justify-start"
-              onClick={() => {
-                if (!removeScopeTarget) return;
-                removePlacementNow(
-                  removeScopeTarget.placement,
-                  removeScopeTarget.day,
-                  removeScopeTarget.startTime
-                );
-                setRemoveScopeTarget(null);
-              }}
-            >
-              앞으로의 모든 일정 제거 (정규 시간표에서 해제)
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              className="w-full"
-              onClick={() => setRemoveScopeTarget(null)}
-            >
-              취소
-            </Button>
-          </div>
-        </div>
-      </Modal>
+        onRemoveSingleDate={(target) => {
+          saveLessonSkip({
+            studentId: target.placement.student.id,
+            classId: target.placement.classItem.id,
+            date: target.dateIso,
+            startTime: target.startTime,
+          });
+          setSkipsVersion((v) => v + 1);
+          showToast(
+            `${target.dateIso} 일정만 제거되었습니다. 다음 주부터는 기존 시간표대로 유지됩니다.`,
+            'info'
+          );
+          setRemoveScopeTarget(null);
+        }}
+        onRemoveAllFuture={(target) => {
+          removePlacementNow(target.placement, target.day, target.startTime);
+          setRemoveScopeTarget(null);
+        }}
+      />
     </div>
   );
 };

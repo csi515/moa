@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { StorageService } from '@/services/storage';
+import { useParentOrganizationClasses } from '../hooks/useParentOrganizationClasses';
 import type { Student } from '@/types/customer';
 import {
   practiceRoomReservationService,
@@ -22,12 +23,14 @@ export function ParentScheduleView({
   student: Student;
   organizationId: string;
 }) {
+  const remoteClasses = useParentOrganizationClasses(organizationId);
+
   const classes = useMemo(() => {
     const ids = new Set(student.classIds || []);
-    return StorageService.getClasses()
+    return remoteClasses
       .filter((c) => ids.has(c.id))
       .sort((a, b) => a.startTime.localeCompare(b.startTime) || a.name.localeCompare(b.name, 'ko'));
-  }, [student.classIds]);
+  }, [student.classIds, remoteClasses]);
 
   const todayClasses = useMemo(() => getTodayClasses(classes), [classes]);
   const weekOccurrences = useMemo(() => getUpcomingWeekOccurrences(classes), [classes]);

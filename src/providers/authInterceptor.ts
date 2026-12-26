@@ -1,3 +1,5 @@
+import { refreshSession } from '@/core/auth/services/authService';
+
 type Replay = {
   run: () => Promise<Response>;
   resolve: (response: Response) => void;
@@ -13,7 +15,6 @@ async function trySilentRefresh(): Promise<boolean> {
   if (refreshingPromise) return refreshingPromise;
   refreshingPromise = (async () => {
     try {
-      const { refreshSession } = await import('@/core/auth/services/authService');
       const session = await refreshSession();
       return Boolean(session?.access_token);
     } catch {

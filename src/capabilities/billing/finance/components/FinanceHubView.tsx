@@ -11,6 +11,7 @@ import { FinanceAccessDenied } from './FinanceAccessDenied';
 import { FinanceOverviewView } from './FinanceOverviewView';
 import { IncomeManagementView } from './IncomeManagementView';
 import { ExpenseManagementView } from './ExpenseManagementView';
+import { LedgerBookView } from './LedgerBookView';
 import { TuitionManagementView } from '@/capabilities/billing/components/tuition/TuitionManagementView';
 import { UnpaidManagementView } from '@/capabilities/billing/components/unpaid/UnpaidManagementView';
 import { TeacherPayrollView } from './TeacherPayrollView';
@@ -159,20 +160,22 @@ export const FinanceHubView: FC<{ showBilling?: boolean }> = ({ showBilling = tr
               : '수납 내역, 강사 급여 정산, 수입·지출 장부를 통합 관리'
           }
           actions={
-            <SegmentedControl
-              value={activeBookSegment}
-              options={booksOptions}
-              onChange={(next) => setActiveTab(SEGMENT_TO_TAB[next])}
-              aria-label={booksArea?.menuLabel ?? '재무 관리 메뉴'}
-              fullWidth
-              className="w-full sm:w-auto min-w-[320px]"
-            />
+            booksOptions.length > 1 ? (
+              <SegmentedControl
+                value={activeBookSegment}
+                options={booksOptions}
+                onChange={(next) => setActiveTab(SEGMENT_TO_TAB[next])}
+                aria-label={booksArea?.menuLabel ?? '재무 관리 메뉴'}
+                fullWidth
+                className="w-full sm:w-auto min-w-[320px]"
+              />
+            ) : undefined
           }
         />
 
         {activeBookSegment === 'overview' && <FinanceOverviewView embedded />}
-        {activeBookSegment === 'income' && <IncomeManagementView embedded />}
-        {activeBookSegment === 'expenses' && <ExpenseManagementView embedded />}
+        {activeBookSegment === 'income' && <LedgerBookView embedded initialKind="all" />}
+        {activeBookSegment === 'expenses' && <LedgerBookView embedded initialKind="expense" />}
         {activeBookSegment === 'payroll' && <TeacherPayrollView embedded />}
       </div>
     );

@@ -11,8 +11,28 @@ import { getMoaDexieDb, type OfflineAttendanceEntity } from '@/core/storage/moaD
 
 export type OfflineAttendanceRecord = OfflineAttendanceEntity;
 
+const MAX_RETRY_COUNT = 5;
+
 // Node / Non-IndexedDB fallback queue
 let memoryQueue: OfflineAttendanceRecord[] = [];
+
+async function incrementRetryCount(item: OfflineAttendanceRecord): Promise<void> {
+  const nextRetry = (item.retryCount || 0) + 1;
+  const db = getMoaDexieDb();
+  if (!db) {
+    memoryQueue = memoryQueue.map((entry) =>
+      entry.id === item.id ? { ...entry, retryCount: nextRetry } : entry
+    );
+    return;
+  }
+  try {
+    await db.attendance_queue.update(item.id, { retryCount: nextRetry });
+  } catch {
+    memoryQueue = memoryQueue.map((entry) =>
+      entry.id === item.id ? { ...entry, retryCount: nextRetry } : entry
+    );
+  }
+}
 
 /**
  * 출결 기록을 로컬 큐에 즉시 적재 (낙관적 반영용)
@@ -105,8 +125,10 @@ export async function flushAttendanceQueue(
   let successCount = 0;
   let failureCount = 0;
 
-  // FIFO 처리
-  const sorted = [...queue].sort((a, b) => a.queuedAt - b.queuedAt);
+  // FIFO 처리 (최대 재시도 초과 항목은 무한 루프 방지를 위해 건너뜀)
+  const sorted = [...queue]
+    .filter((item) => (item.retryCount || 0) < MAX_RETRY_COUNT)
+    .sort((a, b) => a.queuedAt - b.queuedAt);
 
   for (const item of sorted) {
     try {
@@ -115,9 +137,11 @@ export async function flushAttendanceQueue(
         await removeAttendanceFromQueue(item.id);
         successCount++;
       } else {
+        await incrementRetryCount(item);
         failureCount++;
       }
     } catch {
+      await incrementRetryCount(item);
       failureCount++;
     }
   }
@@ -151,7 +175,17 @@ export function initOfflineAttendanceSync(
     void triggerSync();
   };
 
+  const handleVisibilityChange = () => {
+    if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
+      void triggerSync();
+    }
+  };
+
   window.addEventListener('online', handleOnline);
+  window.addEventListener('moa:network-retry', handleOnline);
+  if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+  }
   const intervalId = setInterval(() => {
     void triggerSync();
   }, intervalMs);
@@ -163,6 +197,10 @@ export function initOfflineAttendanceSync(
 
   return () => {
     window.removeEventListener('online', handleOnline);
+    window.removeEventListener('moa:network-retry', handleOnline);
+    if (typeof document !== 'undefined') {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    }
     clearInterval(intervalId);
   };
 }

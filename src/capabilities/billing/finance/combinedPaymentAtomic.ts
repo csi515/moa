@@ -35,6 +35,7 @@ import { commerceStorage } from '@/capabilities/commerce/infrastructure/commerce
 import type { StorageApi } from '@/services/storage/helpers';
 import { todayIsoLocal } from '@/shared/utils/localDate';
 import { invalidateBillingQueries } from '@/core/query/tenantQueryKeys';
+import { writeAuditLogSafe } from '@/core/audit';
 
 export type { CombinedPaymentAtomicResult };
 
@@ -242,6 +243,19 @@ export async function recordCombinedPaymentAtomic(
   });
 
   invalidateBillingQueries(orgId);
+
+  if (status === 'applied' && orgId && totalPaid > 0) {
+    void writeAuditLogSafe({
+      organizationId: orgId,
+      entityType: 'payment',
+      entityId: appliedTuitionInvoiceIds[0] ?? appliedTextbookSaleIds[0] ?? req.studentId,
+      action: 'combined_payment_recorded',
+      afterData: {
+        status: 'paid',
+        amount: totalPaid,
+      },
+    });
+  }
 
   return {
     status,

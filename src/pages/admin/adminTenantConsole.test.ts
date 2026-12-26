@@ -10,7 +10,9 @@ import {
   assertMutationSucceeded,
   toggleTenantStatus,
   changeSubscriptionPlan,
+  classifyTenantActivityTier,
 } from '@/services/admin/adminTenantService';
+import { formatRoleLabelKo } from './components/adminDateUtils';
 import {
   startImpersonation,
   stopImpersonation,
@@ -61,14 +63,14 @@ console.log('[test:admin-tenant-console] starting test suite...');
   } as any;
   assert.strictEqual(isSuperAdmin(superAdmin2), true, 'role이 super_admin이면 승인');
 
-  // 1-4) 최고 관리자 사전 정의 이메일
-  const superAdmin3 = {
+  // 1-4) app_metadata 클레임 없는 이메일 단독 계정은 차단 (서명된 app_metadata만 신뢰)
+  const emailOnlyUser = {
     id: 'user_4',
     email: 'admin@moa.io',
     app_metadata: {},
     user_metadata: {},
   } as any;
-  assert.strictEqual(isSuperAdmin(superAdmin3), true, '관리자 기본 이메일(admin@moa.io)은 승인');
+  assert.strictEqual(isSuperAdmin(emailOnlyUser), false, 'app_metadata 클레임 없는 이메일 단독 계정은 차단');
 }
 console.log('✓ 1. 최고 관리자 RBAC 접근 권한 판별 검증 완료');
 
@@ -240,5 +242,32 @@ await (async () => {
   );
   console.log('✓ 7. DB 쓰기 무결성 및 샘플 테넌트 변경 차단 검증 완료');
 })();
+
+// 8. 사업장 활동성 티어 분류 및 역할 라벨 매핑 검증
+{
+  const now = new Date('2026-12-26T12:00:00Z');
+  assert.strictEqual(
+    classifyTenantActivityTier('2026-12-26T10:00:00Z', null, now),
+    'today',
+    '24시간 이내 활동은 today'
+  );
+  assert.strictEqual(
+    classifyTenantActivityTier(null, '2026-12-22T12:00:00Z', now),
+    'week',
+    '7일 이내 로그인은 week'
+  );
+  assert.strictEqual(
+    classifyTenantActivityTier('2026-11-01T12:00:00Z', '2026-11-05T12:00:00Z', now),
+    'quiet',
+    '7일 초과 미활동은 quiet'
+  );
+  assert.strictEqual(classifyTenantActivityTier(null, null, now), 'none', '기록 없으면 none');
+
+  assert.strictEqual(formatRoleLabelKo('owner'), '원장/대표');
+  assert.strictEqual(formatRoleLabelKo('staff'), '직원/강사');
+  assert.strictEqual(formatRoleLabelKo('parent'), '학부모');
+  assert.strictEqual(formatRoleLabelKo('customer'), '고객/회원');
+  console.log('✓ 8. 사업장 활동성 티어 분류 및 역할 라벨 매핑 검증 완료');
+}
 
 console.log('[test:admin-tenant-console] ALL TESTS PASSED! (100%)');

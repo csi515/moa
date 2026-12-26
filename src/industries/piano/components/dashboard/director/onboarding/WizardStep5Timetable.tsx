@@ -77,7 +77,7 @@ export const WizardStep5Timetable: React.FC<WizardStep5TimetableProps> = ({
                 onClick={() => togglePlacementDay(day)}
                 className={`w-11 h-11 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                   isSelected
-                    ? 'bg-slate-900 text-white border-2 border-slate-900'
+                    ? 'bg-blue-500 text-white border-2 border-blue-500'
                     : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50'
                 }`}
               >

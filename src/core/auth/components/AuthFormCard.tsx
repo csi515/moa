@@ -1,7 +1,7 @@
 import React, { useState, type FormEvent } from 'react';
 import { Loader2, Mail, User } from 'lucide-react';
 import { LegalModal } from '@/core/legal';
-import { AlertBanner, Button, Input, PasswordInput } from '@/shared/components/ui';
+import { AlertBanner, Button, Input, PasswordInput, SegmentedControl } from '@/shared/components/ui';
 import type { AuthMode } from '../hooks/useAuthForm';
 
 interface AuthFormCardProps {
@@ -80,30 +80,18 @@ export function AuthFormCard({
   return (
     <>
       {mode !== 'forgot' && (
-        <div className="flex rounded-xl bg-slate-100 p-1 mb-6">
-          <button
-            type="button"
-            data-testid="tab-login" onClick={() => onSwitchMode('login')}
-            className={`flex-1 py-2.5 text-sm font-bold rounded-lg transition-colors min-h-[44px] ${
-              mode === 'login'
-                ? 'bg-white text-slate-800 shadow-sm'
-                : 'text-slate-500 hover:text-slate-700'
-            }`}
-          >
-            로그인
-          </button>
-          <button
-            type="button"
-            data-testid="tab-signup" onClick={() => onSwitchMode('signup')}
-            className={`flex-1 py-2.5 text-sm font-bold rounded-lg transition-colors min-h-[44px] ${
-              mode === 'signup'
-                ? 'bg-white text-slate-800 shadow-sm'
-                : 'text-slate-500 hover:text-slate-700'
-            }`}
-          >
-            회원가입
-          </button>
-        </div>
+        <SegmentedControl
+          value={mode}
+          onChange={(next) => onSwitchMode(next as AuthMode)}
+          variant="light"
+          fullWidth
+          aria-label="인증 방식 선택"
+          className="mb-6"
+          options={[
+            { value: 'login', label: '로그인', testId: 'tab-login' },
+            { value: 'signup', label: '회원가입', testId: 'tab-signup' },
+          ]}
+        />
       )}
 
       {mode === 'forgot' && (

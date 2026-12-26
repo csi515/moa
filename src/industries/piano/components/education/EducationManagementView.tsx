@@ -1,6 +1,8 @@
 import React, { useMemo } from 'react';
 import { DESKTOP_CONTAINERS } from '@/shared/styles/density';
 import { useApp } from '@/context/AppContext';
+import { useOptionalOrganization } from '@/core/organizations/OrganizationProvider';
+import { useTenantCustomers } from '@/core/query/useTenantEntities';
 import { StorageService } from '@/services/storage';
 import {
   CurriculumEducationView,
@@ -27,6 +29,8 @@ export const ReportsManagementView: React.FC = () => (
 
 function EducationSectionView({ section }: { section: EduSection }) {
   const { showToast, triggerRefresh, currentUser } = useApp();
+  const org = useOptionalOrganization();
+  const { data: customers } = useTenantCustomers(org?.currentOrganization?.id);
 
   const deps = useMemo<CurriculumEducationDeps>(
     () => ({
@@ -34,7 +38,7 @@ function EducationSectionView({ section }: { section: EduSection }) {
       triggerRefresh,
       currentUserId: currentUser?.id,
       seedDefaultCurriculum: () => StorageService.seedDefaultCurriculum(),
-      getCustomers: () => StorageService.getStudents(),
+      getCustomers: () => customers,
       getCurriculumLevels: () => StorageService.getCurriculumLevels(),
       getCurriculumItems: () => StorageService.getCurriculumItems(),
       getCurriculumProgress: (studentId) => StorageService.getCurriculumProgress(studentId),
@@ -52,7 +56,7 @@ function EducationSectionView({ section }: { section: EduSection }) {
         StorageService.saveLearningReport(entry as Parameters<typeof StorageService.saveLearningReport>[0]),
       publishLearningReport: (id) => StorageService.publishLearningReport(id),
     }),
-    [showToast, triggerRefresh, currentUser?.id]
+    [showToast, triggerRefresh, currentUser?.id, customers]
   );
 
   return (

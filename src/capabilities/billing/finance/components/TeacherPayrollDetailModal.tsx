@@ -197,10 +197,10 @@ export const TeacherPayrollDetailModal: React.FC<TeacherPayrollDetailProps> = ({
           <p className="text-[11px] text-slate-400">조정 없이 확정된 정산입니다.</p>
         ) : null}
 
-        <div className="rounded-xl bg-slate-900 text-white px-4 py-3">
-          <p className="text-[11px] font-bold text-slate-300">최종 정산 금액</p>
-          <p className="text-lg font-black tabular-nums mt-0.5">{formatCurrency(finalAmount)}</p>
-          <p className="text-[11px] text-slate-400 mt-1">
+        <div className="rounded-xl bg-blue-50 text-blue-900 border border-blue-200 px-4 py-3">
+          <p className="text-[11px] font-bold text-blue-700">최종 정산 금액</p>
+          <p className="text-lg font-black text-blue-700 tabular-nums mt-0.5">{formatCurrency(finalAmount)}</p>
+          <p className="text-[11px] text-blue-600 mt-1">
             {row.settlementStatus === 'pending'
               ? '아직 확정 전(계산만 반영)'
               : row.settlementStatus === 'confirmed'

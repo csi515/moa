@@ -88,6 +88,9 @@ export const StudentTimetableMoveModal: FC<StudentTimetableMoveModalProps> = ({
         isTemporary,
       });
       onClose();
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : '시간표 이동 처리 중 오류가 발생했습니다.';
+      window.dispatchEvent(new CustomEvent('moa:toast', { detail: { message: msg, type: 'error' } }));
     } finally {
       setSubmitting(false);
     }
@@ -99,6 +102,8 @@ export const StudentTimetableMoveModal: FC<StudentTimetableMoveModalProps> = ({
       onClose={onClose}
       title={`${placement.student.name} ${customerWord} 수업 시간표 이동`}
       maxWidth="lg"
+      intent="form"
+      dirty={Boolean(selectedSlot)}
     >
       <div className="space-y-4 p-5 pb-6">
         {/* 1. 현재 배정 정보 & 이동 화살표 프리뷰 */}
@@ -159,7 +164,7 @@ export const StudentTimetableMoveModal: FC<StudentTimetableMoveModalProps> = ({
                   onClick={() => handleDaySelect(day)}
                   className={`py-2 rounded-xl text-xs font-bold transition-all border cursor-pointer text-center ${
                     isSelected
-                      ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
+                      ? 'bg-blue-50 text-blue-700 border-blue-200 shadow-xs'
                       : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
                   }`}
                 >
@@ -207,7 +212,7 @@ export const StudentTimetableMoveModal: FC<StudentTimetableMoveModalProps> = ({
                     isCurrent
                       ? 'bg-slate-100/80 border-slate-200 opacity-60 cursor-not-allowed'
                       : isChosen
-                      ? 'bg-slate-50 border-slate-900 ring-2 ring-slate-900'
+                      ? 'bg-blue-50 border-blue-500 ring-2 ring-blue-500/30'
                       : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50'
                   }`}
                 >
@@ -252,7 +257,7 @@ export const StudentTimetableMoveModal: FC<StudentTimetableMoveModalProps> = ({
               type="checkbox"
               checked={isTemporary}
               onChange={(e) => setIsTemporary(e.target.checked)}
-              className="w-4 h-4 text-slate-800 rounded border-slate-300 focus:ring-slate-900"
+              className="w-4 h-4 text-slate-800 rounded border-slate-300 focus:ring-blue-500"
             />
             <span className="text-xs font-bold text-slate-800 inline-flex items-center">
               <span>이번 주 하루만 임시 이동 (보강 / 일정 변경)</span>

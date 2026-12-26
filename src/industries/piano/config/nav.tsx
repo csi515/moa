@@ -71,7 +71,7 @@ function getPianoCoreNavItems(labels: ModuleLabels, size: 'sm' | 'md'): NavMenuI
       label: labels.staff?.management || '선생님 관리',
       icon: icon(<GraduationCap className={cls} />),
     },
-    { tab: 'tuition', label: '수강료 수납', icon: icon(<CreditCard className={cls} />) },
+    { tab: 'tuition', label: '수납 관리', icon: icon(<CreditCard className={cls} />) },
     { tab: 'finance', label: '학원 장부', icon: icon(<BarChart3 className={cls} />) },
   ];
 }

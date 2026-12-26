@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { StorageService } from '@/services/storage';
+import { useParentOrganizationClasses } from '../hooks/useParentOrganizationClasses';
 import { todayIsoLocal } from '@/shared/utils/localDate';
 import { LessonService } from '@/core/lessons';
 import { ScheduleService } from '@/core/services/scheduleService';
@@ -118,7 +119,7 @@ export function DaycareHomeWidget({ student, onNavigate }: ParentHomeWidgetSlotP
 }
 
 // --- 2. 피아노 홈 위젯 ---
-export function PianoHomeWidget({ student, onNavigate }: ParentHomeWidgetSlotProps) {
+export function PianoHomeWidget({ student, organizationId, onNavigate }: ParentHomeWidgetSlotProps) {
   const weekStart = StorageService.getCurrentWeekStart();
   const assignment =
     StorageService.getWeeklyAssignments(student.id).find((a) => a.weekStart === weekStart) ||
@@ -126,7 +127,7 @@ export function PianoHomeWidget({ student, onNavigate }: ParentHomeWidgetSlotPro
   const latestLesson = LessonService.getLessonRecordsByStudent(student.id).sort((a, b) =>
     b.date.localeCompare(a.date)
   )[0];
-  const classes = StorageService.getClasses().filter((c) =>
+  const classes = useParentOrganizationClasses(organizationId).filter((c) =>
     (student.classIds || []).includes(c.id)
   );
   const todayClasses = getTodayClasses(classes);
@@ -256,7 +257,7 @@ export function PilatesHomeWidget({ student, onNavigate }: ParentHomeWidgetSlotP
 // --- 4. 체육관 홈 위젯 ---
 export function GymHomeWidget({ student, organizationId, onNavigate }: ParentHomeWidgetSlotProps) {
   const { todaySession } = useParentAttendanceSessions(organizationId, student.id, 7);
-  const classes = StorageService.getClasses().filter((c) =>
+  const classes = useParentOrganizationClasses(organizationId).filter((c) =>
     (student.classIds || []).includes(c.id)
   );
 

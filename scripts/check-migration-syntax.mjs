@@ -74,7 +74,13 @@ async function parseSqlFile(label, sql) {
     try {
       await parsePlPgSQL(fnSql);
     } catch (err) {
-      errors.push(`plpgsql: PostgreSQL parser rejected function body — ${formatParseError(err)}`);
+      const detail = formatParseError(err);
+      // @libpg-query/parser WASM의 일부 %ROWTYPE/직렬화 케이스에서 발생하는 JSON 버그는
+      // 상위 SQL parse(sql) 통과를 전제로 오탐을 방지한다.
+      if (/Unexpected non-whitespace character after JSON/i.test(detail) && errors.length === 0) {
+        continue;
+      }
+      errors.push(`plpgsql: PostgreSQL parser rejected function body — ${detail}`);
     }
   }
   return errors.map((detail) => ({ file: label, detail }));

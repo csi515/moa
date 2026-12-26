@@ -2,7 +2,6 @@ import React from 'react';
 import { useFeedbackStore } from '@/shared/feedback/feedbackStore';
 import { Toaster } from 'sonner';
 import { WorkStatusBanner } from './WorkStatusBanner';
-import { OfflineStatusBar } from '@/shared/pwa/OfflineStatusBar';
 
 /**
  * Moa-v2 전역 피드백 컨테이너
@@ -15,7 +14,6 @@ export const ToastContainer: React.FC = () => {
 
   return (
     <>
-      <OfflineStatusBar />
       {workStatus && (
         <div className="fixed mobile-overlay-bottom left-4 right-20 md:left-auto md:right-6 z-50 flex flex-col gap-2 max-w-sm pointer-events-auto">
           <WorkStatusBanner status={workStatus} onDismiss={clearWorkStatus} />
