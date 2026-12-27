@@ -62,6 +62,7 @@ Moa의 최종 아키텍처는 다음 3개 계층으로 단일화된다. **중간
 | **5. 외부 연동 어댑터** | [`docs/rules/5_EXTERNAL_INTEGRATION.md`](docs/rules/5_EXTERNAL_INTEGRATION.md) | 포트-어댑터 패턴, PG사/알림톡 SDK 도메인 직접 import 금지 |
 | **6. 프리셋 라이프사이클** | [`docs/rules/6_PRESET_LIFECYCLE.md`](docs/rules/6_PRESET_LIFECYCLE.md) | 비파괴 프리셋 전환, 온보딩 멱등성, 스위치보드 데이터 보존 |
 | **7. 범용 설정·규칙 엔진** | [`docs/rules/7_AGNOSTIC_CONFIGURATION.md`](docs/rules/7_AGNOSTIC_CONFIGURATION.md) | 업종 if-branch 금지, 테넌트 필드/정책 DB SSOT, setupSchema 실연결, [문서 색인](docs/DOCUMENTATION_INDEX.md) · [제품 범위](docs/PRODUCT_SCOPE.md) |
+| **8. 성능 최적화** | [`docs/rules/8_PERFORMANCE_OPTIMIZATION.md`](docs/rules/8_PERFORMANCE_OPTIMIZATION.md) | 디바운스(`SearchField`), 스로틀/rAF, 메모이제이션 규율, `React.lazy`, 페이지네이션/가상 스크롤, 이미지 속성 |
 
 ---
 

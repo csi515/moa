@@ -4,8 +4,25 @@
  * - W3C Web Push 알림 수신 및 클릭 라우팅
  */
 
+const CACHE_PREFIX = 'moa-app-shell-';
 const CACHE_NAME = 'moa-app-shell-v1';
 const APP_SHELL_URLS = ['/', '/manifest.webmanifest', '/favicon.svg'];
+
+function isCacheableStaticResponse(pathname, res) {
+  if (!res || res.status !== 200 || res.type !== 'basic') return false;
+  const contentType = (res.headers.get('content-type') || '').toLowerCase();
+  // SPA fallback(index.html)이 /assets/*.js 응답으로 캐시 오염되는 것을 원천 차단
+  if (pathname.startsWith('/assets/')) {
+    if (contentType.includes('text/html')) return false;
+    if ((pathname.endsWith('.js') || pathname.endsWith('.mjs')) && !contentType.includes('javascript')) {
+      return false;
+    }
+    if (pathname.endsWith('.css') && !contentType.includes('css')) {
+      return false;
+    }
+  }
+  return true;
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -22,10 +39,25 @@ self.addEventListener('activate', (event) => {
     caches
       .keys()
       .then((keys) =>
-        Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+        Promise.all(
+          keys
+            .filter((k) => k !== CACHE_NAME && k.startsWith(CACHE_PREFIX))
+            .map((k) => caches.delete(k))
+        )
       )
       .then(() => self.clients.claim())
   );
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data?.type === 'SKIP_WAITING') {
+    void self.skipWaiting();
+  }
+  if (event.data?.type === 'CLEAR_CACHES') {
+    event.waitUntil(
+      caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k))))
+    );
+  }
 });
 
 self.addEventListener('fetch', (event) => {
@@ -53,7 +85,7 @@ self.addEventListener('fetch', (event) => {
         cache.match(req).then((cached) => {
           const networkFetch = fetch(req)
             .then((res) => {
-              if (res && res.status === 200 && res.type === 'basic') {
+              if (isCacheableStaticResponse(url.pathname, res)) {
                 cache.put(req, res.clone());
               }
               return res;

@@ -933,46 +933,6 @@ export type CoreTablesA = {
     Update: Partial<Database['core']['Tables']['students']['Insert']>;
     Relationships: [];
   };
-  anonymous_grievances: {
-    Row: {
-      id: string;
-      organization_id: string;
-      author_user_id: string | null;
-      visibility: string;
-      ticket_code: string;
-      access_pin_hash: string | null;
-      category: string;
-      subject_title: string;
-      incident_content: string;
-      evidence_attached: boolean;
-      status: string;
-      investigation_feedback: string | null;
-      submitted_at: string;
-      resolved_at: string | null;
-      created_at: string;
-      updated_at: string;
-    };
-    Insert: {
-      id?: string;
-      organization_id: string;
-      author_user_id?: string | null;
-      visibility?: string;
-      ticket_code: string;
-      access_pin_hash?: string | null;
-      category?: string;
-      subject_title: string;
-      incident_content: string;
-      evidence_attached?: boolean;
-      status?: string;
-      investigation_feedback?: string | null;
-      submitted_at?: string;
-      resolved_at?: string | null;
-      created_at?: string;
-      updated_at?: string;
-    };
-    Update: Partial<Database['core']['Tables']['anonymous_grievances']['Insert']>;
-    Relationships: [];
-  };
   booking_seat_locks: {
     Row: {
       id: string;

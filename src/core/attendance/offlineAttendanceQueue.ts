@@ -1,5 +1,22 @@
+/**
+ * @deprecated 통합 오프라인 큐는 `@/capabilities/attendance/offline/attendanceOfflineQueue`를 사용하세요.
+ */
 const DB_NAME = 'moa-offline-attendance';
 const STORE = 'queue';
+
+export async function clearLegacyOfflineAttendanceDb(): Promise<void> {
+  if (typeof window === 'undefined' || typeof window.indexedDB === 'undefined') return;
+  await new Promise<void>((resolve) => {
+    try {
+      const req = window.indexedDB.deleteDatabase(DB_NAME);
+      req.onsuccess = () => resolve();
+      req.onerror = () => resolve();
+      req.onblocked = () => resolve();
+    } catch {
+      resolve();
+    }
+  });
+}
 
 export type OfflineAttendance = {
   id: string;

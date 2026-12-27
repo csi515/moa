@@ -6,7 +6,6 @@ import { validateChosenApprovers } from '../domain/approvalLine';
 import {
   createApprovalWithChosenLine,
   findPendingStepForRequest,
-  isResearchGateApprovalEntity,
   isResourceReservationApprovalEntity,
   processApprovalStepAtomic,
   resubmitApprovalDraft,
@@ -55,10 +54,6 @@ export function useApprovalInboxActions(input: {
     (req?: ApprovalRequestRow) => {
       void invalidate({ resource: 'approval_requests', invalidates: ['list'] });
       void invalidate({ resource: 'approval_steps', invalidates: ['list'] });
-      if (req && isResearchGateApprovalEntity(req.entity_type)) {
-        void invalidate({ resource: 'research_projects', invalidates: ['list'] });
-        void invalidate({ resource: 'research_project_gates', invalidates: ['list'] });
-      }
       if (req && isResourceReservationApprovalEntity(req.entity_type)) {
         void invalidate({ resource: 'room_reservations', invalidates: ['list'] });
       }

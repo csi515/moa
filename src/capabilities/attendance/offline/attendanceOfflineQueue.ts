@@ -98,6 +98,26 @@ export async function clearOfflineAttendanceQueue(): Promise<void> {
   }
 }
 
+export async function clearAllOfflineQueues(): Promise<void> {
+  memoryQueue = [];
+  const db = getMoaDexieDb();
+  if (!db) return;
+  try {
+    await Promise.all([
+      db.attendance_queue.clear(),
+      db.pos_sale_queue.clear(),
+      db.outbox_queue.clear(),
+    ]);
+  } catch {
+    // ignore
+  }
+}
+
+export async function hasPendingOfflineAttendance(organizationId?: string): Promise<boolean> {
+  const queue = await getPendingAttendanceQueue(organizationId);
+  return queue.some((item) => (item.retryCount || 0) < MAX_RETRY_COUNT);
+}
+
 /**
  * 성공적으로 동기화된 항목을 큐에서 제거
  */
@@ -154,7 +174,8 @@ export async function flushAttendanceQueue(
  */
 export function initOfflineAttendanceSync(
   syncHandler: (record: OfflineAttendanceRecord) => Promise<boolean>,
-  intervalMs = 30_000
+  intervalMs = 30_000,
+  organizationId?: string
 ): () => void {
   if (typeof window === 'undefined') return () => {};
 
@@ -165,7 +186,7 @@ export function initOfflineAttendanceSync(
     if (typeof navigator !== 'undefined' && !navigator.onLine) return;
     isSyncing = true;
     try {
-      await flushAttendanceQueue(syncHandler);
+      await flushAttendanceQueue(syncHandler, organizationId);
     } finally {
       isSyncing = false;
     }

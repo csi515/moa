@@ -45,51 +45,6 @@
     "kind": "core-out"
   },
   {
-    "file": "src/core/availability/availabilityCapability.ts",
-    "spec": "@/capabilities/scheduling/availability/availabilityCapability",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/availability/index.ts",
-    "spec": "@/capabilities/scheduling/availability/index",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/availability/types.ts",
-    "spec": "@/capabilities/scheduling/availability/types",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/availability/windows.ts",
-    "spec": "@/capabilities/scheduling/availability/windows",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/calendar/fallbackHolidays.ts",
-    "spec": "@/capabilities/scheduling/calendar/fallbackHolidays",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/calendar/index.ts",
-    "spec": "@/capabilities/scheduling/calendar/index",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/calendar/services/publicHolidayService.ts",
-    "spec": "@/capabilities/scheduling/calendar/services/publicHolidayService",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/calendar/types.ts",
-    "spec": "@/capabilities/scheduling/calendar/types",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/calendar/usePublicHolidays.ts",
-    "spec": "@/capabilities/scheduling/calendar/usePublicHolidays",
-    "kind": "core-out"
-  },
-  {
     "file": "src/core/capabilities/capabilityDependency.test.ts",
     "spec": "@/capabilities/_shared/capabilityTypes",
     "kind": "core-out"
@@ -97,96 +52,6 @@
   {
     "file": "src/core/capabilities/capabilityDependency.ts",
     "spec": "../presets/types",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/capacity/capacityCapability.ts",
-    "spec": "@/capabilities/scheduling/capacity/capacityCapability",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/capacity/capacityMath.ts",
-    "spec": "@/capabilities/scheduling/capacity/capacityMath",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/capacity/index.ts",
-    "spec": "@/capabilities/scheduling/capacity/index",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/capacity/resourceOccupancy.ts",
-    "spec": "@/capabilities/scheduling/capacity/resourceOccupancy",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/capacity/types.ts",
-    "spec": "@/capabilities/scheduling/capacity/types",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/commerce/index.ts",
-    "spec": "@/capabilities/commerce",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/commerce/inventory/index.ts",
-    "spec": "@/capabilities/commerce/facade/inventory/index",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/commerce/payment/index.ts",
-    "spec": "@/capabilities/commerce/facade/payment/index",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/commerce/product/index.ts",
-    "spec": "@/capabilities/commerce/facade/product/index",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/commerce/return/index.ts",
-    "spec": "@/capabilities/commerce/facade/return/index",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/commerce/sale/customerPurchaseService.ts",
-    "spec": "@/capabilities/commerce/facade/sale/customerPurchaseService",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/commerce/sale/index.ts",
-    "spec": "@/capabilities/commerce/facade/sale/index",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/commerce/sale/revenueAggregate.ts",
-    "spec": "@/capabilities/commerce/facade/sale/revenueAggregate",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/commerce/sale/revenueService.ts",
-    "spec": "@/capabilities/commerce/facade/sale/revenueService",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/commerce/sale/revenueTypes.ts",
-    "spec": "@/capabilities/commerce/facade/sale/revenueTypes",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/commerce/sale/saleHistoryService.ts",
-    "spec": "@/capabilities/commerce/facade/sale/saleHistoryService",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/commerce/sale/saleQuery.ts",
-    "spec": "@/capabilities/commerce/facade/sale/saleQuery",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/commerce/storeCapability.ts",
-    "spec": "@/capabilities/commerce/facade/storeCapability",
     "kind": "core-out"
   },
   {
@@ -215,41 +80,6 @@
     "kind": "core-out"
   },
   {
-    "file": "src/core/finance/billingIncomeLink.ts",
-    "spec": "@/capabilities/billing/finance/billingIncomeLink",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/finance/index.ts",
-    "spec": "@/capabilities/billing",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/finance/paymentMethodLabels.ts",
-    "spec": "@/capabilities/billing/finance/paymentMethodLabels",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/finance/teacherPayroll/index.ts",
-    "spec": "@/capabilities/billing/finance/teacherPayroll/index",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/finance/teacherPayroll/settlements.ts",
-    "spec": "@/capabilities/billing/finance/teacherPayroll/settlements",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/finance/types.ts",
-    "spec": "@/capabilities/billing/finance/types",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/finance/types.ts",
-    "spec": "@/capabilities/billing/finance/billingLedgerTypes",
-    "kind": "core-out"
-  },
-  {
     "file": "src/core/industry/IndustryAdapter.ts",
     "spec": "@/core/presets/types",
     "kind": "core-out"
@@ -270,76 +100,6 @@
     "kind": "core-out"
   },
   {
-    "file": "src/core/inventory/index.ts",
-    "spec": "@/capabilities/commerce/stock/index",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/inventory/inventoryService.ts",
-    "spec": "@/capabilities/commerce/stock/inventoryService",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/inventory/mapStockMovementRpcError.ts",
-    "spec": "@/capabilities/commerce/stock/mapStockMovementRpcError",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/inventory/saleStockAggregate.ts",
-    "spec": "@/capabilities/commerce/stock/saleStockAggregate",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/inventory/stockSaleOps.ts",
-    "spec": "@/capabilities/commerce/stock/stockSaleOps",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/inventory/types.ts",
-    "spec": "@/capabilities/commerce/stock/types",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/loyalty/earnPolicy.ts",
-    "spec": "@/capabilities/commerce/loyalty/earnPolicy",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/loyalty/index.ts",
-    "spec": "@/capabilities/commerce/loyalty/index",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/loyalty/pointEarnService.ts",
-    "spec": "@/capabilities/commerce/loyalty/pointEarnService",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/loyalty/pointQueryService.ts",
-    "spec": "@/capabilities/commerce/loyalty/pointQueryService",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/loyalty/pointRedeemService.ts",
-    "spec": "@/capabilities/commerce/loyalty/pointRedeemService",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/loyalty/pointReturnService.ts",
-    "spec": "@/capabilities/commerce/loyalty/pointReturnService",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/loyalty/saleReturnPointPlan.ts",
-    "spec": "@/capabilities/commerce/loyalty/saleReturnPointPlan",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/loyalty/types.ts",
-    "spec": "@/capabilities/commerce/loyalty/types",
-    "kind": "core-out"
-  },
-  {
     "file": "src/core/presets/operationBundles.test.ts",
     "spec": "@/capabilities/_shared/capabilityTypes",
     "kind": "core-out"
@@ -352,21 +112,6 @@
   {
     "file": "src/core/presets/presetAssembler.test.ts",
     "spec": "../../app/presets/presetAssembler.test",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/product/index.ts",
-    "spec": "@/capabilities/commerce/catalog/index",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/product/productService.ts",
-    "spec": "@/capabilities/commerce/catalog/productService",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/product/types.ts",
-    "spec": "@/capabilities/commerce/catalog/types",
     "kind": "core-out"
   },
   {
@@ -387,36 +132,6 @@
   {
     "file": "src/core/resources/resourcePolicy.ts",
     "spec": "@/capabilities/scheduling/availability/windows",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/sales/index.ts",
-    "spec": "@/capabilities/commerce/saleLedger/index",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/sales/mapCreateSaleRpcError.ts",
-    "spec": "@/capabilities/commerce/saleLedger/mapCreateSaleRpcError",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/sales/saleReturnPlan.ts",
-    "spec": "@/capabilities/commerce/saleLedger/saleReturnPlan",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/sales/saleReturnService.ts",
-    "spec": "@/capabilities/commerce/saleLedger/saleReturnService",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/sales/saleService.ts",
-    "spec": "@/capabilities/commerce/saleLedger/saleService",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/sales/types.ts",
-    "spec": "@/capabilities/commerce/saleLedger/types",
     "kind": "core-out"
   },
   {
@@ -517,51 +232,6 @@
   {
     "file": "src/core/staff/components/TeacherManagementView.tsx",
     "spec": "@/capabilities/billing/finance/teacherPayroll",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/transport/index.ts",
-    "spec": "@/capabilities/transport",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/waitlist/index.ts",
-    "spec": "@/capabilities/booking/waitlist/index",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/waitlist/transitions.ts",
-    "spec": "@/capabilities/booking/waitlist/transitions",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/waitlist/types.ts",
-    "spec": "@/capabilities/booking/waitlist/types",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/waitlist/waitlistCapability.ts",
-    "spec": "@/capabilities/booking/waitlist/waitlistCapability",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/waitlist/waitlistErrors.ts",
-    "spec": "@/capabilities/booking/waitlist/waitlistErrors",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/waitlist/waitlistMappers.ts",
-    "spec": "@/capabilities/booking/waitlist/waitlistMappers",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/waitlist/waitlistRepository.ts",
-    "spec": "@/capabilities/booking/waitlist/waitlistRepository",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/waitlist/waitlistService.ts",
-    "spec": "@/capabilities/booking/waitlist/waitlistService",
     "kind": "core-out"
   },
   {
@@ -995,16 +665,6 @@
     "kind": "capability-cross"
   },
   {
-    "file": "src/capabilities/research_project/hooks/useResearchProjectWorkspace.ts",
-    "spec": "@/capabilities/approval_workflow",
-    "kind": "capability-cross"
-  },
-  {
-    "file": "src/capabilities/research_project/ui/ResearchProjectDetailPanel.tsx",
-    "spec": "@/capabilities/approval_workflow",
-    "kind": "capability-cross"
-  },
-  {
     "file": "src/capabilities/resources/index.ts",
     "spec": "@/capabilities/scheduling/capacity",
     "kind": "capability-cross"
@@ -1222,11 +882,6 @@
   {
     "file": "src/capabilities/transport/ShuttleRideRequestView.tsx",
     "spec": "@/capabilities/roster/infrastructure/rosterStorage",
-    "kind": "capability-cross"
-  },
-  {
-    "file": "src/capabilities/work_order_kanban/components/WorkOrderKanbanView.tsx",
-    "spec": "@/capabilities/task_pipeline/ui/TaskPipelineKanbanView",
     "kind": "capability-cross"
   }
 ]

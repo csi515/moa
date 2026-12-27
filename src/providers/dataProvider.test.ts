@@ -92,6 +92,22 @@ async function testDataProviderGuard() {
       "reservations",
       "events",
       "tenant_operating_hours",
+      "approval_requests",
+      "approval_templates",
+      "approval_steps",
+      "task_orders",
+      "task_order_timelines",
+      "checklist_templates",
+      "checklist_items",
+      "purchase_requisitions",
+      "vendor_quotes",
+      "stock_lots",
+      "stock_movements",
+      "quality_inspection_standards",
+      "quality_inspection_records",
+      "change_orders",
+      "change_order_evaluations",
+      "resource_types",
     ]
   );
 

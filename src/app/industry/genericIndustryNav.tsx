@@ -172,6 +172,16 @@ export function buildGenericNavSections(enabledCaps: string[], customerWord: str
   if (enabledCaps.includes('approval_workflow')) {
     extendedItems.push({ tab: 'approval-workflow', label: '전자 결재', icon: <FileText className="w-4 h-4" /> });
   }
+  if (enabledCaps.includes('shuttle_dispatch')) {
+    extendedItems.push({ tab: 'shuttle-routes', label: '셔틀 노선', icon: <Car className="w-4 h-4" /> });
+    extendedItems.push({ tab: 'shuttle-roster', label: '탑승 명단', icon: <Users className="w-4 h-4" /> });
+  }
+  if (enabledCaps.includes('volunteer_activity')) {
+    extendedItems.push({ tab: 'volunteer-manage', label: '봉사활동 관리', icon: <Users className="w-4 h-4" /> });
+  }
+  if (enabledCaps.includes('meal_survey')) {
+    extendedItems.push({ tab: 'meal-survey-manage', label: '식수·급식 조사', icon: <ClipboardList className="w-4 h-4" /> });
+  }
   if (enabledCaps.includes('booking') && enabledCaps.includes('waitlist_queue')) {
     extendedItems.push({ tab: 'rotation-dating', label: '로테이션 파티 허브', icon: <Sparkles className="w-4 h-4" /> });
   }

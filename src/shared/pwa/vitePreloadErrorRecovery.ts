@@ -14,10 +14,18 @@ const logger = createLogger('VitePreloadRecovery');
 export const VITE_PRELOAD_FLAG = 'moa.vitePreloadRecovery';
 const RELOAD_COOLDOWN_MS = 15_000;
 
+export function isStaleChunkError(error: unknown): boolean {
+  const text = error instanceof Error ? error.message : String(error ?? '');
+  return /failed to fetch dynamically imported module|importing a module script failed|error loading dynamically imported module|loading chunk \d+ failed|chunkloaderror/i.test(
+    text
+  );
+}
+
 export interface PreloadRecoveryOptions {
   storage?: Storage;
   location?: Pick<Location, 'reload'>;
   updateServiceWorkers?: () => Promise<void>;
+  clearBrowserCaches?: () => Promise<void>;
 }
 
 export function handlePreloadError(
@@ -51,6 +59,16 @@ export function handlePreloadError(
 
   void (async () => {
     try {
+      if (options?.clearBrowserCaches) {
+        await options.clearBrowserCaches();
+      } else if (typeof window !== 'undefined' && 'caches' in window) {
+        const keys = await window.caches.keys();
+        await Promise.all(keys.map((key) => window.caches.delete(key)));
+      }
+    } catch {
+      /* ignore */
+    }
+    try {
       if (options?.updateServiceWorkers) {
         await options.updateServiceWorkers();
       } else if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
@@ -81,12 +99,7 @@ export function setupVitePreloadErrorRecovery(): () => void {
 
   const rejectionListener = (event: PromiseRejectionEvent) => {
     const reason = event.reason;
-    const msg = (reason instanceof Error ? reason.message : String(reason || '')).toLowerCase();
-    if (
-      msg.includes('failed to fetch dynamically imported module') ||
-      msg.includes('error loading dynamically imported module') ||
-      msg.includes('loading chunk')
-    ) {
+    if (isStaleChunkError(reason) || String(reason ?? '').toLowerCase().includes('loading chunk')) {
       event.preventDefault();
       handlePreloadError(reason);
     }

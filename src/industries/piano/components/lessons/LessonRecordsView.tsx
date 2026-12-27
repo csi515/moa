@@ -365,6 +365,7 @@ export const LessonRecordsView: React.FC<{ embedded?: boolean }> = ({ embedded =
         </select>
         <SearchField
           value={searchQuery}
+          debounceMs={200}
           onChange={(q) => {
             setSearchQuery(q);
             setCurrentPage(1);

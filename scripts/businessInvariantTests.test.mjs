@@ -121,6 +121,17 @@ const P20_1_BUSINESS_INVARIANT_CHAIN = [
   'test:drop-mbo-migration-contract',
   'test:drop-risk-office-supply-migration-contract',
   'test:migration-chain-safety',
+  'test:phase0-1-security',
+  'test:vite-preload',
+  'test:attendance-offline',
+  'test:logout-protection',
+  'test:data-provider',
+  'test:data-provider-tenant-parity',
+  'test:industry-capability-map',
+  'test:phase2-resilience',
+  'test:phase3-parity',
+  'test:phase4-docs',
+  'test:phase5-debt',
 ];
 
 const scripts = loadPackageScripts();

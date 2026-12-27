@@ -32,13 +32,14 @@ export function useTenantCustomers(organizationId?: string | null) {
     queryKey: createTenantQueryKey(organizationId, 'tenant_customers'),
     enabled: useRemote,
     staleTime: 30_000,
-    queryFn: async (): Promise<Student[] | null> => {
+    queryFn: async ({ signal }): Promise<Student[] | null> => {
       if (!organizationId) return null;
       const client = getCoreClient();
       const { data, error } = await client
         .from('customers')
         .select('*')
-        .eq('organization_id', organizationId);
+        .eq('organization_id', organizationId)
+        .abortSignal(signal);
       if (error || !Array.isArray(data)) return null;
       return data
         .filter((row) => isStudentCustomer((row as { metadata?: unknown }).metadata as never))
@@ -69,13 +70,14 @@ export function useTenantStaff(organizationId?: string | null) {
     queryKey: createTenantQueryKey(organizationId, 'tenant_staff'),
     enabled: useRemote,
     staleTime: 30_000,
-    queryFn: async (): Promise<Teacher[] | null> => {
+    queryFn: async ({ signal }): Promise<Teacher[] | null> => {
       if (!organizationId) return null;
       const client = getCoreClient();
       const { data, error } = await client
         .from('staff')
         .select('*')
-        .eq('organization_id', organizationId);
+        .eq('organization_id', organizationId)
+        .abortSignal(signal);
       if (error || !Array.isArray(data)) return null;
       return data.map((row) => staffRowToTeacher(row as Parameters<typeof staffRowToTeacher>[0]));
     },
@@ -104,13 +106,14 @@ export function useTenantClasses(organizationId?: string | null) {
     queryKey: createTenantQueryKey(organizationId, 'tenant_services'),
     enabled: useRemote,
     staleTime: 30_000,
-    queryFn: async (): Promise<ClassItem[] | null> => {
+    queryFn: async ({ signal }): Promise<ClassItem[] | null> => {
       if (!organizationId) return null;
       const client = getCoreClient();
       const { data, error } = await client
         .from('services')
         .select('*')
-        .eq('organization_id', organizationId);
+        .eq('organization_id', organizationId)
+        .abortSignal(signal);
       if (error || !Array.isArray(data)) return null;
       return data.map((row) => serviceRowToClass(row as Parameters<typeof serviceRowToClass>[0]));
     },
@@ -139,13 +142,14 @@ export function useTenantInvoices(organizationId?: string | null) {
     queryKey: createTenantQueryKey(organizationId, 'tenant_invoices'),
     enabled: useRemote,
     staleTime: 30_000,
-    queryFn: async (): Promise<TuitionInvoice[] | null> => {
+    queryFn: async ({ signal }): Promise<TuitionInvoice[] | null> => {
       if (!organizationId) return null;
       const client = getCoreClient();
       const { data, error } = await client
         .from('payments')
         .select('*')
-        .eq('organization_id', organizationId);
+        .eq('organization_id', organizationId)
+        .abortSignal(signal);
       if (error || !Array.isArray(data)) return null;
       return data.map((row) =>
         paymentRowToInvoice(row as Parameters<typeof paymentRowToInvoice>[0])
@@ -176,14 +180,15 @@ export function useTenantConsultations(organizationId?: string | null) {
     queryKey: createTenantQueryKey(organizationId, 'tenant_consultations'),
     enabled: useRemote,
     staleTime: 30_000,
-    queryFn: async (): Promise<Consultation[] | null> => {
+    queryFn: async ({ signal }): Promise<Consultation[] | null> => {
       if (!organizationId) return null;
       const client = getCoreClient();
       const { data, error } = await client
         .from('consultations')
         .select('*')
         .eq('organization_id', organizationId)
-        .order('date', { ascending: false });
+        .order('date', { ascending: false })
+        .abortSignal(signal);
       if (error || !Array.isArray(data)) return null;
       return data.map((row) =>
         consultationRowToApp(row as Parameters<typeof consultationRowToApp>[0])
@@ -215,14 +220,15 @@ export function useTenantCheckedInCount(organizationId?: string | null, dateIso?
     queryKey: createTenantQueryKey(organizationId, 'tenant_checked_in_count', targetDate),
     enabled: useRemote,
     staleTime: 30_000,
-    queryFn: async (): Promise<number | null> => {
+    queryFn: async ({ signal }): Promise<number | null> => {
       if (!organizationId) return null;
       const client = getCoreClient();
       const { data, error } = await client
         .from('attendance_sessions')
         .select('customer_id, check_in_at')
         .eq('organization_id', organizationId)
-        .eq('session_date', targetDate);
+        .eq('session_date', targetDate)
+        .abortSignal(signal);
       if (error || !Array.isArray(data)) return null;
       return new Set(
         data
@@ -305,7 +311,7 @@ export function useTenantPagedInvoices(
     ),
     enabled: useRemote,
     staleTime: 30_000,
-    queryFn: async (): Promise<{ rows: TuitionInvoice[]; totalCount: number } | null> => {
+    queryFn: async ({ signal }): Promise<{ rows: TuitionInvoice[]; totalCount: number } | null> => {
       if (!organizationId) return null;
       const client = getCoreClient();
       const { data, count, error } = await client
@@ -313,7 +319,8 @@ export function useTenantPagedInvoices(
         .select('*', { count: 'exact' })
         .eq('organization_id', organizationId)
         .order('created_at', { ascending: false })
-        .range(range.from, range.to);
+        .range(range.from, range.to)
+        .abortSignal(signal);
       if (error || !Array.isArray(data)) return null;
       return {
         rows: data.map((row) =>
@@ -367,7 +374,7 @@ export function useTenantPagedConsultations(
     ),
     enabled: useRemote,
     staleTime: 30_000,
-    queryFn: async (): Promise<{ rows: Consultation[]; totalCount: number } | null> => {
+    queryFn: async ({ signal }): Promise<{ rows: Consultation[]; totalCount: number } | null> => {
       if (!organizationId) return null;
       const client = getCoreClient();
       const { data, count, error } = await client
@@ -375,7 +382,8 @@ export function useTenantPagedConsultations(
         .select('*', { count: 'exact' })
         .eq('organization_id', organizationId)
         .order('date', { ascending: false })
-        .range(range.from, range.to);
+        .range(range.from, range.to)
+        .abortSignal(signal);
       if (error || !Array.isArray(data)) return null;
       return {
         rows: data.map((row) =>

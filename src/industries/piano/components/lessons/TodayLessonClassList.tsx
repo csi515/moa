@@ -90,22 +90,21 @@ export const TodayLessonClassList: FC<TodayLessonClassListProps> = ({
   const [dragOverClassId, setDragOverClassId] = useState<string | null>(null);
   const [dragOverStudentId, setDragOverStudentId] = useState<string | null>(null);
 
-  const handleDragStart = (
-    e: DragEvent,
-    student: Student,
-    fromClass: ClassItem
-  ) => {
-    e.dataTransfer.setData(
-      'text/plain',
-      JSON.stringify({
-        studentId: student.id,
-        studentName: student.name,
-        fromClassId: fromClass.id,
-        fromStartTime: fromClass.startTime,
-      })
-    );
-    e.dataTransfer.effectAllowed = 'move';
-  };
+  const handleDragStart = useCallback(
+    (e: DragEvent, student: Student, fromClass: ClassItem) => {
+      e.dataTransfer.setData(
+        'text/plain',
+        JSON.stringify({
+          studentId: student.id,
+          studentName: student.name,
+          fromClassId: fromClass.id,
+          fromStartTime: fromClass.startTime,
+        })
+      );
+      e.dataTransfer.effectAllowed = 'move';
+    },
+    []
+  );
 
   const handleDragOver = (e: DragEvent, classId: string) => {
     e.preventDefault();
@@ -138,34 +137,33 @@ export const TodayLessonClassList: FC<TodayLessonClassListProps> = ({
   };
 
   // 엣지 7번: 학생 카드 위에 직접 드롭했을 때의 Swap(맞교환) 처리
-  const handleDropOnStudentCard = (
-    e: DragEvent,
-    targetStudent: Student,
-    targetClass: ClassItem
-  ) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setDragOverClassId(null);
-    setDragOverStudentId(null);
+  const handleDropOnStudentCard = useCallback(
+    (e: DragEvent, targetStudent: Student, targetClass: ClassItem) => {
+      e.preventDefault();
+      e.stopPropagation();
+      setDragOverClassId(null);
+      setDragOverStudentId(null);
 
-    const dataStr = e.dataTransfer.getData('text/plain');
-    if (!dataStr) return;
-    try {
-      const data = JSON.parse(dataStr);
-      if (data.studentId && data.studentId !== targetStudent.id) {
-        if (onDropSwap && data.fromClassId !== targetClass.id) {
-          onDropSwap(data.studentId, data.fromClassId, targetStudent, targetClass);
-          return;
+      const dataStr = e.dataTransfer.getData('text/plain');
+      if (!dataStr) return;
+      try {
+        const data = JSON.parse(dataStr);
+        if (data.studentId && data.studentId !== targetStudent.id) {
+          if (onDropSwap && data.fromClassId !== targetClass.id) {
+            onDropSwap(data.studentId, data.fromClassId, targetStudent, targetClass);
+            return;
+          }
+          // 동일 반이거나 Swap 미지원 시 일반 클래스 이동으로 위임
+          if (data.fromClassId !== targetClass.id) {
+            onDropMove?.(data.studentId, data.fromClassId, targetClass);
+          }
         }
-        // 동일 반이거나 Swap 미지원 시 일반 클래스 이동으로 위임
-        if (data.fromClassId !== targetClass.id) {
-          onDropMove?.(data.studentId, data.fromClassId, targetClass);
-        }
+      } catch {
+        // ignore
       }
-    } catch {
-      // ignore
-    }
-  };
+    },
+    [onDropSwap, onDropMove]
+  );
 
   const handleDragOverStudent = useCallback(
     (e: DragEvent<HTMLLIElement>, studentId: string) => {

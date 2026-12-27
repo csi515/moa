@@ -1,5 +1,7 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { useList, useCreate, useUpdate } from '@refinedev/core';
+import { useOrganization } from '@/core/organizations/OrganizationProvider';
+import { createTenantQueryKey } from '@/core/query/tenantQueryKeys';
 import {
   Receipt,
   FileSpreadsheet,
@@ -149,6 +151,16 @@ function MonthlyFeeQuickBar({
   );
 }
 
+function readLocalInvoicesFallback(storageKey: string): InvoiceRecord[] {
+  try {
+    const raw = localStorage.getItem(storageKey);
+    if (raw) return JSON.parse(raw);
+  } catch {
+    // 무시
+  }
+  return DEFAULT_INVOICES;
+}
+
 export const BillingInvoicingView: React.FC<BillingInvoicingViewProps> = ({
   title = '정기 청구 & 미수금 에이징 원장',
   subtitle = '홈택스 세금계산서 일괄발행 및 거래처 미수금 연체 리스크 관제',
@@ -160,12 +172,18 @@ export const BillingInvoicingView: React.FC<BillingInvoicingViewProps> = ({
   const [feeFilter, setFeeFilter] = useState<CounterFeeFilter>('all');
   const [isNewInvoiceModalOpen, setIsNewInvoiceModalOpen] = useState(false);
 
+  const { currentOrganization } = useOrganization();
+  const organizationId = currentOrganization?.id ?? null;
   const storageKey = getTenantStorageKey(STORAGE_KEY_INVOICES);
 
   // 1. Refine v5 데이터 페칭 우선
   const { query } = useList<any>({
     resource: 'billing_invoices',
     pagination: { mode: 'off' },
+    queryOptions: {
+      enabled: Boolean(organizationId),
+      queryKey: createTenantQueryKey(organizationId, 'billing_invoices'),
+    },
   });
 
   const refineRows = query?.data?.data as InvoiceRecord[] | undefined;
@@ -174,17 +192,16 @@ export const BillingInvoicingView: React.FC<BillingInvoicingViewProps> = ({
   const { mutate: mutateCreate } = useCreate();
   const { mutate: mutateUpdate } = useUpdate();
 
-  // 2. 로컬스토리지 폴백 상태
+  // 2. 로컬스토리지 폴백 상태 (사업장/storageKey 전환 시 즉시 초기화)
   const [statusOverlay, setStatusOverlay] = useState<Record<string, InvoiceRecord>>({});
-  const [localInvoices, setLocalInvoices] = useState<InvoiceRecord[]>(() => {
-    try {
-      const raw = localStorage.getItem(storageKey);
-      if (raw) return JSON.parse(raw);
-    } catch {
-      // 무시
-    }
-    return DEFAULT_INVOICES;
-  });
+  const [localInvoices, setLocalInvoices] = useState<InvoiceRecord[]>(() =>
+    readLocalInvoicesFallback(storageKey)
+  );
+
+  useEffect(() => {
+    setStatusOverlay({});
+    setLocalInvoices(readLocalInvoicesFallback(storageKey));
+  }, [storageKey, organizationId]);
 
   const invoices = useMemo(() => {
     const base = refineRows && refineRows.length > 0 ? refineRows : localInvoices;
@@ -281,6 +298,14 @@ export const BillingInvoicingView: React.FC<BillingInvoicingViewProps> = ({
           );
         }),
       onSuccess: () => {
+        if (refineRows && refineRows.length > 0) {
+          setStatusOverlay((current) => {
+            if (!(invoice.id in current)) return current;
+            const copy = { ...current };
+            delete copy[invoice.id];
+            return copy;
+          });
+        }
         celebrateSuccess();
         showToast(`[${invoice.memberName}] 수납 완료 처리되었습니다.`, 'success');
       },

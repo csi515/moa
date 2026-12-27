@@ -28,6 +28,7 @@ AI 개발 도구와 개발자는 새로운 업종이나 기능을 추가할 때 
 | [`docs/rules/5_EXTERNAL_INTEGRATION.md`](rules/5_EXTERNAL_INTEGRATION.md) | 포트-어댑터 패턴, PG·알림톡 등 외부 SDK 격리 |
 | [`docs/rules/6_PRESET_LIFECYCLE.md`](rules/6_PRESET_LIFECYCLE.md) | 비파괴 프리셋 전환, 온보딩 마법사 멱등성 |
 | [`docs/rules/7_AGNOSTIC_CONFIGURATION.md`](rules/7_AGNOSTIC_CONFIGURATION.md) | 업종 분기 금지, DB 기반 필드·정책 설정 엔진 |
+| [`docs/rules/8_PERFORMANCE_OPTIMIZATION.md`](rules/8_PERFORMANCE_OPTIMIZATION.md) | 디바운스·스로틀·메모이제이션·지연 로딩·가상 스크롤·이미지 최적화 |
 
 ---
 
@@ -40,7 +41,7 @@ AI 개발 도구와 개발자는 새로운 업종이나 기능을 추가할 때 
 | [`docs/core/AUTHENTICATION_SPEC.md`](core/AUTHENTICATION_SPEC.md) | `auth`, `account`, `accounts`, OAuth, Impersonation, PIN 인증 |
 | [`docs/core/ORGANIZATION_TENANT_SPEC.md`](core/ORGANIZATION_TENANT_SPEC.md) | `organizations`, `locations`, 부서 격리, 가입 요청, 역할 시딩 |
 | [`docs/core/AUTHORIZATION_RBAC_SPEC.md`](core/AUTHORIZATION_RBAC_SPEC.md) | `authorization`, 역할 매트릭스, 동적 Grant, Field ACL |
-| [`docs/core/DATA_SECURITY_RLS_SPEC.md`](core/DATA_SECURITY_RLS_SPEC.md) | `organization_id` 격리, RLS 패턴, Soft Delete, 231개 테이블 보안 기준 |
+| [`docs/core/DATA_SECURITY_RLS_SPEC.md`](core/DATA_SECURITY_RLS_SPEC.md) | `organization_id` 격리, RLS 패턴, Soft Delete, 223개 테이블 보안 기준 |
 | [`docs/core/PRESET_CONFIGURATION_SPEC.md`](core/PRESET_CONFIGURATION_SPEC.md) | `presets`, `industry`, `fields`, `policies`, `flags`, 용어 엔진 |
 | [`docs/core/DATA_CONSISTENCY_SPEC.md`](core/DATA_CONSISTENCY_SPEC.md) | `application` 커맨드 실행기, `idempotency`, `audit`, 원자적 RPC |
 | [`docs/core/EVENT_OUTBOX_SPEC.md`](core/EVENT_OUTBOX_SPEC.md) | `outbox`, `events`, `webhooks`, Transactional Outbox 계약 |
@@ -52,7 +53,7 @@ AI 개발 도구와 개발자는 새로운 업종이나 기능을 추가할 때 
 
 | 문서 | 관할 영역 |
 | :--- | :--- |
-| [`docs/capabilities/CAPABILITY_CATALOG.md`](capabilities/CAPABILITY_CATALOG.md) | 127개 Capability 성숙도 등급표, Alias/중복, 43개 유령 테이블·EP_Apps 제외 목록 |
+| [`docs/capabilities/CAPABILITY_CATALOG.md`](capabilities/CAPABILITY_CATALOG.md) | 98개 등록 Capability 성숙도 등급표, Alias/중복, 유령 테이블·EP_Apps 제외 목록 |
 | [`docs/capabilities/_TEMPLATE_CAPABILITY_SPEC.md`](capabilities/_TEMPLATE_CAPABILITY_SPEC.md) | 신규/기존 Capability 기능정의서 표준 템플릿 |
 | `docs/capabilities/specs/*.md` | `VERIFIED`/`PERSISTED` 핵심 Capability 상세 스펙 (`billing`, `booking`, `attendance`, `passes`, `commerce`, `roster`, `scheduling` 등) |
 

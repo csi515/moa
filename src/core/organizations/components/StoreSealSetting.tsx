@@ -56,7 +56,15 @@ export const StoreSealSetting: FC<StoreSealSettingProps> = ({
       <div className="flex items-start gap-3">
         <div className="w-20 h-20 rounded-xl border border-slate-200 bg-white flex items-center justify-center overflow-hidden shrink-0">
           {sealUrl ? (
-            <img src={sealUrl} alt="사업장 직인 미리보기" className="w-full h-full object-contain p-1" />
+            <img
+              src={sealUrl}
+              alt="사업장 직인 미리보기"
+              width={96}
+              height={96}
+              loading="lazy"
+              decoding="async"
+              className="w-full h-full object-contain p-1"
+            />
           ) : (
             <Stamp className="w-7 h-7 text-slate-300" />
           )}

@@ -89,7 +89,7 @@ export const ParentInviteShareModal: React.FC<ParentInviteShareModalProps> = ({
   students,
 }) => {
   const { currentOrganization } = useOrganization();
-  const orgId = currentOrganization?.id || 'demo-org';
+  const orgId = currentOrganization?.id ?? null;
   const orgName = currentOrganization?.name || '모아 센터';
 
   const [loading, setLoading] = useState(false);
@@ -106,10 +106,16 @@ export const ParentInviteShareModal: React.FC<ParentInviteShareModalProps> = ({
       setInviteItems([]);
       return;
     }
+    if (!orgId) {
+      setInviteItems([]);
+      showToast('사업장 정보를 확인할 수 없어 초대 링크를 발급할 수 없습니다.', 'error');
+      return;
+    }
     setLoading(true);
 
     try {
       const results: GeneratedInviteItem[] = [];
+      let failedCount = 0;
 
       for (const st of students) {
         // 기존 보호자 정보 조회
@@ -119,16 +125,11 @@ export const ParentInviteShareModal: React.FC<ParentInviteShareModalProps> = ({
 
         let token = '';
         try {
-          if (orgId && !orgId.startsWith('demo-')) {
-            const tokenResult = await createGuardianLinkToken(orgId, st.id, 7, 1);
-            token = tokenResult.token;
-          } else {
-            // 데모 또는 오프라인 모드
-            token = `demo_${st.id.slice(0, 8)}_${Math.random().toString(36).slice(2, 8)}`;
-          }
+          const tokenResult = await createGuardianLinkToken(orgId, st.id, 7, 1);
+          token = tokenResult.token;
         } catch {
-          // 실패 시 안전한 데모 토큰 폴백
-          token = `token_${st.id.slice(0, 8)}_${Math.random().toString(36).slice(2, 8)}`;
+          failedCount += 1;
+          continue;
         }
 
         const inviteUrl = buildParentInviteUrl(token);
@@ -153,6 +154,14 @@ export const ParentInviteShareModal: React.FC<ParentInviteShareModalProps> = ({
       setInviteItems(results);
       if (results.length > 0) {
         setEditableMessage(results[0].shareMessage);
+      }
+      if (failedCount > 0) {
+        showToast(
+          results.length === 0
+            ? '초대 토큰 발급에 실패했습니다. 네트워크 연결과 권한을 확인해 주세요.'
+            : `${failedCount}명의 초대 토큰 발급에 실패했습니다.`,
+          'error'
+        );
       }
     } catch {
       showToast('초대장 링크 발급 중 오류가 발생했습니다.', 'error');

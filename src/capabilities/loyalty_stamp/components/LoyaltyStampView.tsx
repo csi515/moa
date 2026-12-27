@@ -15,12 +15,18 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
+import { createTenantQueryKey } from '@/core/query/tenantQueryKeys';
 import { resolveLoyaltyStampTemplate } from '../domain/loyaltyStampTemplate';
 import { useTerminology } from '@/core/terminology';
 import { showToast } from '@/shared/feedback/uiFeedback';
-import { Button, Input, StatusBadge } from '@/shared/components/ui';
+import { Button, EmptyState, Input, StatusBadge } from '@/shared/components/ui';
 import { formatCurrency } from '@/utils/formatters';
 import { useList } from '@refinedev/core';
+import {
+  loadLoyaltyStampState,
+  saveLoyaltyStampStateLocal,
+  syncCustomerLoyaltyMetadata,
+} from '@/services/storage/loyaltyStampStorage';
 import {
   stampCard,
   redeemRewardCoupon,
@@ -66,58 +72,115 @@ export const LoyaltyStampView: React.FC = () => {
 
 
   const customerWord = t('customer.singular', '고객');
-  const orgId = currentOrganization?.id || 'demo-org';
+  const orgId = currentOrganization?.id ?? null;
 
-  // 실제 고객 목록 로드
-  const [customers, setCustomers] = useState<Array<{ id: string; name: string }>>([]);
+  const [customers, setCustomers] = useState<Array<{ id: string; name: string; metadata?: Record<string, unknown> | null }>>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const { query: customersQuery } = useList<any>({
     resource: 'customers',
     pagination: { mode: 'off' },
+    queryOptions: {
+      enabled: Boolean(orgId),
+      queryKey: createTenantQueryKey(orgId, 'customers', 'loyalty_stamp'),
+    },
   });
 
   const [selectedCustomerId, setSelectedCustomerId] = useState<string>('');
 
-  // 스탬프 보드 & 쿠폰 상태
+  // 테넌트 스코프 스탬프 보드 & 쿠폰 영속 상태
   const [boards, setBoards] = useState<StampBoard[]>([]);
   const [coupons, setCoupons] = useState<StampRewardCoupon[]>([]);
   const [convertedPasses, setConvertedPasses] = useState<ConvertedPassRecord[]>([]);
 
   useEffect(() => {
-    // 초기 고객 로드
-    const students = (customersQuery?.data?.data as Array<{ id: string; name: string }>) || [];
-    if (students.length > 0) {
-      const mapped = students.map((s) => ({ id: s.id, name: s.name }));
-      setCustomers(mapped);
-      setSelectedCustomerId(mapped[0].id);
+    if (!orgId) {
+      setCustomers([]);
+      setSelectedCustomerId('');
+      setBoards([]);
+      setCoupons([]);
+      setConvertedPasses([]);
+      return;
+    }
 
-      // 각 고객별 기본 보드 초기화
-      const initialBoards: StampBoard[] = mapped.map((c) =>
+    const stored = loadLoyaltyStampState(orgId);
+    const students =
+      (customersQuery?.data?.data as Array<{
+        id: string;
+        name: string;
+        metadata?: Record<string, unknown> | null;
+      }>) || [];
+
+    if (students.length === 0) {
+      setCustomers([]);
+      setSelectedCustomerId('');
+      setBoards(stored.boards);
+      setCoupons(stored.coupons);
+      setConvertedPasses(stored.convertedPasses);
+      return;
+    }
+
+    const mapped = students.map((s) => ({
+      id: s.id,
+      name: s.name,
+      metadata: s.metadata ?? null,
+    }));
+    setCustomers(mapped);
+    setSelectedCustomerId((prev) =>
+      prev && mapped.some((m) => m.id === prev) ? prev : mapped[0].id
+    );
+
+    const existingBoardsMap = new Map(stored.boards.map((b) => [b.customerId, b]));
+    const couponMap = new Map(stored.coupons.map((c) => [c.id, c]));
+    const mergedBoards: StampBoard[] = mapped.map((c) => {
+      const metaLoyalty =
+        c.metadata && typeof c.metadata === 'object'
+          ? (c.metadata as { loyalty_stamp?: { board?: StampBoard; coupons?: StampRewardCoupon[] } })
+              .loyalty_stamp
+          : undefined;
+      if (metaLoyalty?.coupons && Array.isArray(metaLoyalty.coupons)) {
+        for (const cpn of metaLoyalty.coupons) {
+          couponMap.set(cpn.id, cpn);
+        }
+      }
+      return (
+        metaLoyalty?.board ||
+        existingBoardsMap.get(c.id) ||
         createCustomerDefaultBoard({
           customerId: c.id,
           customerName: c.name,
           templateType: resolveLoyaltyStampTemplate(currentOrganization?.industry_type),
         })
       );
-      setBoards(initialBoards);
-    } else {
-      // 신규 사업장 대비 기본 데모 고객
-      const fallback = [
-        { id: 'cust-demo-1', name: '김민준' },
-        { id: 'cust-demo-2', name: '이지은' },
-      ];
-      setCustomers(fallback);
-      setSelectedCustomerId(fallback[0].id);
-      setBoards(
-        fallback.map((c) =>
-          createCustomerDefaultBoard({
-            customerId: c.id,
-            customerName: c.name,
-          })
-        )
-      );
+    });
+
+    setBoards(mergedBoards);
+    setCoupons(Array.from(couponMap.values()));
+    setConvertedPasses(stored.convertedPasses);
+  }, [orgId, currentOrganization?.industry_type, customersQuery?.data?.data]);
+
+  const persistSnapshot = (
+    nextBoards: StampBoard[],
+    nextCoupons: StampRewardCoupon[],
+    nextConverted: ConvertedPassRecord[],
+    updatedCustomerBoard?: StampBoard
+  ) => {
+    if (!orgId) return;
+    saveLoyaltyStampStateLocal(orgId, {
+      boards: nextBoards,
+      coupons: nextCoupons,
+      convertedPasses: nextConverted,
+    });
+    if (updatedCustomerBoard) {
+      const targetCustomer = customers.find((c) => c.id === updatedCustomerBoard.customerId);
+      void syncCustomerLoyaltyMetadata({
+        organizationId: orgId,
+        customerId: updatedCustomerBoard.customerId,
+        existingMetadata: targetCustomer?.metadata,
+        board: updatedCustomerBoard,
+        coupons: nextCoupons,
+      });
     }
-  }, [currentOrganization?.industry_type, customersQuery?.data?.data]);
+  };
 
   const activeCustomer = useMemo(
     () => customers.find((c) => c.id === selectedCustomerId) || customers[0],
@@ -136,7 +199,7 @@ export const LoyaltyStampView: React.FC = () => {
 
   // 도장 1개 날인 (수동)
   const handleAddStamp = (count: number = 1) => {
-    if (!activeBoard) return;
+    if (!activeBoard || !orgId) return;
     playStampSound();
 
     const res = stampCard({
@@ -145,10 +208,12 @@ export const LoyaltyStampView: React.FC = () => {
       source: 'MANUAL',
     });
 
-    setBoards((prev) => prev.map((b) => (b.id === activeBoard.id ? res.updatedBoard : b)));
-
+    const nextBoards = boards.map((b) => (b.id === activeBoard.id ? res.updatedBoard : b));
+    const nextCoupons =
+      res.isCompleted && res.issuedCoupon ? [res.issuedCoupon, ...coupons] : coupons;
+    setBoards(nextBoards);
     if (res.isCompleted && res.issuedCoupon) {
-      setCoupons((prev) => [res.issuedCoupon!, ...prev]);
+      setCoupons(nextCoupons);
       showToast(
         `축하합니다! 스탬프 판이 완성되어 [${res.issuedCoupon.couponName}]이 자동 발급되었습니다!`,
         'success'
@@ -159,14 +224,15 @@ export const LoyaltyStampView: React.FC = () => {
         'info'
       );
     }
+    persistSnapshot(nextBoards, nextCoupons, convertedPasses, res.updatedBoard);
   };
 
-  // 출결 연동 자동 스탬프 적립
+  // 출결 연동 스탬프 적립
   const handleAttendanceStamp = () => {
-    if (!activeBoard) return;
+    if (!activeBoard || !orgId) return;
     playStampSound();
 
-    const attId = `att-mock-${Date.now()}`;
+    const attId = `att-${crypto.randomUUID()}`;
     const res = recordAttendanceStamp({
       board: activeBoard,
       attendanceId: attId,
@@ -174,9 +240,12 @@ export const LoyaltyStampView: React.FC = () => {
 
     if (res.success && res.result) {
       const r = res.result;
-      setBoards((prev) => prev.map((b) => (b.id === activeBoard.id ? r.updatedBoard : b)));
+      const nextBoards = boards.map((b) => (b.id === activeBoard.id ? r.updatedBoard : b));
+      const nextCoupons =
+        r.isCompleted && r.issuedCoupon ? [r.issuedCoupon, ...coupons] : coupons;
+      setBoards(nextBoards);
       if (r.isCompleted && r.issuedCoupon) {
-        setCoupons((prev) => [r.issuedCoupon!, ...prev]);
+        setCoupons(nextCoupons);
         showToast(
           `[출결 연동] 판 완성! [${r.issuedCoupon.couponName}] 발급!`,
           'success'
@@ -187,15 +256,16 @@ export const LoyaltyStampView: React.FC = () => {
           'success'
         );
       }
+      persistSnapshot(nextBoards, nextCoupons, convertedPasses, r.updatedBoard);
     }
   };
 
-  // 결제 연동 자동 스탬프 적립 (5,000원당 1개)
+  // 결제 연동 스탬프 적립 (5,000원당 1개)
   const handlePurchaseStamp = (amount: number = 15000) => {
-    if (!activeBoard) return;
+    if (!activeBoard || !orgId) return;
     playStampSound();
 
-    const saleId = `sale-mock-${Date.now()}`;
+    const saleId = `sale-${crypto.randomUUID()}`;
     const res = recordPurchaseStamp({
       board: activeBoard,
       saleId,
@@ -205,9 +275,12 @@ export const LoyaltyStampView: React.FC = () => {
 
     if (res.success && res.result) {
       const r = res.result;
-      setBoards((prev) => prev.map((b) => (b.id === activeBoard.id ? r.updatedBoard : b)));
+      const nextBoards = boards.map((b) => (b.id === activeBoard.id ? r.updatedBoard : b));
+      const nextCoupons =
+        r.isCompleted && r.issuedCoupon ? [r.issuedCoupon, ...coupons] : coupons;
+      setBoards(nextBoards);
       if (r.isCompleted && r.issuedCoupon) {
-        setCoupons((prev) => [r.issuedCoupon!, ...prev]);
+        setCoupons(nextCoupons);
         showToast(
           `[결제 연동] ${formatCurrency(amount)} 결제로 ${res.stampsCalculated}개 적립되어 판이 완성되었습니다!`,
           'success'
@@ -218,19 +291,24 @@ export const LoyaltyStampView: React.FC = () => {
           'success'
         );
       }
+      persistSnapshot(nextBoards, nextCoupons, convertedPasses, r.updatedBoard);
     }
   };
 
   // 리워드 쿠폰을 passes (이용권)으로 자동 전환 연동
   const handleConvertToPass = (coupon: StampRewardCoupon) => {
+    if (!orgId) return;
     const { passRecord, updatedCoupon } = convertRewardCouponToPass({
       coupon,
       organizationId: orgId,
       validityDays: 30,
     });
 
-    setCoupons((prev) => prev.map((c) => (c.id === coupon.id ? updatedCoupon : c)));
-    setConvertedPasses((prev) => [passRecord, ...prev]);
+    const nextCoupons = coupons.map((c) => (c.id === coupon.id ? updatedCoupon : c));
+    const nextConverted = [passRecord, ...convertedPasses];
+    setCoupons(nextCoupons);
+    setConvertedPasses(nextConverted);
+    persistSnapshot(boards, nextCoupons, nextConverted, activeBoard ?? undefined);
 
     showToast(
       `[이용권 시스템 연동 완료] [${passRecord.name}] 1회권이 ${activeCustomer?.name}님께 등록되었습니다.`,
@@ -242,10 +320,34 @@ export const LoyaltyStampView: React.FC = () => {
   const handleRedeemCoupon = (coupon: StampRewardCoupon) => {
     const res = redeemRewardCoupon(coupon);
     if (res.success) {
-      setCoupons((prev) => prev.map((c) => (c.id === coupon.id ? res.updatedCoupon : c)));
+      const nextCoupons = coupons.map((c) => (c.id === coupon.id ? res.updatedCoupon : c));
+      setCoupons(nextCoupons);
+      persistSnapshot(boards, nextCoupons, convertedPasses, activeBoard ?? undefined);
       showToast(`[${coupon.couponName}] 현장 사용 처리가 완료되었습니다.`, 'info');
     }
   };
+
+  if (!orgId) {
+    return (
+      <div className="p-6 max-w-3xl mx-auto">
+        <EmptyState
+          title="사업장을 먼저 선택해 주세요"
+          description="전자 스탬프 카드는 사업장 데이터에 연동되어 저장됩니다."
+        />
+      </div>
+    );
+  }
+
+  if (customers.length === 0) {
+    return (
+      <div className="p-6 max-w-3xl mx-auto">
+        <EmptyState
+          title={`등록된 ${customerWord}이 없습니다`}
+          description={`${customerWord}을 먼저 등록하면 전자 스탬프 카드가 자동으로 생성됩니다.`}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="p-4 sm:p-6 max-w-5xl mx-auto space-y-6">

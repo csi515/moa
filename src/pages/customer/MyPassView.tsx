@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/core/auth/AuthProvider';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
+import { createTenantQueryKey } from '@/core/query/tenantQueryKeys';
 import { CustomerQrDrawer } from '@/core/auth/components/CustomerQrDrawer';
 import { NotificationDrawer } from '@/core/notifications';
 import { AdSlotPlaceholder } from '@/components/ads/AdSlotPlaceholder';
@@ -23,6 +24,7 @@ import { calculateRemainingDays } from '@/core/utils/businessDate';
 export const MyPassView: React.FC = () => {
   const { user } = useAuth();
   const { currentOrganization, organizations, selectOrganization } = useOrganization();
+  const organizationId = currentOrganization?.id ?? null;
   const [isQrDrawerOpen, setIsQrDrawerOpen] = useState(false);
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
 
@@ -37,7 +39,8 @@ export const MyPassView: React.FC = () => {
       },
     ],
     queryOptions: {
-      enabled: !!user,
+      enabled: Boolean(user && organizationId),
+      queryKey: createTenantQueryKey(organizationId, 'session_passes', 'active'),
     },
   });
 
@@ -45,7 +48,8 @@ export const MyPassView: React.FC = () => {
   const { query: lockerQuery, result: lockerResult } = useList({
     resource: 'lockers',
     queryOptions: {
-      enabled: !!user,
+      enabled: Boolean(user && organizationId),
+      queryKey: createTenantQueryKey(organizationId, 'lockers'),
     },
   });
 

@@ -1,4 +1,4 @@
-import React, { ReactNode } from 'react';
+import React, { ReactNode, useEffect, useRef, useState } from 'react';
 import { Search, SlidersHorizontal, X } from 'lucide-react';
 import { cn } from '@/shared/lib/utils';
 
@@ -27,6 +27,7 @@ export interface ListToolbarProps {
   searchQuery?: string;
   onSearchChange?: (val: string) => void;
   searchPlaceholder?: string;
+  searchDebounceMs?: number;
 
   /** 필터 토글 버튼 설정 */
   filterButton?: ListToolbarFilterButtonProps;
@@ -56,12 +57,36 @@ export const ListToolbar: React.FC<ListToolbarProps> = ({
   searchQuery,
   onSearchChange,
   searchPlaceholder = '검색어를 입력하세요...',
+  searchDebounceMs = 200,
   filterButton,
   summaryText,
   extraActions,
   children,
   className = '',
 }) => {
+  const normalizedSearchQuery = searchQuery ?? '';
+  const [internalSearch, setInternalSearch] = useState(normalizedSearchQuery);
+  const lastSyncedSearchRef = useRef(normalizedSearchQuery);
+  const onSearchChangeRef = useRef(onSearchChange);
+  onSearchChangeRef.current = onSearchChange;
+
+  useEffect(() => {
+    if (normalizedSearchQuery !== lastSyncedSearchRef.current) {
+      lastSyncedSearchRef.current = normalizedSearchQuery;
+      setInternalSearch(normalizedSearchQuery);
+    }
+  }, [normalizedSearchQuery]);
+
+  useEffect(() => {
+    if (!onSearchChangeRef.current || searchDebounceMs <= 0) return;
+    if (internalSearch === lastSyncedSearchRef.current) return;
+    const timer = setTimeout(() => {
+      lastSyncedSearchRef.current = internalSearch;
+      onSearchChangeRef.current?.(internalSearch);
+    }, searchDebounceMs);
+    return () => clearTimeout(timer);
+  }, [internalSearch, searchDebounceMs]);
+
   return (
     <div className={cn('bg-white border border-slate-200 rounded-xl p-3 shadow-2xs space-y-3', className)}>
       {/* 1. 상단 인라인 바: 좌측 세그먼트 탭 + 우측 검색 및 필터 */}
@@ -117,15 +142,26 @@ export const ListToolbar: React.FC<ListToolbarProps> = ({
               <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.5} />
               <input
                 type="search"
-                value={searchQuery ?? ''}
-                onChange={(e) => onSearchChange(e.target.value)}
+                value={internalSearch}
+                onChange={(e) => {
+                  const next = e.target.value;
+                  setInternalSearch(next);
+                  if (searchDebounceMs <= 0) {
+                    lastSyncedSearchRef.current = next;
+                    onSearchChange(next);
+                  }
+                }}
                 placeholder={searchPlaceholder}
                 className="w-full pl-9 pr-9 py-2 min-h-[40px] sm:min-h-[36px] text-xs bg-slate-50 hover:bg-white hover:border-slate-300 focus:bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900/15 focus:border-slate-900 transition-[background-color,border-color,box-shadow] duration-150 placeholder:text-slate-400 [&::-webkit-search-cancel-button]:appearance-none"
               />
-              {searchQuery && (
+              {internalSearch && (
                 <button
                   type="button"
-                  onClick={() => onSearchChange('')}
+                  onClick={() => {
+                    lastSyncedSearchRef.current = '';
+                    setInternalSearch('');
+                    onSearchChange('');
+                  }}
                   className="absolute right-1 top-1/2 -translate-y-1/2 min-h-[32px] min-w-[32px] flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 rounded-lg transition-colors cursor-pointer"
                   title="검색어 지우기"
                   aria-label="검색어 지우기"

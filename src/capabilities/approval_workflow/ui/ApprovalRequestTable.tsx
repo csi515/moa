@@ -3,7 +3,6 @@ import { canUserProcessStep } from '../domain/approvalEngine';
 import { readRejectionHistory } from '../domain/approvalLine';
 import {
   findPendingStepForRequest,
-  isResearchGateApprovalEntity,
   type ApprovalRequestRow,
   type ApprovalStepRow,
 } from '../services/approvalWorkflowService';
@@ -48,11 +47,6 @@ export const ApprovalRequestTable: React.FC<Props> = ({
             return (
               <div className="font-medium text-slate-900 text-xs">
                 <div>{req.title}</div>
-                {isResearchGateApprovalEntity(req.entity_type) ? (
-                  <span className="mt-1 inline-block rounded bg-slate-50 px-1.5 py-0.5 text-[10px] font-medium text-slate-700">
-                    연구 게이트
-                  </span>
-                ) : null}
                 {history[0] ? (
                   <p className="mt-1 text-[11px] text-rose-700">
                     최근 반려: {history[history.length - 1].reason}

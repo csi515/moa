@@ -1,6 +1,6 @@
 import { useEscapeKey } from '@/shared/hooks/useMoaHotkeys';
 
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { OnboardingWizardShell } from '@/shared/components/onboarding';
 import { formatCurrency } from '@/utils/formatters';
 import {
@@ -36,8 +36,16 @@ import type { AcademyRoom } from '@/core/organizations/settingsTypes';
 import { todayIsoLocal, dayOfMonthFromIso } from '@/shared/utils/localDate';
 import { Button } from '@/shared/components/ui';
 import { showToast } from '@/shared/feedback/uiFeedback';
-import { StudentBulkImportModal } from '@/capabilities/roster/components/StudentBulkImportModal';
-import { BulkScheduleAssignModal } from '@/capabilities/roster/components/schedule/BulkScheduleAssignModal';
+const StudentBulkImportModal = lazy(() =>
+  import('@/capabilities/roster/components/StudentBulkImportModal').then((m) => ({
+    default: m.StudentBulkImportModal,
+  }))
+);
+const BulkScheduleAssignModal = lazy(() =>
+  import('@/capabilities/roster/components/schedule/BulkScheduleAssignModal').then((m) => ({
+    default: m.BulkScheduleAssignModal,
+  }))
+);
 import { StudentService } from '@/core/students';
 import type { DayOfWeek } from '@/core/staff/workWindow';
 
@@ -524,29 +532,33 @@ export const DirectorInteractiveOnboardingWizard: React.FC<DirectorInteractiveOn
 
       {/* 엑셀 복사/붙여넣기 대량 등록 모달 연동 */}
       {isBulkImportOpen && (
-        <StudentBulkImportModal
-          isOpen={true}
-          onClose={() => setIsBulkImportOpen(false)}
-          onCompleted={() => {
-            setIsBulkImportOpen(false);
-            const allSt = StudentService.getStudents();
-            setImportedStudents(allSt.map((s) => ({ id: s.id, name: s.name })));
-            setIsBulkScheduleModalOpen(true);
-          }}
-        />
+        <Suspense fallback={null}>
+          <StudentBulkImportModal
+            isOpen={true}
+            onClose={() => setIsBulkImportOpen(false)}
+            onCompleted={() => {
+              setIsBulkImportOpen(false);
+              const allSt = StudentService.getStudents();
+              setImportedStudents(allSt.map((s) => ({ id: s.id, name: s.name })));
+              setIsBulkScheduleModalOpen(true);
+            }}
+          />
+        </Suspense>
       )}
 
       {/* 대량 등록된 원생 시간표 일괄 배정 모달 연동 (구멍 1 -> 2번 자연 연계) */}
       {isBulkScheduleModalOpen && (
-        <BulkScheduleAssignModal
-          isOpen={true}
-          onClose={() => setIsBulkScheduleModalOpen(false)}
-          selectedStudents={importedStudents}
-          onAssigned={(msg) => {
-            showToast(msg, 'success');
-            setIsBulkScheduleModalOpen(false);
-          }}
-        />
+        <Suspense fallback={null}>
+          <BulkScheduleAssignModal
+            isOpen={true}
+            onClose={() => setIsBulkScheduleModalOpen(false)}
+            selectedStudents={importedStudents}
+            onAssigned={(msg) => {
+              showToast(msg, 'success');
+              setIsBulkScheduleModalOpen(false);
+            }}
+          />
+        </Suspense>
       )}
     </>
   );

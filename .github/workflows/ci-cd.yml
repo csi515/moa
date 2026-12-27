@@ -89,15 +89,21 @@ jobs:
           exit 1
       - name: Run RLS audit
         if: steps.check_secrets.outputs.has_secrets == 'true'
+        env:
+          AUDIT_REQUIRE_LIVE: '1'
         run: npm run test:rls-audit
       - name: Run booking pass atomic DB test
         if: steps.check_secrets.outputs.has_secrets == 'true'
         run: npm run test:booking-pass-atomic-db
       - name: Run RLS membership escalation audit
         if: steps.check_secrets.outputs.has_secrets == 'true'
+        env:
+          AUDIT_REQUIRE_LIVE: '1'
         run: npm run test:rls-membership-escalation
       - name: Run auth hijack audit
         if: steps.check_secrets.outputs.has_secrets == 'true'
+        env:
+          AUDIT_REQUIRE_LIVE: '1'
         run: npm run test:auth-hijack-audit
 
   deploy:

@@ -207,6 +207,7 @@ export const ResourceManagementView: React.FC = () => {
         <SearchField
           value={searchQuery}
           onChange={setSearchQuery}
+          debounceMs={200}
           placeholder="교재명, 작곡가, 출판사 검색..."
           className="flex-1 min-w-[200px]"
         />

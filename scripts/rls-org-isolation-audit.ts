@@ -110,6 +110,9 @@ async function main(): Promise<void> {
     'P2 Customer → create_sale = DENIED',
   ];
 
+  const requireLive =
+    process.argv.includes('--strict') || process.env.AUDIT_REQUIRE_LIVE === '1';
+
   if (!url || !anonKey || !orgA || !orgB || !staffJwt || !ownerJwt || !parentJwt) {
     console.log('[rls-audit] dry-run — 시드/JWT 환경변수 미설정. 시나리오만 안내합니다.');
     for (const line of scenarioTitles) {
@@ -124,6 +127,10 @@ async function main(): Promise<void> {
     console.log(
       '선택 env: RLS_AUDIT_FOREIGN_PASS_ID, RLS_AUDIT_BOOKING_ID (W2/P1)'
     );
+    if (requireLive) {
+      console.error('[rls-audit] FAIL — AUDIT_REQUIRE_LIVE/--strict 모드에서 필수 시드/JWT가 누락되었습니다.');
+      process.exit(1);
+    }
     process.exit(0);
   }
 

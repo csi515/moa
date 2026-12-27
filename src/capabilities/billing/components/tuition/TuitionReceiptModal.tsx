@@ -270,6 +270,9 @@ export const TuitionReceiptModal: React.FC<TuitionReceiptModalProps> = ({
                 <img
                   src={sealUrl}
                   alt="직인"
+                  width={56}
+                  height={56}
+                  decoding="async"
                   className="w-12 h-12 sm:w-14 sm:h-14 object-contain inline-block ml-1"
                 />
               ) : (

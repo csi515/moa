@@ -5,9 +5,19 @@ import { getCoreClient } from '@/lib/supabase';
 import { AuthLayout } from '@/core/auth/components/AuthLayout';
 import { AlertBanner, Button, PasswordInput } from '@/shared/components/ui';
 
+const PASSWORD_RECOVERY_SESSION_FLAG = 'moa.auth.passwordRecovery';
+
+export function hasRecoveryUrlSignal(search: string, hash: string): boolean {
+  const searchParams = new URLSearchParams(search);
+  if (searchParams.get('type') === 'recovery') return true;
+  const cleanHash = hash.startsWith('#') ? hash.slice(1) : hash;
+  const hashParams = new URLSearchParams(cleanHash);
+  return hashParams.get('type') === 'recovery';
+}
+
 /**
  * 비밀번호 재설정 메일 링크 랜딩.
- * Supabase detectSessionInUrl 이 recovery 세션을 만든 뒤 새 비밀번호를 저장한다.
+ * Supabase PASSWORD_RECOVERY 이벤트 또는 명시적 recovery URL 컨텍스트가 확인된 경우에만 폼을 연다.
  */
 export const RecoveryPasswordPage: React.FC = () => {
   const navigate = useNavigate();
@@ -21,29 +31,50 @@ export const RecoveryPasswordPage: React.FC = () => {
 
   useEffect(() => {
     let cancelled = false;
+    let recoveryVerified = false;
     const client = getCoreClient();
+
+    const hasSignalNow =
+      typeof window !== 'undefined' &&
+      (hasRecoveryUrlSignal(window.location.search, window.location.hash) ||
+        window.sessionStorage.getItem(PASSWORD_RECOVERY_SESSION_FLAG) === '1');
+
+    if (hasSignalNow && typeof window !== 'undefined') {
+      recoveryVerified = true;
+      try {
+        window.sessionStorage.setItem(PASSWORD_RECOVERY_SESSION_FLAG, '1');
+      } catch {
+        /* ignore */
+      }
+    }
 
     const bootstrap = async () => {
       const { data } = await client.auth.getSession();
       if (cancelled) return;
-      if (data.session) {
+      if (data.session && recoveryVerified) {
         setReady(true);
         setChecking(false);
         return;
       }
-      // URL 해시 처리가 끝날 때까지 짧게 대기
+      // URL 해시 / PASSWORD_RECOVERY 이벤트 처리가 끝날 때까지 짧게 대기
       await new Promise((r) => setTimeout(r, 800));
       if (cancelled) return;
       const again = await client.auth.getSession();
       if (cancelled) return;
-      setReady(!!again.data.session);
+      setReady(Boolean(again.data.session && recoveryVerified));
       setChecking(false);
     };
 
     void bootstrap();
 
     const { data: sub } = client.auth.onAuthStateChange((event) => {
-      if (event === 'PASSWORD_RECOVERY' || event === 'SIGNED_IN') {
+      if (event === 'PASSWORD_RECOVERY') {
+        recoveryVerified = true;
+        try {
+          window.sessionStorage.setItem(PASSWORD_RECOVERY_SESSION_FLAG, '1');
+        } catch {
+          /* ignore */
+        }
         setReady(true);
         setChecking(false);
       }
@@ -70,6 +101,11 @@ export const RecoveryPasswordPage: React.FC = () => {
     try {
       const { error: updateError } = await getCoreClient().auth.updateUser({ password });
       if (updateError) throw updateError;
+      try {
+        window.sessionStorage.removeItem(PASSWORD_RECOVERY_SESSION_FLAG);
+      } catch {
+        /* ignore */
+      }
       setDone(true);
       setTimeout(() => navigate('/login', { replace: true }), 1500);
     } catch (err) {

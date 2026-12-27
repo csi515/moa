@@ -189,7 +189,8 @@ export async function requestResourceReservation(
   } as never);
   if (error) throw mapResourceReservationError(error.message, '예약 신청에 실패했습니다.');
   notifyStorageFromRefineResource('seat_rooms');
-  invalidateTenantQueries(params.organizationId);
+  invalidateTenantQueries('seat_rooms', params.organizationId);
+  invalidateTenantQueries('bookings', params.organizationId);
   return data as string;
 }
 
@@ -209,7 +210,8 @@ export async function requestMemberResourceReservation(
   } as never);
   if (error) throw mapResourceReservationError(error.message, '예약에 실패했습니다.');
   notifyStorageFromRefineResource('seat_rooms');
-  invalidateTenantQueries(params.organizationId);
+  invalidateTenantQueries('seat_rooms', params.organizationId);
+  invalidateTenantQueries('bookings', params.organizationId);
   return data as string;
 }
 
@@ -226,7 +228,8 @@ export async function createStaffResourceReservation(
   } as never);
   if (error) throw mapResourceReservationError(error.message, '예약 저장에 실패했습니다.');
   notifyStorageFromRefineResource('seat_rooms');
-  invalidateTenantQueries(params.organizationId);
+  invalidateTenantQueries('seat_rooms', params.organizationId);
+  invalidateTenantQueries('bookings', params.organizationId);
   return data as string;
 }
 

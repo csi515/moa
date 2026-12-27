@@ -138,43 +138,14 @@ export async function syncAllParentStudentLinks(organizationId: string): Promise
   }
 
   const links = StorageService.getParentStudentLinks();
+  const rows = links.map((l) => linkToRow(l, organizationId));
 
-  // 비원자적 delete → insert 실패 시 복구할 수 있도록 기존 DB 행 스냅샷 확보
-  const { data: existingRows, error: snapshotError } = await client
-    .from('parent_student_links')
-    .select('*')
-    .eq('organization_id', organizationId);
-  if (snapshotError) throw snapshotError;
-
-  const { error: deleteError } = await client
-    .from('parent_student_links')
-    .delete()
-    .eq('organization_id', organizationId);
-  if (deleteError) throw deleteError;
-
-  if (links.length > 0) {
-    const rows = links.map((l) => linkToRow(l, organizationId));
-    const { error } = await client.from('parent_student_links').insert(rows);
-    if (error) {
-      if (existingRows && existingRows.length > 0) {
-        const { error: restoreError } = await client
-          .from('parent_student_links')
-          .insert(existingRows);
-        if (restoreError) {
-          console.error('Failed to restore parent_student_links after insert failure:', restoreError.message);
-        }
-      }
-      throw error;
-    }
-  }
-
-  // 링크 삽입 순서/타이밍 이슈 대비 org 단위 브리지 동기화
-  const { error: bridgeError } = await client.rpc('sync_org_parent_student_bridge', {
+  // 단일 PostgreSQL 트랜잭션에서 조직 링크 교체 + 브리지 동기화 원자 실행
+  const { error: replaceError } = await client.rpc('replace_org_parent_student_links', {
     p_org_id: organizationId,
+    p_links: rows,
   });
-  if (bridgeError) {
-    console.warn('sync_org_parent_student_bridge failed:', bridgeError.message);
-  }
+  if (replaceError) throw replaceError;
 }
 
 /** 포털→관리자 역방향: guardians + enrollments → parent_student_links */

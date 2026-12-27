@@ -73,4 +73,4 @@ function testIsSlotCurrent() {
 
 testTimelineGrouping();
 testIsSlotCurrent();
-console.log('pianoAttendanceTimeline.test.ts: ok');
+console.log('attendanceTimeline.test.ts: ok');

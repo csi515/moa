@@ -21,10 +21,17 @@ import { SupabaseAppGate } from "@/SupabaseAppGate";
 import { AppBootstrapGate } from "@/core/application/AppBootstrapGate";
 const IndustryAppRouter = lazy(() => import("@/app/industry/IndustryAppRouter").then((m) => ({ default: m.IndustryAppRouter })));
 import { provisionIndustryResources } from "@/app/industry/resourceProvisioner";
-import { registerQueryClientClear } from "@/core/auth/services/signOutCoordinator";
+import { registerOfflineAttendancePendingChecker, registerQueryClientClear } from "@/core/auth/services/signOutCoordinator";
 import { setTenantQueryClient } from "@/core/query/tenantQueryKeys";
 import { setupStorageToQueryBridge } from "@/core/query/crossCacheBridge";
 import { getStoredOrganizationId } from "@/core/organizations/services/organizationService";
+import { isProductionEnvMisconfigured } from "@/lib/supabase/client";
+
+registerOfflineAttendancePendingChecker(() =>
+  import("@/capabilities/attendance/offline/attendanceOfflineQueue").then((m) =>
+    m.hasPendingOfflineAttendance(),
+  ),
+);
 
 import { authProvider } from "./providers/authProvider";
 import { accessControlProvider } from "./providers/accessControlProvider";
@@ -34,6 +41,7 @@ import { createI18nProvider } from "./providers/i18nProvider";
 import { liveProvider } from "./providers/liveProvider";
 import { ToastContainer, ConfirmDialog, AppErrorBoundary } from "@/shared/components";
 import { LoadingScreen } from "@/shared/components/LoadingScreen";
+import { Button } from "@/shared/components/ui";
 import { OverlayProvider } from "@/shared/overlay";
 
 import { FinanceRouteGate } from "@/pages/settings/FinanceRouteGate";
@@ -452,11 +460,27 @@ const RefineApp: React.FC = () => {
 };
 
 export const App: React.FC = () => {
+  const envMisconfigured = isProductionEnvMisconfigured();
   React.useEffect(() => {
     installAuthInterceptor();
     // OAuth 콜백 오류를 URL에서 치우고 sessionStorage에 남겨 login/signup 이 소비한다
     stashOAuthCallbackErrorFromLocation();
   }, []);
+  if (envMisconfigured) {
+    return (
+      <main className="min-h-screen flex items-center justify-center bg-slate-50 px-4">
+        <div className="max-w-md w-full bg-white border border-slate-200 rounded-2xl p-6 text-center space-y-4 shadow-sm">
+          <h1 className="text-lg font-black text-slate-900">서비스 연결 설정이 필요합니다</h1>
+          <p className="text-sm text-slate-600 leading-relaxed">
+            프로덕션 서버 환경 변수(<code className="text-xs bg-slate-100 px-1 py-0.5 rounded">VITE_SUPABASE_URL</code> / <code className="text-xs bg-slate-100 px-1 py-0.5 rounded">VITE_SUPABASE_ANON_KEY</code>)가 구성되지 않아 안전을 위해 앱 실행을 중단했습니다.
+          </p>
+          <Button type="button" variant="primary" size="lg" onClick={() => window.location.reload()}>
+            다시 확인
+          </Button>
+        </div>
+      </main>
+    );
+  }
   return (
     <QueryClientProvider client={queryClient}>
       <MotionConfig reducedMotion="user">

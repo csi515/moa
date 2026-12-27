@@ -33,7 +33,7 @@ const allowed: IndustryRuntimeCapabilityComposition['capabilities'] = {
 // @ts-expect-error 허용되지 않은 capability id
 const unknownKey: IndustryRuntimeCapabilityComposition['capabilities'] = { attendnce: true };
 
-/** Industry가 켜는 capability. 구현 세부사항이 아니라 runtime 계약. */
+/** 전용 업종 + 프리셋 병합 후 실제 런타임 활성 capability 스냅샷 */
 const EXPECTED: Record<string, { on: string[]; attendanceDefault: boolean }> = {
   piano: {
     on: [
@@ -43,34 +43,99 @@ const EXPECTED: Record<string, { on: string[]; attendanceDefault: boolean }> = {
       'consultation',
       'enrollment',
       'parent',
+      'passes',
       'resources',
       'roster',
       'scheduling',
+      'seat_room',
+      'trial_funnel',
     ],
     attendanceDefault: false,
   },
   pilates: {
-    on: ['attendance', 'billing', 'booking', 'roster', 'scheduling'],
+    on: [
+      'attendance',
+      'billing',
+      'booking',
+      'commission_payroll',
+      'diet_body_log',
+      'digital_contract',
+      'equipment_lifecycle',
+      'instructor_match',
+      'locker',
+      'membership_referral_tree',
+      'passes',
+      'promotional_deal',
+      'roster',
+      'scheduling',
+      'seat_room',
+    ],
     attendanceDefault: false,
   },
   gym: {
-    on: ['attendance', 'billing', 'enrollment', 'parent', 'roster', 'scheduling', 'transport'],
+    on: [
+      'attendance',
+      'billing',
+      'diet_body_log',
+      'digital_contract',
+      'enrollment',
+      'equipment_lifecycle',
+      'ledger_simple',
+      'locker',
+      'lost_found',
+      'package_split_billing',
+      'parent',
+      'passes',
+      'promotional_deal',
+      'rental_equipment',
+      'retention_marketing',
+      'roster',
+      'scheduling',
+      'transport',
+      'work_attendance_payroll',
+    ],
     attendanceDefault: true,
   },
   daycare: {
-    on: ['attendance', 'billing', 'consultation', 'enrollment', 'parent', 'roster', 'scheduling'],
+    on: [
+      'attendance',
+      'billing',
+      'billing_invoicing',
+      'consultation',
+      'consultation_crm',
+      'enrollment',
+      'hygiene_haccp_log',
+      'parent',
+      'roster',
+      'safety_consent',
+      'scheduling',
+      'vehicle_shuttle',
+    ],
     attendanceDefault: true,
   },
   skin_clinic: {
-    on: ['attendance', 'billing', 'booking', 'commerce', 'roster', 'scheduling'],
+    on: [
+      'attendance',
+      'billing',
+      'booking',
+      'commerce',
+      'commission_payroll',
+      'consultation_crm',
+      'inventory',
+      'package_split_billing',
+      'passes',
+      'roster',
+      'scheduling',
+      'treatment_chart',
+    ],
     attendanceDefault: false,
   },
   retail: {
-    on: ['commerce', 'roster'],
+    on: ['commerce', 'credit_wallet', 'inventory', 'ledger_simple', 'loyalty_stamp', 'pickup_orders', 'roster'],
     attendanceDefault: false,
   },
   sauna_jjimjilbang: {
-    on: ['booking', 'roster', 'scheduling'],
+    on: ['booking', 'credit_wallet', 'locker', 'lost_found', 'maintenance_checklist', 'passes', 'roster', 'scheduling'],
     attendanceDefault: false,
   },
 };
@@ -134,7 +199,8 @@ function run(): void {
   assert.deepEqual(enabledIds('taekwondo'), EXPECTED.gym.on);
   assert.equal(hasIndustryCapability('piano', 'billing'), true);
   assert.equal(hasIndustryCapability('retail', 'billing'), false);
-  assert.deepEqual(enabledIds('academy'), []);
+  assert.ok(enabledIds('academy').includes('attendance'));
+  assert.deepEqual(enabledIds('__unknown_vertical__'), []);
 
   console.log('industryCapabilityMap.test.ts: ok');
 }

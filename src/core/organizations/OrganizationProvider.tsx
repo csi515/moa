@@ -170,15 +170,20 @@ export const OrganizationProvider: React.FC<{ children: ReactNode }> = ({ childr
 
   const { parentPortalActive, customerPortalActive } = portalModeToFlags(portalMode);
 
-  // 테넌트 변경(매장 전환) 시 TanStack Query 캐시 원자적 소멸 (Tenant Leaking 원천 차단)
-  const prevOrgIdRef = useRef<string | null>(null);
+  // 테넌트·포털·역할 컨텍스트 전환 시 TanStack Query 캐시 원자적 소멸 (Tenant Leaking 원천 차단)
+  const prevContextKeyRef = useRef<string | null>(null);
   useEffect(() => {
-    const currentOrgId = currentOrganization?.id ?? null;
-    if (prevOrgIdRef.current !== null && prevOrgIdRef.current !== currentOrgId) {
-      evictTenantMemoryCache();
+    const contextKey = `${currentOrganization?.id ?? ''}:${portalMode}:${selectedMembership?.role ?? ''}`;
+    if (prevContextKeyRef.current !== null && prevContextKeyRef.current !== contextKey) {
+      void evictTenantMemoryCache();
     }
-    prevOrgIdRef.current = currentOrgId;
-  }, [currentOrganization?.id]);
+    prevContextKeyRef.current = contextKey;
+  }, [currentOrganization?.id, portalMode, selectedMembership?.role]);
+
+  const selectionEpochRef = useRef(0);
+  const bumpSelectionEpoch = useCallback(() => {
+    selectionEpochRef.current += 1;
+  }, []);
 
   /** 선택 결과 1곳 커밋 (상태 + localStorage 부작용) */
   const commitMembershipSelection = useCallback((result: MembershipSelectionResult) => {
@@ -209,6 +214,7 @@ export const OrganizationProvider: React.FC<{ children: ReactNode }> = ({ childr
     userId,
     userRef,
     hasMembershipsRef,
+    selectionEpochRef,
     commitPortalMode,
     commitMembershipSelection,
     setMemberships,
@@ -228,6 +234,7 @@ export const OrganizationProvider: React.FC<{ children: ReactNode }> = ({ childr
         throw new Error('소속 정보를 찾을 수 없습니다.');
       }
 
+      bumpSelectionEpoch();
       await orgService.setActiveMembership(membershipId);
 
       if (
@@ -235,8 +242,8 @@ export const OrganizationProvider: React.FC<{ children: ReactNode }> = ({ childr
         'clear'
       ) {
         StorageService.clearOrganization();
-        evictTenantMemoryCache();
       }
+      await evictTenantMemoryCache();
       if (STAFF_ROLES.has(membership.role)) {
         commitPortalMode('none');
       }
@@ -245,11 +252,12 @@ export const OrganizationProvider: React.FC<{ children: ReactNode }> = ({ childr
         prev.map((item) => ({ ...item, isCurrentContext: item.id === membershipId }))
       );
     },
-    [memberships, applyMembershipSelection, currentOrganization?.id, commitPortalMode]
+    [memberships, applyMembershipSelection, currentOrganization?.id, commitPortalMode, bumpSelectionEpoch]
   );
 
   const selectOrganization = useCallback(
     async (organizationId: string) => {
+      bumpSelectionEpoch();
       let list = memberships;
       let resolved = resolveMembershipByOrganizationId(list, organizationId);
       if (!resolved.membership) {
@@ -267,8 +275,8 @@ export const OrganizationProvider: React.FC<{ children: ReactNode }> = ({ childr
               nextOrganizationLocalStateAction(currentOrganization?.id, impOrg.id) === 'clear'
             ) {
               StorageService.clearOrganization();
-              evictTenantMemoryCache();
             }
+            await evictTenantMemoryCache();
             commitPortalMode('none');
             setSelectedMembership(buildImpersonationMembership(impOrg));
             orgService.storeOrganizationId(impOrg.id);
@@ -284,8 +292,8 @@ export const OrganizationProvider: React.FC<{ children: ReactNode }> = ({ childr
         'clear'
       ) {
         StorageService.clearOrganization();
-        evictTenantMemoryCache();
       }
+      await evictTenantMemoryCache();
       if (STAFF_ROLES.has(resolved.membership.role)) {
         commitPortalMode('none');
       }
@@ -297,10 +305,11 @@ export const OrganizationProvider: React.FC<{ children: ReactNode }> = ({ childr
         }))
       );
     },
-    [memberships, currentOrganization?.id, commitPortalMode, applyMembershipSelection]
+    [memberships, currentOrganization?.id, commitPortalMode, applyMembershipSelection, bumpSelectionEpoch]
   );
 
   const clearOrganization = useCallback(async () => {
+    bumpSelectionEpoch();
     try {
       await orgService.clearActiveMembership();
     } catch (error) {
@@ -309,7 +318,8 @@ export const OrganizationProvider: React.FC<{ children: ReactNode }> = ({ childr
     orgService.clearStoredOrganizationId();
     setSelectedMembership(null);
     StorageService.clearOrganization();
-  }, []);
+    await evictTenantMemoryCache();
+  }, [bumpSelectionEpoch]);
 
   const createOrganization = useCallback(
     async (
@@ -360,6 +370,7 @@ export const OrganizationProvider: React.FC<{ children: ReactNode }> = ({ childr
     commitMembershipSelection,
     applyMembershipSelection,
     selectOrganization,
+    bumpSelectionEpoch,
   });
 
   const {

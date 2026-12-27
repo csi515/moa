@@ -287,7 +287,9 @@ export const saleService = {
 
     notifyStorageFromRefineResource('inventory_items');
     notifyStorageFromRefineResource('customers');
-    invalidateTenantQueries(input.organizationId);
+    invalidateTenantQueries('inventory_items', input.organizationId);
+    invalidateTenantQueries('customers', input.organizationId);
+    invalidateTenantQueries('simple_ledgers', input.organizationId);
 
     return {
       ...mapSale(payload),

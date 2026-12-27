@@ -7,6 +7,7 @@ import {
 } from './industrySyncRegistry';
 import {
   CORE_SYNC_KEYS,
+  PIANO_TEXTBOOK_COMMERCE_HYDRATE_KEYS,
   STORAGE_KEYS,
   SUPABASE_SYNC_KEYS,
   storageKeyLocalWriteConfirms,
@@ -91,6 +92,11 @@ export class SupabaseAdapter implements IStorageAdapter {
       this.notify(key);
       return;
     }
+    // DB direct CRUD / hydrate-only 키는 어댑터 백그라운드 diff-delete/persist 경로를 타지 않는다.
+    if (PIANO_TEXTBOOK_COMMERCE_HYDRATE_KEYS.has(key) || key === STORAGE_KEYS.LOCKERS) {
+      this.writeLocalMirror(key, value);
+      return;
+    }
     if (SUPABASE_SYNC_KEYS.has(key)) {
       const previous = this.cache.has(key) ? this.cache.get(key) : undefined;
       this.cache.set(key, value);
@@ -122,12 +128,22 @@ export class SupabaseAdapter implements IStorageAdapter {
   }
 
   removeItem(key: StorageKey): void {
+    if (PIANO_TEXTBOOK_COMMERCE_HYDRATE_KEYS.has(key) || key === STORAGE_KEYS.LOCKERS) {
+      this.cache.delete(key);
+      removeLocal(key);
+      this.persistEpochs.set(key, nextPersistEpoch(this.persistEpochs.get(key)));
+      this.notify(key);
+      return;
+    }
     if (SUPABASE_SYNC_KEYS.has(key)) {
       const previous = this.cache.has(key) ? this.cache.get(key) : undefined;
       this.cache.delete(key);
+      removeLocal(key);
       markPendingFromSnapshot(key, previous, []);
       this.enqueueUncommitted(key);
-      this.schedulePersist(key);
+      if (canPersistRemote({ hydrated: this.hydrated, offlineHydrated: this.offlineHydrated })) {
+        this.schedulePersist(key);
+      }
     } else {
       removeLocal(key);
     }

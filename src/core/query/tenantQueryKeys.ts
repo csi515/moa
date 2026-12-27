@@ -48,12 +48,14 @@ export function registerTenantQueryClear(handler: QueryClearHandler): () => void
 
 /**
  * 테넌트 전환 시 인메모리 캐시를 원자적으로 파기 (Tenant Leaking 원천 방어)
+ * 동기 호출자 호환을 위해 즉시 clear를 수행하고, 진행 중 쿼리 취소가 끝난 뒤 한 번 더 잔여 캐시를 정리한다.
  */
-export function evictTenantMemoryCache(): void {
+export async function evictTenantMemoryCache(): Promise<void> {
+  let cancelPromise: Promise<unknown> | undefined;
   try {
     if (registeredQueryClient) {
       if (typeof registeredQueryClient.cancelQueries === 'function') {
-        void registeredQueryClient.cancelQueries();
+        cancelPromise = Promise.resolve(registeredQueryClient.cancelQueries());
       }
       if (typeof registeredQueryClient.clear === 'function') {
         registeredQueryClient.clear();
@@ -71,6 +73,15 @@ export function evictTenantMemoryCache(): void {
       handler();
     } catch (err) {
       console.error('[TenantQuery] Error in clear handler:', err);
+    }
+  }
+
+  if (cancelPromise) {
+    try {
+      await cancelPromise;
+      registeredQueryClient?.clear?.();
+    } catch {
+      /* ignore cancel error */
     }
   }
 }

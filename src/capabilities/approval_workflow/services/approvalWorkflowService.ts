@@ -22,8 +22,6 @@ function asJson(value: Record<string, unknown> | unknown[]): Json {
   return value as Json;
 }
 
-const RESEARCH_GATE_ENTITY_TYPE = 'research_project_gate';
-
 export type ApprovalMemberOption = {
   userId: string;
   name: string;
@@ -78,10 +76,6 @@ export function findPendingStepForRequest(
 
 export function isResourceReservationApprovalEntity(entityType?: string | null): boolean {
   return entityType === 'resource_reservation';
-}
-
-export function isResearchGateApprovalEntity(entityType?: string | null): boolean {
-  return entityType === RESEARCH_GATE_ENTITY_TYPE;
 }
 
 function firstRow<T>(value: T | T[] | null | undefined): T | null {
@@ -224,36 +218,25 @@ export async function resubmitApprovalDraft(input: {
     approver: input.approver,
   });
 
-  const { error: updateError } = await client
-    .from('approval_requests')
-    .update({
-      title: input.title.trim(),
-      content: asJson(mergedContent),
-      status: 'pending',
-      current_step_order: 1,
-      total_steps: steps.length,
-      rejection_reason: null,
-      rejected_at: null,
-      updated_at: new Date().toISOString(),
-    })
-    .eq('id', input.requestId)
-    .eq('status', 'draft');
-  if (updateError) throw new Error(updateError.message);
+  const { data: rpcResult, error: rpcError } = await client.rpc('resubmit_approval_draft_atomic', {
+    p_request_id: input.requestId,
+    p_title: input.title.trim(),
+    p_content: asJson(mergedContent),
+    p_steps: asJson(
+      stepSeedRows({
+        organizationId: String(current.organization_id),
+        requestId: input.requestId,
+        steps,
+      })
+    ),
+  });
+  if (rpcError) throw new Error(rpcError.message);
 
-  // 기존 단계 삭제가 실패한 채 새 단계를 넣으면 결재선이 중복된다
-  const { error: deleteError } = await client
-    .from('approval_steps')
-    .delete()
-    .eq('request_id', input.requestId);
-  if (deleteError) throw new Error(deleteError.message);
-  const { error: stepError } = await client.from('approval_steps').insert(
-    stepSeedRows({
-      organizationId: String(current.organization_id),
-      requestId: input.requestId,
-      steps,
-    })
-  );
-  if (stepError) throw new Error(stepError.message);
+  const payload = rpcResult as Record<string, unknown> | null;
+  if (!payload || payload.success !== true) {
+    const code = typeof payload?.error === 'string' ? payload.error : '재상신 처리에 실패했습니다.';
+    throw new Error(code);
+  }
 }
 
 export async function processApprovalStepAtomic(params: {

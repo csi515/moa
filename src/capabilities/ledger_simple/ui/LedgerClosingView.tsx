@@ -107,6 +107,14 @@ export const LedgerClosingView: FC<LedgerClosingViewProps> = ({
   });
 
   useEffect(() => {
+    const initial = loadLedger(date);
+    setData(initial);
+    setOpeningCash('0');
+    setCountedCash(String(initial.closing.countedCash || ''));
+    setError(null);
+  }, [orgId, date]);
+
+  useEffect(() => {
     if (!remoteRecord) return;
     setData({ entries: remoteRecord.entries, closing: remoteRecord.closing });
     setOpeningCash(String(remoteRecord.openingCash));

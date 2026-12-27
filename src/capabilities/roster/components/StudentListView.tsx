@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { Suspense, lazy, useState, useMemo } from 'react';
 import { cn } from '@/shared/lib/utils';
 import { DESKTOP_CONTAINERS } from '@/shared/styles/density';
 import { useWorkUi as useApp } from '@/shared/navigation/useWorkUi';
@@ -42,9 +42,15 @@ import {
   Share2,
 } from 'lucide-react';
 import { showToast } from '@/shared/feedback/uiFeedback';
-import { StudentBulkImportModal } from './StudentBulkImportModal';
-import { BulkScheduleAssignModal } from './schedule/BulkScheduleAssignModal';
-import { ParentInviteShareModal } from './ParentInviteShareModal';
+const StudentBulkImportModal = lazy(() =>
+  import('./StudentBulkImportModal').then((m) => ({ default: m.StudentBulkImportModal }))
+);
+const BulkScheduleAssignModal = lazy(() =>
+  import('./schedule/BulkScheduleAssignModal').then((m) => ({ default: m.BulkScheduleAssignModal }))
+);
+const ParentInviteShareModal = lazy(() =>
+  import('./ParentInviteShareModal').then((m) => ({ default: m.ParentInviteShareModal }))
+);
 import {
   WEEKDAY_FILTER_OPTIONS,
   buildAttendanceByStudentToday,
@@ -96,7 +102,7 @@ export const StudentListView: React.FC<{ embedded?: boolean }> = ({ embedded = f
     () => scopeStudents(StudentService.getStudents()),
     [scopeStudents, refreshKey]
   );
-  const teachers = rosterStorage.getTeachers();
+  const teachers = useMemo(() => rosterStorage.getTeachers(), [refreshKey]);
   const classes = useMemo(
     () =>
       isScoped && staffId
@@ -209,10 +215,24 @@ export const StudentListView: React.FC<{ embedded?: boolean }> = ({ embedded = f
     classById,
   ]);
 
-  const activeCount = students.filter((s) => s.status === 'active').length;
-  const leaveCount = students.filter((s) => s.status === 'leave').length;
-  const withdrawnCount = students.filter((s) => s.status === 'withdrawn').length;
-  const shuttleCount = students.filter((s) => studentUsesShuttleService(s)).length;
+  const { activeCount, leaveCount, withdrawnCount, shuttleCount } = useMemo(() => {
+    let active = 0;
+    let leave = 0;
+    let withdrawn = 0;
+    let shuttle = 0;
+    for (const s of students) {
+      if (s.status === 'active') active += 1;
+      else if (s.status === 'leave') leave += 1;
+      else if (s.status === 'withdrawn') withdrawn += 1;
+      if (studentUsesShuttleService(s)) shuttle += 1;
+    }
+    return {
+      activeCount: active,
+      leaveCount: leave,
+      withdrawnCount: withdrawn,
+      shuttleCount: shuttle,
+    };
+  }, [students]);
 
   const hasSearchOrExtraFilters =
     Boolean(searchQuery.trim()) ||
@@ -823,11 +843,15 @@ export const StudentListView: React.FC<{ embedded?: boolean }> = ({ embedded = f
         onInitialTabApplied={() => setSelectedStudentDetailTab(null)}
       />
 
-      <StudentBulkImportModal
-        isOpen={isBulkImportOpen}
-        onClose={() => setIsBulkImportOpen(false)}
-        onCompleted={() => setIsBulkImportOpen(false)}
-      />
+      {isBulkImportOpen && (
+        <Suspense fallback={null}>
+          <StudentBulkImportModal
+            isOpen={isBulkImportOpen}
+            onClose={() => setIsBulkImportOpen(false)}
+            onCompleted={() => setIsBulkImportOpen(false)}
+          />
+        </Suspense>
+      )}
       <BulkActionToolbar
         selectedCount={selectedIds.length}
         totalCount={filteredStudents.length}
@@ -854,24 +878,32 @@ export const StudentListView: React.FC<{ embedded?: boolean }> = ({ embedded = f
           },
         ]}
       />
-      <BulkScheduleAssignModal
-        isOpen={isBulkScheduleModalOpen}
-        onClose={() => setIsBulkScheduleModalOpen(false)}
-        selectedStudents={selectedStudentsForBulk}
-        onAssigned={(msg) => {
-          showToast(msg, 'success');
-          setSelectedIds([]);
-        }}
-        onNavigateToTimetable={() => setActiveTab('classes')}
-      />
-      <ParentInviteShareModal
-        isOpen={isInviteShareModalOpen}
-        onClose={() => {
-          setIsInviteShareModalOpen(false);
-          setInviteTargetStudents([]);
-        }}
-        students={inviteTargetStudents}
-      />
+      {isBulkScheduleModalOpen && (
+        <Suspense fallback={null}>
+          <BulkScheduleAssignModal
+            isOpen={isBulkScheduleModalOpen}
+            onClose={() => setIsBulkScheduleModalOpen(false)}
+            selectedStudents={selectedStudentsForBulk}
+            onAssigned={(msg) => {
+              showToast(msg, 'success');
+              setSelectedIds([]);
+            }}
+            onNavigateToTimetable={() => setActiveTab('classes')}
+          />
+        </Suspense>
+      )}
+      {isInviteShareModalOpen && (
+        <Suspense fallback={null}>
+          <ParentInviteShareModal
+            isOpen={isInviteShareModalOpen}
+            onClose={() => {
+              setIsInviteShareModalOpen(false);
+              setInviteTargetStudents([]);
+            }}
+            students={inviteTargetStudents}
+          />
+        </Suspense>
+      )}
     </div>
   );
 };

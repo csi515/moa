@@ -1,5 +1,5 @@
 /**
- * 피아노 학원 가족/형제자매 동시 관리 & 수강료 결제 묶음 처리 도메인 엔진
+ * 가족/형제자매 동시 관리 & 요금 결제 묶음 처리 도메인 엔진
  */
 import { todayIsoLocal } from '@/shared/utils/localDate';
 import { readTenantJson, writeTenantJson } from '@/shared/utils/tenantStorage';

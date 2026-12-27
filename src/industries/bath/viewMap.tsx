@@ -12,7 +12,7 @@ import {
   Ticket,
 } from 'lucide-react';
 import { WorkplaceSettingsView } from '@/core/organizations/components/WorkplaceSettingsView';
-import { accountViewEntry } from '@/core/industry/commonViewEntries';
+import { accountViewEntry, attendanceViewEntry, financeViewEntries } from '@/core/industry/commonViewEntries';
 import { StudentListView, StudentFormModal, rosterStorage } from '@/capabilities/roster';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { useApp } from '@/context/AppContext';
@@ -28,6 +28,27 @@ const PassesView = lazy(() =>
 );
 const LockersView = lazy(() =>
   import('@/pages/lockers/grid').then((m) => ({ default: m.LockersGridPage }))
+);
+const SeatRoomView = lazy(() =>
+  import('@/capabilities/seat_room').then((m) => ({ default: m.SeatRoomManagementView }))
+);
+const LedgerClosingView = lazy(() =>
+  import('@/capabilities/ledger_simple').then((m) => ({ default: m.LedgerClosingView }))
+);
+const RentalEquipmentView = lazy(() =>
+  import('@/capabilities/rental_equipment').then((m) => ({ default: m.RentalEquipmentManagementView }))
+);
+const MaintenanceChecklistView = lazy(() =>
+  import('@/capabilities/maintenance_checklist').then((m) => ({ default: m.MaintenanceChecklistManagementView }))
+);
+const SafetyConsentView = lazy(() =>
+  import('@/capabilities/safety_consent').then((m) => ({ default: m.SafetyConsentManagementView }))
+);
+const LoyaltyStampView = lazy(() =>
+  import('@/capabilities/loyalty_stamp').then((m) => ({ default: m.LoyaltyStampView }))
+);
+const LostFoundView = lazy(() =>
+  import('@/capabilities/lost_found').then((m) => ({ default: m.LostFoundManagementView }))
 );
 
 const bathSettings = () => <WorkplaceSettingsView />;
@@ -180,6 +201,48 @@ const BATH_VIEW_MAP: Record<string, () => ReactNode> = {
       <WorkplaceCalendarView />
     </Suspense>
   ),
+  'seat-rooms': () => (
+    <Suspense fallback={<PageListSkeleton rows={4} />}>
+      <SeatRoomView />
+    </Suspense>
+  ),
+  ledger: () => (
+    <Suspense fallback={<PageListSkeleton rows={4} />}>
+      <LedgerClosingView />
+    </Suspense>
+  ),
+  closing: () => (
+    <Suspense fallback={<PageListSkeleton rows={4} />}>
+      <LedgerClosingView />
+    </Suspense>
+  ),
+  rentals: () => (
+    <Suspense fallback={<PageListSkeleton rows={4} />}>
+      <RentalEquipmentView />
+    </Suspense>
+  ),
+  maintenance: () => (
+    <Suspense fallback={<PageListSkeleton rows={4} />}>
+      <MaintenanceChecklistView />
+    </Suspense>
+  ),
+  consents: () => (
+    <Suspense fallback={<PageListSkeleton rows={4} />}>
+      <SafetyConsentView />
+    </Suspense>
+  ),
+  'loyalty-stamps': () => (
+    <Suspense fallback={<PageListSkeleton rows={4} />}>
+      <LoyaltyStampView />
+    </Suspense>
+  ),
+  'lost-found': () => (
+    <Suspense fallback={<PageListSkeleton rows={4} />}>
+      <LostFoundView />
+    </Suspense>
+  ),
+  wallets: financeViewEntries.finance,
+  ...attendanceViewEntry,
   settings: bathSettings,
   notices: bathSettings,
   ...accountViewEntry,

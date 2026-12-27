@@ -13,8 +13,8 @@ function run() {
     requester_name: '김',
     current_step_order: 1,
     total_steps: 2,
-    entity_type: 'research_project_gate',
-    entity_id: 'gate-1',
+    entity_type: 'resource_reservation',
+    entity_id: 'resv-1',
   };
   const steps: ApprovalStepRow[] = [
     {

@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { Suspense, lazy, useState, useMemo, useEffect } from 'react';
 import { useWorkUi as useApp } from '@/shared/navigation/useWorkUi';
 import { usePermissions } from '@/core/auth/usePermissions';
 import { getCustomerLabel } from '@/core/industry/industryUi';
@@ -23,7 +23,9 @@ import { Button, FormField, Input, Modal } from '@/shared/components/ui';
 import { PageHeader } from '@/shared/components';
 import { cn } from '@/shared/lib/utils';
 import { DESKTOP_CONTAINERS } from '@/shared/styles/density';
-import { CombinedPaymentModal } from './CombinedPaymentModal';
+const CombinedPaymentModal = lazy(() =>
+  import('./CombinedPaymentModal').then((m) => ({ default: m.CombinedPaymentModal }))
+);
 import { todayIsoLocal } from '@/shared/utils/localDate';
 import { TuitionSummaryCards, type TuitionSummaryFilterType } from './TuitionSummaryCards';
 import { TuitionFilterBar } from './TuitionFilterBar';
@@ -341,26 +343,30 @@ export const TuitionManagementView: React.FC<{ embedded?: boolean }> = ({ embedd
       )}
 
       {combinedStudentForPay && (
-        <CombinedPaymentModal
-          customerLabel={customerLabel}
-          student={combinedStudentForPay}
-          yearMonth={selectedMonth}
-          onSuccess={() => {
-            setCombinedStudentForPay(null);
-          }}
-          onClose={() => setCombinedStudentForPay(null)}
-        />
+        <Suspense fallback={null}>
+          <CombinedPaymentModal
+            customerLabel={customerLabel}
+            student={combinedStudentForPay}
+            yearMonth={selectedMonth}
+            onSuccess={() => {
+              setCombinedStudentForPay(null);
+            }}
+            onClose={() => setCombinedStudentForPay(null)}
+          />
+        </Suspense>
       )}
 
       {payModalInvoice && (
-        <CombinedPaymentModal
-          customerLabel={customerLabel}
-          student={{ id: payModalInvoice.studentId, name: payModalInvoice.studentName }}
-          yearMonth={payModalInvoice.yearMonth}
-          initialInvoiceId={payModalInvoice.id}
-          onSuccess={() => setPayModalInvoice(null)}
-          onClose={() => setPayModalInvoice(null)}
-        />
+        <Suspense fallback={null}>
+          <CombinedPaymentModal
+            customerLabel={customerLabel}
+            student={{ id: payModalInvoice.studentId, name: payModalInvoice.studentName }}
+            yearMonth={payModalInvoice.yearMonth}
+            initialInvoiceId={payModalInvoice.id}
+            onSuccess={() => setPayModalInvoice(null)}
+            onClose={() => setPayModalInvoice(null)}
+          />
+        </Suspense>
       )}
       {isBankModalOpen && (
         <Modal

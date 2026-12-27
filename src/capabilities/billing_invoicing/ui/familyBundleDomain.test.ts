@@ -11,7 +11,7 @@ import {
   type FamilyGroup,
 } from './familyBundleDomain';
 
-describe('pianoFamilyDomain', () => {
+describe('familyBundleDomain', () => {
   const mockStudents: PianoStudentSummary[] = [
     {
       id: 's-1',

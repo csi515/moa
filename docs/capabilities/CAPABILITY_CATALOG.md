@@ -34,7 +34,7 @@
 
 ## 2. `PERSISTED` (26개) — 실 DB 테이블·RLS 존재 (운영 검증 보강 필요)
 
-- **Moa 범위 (25개)**: `achievement_quest_badge`, `credit_wallet`(UI 없음, 서비스/DB 완비), `curriculum_progress`, `daily_care_report`, `digital_guestbook`, `emergency_alert_broadcast`, `entry_pass_ticket`, `event_contest_hub`, `facility_incident_report`, `intake_assessment`, `learning_journal`, `level_assessment`, `loyalty_stamp`, `meal_survey`, `membership_referral_tree`, `nps_survey_collector`, `parking_validator`, `promotional_deal`, `retention_marketing`, `shuttle_dispatch`, `substitute_dispatch`, `task_pipeline`, `volunteer_activity`, `workplace_policy`
+- **Moa 범위 (25개)**: `achievement_quest_badge`, `credit_wallet`, `curriculum_progress`, `daily_care_report`, `digital_guestbook`, `emergency_alert_broadcast`, `entry_pass_ticket`, `event_contest_hub`, `facility_incident_report`, `intake_assessment`, `learning_journal`, `level_assessment`, `loyalty_stamp`(`customers.metadata.loyalty_stamp` 영속화), `meal_survey`, `membership_referral_tree`, `nps_survey_collector`, `parking_validator`, `promotional_deal`, `retention_marketing`, `shuttle_dispatch`, `substitute_dispatch`, `task_pipeline`, `volunteer_activity`, `workplace_policy`
 - **`EP_Apps` 이관/숨김 대상 (4개)**: `change_management`, `office_supply_request`, `quality_inspection`, `whistleblower_grievance`
 
 ---
@@ -66,6 +66,6 @@
 1. `billing` (`VERIFIED`) ↔ `billing_invoicing` (`DEPRECATED`): `CAPABILITY_ALIASES`가 실전 `billing`을 `billing_invoicing`으로 역전 매핑하므로 신규 코드는 반드시 `billing` 사용.
 2. `consultation` (`PARTIAL`) / `trial_funnel` (`VERIFIED`) ↔ `consultation_crm` (`DEPRECATED`, UI 0): 상담 리드 퍼널은 `trial_funnel` 우선 사용.
 3. `waitlist_queue` (`VERIFIED`, DB 실연동) ↔ `waitlist_turn_queue` (`UI_ONLY` 목업): DB 영속 대기열은 `waitlist_queue` 사용.
-4. `vehicle_shuttle` (`VERIFIED`, 단 `shuttle_ride_requests` 미생성) / `shuttle_dispatch` (`PERSISTED`, DB 완비) ↔ `transport` (`DEPRECATED`).
+4. `vehicle_shuttle` (`VERIFIED`, `shuttle_ride_requests`·`shuttle_boarding_logs` DB·RLS 실연동) / `shuttle_dispatch` (`PERSISTED`, DB 완비) ↔ `transport` (`DEPRECATED`).
 5. `attendance` (`VERIFIED`) ↔ `work_attendance_payroll` (`UI_ONLY`).
 6. `commerce` (`VERIFIED`, 14테이블) ↔ `inventory` (`PARTIAL`, `inventory_items` 유령 테이블): 재고·상품·판매는 `commerce` 사용.

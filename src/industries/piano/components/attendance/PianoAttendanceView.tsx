@@ -1,4 +1,4 @@
-import { type FC, useMemo, useState } from 'react';
+import { type FC, Suspense, lazy, useMemo, useState } from 'react';
 import {
   Calendar,
   CheckSquare,
@@ -16,7 +16,11 @@ import {
   SearchField,
   StatusBadge,
 } from '@/shared/components';
-import { CombinedPaymentModal } from '@/capabilities/billing/components/tuition/CombinedPaymentModal';
+const CombinedPaymentModal = lazy(() =>
+  import('@/capabilities/billing/components/tuition/CombinedPaymentModal').then((m) => ({
+    default: m.CombinedPaymentModal,
+  }))
+);
 import { TuitionService } from '@/capabilities/billing/finance';
 import { AbsentReasonModal } from './AbsentReasonModal';
 import { cn } from '@/shared/lib/utils';
@@ -274,6 +278,7 @@ export const PianoAttendanceView: FC = () => {
           <SearchField
             value={searchQuery}
             onChange={setSearchQuery}
+            debounceMs={200}
             placeholder={`${customerWord} 이름 검색`}
             className="w-full sm:flex-1 sm:max-w-xs"
           />
@@ -337,19 +342,21 @@ export const PianoAttendanceView: FC = () => {
 
       {/* 출결 화면 직결 1클릭 수강료 수납 모달 */}
       {paymentTargetStudent && (
-        <CombinedPaymentModal
-          student={{
-            id: paymentTargetStudent.id,
-            name: paymentTargetStudent.name,
-          }}
-          onSuccess={() => {
-            const studentName = paymentTargetStudent.name;
-            setPaymentTargetStudent(null);
-            setPaymentRefreshKey((k) => k + 1);
-            showToast(`${studentName} ${customerWord}의 수강료 수납 처리가 완료되었습니다.`, 'success');
-          }}
-          onClose={() => setPaymentTargetStudent(null)}
-        />
+        <Suspense fallback={null}>
+          <CombinedPaymentModal
+            student={{
+              id: paymentTargetStudent.id,
+              name: paymentTargetStudent.name,
+            }}
+            onSuccess={() => {
+              const studentName = paymentTargetStudent.name;
+              setPaymentTargetStudent(null);
+              setPaymentRefreshKey((k) => k + 1);
+              showToast(`${studentName} ${customerWord}의 수강료 수납 처리가 완료되었습니다.`, 'success');
+            }}
+            onClose={() => setPaymentTargetStudent(null)}
+          />
+        </Suspense>
       )}
     </div>
   );

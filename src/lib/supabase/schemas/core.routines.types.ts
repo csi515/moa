@@ -1420,6 +1420,22 @@ export type CoreFunctions = {
     };
     Returns: Json;
   };
+  replace_org_parent_student_links: {
+    Args: {
+      p_org_id: string;
+      p_links: Json;
+    };
+    Returns: Json;
+  };
+  resubmit_approval_draft_atomic: {
+    Args: {
+      p_request_id: string;
+      p_title: string;
+      p_content: Json;
+      p_steps: Json;
+    };
+    Returns: Json;
+  };
 }
 
 export type CoreEnums = {

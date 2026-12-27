@@ -39,6 +39,6 @@
 
 > **개발 수칙**: 위 6개 Core 디렉터리에는 신규 업종/비즈니스 규칙을 추가하지 않으며, 신규 기능은 반드시 대응 `src/capabilities/` 모듈에서 구현합니다.
 
-### 결정 3. 유령 DB 테이블 43개 및 DB 미생성 3개 테이블 → 미완성 기능 비활성/제거 대상
-- Refine `useList`/`useCreate`를 호출하나 `supabase/migrations/`에 테이블이 생성된 적 없는 **43개 리소스**와, `.from(...)`으로 참조되나 마이그레이션에 누락된 **3개 테이블**(`staff_leave_balances`, `staff_leave_requests`, `shuttle_ride_requests`) 관련 기능은 **미완성 기능으로서 비활성 또는 제거 대상**으로 분류합니다.
+### 결정 3. 유령 DB 테이블 및 DB 미생성 테이블(`staff_leave_*`) → 미완성 기능 비활성/제거 대상
+- Refine `useList`/`useCreate`를 호출하나 `supabase/migrations/`에 테이블이 생성된 적 없는 **유령 리소스 테이블**과, 마이그레이션에 미생성 상태인 인사 휴가 테이블(`staff_leave_balances`, `staff_leave_requests`) 관련 기능은 **미완성 기능으로서 비활성 또는 제거 대상**으로 분류합니다. (참고: `shuttle_ride_requests`는 DB 마이그레이션 및 RLS 하드닝이 완료되어 실연동 중입니다.)
 - 상세 목록은 [`docs/capabilities/CAPABILITY_CATALOG.md`](capabilities/CAPABILITY_CATALOG.md)를 참조합니다.

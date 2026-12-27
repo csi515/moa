@@ -189,7 +189,7 @@ export const pointRedeemService = {
     }
 
     notifyStorageFromRefineResource('customers');
-    invalidateTenantQueries(params.organizationId);
+    invalidateTenantQueries('customers', params.organizationId);
 
     return {
       skipped: false,

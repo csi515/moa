@@ -71,10 +71,6 @@ export const TENANT_SCOPED_RESOURCES = [
   "reservations",
   "events",
   "tenant_operating_hours",
-  "research_projects",
-  "research_project_members",
-  "research_project_deliverables",
-  "research_project_gates",
   "approval_requests",
   "approval_templates",
   "approval_steps",
@@ -90,9 +86,7 @@ export const TENANT_SCOPED_RESOURCES = [
   "quality_inspection_records",
   "change_orders",
   "change_order_evaluations",
-  "anonymous_grievances",
   "resource_types",
-  "patents",
 ] as const;
 
 export const TENANT_COLUMN_MAP: Record<string, string> = {

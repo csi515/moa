@@ -25,8 +25,10 @@ import {
 import { runPinCheckInSideEffects } from '../application/pinCheckInSideEffects';
 import {
   enqueueAttendance,
+  flushAttendanceQueue,
   initOfflineAttendanceSync,
 } from '../offline/attendanceOfflineQueue';
+import { registerOfflineAttendanceFlushHandler } from '@/core/auth/services/signOutCoordinator';
 import { resolveIndustryId } from '@/core/industry/resolveIndustry';
 
 const KEYPAD = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'clear', '0', 'enter'] as const;
@@ -94,22 +96,34 @@ export const PinCheckInKioskView: React.FC<PinCheckInKioskViewProps> = ({
     navigate('/', { replace: true });
   };
 
-  // 오프라인 출결 큐 자동 복구 리스너 (네트워크 복구 시 백그라운드 FIFO 전송)
+  // 오프라인 출결 큐 자동 복구 리스너 (네트워크 복구 시 현재 활성 사업장 기준 FIFO 전송)
   useEffect(() => {
-    return initOfflineAttendanceSync(async (record) => {
+    if (!orgReady || !organizationId) {
+      registerOfflineAttendanceFlushHandler(null);
+      return;
+    }
+    const syncOne = async (record: { pin?: string; organizationId: string }) => {
       try {
-        if (!record.pin) return false;
+        if (!record.pin || record.organizationId !== organizationId) return false;
         const res = await attendanceStorage.toggleCheckInByPin(
           record.pin,
           method as CheckInMethod,
-          record.organizationId
+          organizationId
         );
         return Boolean(res.success);
       } catch {
         return false;
       }
+    };
+    registerOfflineAttendanceFlushHandler(async () => {
+      await flushAttendanceQueue(syncOne, organizationId);
     });
-  }, [method]);
+    const unsubSync = initOfflineAttendanceSync(syncOne, 30_000, organizationId);
+    return () => {
+      registerOfflineAttendanceFlushHandler(null);
+      unsubSync();
+    };
+  }, [method, orgReady, organizationId]);
 
   const handleKey = useCallback(
     async (key: (typeof KEYPAD)[number]) => {
@@ -132,10 +146,14 @@ export const PinCheckInKioskView: React.FC<PinCheckInKioskViewProps> = ({
         }
         setProcessing(true);
         try {
-          // 네트워크 단절 감지 시 IndexedDB 로컬 큐 선반영
+          // 네트워크 단절 감지 시 IndexedDB 로컬 큐 선반영 (확정된 사업장이 있을 때만 적재)
           if (typeof navigator !== 'undefined' && !navigator.onLine) {
+            if (!orgReady || !organizationId) {
+              setFeedback({ text: '사업장 정보를 확인할 수 없어 오프라인 출결을 저장하지 못했습니다.', tone: 'error' });
+              return;
+            }
             await enqueueAttendance({
-              organizationId: organizationId || 'org-offline',
+              organizationId,
               customerId: 'pending_pin_customer',
               pin,
               timestamp: new Date().toISOString(),
@@ -179,10 +197,14 @@ export const PinCheckInKioskView: React.FC<PinCheckInKioskViewProps> = ({
             });
           }
         } catch {
-          // 네트워크 통신 에러 발생 시 IndexedDB 큐로 안전하게 Fallback
+          // 네트워크 통신 에러 발생 시 IndexedDB 큐로 안전하게 Fallback (확정 사업장만 허용)
+          if (!orgReady || !organizationId) {
+            setFeedback({ text: '사업장 정보가 없어 출결을 처리할 수 없습니다.', tone: 'error' });
+            return;
+          }
           try {
             await enqueueAttendance({
-              organizationId: organizationId || 'org-offline',
+              organizationId,
               customerId: 'pending_pin_customer',
               pin,
               timestamp: new Date().toISOString(),

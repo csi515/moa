@@ -40,13 +40,22 @@ const h1 = 'CREATE OR REPLACE FUNCTION core.member_has_org_permission(p_org uuid
 assert.equal(fnBlock(reassert, h1), fnBlock(read('20261022140000_meal_survey.sql'), h1));
 const h2 = 'CREATE OR REPLACE FUNCTION core.book_schedule_slot(\n  p_tenant_id UUID,';
 assert.equal(fnBlock(reassert, h2), fnBlock(read('20261128210000_phase3_allocation_tax_lifecycle_policies.sql'), h2));
-// 20261226000000_security_hardening_rls_and_rpcs.sql에서 테넌트 소속 검증 추가 후 이후 재정의 금지
+// 20261226000000에서 book_schedule_slot 테넌트 검증 고정 후 재정의 금지
 for (const f of files.filter((n) => n > '20261226000000_security_hardening_rls_and_rpcs.sql')) {
   const sql = strip(read(f));
   assert.doesNotMatch(
     sql,
-    /CREATE\s+(?:OR\s+REPLACE\s+)?FUNCTION\s+core\.(member_has_org_permission|book_schedule_slot)\s*\(/i,
-    `${f} redefines a reasserted function`
+    /CREATE\s+(?:OR\s+REPLACE\s+)?FUNCTION\s+core\.book_schedule_slot\s*\(/i,
+    `${f} redefines hardened book_schedule_slot`
+  );
+}
+// 20261227010000에서 member_has_org_permission(feature_permissions + aliases 통합) 고정 후 재정의 금지
+for (const f of files.filter((n) => n > '20261227010000_phase1_rls_and_rbac_unification.sql')) {
+  const sql = strip(read(f));
+  assert.doesNotMatch(
+    sql,
+    /CREATE\s+(?:OR\s+REPLACE\s+)?FUNCTION\s+core\.member_has_org_permission\s*\(/i,
+    `${f} redefines hardened member_has_org_permission`
   );
 }
 

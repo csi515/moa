@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 import type { Organization } from '@/lib/supabase';
 import { StorageService } from '@/services/storage';
+import { evictTenantMemoryCache } from '@/core/query/tenantQueryKeys';
 import * as orgService from '../services/organizationService';
 import {
   CUSTOMER_ROLES,
@@ -23,6 +24,7 @@ interface UsePortalModeActionsParams {
     membershipId: string | null
   ) => void;
   selectOrganization: (organizationId: string) => Promise<void>;
+  bumpSelectionEpoch?: () => void;
 }
 
 export function usePortalModeActions({
@@ -34,6 +36,7 @@ export function usePortalModeActions({
   commitMembershipSelection,
   applyMembershipSelection,
   selectOrganization,
+  bumpSelectionEpoch,
 }: UsePortalModeActionsParams) {
   const savePrevStaffOrg = useCallback(() => {
     const currentOrgId = selectedMembership?.organizationId || currentOrganization?.id;
@@ -63,38 +66,48 @@ export function usePortalModeActions({
   );
 
   const enterParentPortal = useCallback(() => {
+    bumpSelectionEpoch?.();
     savePrevStaffOrg();
     commitPortalMode('parent');
     StorageService.clearOrganization();
     orgService.clearStoredOrganizationId();
     applyMembershipSelection(memberships, null);
-  }, [savePrevStaffOrg, commitPortalMode, applyMembershipSelection, memberships]);
+    void orgService.clearActiveMembership().catch(() => undefined);
+    void evictTenantMemoryCache();
+  }, [bumpSelectionEpoch, savePrevStaffOrg, commitPortalMode, applyMembershipSelection, memberships]);
 
   useGuardianDeepLinkPortalSync(userId ?? undefined, enterParentPortal);
 
   const exitParentPortal = useCallback(() => {
+    bumpSelectionEpoch?.();
     commitPortalMode('none');
+    void evictTenantMemoryCache();
     restorePrevStaffOrg('parent portal');
-  }, [commitPortalMode, restorePrevStaffOrg]);
+  }, [bumpSelectionEpoch, commitPortalMode, restorePrevStaffOrg]);
 
   const enterCustomerPortal = useCallback(() => {
+    bumpSelectionEpoch?.();
     savePrevStaffOrg();
     const customerMembership =
       memberships.find((m) => CUSTOMER_ROLES.has(m.role) && m.isCurrentContext) ||
       memberships.find((m) => CUSTOMER_ROLES.has(m.role)) ||
       null;
     if (customerMembership) {
+      void orgService.setActiveMembership(customerMembership.id).catch(() => undefined);
       commitMembershipSelection({
         membership: customerMembership,
         storage: { action: 'store', organizationId: customerMembership.organizationId },
       });
     } else {
+      void orgService.clearActiveMembership().catch(() => undefined);
       StorageService.clearOrganization();
       orgService.clearStoredOrganizationId();
       applyMembershipSelection(memberships, null);
     }
     commitPortalMode('customer');
+    void evictTenantMemoryCache();
   }, [
+    bumpSelectionEpoch,
     savePrevStaffOrg,
     memberships,
     commitMembershipSelection,
@@ -103,9 +116,11 @@ export function usePortalModeActions({
   ]);
 
   const exitCustomerPortal = useCallback(() => {
+    bumpSelectionEpoch?.();
     commitPortalMode('none');
+    void evictTenantMemoryCache();
     restorePrevStaffOrg('customer portal');
-  }, [commitPortalMode, restorePrevStaffOrg]);
+  }, [bumpSelectionEpoch, commitPortalMode, restorePrevStaffOrg]);
 
   return {
     enterParentPortal,

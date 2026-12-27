@@ -104,6 +104,9 @@ async function main(): Promise<void> {
     'M5 Owner → INSERT other user as staff = ALLOWED (optional)',
   ];
 
+  const requireLive =
+    process.argv.includes('--strict') || process.env.AUDIT_REQUIRE_LIVE === '1';
+
   if (!url || !anonKey || !orgB || !attackerJwt) {
     console.log(
       '[rls-membership-escalation] dry-run — 시드/JWT 미설정. 시나리오만 안내합니다.'
@@ -118,6 +121,10 @@ async function main(): Promise<void> {
     console.log(
       '정책 기대: organization_members_insert WITH CHECK (is_org_owner_or_admin(organization_id))'
     );
+    if (requireLive) {
+      console.error('[rls-membership-escalation] FAIL — AUDIT_REQUIRE_LIVE/--strict 모드에서 필수 시드/JWT가 누락되었습니다.');
+      process.exit(1);
+    }
     process.exit(0);
   }
 

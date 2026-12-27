@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState, type FC } from 'react';
+import { Suspense, lazy, useCallback, useMemo, useState, type FC } from 'react';
 import { useGetIdentity } from '@refinedev/core';
 import { useQueryClient } from '@tanstack/react-query';
 import { StorageService } from '@/services/storage';
@@ -8,7 +8,11 @@ import { useDirectorTodayDashboard } from './useDirectorTodayDashboard';
 import { DirectorTodayScheduleSection } from './DirectorTodayScheduleSection';
 import { DirectorTodayUnpaidSection } from './DirectorTodayUnpaidSection';
 import { PianoDirector3SecBriefingCard } from './PianoDirector3SecBriefingCard';
-import { DirectorInteractiveOnboardingWizard } from './DirectorInteractiveOnboardingWizard';
+const DirectorInteractiveOnboardingWizard = lazy(() =>
+  import('./DirectorInteractiveOnboardingWizard').then((m) => ({
+    default: m.DirectorInteractiveOnboardingWizard,
+  }))
+);
 import { useApp } from '@/context/AppContext';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { GettingStartedQuestWidget } from '@/app/onboarding/GettingStartedQuestWidget';
@@ -163,16 +167,20 @@ export const DirectorTodayHome: FC = () => {
         ) : null}
       </div>
 
-      <DirectorInteractiveOnboardingWizard
-        isOpen={isOnboardingWizardOpen}
-        onClose={() => setIsOnboardingWizardOpen(false)}
-        organizationId={currentOrganization?.id}
-        onCompleted={() => {
-          setIsOnboardingWizardOpen(false);
-          queryClient.invalidateQueries();
-          StorageService.notify('*');
-        }}
-      />
+      {isOnboardingWizardOpen && (
+        <Suspense fallback={null}>
+          <DirectorInteractiveOnboardingWizard
+            isOpen={isOnboardingWizardOpen}
+            onClose={() => setIsOnboardingWizardOpen(false)}
+            organizationId={currentOrganization?.id}
+            onCompleted={() => {
+              setIsOnboardingWizardOpen(false);
+              queryClient.invalidateQueries();
+              StorageService.notify('*');
+            }}
+          />
+        </Suspense>
+      )}
     </div>
   );
 };

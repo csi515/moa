@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { useWorkUi as useApp } from '@/shared/navigation/useWorkUi';
 import { usePermissions } from '@/core/auth/usePermissions';
 import { getCustomerLabel } from '@/core/industry/industryUi';
@@ -23,7 +23,9 @@ import {
 import { formatCurrency, formatPhone } from '@/utils/formatters';
 import { cn } from '@/shared/lib/utils';
 import { DESKTOP_CONTAINERS } from '@/shared/styles/density';
-import { CombinedPaymentModal } from '../tuition/CombinedPaymentModal';
+const CombinedPaymentModal = lazy(() =>
+  import('../tuition/CombinedPaymentModal').then((m) => ({ default: m.CombinedPaymentModal }))
+);
 import {
   AlertCircle,
   Phone,
@@ -353,11 +355,13 @@ export const UnpaidManagementView: React.FC<{ embedded?: boolean }> = ({ embedde
       />
 
       {payStudent && (
-        <CombinedPaymentModal
-          student={payStudent}
-          onSuccess={() => setPayStudent(null)}
-          onClose={() => setPayStudent(null)}
-        />
+        <Suspense fallback={null}>
+          <CombinedPaymentModal
+            student={payStudent}
+            onSuccess={() => setPayStudent(null)}
+            onClose={() => setPayStudent(null)}
+          />
+        </Suspense>
       )}
     </div>
   );

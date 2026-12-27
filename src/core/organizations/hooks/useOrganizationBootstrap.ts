@@ -53,6 +53,7 @@ interface UseOrganizationBootstrapParams {
   userId: string | null;
   userRef: MutableRefObject<Parameters<typeof isSuperAdmin>[0] | null>;
   hasMembershipsRef: MutableRefObject<boolean>;
+  selectionEpochRef: MutableRefObject<number>;
   commitPortalMode: (mode: AppPortalMode) => void;
   commitMembershipSelection: (result: MembershipSelectionResult) => void;
   setMemberships: Dispatch<SetStateAction<orgService.OrganizationMembership[]>>;
@@ -71,6 +72,7 @@ export function useOrganizationBootstrap({
   userId,
   userRef,
   hasMembershipsRef,
+  selectionEpochRef,
   commitPortalMode,
   commitMembershipSelection,
   setMemberships,
@@ -113,7 +115,9 @@ export function useOrganizationBootstrap({
   const refreshOrganizations = useCallback(
     async (opts?: { quiet?: boolean }) => {
       const seq = ++refreshSeqRef.current;
-      const isStale = () => seq !== refreshSeqRef.current;
+      const startSelectionEpoch = selectionEpochRef.current;
+      const isStale = () =>
+        seq !== refreshSeqRef.current || startSelectionEpoch !== selectionEpochRef.current;
       if (!userId) {
         resetLoggedOutOrgState();
         setLoading(false);
@@ -242,6 +246,7 @@ export function useOrganizationBootstrap({
       userId,
       userRef,
       hasMembershipsRef,
+      selectionEpochRef,
       commitMembershipSelection,
       resetLoggedOutOrgState,
       commitPortalMode,

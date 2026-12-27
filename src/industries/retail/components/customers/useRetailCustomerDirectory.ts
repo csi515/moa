@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTable } from '@refinedev/core';
 import { pointQueryService } from '@/capabilities/commerce';
 import { creditWalletService } from '@/capabilities/credit_wallet';
@@ -54,8 +54,10 @@ export function useRetailCustomerDirectory(orgId: string | undefined) {
   const customerIdsKey = customers.map((row) => row.id).join(',');
   const [balances, setBalances] = useState<Map<string, number>>(new Map());
   const [creditBalances, setCreditBalances] = useState<Map<string, number>>(new Map());
+  const balanceReqSeqRef = useRef(0);
 
   const refreshBalances = useCallback(async () => {
+    const seq = ++balanceReqSeqRef.current;
     const ids = customerIdsKey ? customerIdsKey.split(',') : [];
     if (!orgId || ids.length === 0) {
       setBalances(new Map());
@@ -66,13 +68,19 @@ export function useRetailCustomerDirectory(orgId: string | undefined) {
       pointQueryService.getPointBalances(orgId, ids).catch(() => new Map<string, number>()),
       creditWalletService.getBalancesByCustomerIds(orgId, ids).catch(() => new Map<string, number>()),
     ]);
+    if (seq !== balanceReqSeqRef.current) return;
     setBalances(points);
     setCreditBalances(credits);
   }, [orgId, customerIdsKey]);
 
   useEffect(() => {
+    setBalances(new Map());
+    setCreditBalances(new Map());
     void refreshBalances();
-  }, [refreshBalances]);
+    return () => {
+      balanceReqSeqRef.current += 1;
+    };
+  }, [orgId, refreshBalances]);
 
   const refetch = useCallback(async () => {
     await tableQuery.refetch();

@@ -1,11 +1,18 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Lock, Maximize2, Minimize2 } from 'lucide-react';
 import { KioskPinExitModal } from '@/components/kiosk/KioskPinExitModal';
 import { QuickNumberInput } from '@/shared/components/ui/QuickNumberInput';
-import { CounterSearchPanel } from '@/components/counter/CounterSearchPanel';
+import { CounterSearchPanel, type CounterVisitor } from '@/components/counter/CounterSearchPanel';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
-import { enqueueAttendance, flushAttendanceQueue, watchAttendanceOnline } from '@/core/attendance/offlineAttendanceQueue';
+import { attendanceStorage } from '@/capabilities/attendance/infrastructure/attendanceStorage';
+import {
+  enqueueAttendance,
+  initOfflineAttendanceSync,
+} from '@/capabilities/attendance/offline/attendanceOfflineQueue';
+import { useTenantCustomers } from '@/core/query/useTenantEntities';
+import { extractChosung } from '@/core/customers/chosungSearch';
+import { todayIsoLocal } from '@/shared/utils/localDate';
 import { showToast } from '@/shared/feedback/uiFeedback';
 import { commitOptimistic } from '@/core/feedback/optimisticStatus';
 import { celebrateSuccess, pulseError } from '@/core/feedback/sensoryFeedback';
@@ -13,6 +20,8 @@ import { celebrateSuccess, pulseError } from '@/core/feedback/sensoryFeedback';
 export function KioskAttendancePage() {
   const navigate = useNavigate();
   const { currentOrganization } = useOrganization();
+  const organizationId = currentOrganization?.id ?? null;
+  const { data: students } = useTenantCustomers(organizationId);
   const settings = (currentOrganization?.settings ?? {}) as { master_pin_hash?: string };
   const [buffer, setBuffer] = useState('');
   const [logoTaps, setLogoTaps] = useState(0);
@@ -20,13 +29,50 @@ export function KioskAttendancePage() {
   const [present, setPresent] = useState<Record<string, boolean>>({});
   const [isFullscreen, setIsFullscreen] = useState(false);
 
+  const directory: CounterVisitor[] = useMemo(
+    () =>
+      students
+        .filter((student) => student.status === 'active')
+        .map((student) => ({
+          id: student.id,
+          name: student.name,
+          chosung: extractChosung(student.name),
+        })),
+    [students]
+  );
+
+  const recentVisitors = useMemo(() => directory.slice(0, 5), [directory]);
+
   useEffect(() => {
-    return watchAttendanceOnline(() => {
-      void flushAttendanceQueue(async () => undefined).then((count) => {
-        if (count > 0) showToast(`오프라인 출결 ${count}건을 전송했습니다.`, 'success');
-      });
-    });
-  }, []);
+    if (!organizationId) return;
+    return initOfflineAttendanceSync(
+      async (record) => {
+        if (record.organizationId !== organizationId) return false;
+        if (record.pin) {
+          const res = await attendanceStorage.toggleCheckInByPin(
+            record.pin,
+            'kiosk',
+            organizationId
+          );
+          return Boolean(res.success);
+        }
+        const matched = students.find((student) => student.id === record.customerId);
+        if (!matched) return false;
+        attendanceStorage.saveAttendanceRecord({
+          studentId: matched.id,
+          studentName: matched.name,
+          classId: matched.classIds?.[0] ?? 'kiosk',
+          className: '키오스크',
+          createdBy: 'kiosk',
+          date: todayIsoLocal(),
+          status: 'present',
+        });
+        return true;
+      },
+      30_000,
+      organizationId
+    );
+  }, [organizationId, students]);
 
   useEffect(() => {
     function onFullscreenChange() {
@@ -45,28 +91,81 @@ export function KioskAttendancePage() {
   }
 
   async function acceptPin(pin: string) {
+    if (!organizationId) {
+      pulseError();
+      showToast('사업장 선택 후 출결을 처리해 주세요.', 'error');
+      return;
+    }
     setBuffer(pin);
-    await enqueueAttendance({
-      id: crypto.randomUUID(),
-      organizationId: currentOrganization?.id ?? 'none',
-      pin,
-      createdAt: new Date().toISOString(),
-    });
-    celebrateSuccess();
-    showToast('접수 완료', 'success');
+    try {
+      if (typeof navigator !== 'undefined' && !navigator.onLine) {
+        await enqueueAttendance({
+          organizationId,
+          customerId: 'pending_pin_customer',
+          pin,
+          timestamp: new Date().toISOString(),
+          status: 'present',
+          metadata: { source: 'kiosk' },
+        });
+        celebrateSuccess();
+        showToast('오프라인 임시 저장: 연결 복구 시 자동 전송됩니다.', 'info');
+        return;
+      }
+
+      const result = await attendanceStorage.toggleCheckInByPin(pin, 'kiosk', organizationId);
+      if (result.success) {
+        celebrateSuccess();
+        showToast(`${result.customerName} 출결이 처리되었습니다.`, 'success');
+      } else {
+        pulseError();
+        showToast('등록되지 않았거나 이미 처리된 PIN입니다.', 'warning');
+      }
+    } catch {
+      await enqueueAttendance({
+        organizationId,
+        customerId: 'pending_pin_customer',
+        pin,
+        timestamp: new Date().toISOString(),
+        status: 'present',
+        metadata: { source: 'kiosk' },
+      });
+      showToast('네트워크 지연으로 오프라인 큐에 저장했습니다.', 'info');
+    }
   }
 
   function toggleAttendance(id: string) {
+    if (!organizationId) {
+      pulseError();
+      showToast('사업장 선택 후 출결을 처리해 주세요.', 'error');
+      return;
+    }
+    const student = students.find((s) => s.id === id);
+    if (!student) return;
     const previous = present[id] ?? false;
     void commitOptimistic({
       apply: () => setPresent((current) => ({ ...current, [id]: !previous })),
       rollback: () => setPresent((current) => ({ ...current, [id]: previous })),
-      persist: () => enqueueAttendance({
-        id: crypto.randomUUID(),
-        organizationId: currentOrganization?.id ?? 'none',
-        pin: id,
-        createdAt: new Date().toISOString(),
-      }).then(() => undefined),
+      persist: async () => {
+        if (typeof navigator !== 'undefined' && !navigator.onLine) {
+          await enqueueAttendance({
+            organizationId,
+            customerId: student.id,
+            timestamp: new Date().toISOString(),
+            status: 'present',
+            metadata: { source: 'kiosk_directory' },
+          });
+          return;
+        }
+        attendanceStorage.saveAttendanceRecord({
+          studentId: student.id,
+          studentName: student.name,
+          classId: student.classIds?.[0] ?? 'kiosk',
+          className: '키오스크',
+          createdBy: 'kiosk',
+          date: todayIsoLocal(),
+          status: !previous ? 'present' : 'absent',
+        });
+      },
       onSuccess: () => celebrateSuccess(),
       onError: (message) => {
         pulseError();
@@ -117,16 +216,8 @@ export function KioskAttendancePage() {
           <QuickNumberInput length={4} onComplete={(next) => void acceptPin(next)} />
         </div>
         <CounterSearchPanel
-          visitors={[
-            { id: '1', name: '김민수', chosung: 'ㄱㅁㅅ' },
-            { id: '2', name: '이서연', chosung: 'ㅇㅅㅇ' },
-            { id: '3', name: '박도현', chosung: 'ㅂㄷㅎ' },
-          ]}
-          directory={[
-            { id: '1', name: '김민수', chosung: 'ㄱㅁㅅ' },
-            { id: '2', name: '이서연', chosung: 'ㅇㅅㅇ' },
-            { id: '3', name: '박도현', chosung: 'ㅂㄷㅎ' },
-          ]}
+          visitors={recentVisitors}
+          directory={directory}
           onToggle={(id) => toggleAttendance(id)}
         />
       </section>

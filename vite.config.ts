@@ -1,11 +1,31 @@
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+import fs from "node:fs";
 import path from "path";
+
+function swBuildVersionPlugin(): Plugin {
+  return {
+    name: "moa-sw-build-version",
+    closeBundle() {
+      const distSw = path.resolve(__dirname, "dist/sw.js");
+      if (!fs.existsSync(distSw)) return;
+      const version = Date.now().toString(36);
+      const source = fs.readFileSync(distSw, "utf8");
+      const updated = source.replace(
+        "const CACHE_NAME = 'moa-app-shell-v1';",
+        `const CACHE_NAME = 'moa-app-shell-${version}';`
+      );
+      if (updated !== source) {
+        fs.writeFileSync(distSw, updated, "utf8");
+      }
+    },
+  };
+}
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => ({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), swBuildVersionPlugin()],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),

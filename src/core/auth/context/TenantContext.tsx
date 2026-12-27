@@ -6,7 +6,7 @@ export { createTenantQueryKey };
 
 /** 매장 전환 전에 진행 중 쿼리를 취소하고 캐시를 비운다. */
 export async function switchOrganization(): Promise<void> {
-  evictTenantMemoryCache();
+  await evictTenantMemoryCache();
 }
 
 export interface TenantContextType {
@@ -20,7 +20,6 @@ export const TenantProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const { selectOrganization, currentOrganization } = useOrganization();
 
   const switchTenant = async (tenantId: string) => {
-    await switchOrganization();
     await selectOrganization(tenantId);
   };
 
@@ -43,7 +42,6 @@ export const useTenant = (): TenantContextType => {
     // Fallback: Directly delegate to useOrganization
     return {
       switchTenant: async (tenantId: string) => {
-        await switchOrganization();
         await selectOrganization(tenantId);
       },
       currentTenantId: currentOrganization?.id ?? null,

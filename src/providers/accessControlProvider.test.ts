@@ -626,6 +626,53 @@ async function testAccessControl() {
     assert.equal(ownerFinanceRes.can, true, "owner는 재무 리소스 접근 허용");
   }
 
+  // ---------------------------------------------------------------------------
+  // 9. Custom Role Scope & params.permission Bypass Prevention Regression
+  // ---------------------------------------------------------------------------
+  {
+    const wildcardStaffWithLocGrant = createAccessControlProvider({
+      getActiveUser: () =>
+        mockUser("staff", {
+          permissions: ["*"] as unknown as User["permissions"],
+          customRole: {
+            permissions: { "*": true } as unknown as NonNullable<User["customRole"]>["permissions"],
+          },
+        }),
+      getOrganizationId: () => ORG_A,
+      listAccessGrants: async () => [
+        {
+          organizationId: ORG_A,
+          permission: "customers.read",
+          scopeType: "location",
+          scopeId: LOC_1,
+          active: true,
+        },
+      ],
+    });
+
+    const overrideAttempt = await wildcardStaffWithLocGrant.can({
+      resource: "customers",
+      action: "list",
+      params: { permission: "finance.read" },
+    });
+    assert.equal(
+      overrideAttempt.can,
+      false,
+      "커스텀 권한('*') 보유자라도 params.permission 우회는 차단되어야 함"
+    );
+
+    const unassignedLocAttempt = await wildcardStaffWithLocGrant.can({
+      resource: "customers",
+      action: "list",
+      params: { locationId: LOC_2 },
+    });
+    assert.equal(
+      unassignedLocAttempt.can,
+      false,
+      "커스텀 권한 보유자라도 미배정 지점(LOC_2) 접근 시 스코프 검사를 우회할 수 없음"
+    );
+  }
+
   console.log("accessControlProvider.test.ts: all assertions passed");
 }
 

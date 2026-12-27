@@ -1,5 +1,6 @@
 import { useState, useMemo, useEffect, useRef, type FC } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
+import { useDebounce } from '@/shared/hooks';
 import { Check, Repeat, Search, UserCheck, UserPlus } from 'lucide-react';
 import type { DayOfWeek } from '@/core/staff/workWindow';
 import type { Student } from '@/types/customer';
@@ -83,6 +84,27 @@ export const PianoTimetableStudentPicker: FC<PianoTimetableStudentPickerProps> =
 }) => {
   const { t } = useTerminology();
   const customerWord = t('customer.singular', '원생');
+  const [localQuery, setLocalQuery] = useState(searchQuery);
+  const debouncedQuery = useDebounce(localQuery, 150);
+  const effectiveQuery = localQuery === '' ? '' : debouncedQuery;
+  const onSearchChangeRef = useRef(onSearchChange);
+  onSearchChangeRef.current = onSearchChange;
+  const lastSyncedQueryRef = useRef(searchQuery);
+
+  useEffect(() => {
+    if (searchQuery !== lastSyncedQueryRef.current) {
+      lastSyncedQueryRef.current = searchQuery;
+      setLocalQuery(searchQuery);
+    }
+  }, [searchQuery]);
+
+  useEffect(() => {
+    if (debouncedQuery !== lastSyncedQueryRef.current) {
+      lastSyncedQueryRef.current = debouncedQuery;
+      onSearchChangeRef.current(debouncedQuery);
+    }
+  }, [debouncedQuery]);
+
   const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
   const [selectedTeacherId, setSelectedTeacherId] = useState<string>(defaultTeacherId || '');
   const [selectedRoom, setSelectedRoom] = useState<string>(defaultRoom || '');
@@ -126,7 +148,7 @@ export const PianoTimetableStudentPicker: FC<PianoTimetableStudentPickerProps> =
   }, [students]);
 
   const filteredList = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
+    const q = effectiveQuery.trim().toLowerCase();
     if (!q) return activeStudents;
 
     const isChosung = isChosungQuery(q);
@@ -176,8 +198,15 @@ export const PianoTimetableStudentPicker: FC<PianoTimetableStudentPickerProps> =
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               type="search"
-              value={searchQuery}
-              onChange={(e) => onSearchChange(e.target.value)}
+              value={localQuery}
+              onChange={(e) => {
+                const next = e.target.value;
+                setLocalQuery(next);
+                if (next === '') {
+                  lastSyncedQueryRef.current = '';
+                  onSearchChangeRef.current('');
+                }
+              }}
               placeholder="학생 이름, 초성(ㄱㅁㅈ), 학교, 생년월일 검색"
               className="w-full pl-9 pr-3 py-2.5 min-h-[44px] text-sm border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900"
               autoFocus

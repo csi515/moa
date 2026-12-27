@@ -529,9 +529,16 @@ export const CalendarTimeGridView: FC<CalendarTimeGridViewProps> = ({
     e.preventDefault();
     let latestStartMin = startMin;
     let latestEndMin = Math.min(endHour * 60, startMin + slotInterval);
+    let renderedStartMin = latestStartMin;
+    let renderedEndMin = latestEndMin;
+    let dragRafId: number | null = null;
     setRangeDrag({ col, startMin: latestStartMin, endMin: latestEndMin });
 
     const cleanupDrag = () => {
+      if (dragRafId !== null) {
+        cancelAnimationFrame(dragRafId);
+        dragRafId = null;
+      }
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
       window.removeEventListener('pointercancel', onCancel);
@@ -552,7 +559,17 @@ export const CalendarTimeGridView: FC<CalendarTimeGridViewProps> = ({
         latestStartMin = startMin;
         latestEndMin = Math.max(startMin + slotInterval, clampedCur);
       }
-      setRangeDrag({ col, startMin: latestStartMin, endMin: latestEndMin });
+      if (latestStartMin === renderedStartMin && latestEndMin === renderedEndMin) {
+        return;
+      }
+      if (dragRafId === null) {
+        dragRafId = requestAnimationFrame(() => {
+          dragRafId = null;
+          renderedStartMin = latestStartMin;
+          renderedEndMin = latestEndMin;
+          setRangeDrag({ col, startMin: latestStartMin, endMin: latestEndMin });
+        });
+      }
     };
 
     const onCancel = () => {

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FC, type MouseEvent } from 'react';
+import { useCallback, useEffect, useMemo, useState, type FC, type MouseEvent } from 'react';
 import { Clock, CreditCard, Piano, Ticket } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
@@ -46,6 +46,8 @@ import {
   getPendingMakeupRequests,
 } from '@/capabilities/makeup_lesson_pass/infrastructure/makeupLessonStorage';
 import { PendingMakeupRequestsModal } from './PendingMakeupRequestsModal';
+
+const EMPTY_UNPAID_BADGE_MAP: Record<string, StudentUnpaidBadgeInfo | null> = {};
 
 function nowHm(): string {
   const d = new Date();
@@ -115,11 +117,17 @@ export const TodayLessonView: FC<{ compactHeader?: boolean; embedded?: boolean }
     () => scopeLessons(LessonService.getLessonRecords()),
     [scopeLessons, refreshKey]
   );
-  const findAttendance = (studentId: string, classId: string): AttendanceRecord | undefined =>
-    attendance.find((a) => a.date === today && a.studentId === studentId && a.classId === classId);
+  const findAttendance = useCallback(
+    (studentId: string, classId: string): AttendanceRecord | undefined =>
+      attendance.find((a) => a.date === today && a.studentId === studentId && a.classId === classId),
+    [attendance, today]
+  );
 
-  const findLesson = (studentId: string, classId: string): LessonRecord | undefined =>
-    lessons.find((l) => l.date === today && l.studentId === studentId && l.classId === classId);
+  const findLesson = useCallback(
+    (studentId: string, classId: string): LessonRecord | undefined =>
+      lessons.find((l) => l.date === today && l.studentId === studentId && l.classId === classId),
+    [lessons, today]
+  );
 
   const stats = useMemo(() => {
     let total = 0;
@@ -130,7 +138,7 @@ export const TodayLessonView: FC<{ compactHeader?: boolean; embedded?: boolean }
       done += enrolled.filter((s) => !!findAttendance(s.id, cls.id)).length;
     }
     return { total, done };
-  }, [classes, students, attendance, today]);
+  }, [classes, students, findAttendance]);
 
   const progressPct = stats.total === 0 ? 0 : Math.round((stats.done / stats.total) * 100);
 
@@ -166,59 +174,65 @@ export const TodayLessonView: FC<{ compactHeader?: boolean; embedded?: boolean }
     return map;
   }, [students, today, refreshKey, makeupTokensVersion]);
 
-  const persistAttendance = async (
-    student: Student,
-    classItem: ClassItem,
-    status: AttendanceStatus,
-    memo?: string
-  ): Promise<boolean> => {
-    const existingAtt = findAttendance(student.id, classItem.id);
-    const result = await saveAttendanceWithPass({
-      student,
-      nextStatus: status,
-      previous: existingAtt || null,
-      date: today,
-      classId: classItem.id,
-      className: classItem.name,
-      createdBy: currentUser.name,
-      memo: memo?.trim() || undefined,
-    });
-    if (!result.ok) {
-      showToast(result.warning || '출결 저장에 실패했습니다.', 'warning');
-      return false;
-    }
-
-    if (status === 'absent') {
-      notifyParentAbsence({
-        studentId: student.id,
-        studentName: student.name,
-        parentPhone: student.parentPhone,
-        className: classItem.name,
-        classId: classItem.id,
+  const persistAttendance = useCallback(
+    async (
+      student: Student,
+      classItem: ClassItem,
+      status: AttendanceStatus,
+      memo?: string
+    ): Promise<boolean> => {
+      const existingAtt = findAttendance(student.id, classItem.id);
+      const result = await saveAttendanceWithPass({
+        student,
+        nextStatus: status,
+        previous: existingAtt || null,
         date: today,
-        reason: memo?.trim() || undefined,
-        previousStatus: existingAtt?.status,
+        classId: classItem.id,
+        className: classItem.name,
+        createdBy: currentUser.name,
+        memo: memo?.trim() || undefined,
       });
-    }
-    return true;
-  };
+      if (!result.ok) {
+        showToast(result.warning || '출결 저장에 실패했습니다.', 'warning');
+        return false;
+      }
 
-  const handleQuickStatus = async (
-    e: MouseEvent,
-    student: Student,
-    classItem: ClassItem,
-    status: 'present' | 'absent'
-  ) => {
-    e.stopPropagation();
-    if (!(await persistAttendance(student, classItem, status))) return;
-    showToast(
-      status === 'absent'
-        ? `${student.name} 학생 결석 처리되었습니다.`
-        : `${student.name} 학생 출석 처리되었습니다.`,
-      'success'
-    );
-    // 원탭 결석/출결: 팝업 강제 없이 1초 만에 즉시 완료. 보강권이 필요한 경우 카드에서 [보강권] 버튼을 선택할 수 있음.
-  };
+      if (status === 'absent') {
+        notifyParentAbsence({
+          studentId: student.id,
+          studentName: student.name,
+          parentPhone: student.parentPhone,
+          className: classItem.name,
+          classId: classItem.id,
+          date: today,
+          reason: memo?.trim() || undefined,
+          previousStatus: existingAtt?.status,
+        });
+      }
+      return true;
+    },
+    [findAttendance, today, currentUser.name, showToast]
+  );
+
+  const handleQuickStatus = useCallback(
+    async (
+      e: MouseEvent,
+      student: Student,
+      classItem: ClassItem,
+      status: 'present' | 'absent'
+    ) => {
+      e.stopPropagation();
+      if (!(await persistAttendance(student, classItem, status))) return;
+      showToast(
+        status === 'absent'
+          ? `${student.name} 학생 결석 처리되었습니다.`
+          : `${student.name} 학생 출석 처리되었습니다.`,
+        'success'
+      );
+      // 원탭 결석/출결: 팝업 강제 없이 1초 만에 즉시 완료. 보강권이 필요한 경우 카드에서 [보강권] 버튼을 선택할 수 있음.
+    },
+    [persistAttendance, showToast]
+  );
 
   const sessionHints = useMemo(() => {
     if (!target) {
@@ -312,119 +326,155 @@ export const TodayLessonView: FC<{ compactHeader?: boolean; embedded?: boolean }
   };
 
   // 엣지 5 & 6번: 출결 및 수업 기록 이관 헬퍼 (데이터 고아 방지)
-  const migrateStudentRecords = (
-    studentId: string,
-    fromClassId: string,
-    targetClass: { id: string; name: string }
-  ): boolean => {
-    // 1. AttendanceRecord 이관
-    const allAtt = StorageService.getAttendance();
-    let attChanged = false;
-    const nextAtt = allAtt.map((a) => {
-      if (a.date === today && a.studentId === studentId && a.classId === fromClassId) {
-        attChanged = true;
-        return { ...a, classId: targetClass.id, className: targetClass.name };
+  const migrateStudentRecords = useCallback(
+    (
+      studentId: string,
+      fromClassId: string,
+      targetClass: { id: string; name: string }
+    ): boolean => {
+      // 1. AttendanceRecord 이관
+      const allAtt = StorageService.getAttendance();
+      let attChanged = false;
+      const nextAtt = allAtt.map((a) => {
+        if (a.date === today && a.studentId === studentId && a.classId === fromClassId) {
+          attChanged = true;
+          return { ...a, classId: targetClass.id, className: targetClass.name };
+        }
+        return a;
+      });
+      if (attChanged) {
+        StorageService.saveAttendanceBatch(nextAtt);
       }
-      return a;
-    });
-    if (attChanged) {
-      StorageService.saveAttendanceBatch(nextAtt);
-    }
 
-    // 2. LessonRecord 이관
-    const allLessons = LessonService.getLessonRecords();
-    let lessonChanged = false;
-    for (const l of allLessons) {
-      if (l.date === today && l.studentId === studentId && l.classId === fromClassId) {
-        LessonService.saveLessonRecord({
-          ...l,
-          classId: targetClass.id,
-          className: targetClass.name,
-        });
-        lessonChanged = true;
+      // 2. LessonRecord 이관
+      const allLessons = LessonService.getLessonRecords();
+      let lessonChanged = false;
+      for (const l of allLessons) {
+        if (l.date === today && l.studentId === studentId && l.classId === fromClassId) {
+          LessonService.saveLessonRecord({
+            ...l,
+            classId: targetClass.id,
+            className: targetClass.name,
+          });
+          lessonChanged = true;
+        }
       }
-    }
-    return attChanged || lessonChanged;
-  };
+      return attChanged || lessonChanged;
+    },
+    [today]
+  );
 
-  const handleDropMove = (studentId: string, fromClassId: string, targetClass: ClassItem) => {
-    const student = students.find((s) => s.id === studentId);
-    const fromClass = classes.find((c) => c.id === fromClassId);
-    if (!student || !fromClass) return;
+  const handleDropMove = useCallback(
+    (studentId: string, fromClassId: string, targetClass: ClassItem) => {
+      const student = students.find((s) => s.id === studentId);
+      const fromClass = classes.find((c) => c.id === fromClassId);
+      if (!student || !fromClass) return;
 
-    const record = createTemporaryMoveRecord({
-      studentId,
-      studentName: student.name,
-      originalDay: todayKorean as DayOfWeek,
-      originalStartTime: fromClass.startTime,
-      targetDay: todayKorean as DayOfWeek,
-      targetStartTime: targetClass.startTime,
-      targetDate: today,
-      weekStartDate: StorageService.getCurrentWeekStart(),
-      memo: '당일 타임라인 드래그 이동',
-    });
-    saveTemporaryMove(record);
+      const record = createTemporaryMoveRecord({
+        studentId,
+        studentName: student.name,
+        originalDay: todayKorean as DayOfWeek,
+        originalStartTime: fromClass.startTime,
+        targetDay: todayKorean as DayOfWeek,
+        targetStartTime: targetClass.startTime,
+        targetDate: today,
+        weekStartDate: StorageService.getCurrentWeekStart(),
+        memo: '당일 타임라인 드래그 이동',
+      });
+      saveTemporaryMove(record);
 
-    // 엣지 5번: 출결 완료 후 이동 시 기존 출결/레슨 기록 동시 이관
-    const recordsMigrated = migrateStudentRecords(studentId, fromClassId, targetClass);
+      // 엣지 5번: 출결 완료 후 이동 시 기존 출결/레슨 기록 동시 이관
+      const recordsMigrated = migrateStudentRecords(studentId, fromClassId, targetClass);
 
-    setTempMoves(getActiveTemporaryMovesForDate(today));
-    if (recordsMigrated) {
-      showToast(
-        `${student.name} 학생의 오늘 출결/수업 기록이 ${targetClass.startTime} (${targetClass.name}) 수업으로 함께 이관되었습니다.`,
-        'success'
-      );
-    } else {
-      showToast(
-        `${student.name} 학생이 오늘 ${targetClass.startTime} (${targetClass.name}) 수업으로 3초 만에 임시 변경되었습니다.`,
-        'success'
-      );
-    }
-  };
+      setTempMoves(getActiveTemporaryMovesForDate(today));
+      if (recordsMigrated) {
+        showToast(
+          `${student.name} 학생의 오늘 출결/수업 기록이 ${targetClass.startTime} (${targetClass.name}) 수업으로 함께 이관되었습니다.`,
+          'success'
+        );
+      } else {
+        showToast(
+          `${student.name} 학생이 오늘 ${targetClass.startTime} (${targetClass.name}) 수업으로 3초 만에 임시 변경되었습니다.`,
+          'success'
+        );
+      }
+    },
+    [students, classes, todayKorean, today, migrateStudentRecords, showToast]
+  );
 
   // 엣지 7번: 학생 간 시간 맞교환 (Swap)
-  const handleDropSwap = (
-    sourceStudentId: string,
-    sourceClassId: string,
-    targetStudent: Student,
-    targetClass: ClassItem
-  ) => {
-    const sourceStudent = students.find((s) => s.id === sourceStudentId);
-    const sourceClass = classes.find((c) => c.id === sourceClassId);
-    if (!sourceStudent || !sourceClass) return;
+  const handleDropSwap = useCallback(
+    (
+      sourceStudentId: string,
+      sourceClassId: string,
+      targetStudent: Student,
+      targetClass: ClassItem
+    ) => {
+      const sourceStudent = students.find((s) => s.id === sourceStudentId);
+      const sourceClass = classes.find((c) => c.id === sourceClassId);
+      if (!sourceStudent || !sourceClass) return;
 
-    swapTemporaryMoves({
-      studentA: { id: sourceStudent.id, name: sourceStudent.name },
-      classA: { startTime: sourceClass.startTime, day: todayKorean as DayOfWeek },
-      studentB: { id: targetStudent.id, name: targetStudent.name },
-      classB: { startTime: targetClass.startTime, day: todayKorean as DayOfWeek },
-      targetDate: today,
-    });
+      swapTemporaryMoves({
+        studentA: { id: sourceStudent.id, name: sourceStudent.name },
+        classA: { startTime: sourceClass.startTime, day: todayKorean as DayOfWeek },
+        studentB: { id: targetStudent.id, name: targetStudent.name },
+        classB: { startTime: targetClass.startTime, day: todayKorean as DayOfWeek },
+        targetDate: today,
+      });
 
-    migrateStudentRecords(sourceStudent.id, sourceClass.id, targetClass);
-    migrateStudentRecords(targetStudent.id, targetClass.id, sourceClass);
+      migrateStudentRecords(sourceStudent.id, sourceClass.id, targetClass);
+      migrateStudentRecords(targetStudent.id, targetClass.id, sourceClass);
 
-    setTempMoves(getActiveTemporaryMovesForDate(today));
-    showToast(
-      `${sourceStudent.name} ↔ ${targetStudent.name} 학생 간 오늘 수업 시간이 맞교환되었습니다!`,
-      'success'
-    );
-  };
+      setTempMoves(getActiveTemporaryMovesForDate(today));
+      showToast(
+        `${sourceStudent.name} ↔ ${targetStudent.name} 학생 간 오늘 수업 시간이 맞교환되었습니다!`,
+        'success'
+      );
+    },
+    [students, classes, todayKorean, today, migrateStudentRecords, showToast]
+  );
 
   // 엣지 6번: 원복 시 임시 슬롯에 작성된 출결/레슨 기록도 원래 반으로 안전 복구 (고아화 방지)
-  const handleRevertMove = (moveId: string) => {
-    const move = tempMoves.find((m) => m.id === moveId);
-    if (move) {
-      const targetClass = classes.find((c) => c.startTime === move.targetStartTime);
-      const originalClass = classes.find((c) => c.startTime === move.originalStartTime);
-      if (targetClass && originalClass) {
-        migrateStudentRecords(move.studentId, targetClass.id, originalClass);
+  const handleRevertMove = useCallback(
+    (moveId: string) => {
+      const move = tempMoves.find((m) => m.id === moveId);
+      if (move) {
+        const targetClass = classes.find((c) => c.startTime === move.targetStartTime);
+        const originalClass = classes.find((c) => c.startTime === move.originalStartTime);
+        if (targetClass && originalClass) {
+          migrateStudentRecords(move.studentId, targetClass.id, originalClass);
+        }
       }
-    }
-    deleteTemporaryMove(moveId);
-    setTempMoves(getActiveTemporaryMovesForDate(today));
-    showToast('임시 이동이 취소되고 원래 시간표 및 출결 기록이 복구되었습니다.', 'info');
-  };
+      deleteTemporaryMove(moveId);
+      setTempMoves(getActiveTemporaryMovesForDate(today));
+      showToast('임시 이동이 취소되고 원래 시간표 및 출결 기록이 복구되었습니다.', 'info');
+    },
+    [tempMoves, classes, today, migrateStudentRecords, showToast]
+  );
+
+  const handleOpenBilling = useCallback(
+    (st: Student) => {
+      showToast(`${st.name} 학생 수납 관리로 이동합니다.`, 'info');
+      setActiveTab('finance');
+    },
+    [showToast, setActiveTab]
+  );
+
+  const handleQuickMoveRequest = useCallback(
+    (st: Student, cls: ClassItem) => setQuickMoveTarget({ student: st, fromClass: cls }),
+    []
+  );
+
+  const handleOpenIssueMakeupToken = useCallback(
+    (st: Student, date?: string) =>
+      setIssueMakeupTarget({ student: st, originDate: date || today }),
+    [today]
+  );
+
+  const quickMoveLatestLesson = useMemo(() => {
+    if (!quickMoveTarget) return undefined;
+    return lessons.find((l) => l.studentId === quickMoveTarget.student.id);
+  }, [quickMoveTarget, lessons]);
 
   // embedded: 허브 PageHeader만 유지 — 제목 중복 금지, 날짜·진행만 표시
   const headerBlock = embedded ? (
@@ -522,25 +572,16 @@ export const TodayLessonView: FC<{ compactHeader?: boolean; embedded?: boolean }
           findLesson={findLesson}
           onOpenSession={setTarget}
           onQuickStatus={handleQuickStatus}
-          unpaidBadgeMap={isOwner ? unpaidBadgeMap : {}}
-          onOpenBilling={
-            isOwner
-              ? (st) => {
-                  showToast(`${st.name} 학생 수납 관리로 이동합니다.`, 'info');
-                  setActiveTab('finance');
-                }
-              : undefined
-          }
+          unpaidBadgeMap={isOwner ? unpaidBadgeMap : EMPTY_UNPAID_BADGE_MAP}
+          onOpenBilling={isOwner ? handleOpenBilling : undefined}
           temporaryMoves={tempMoves}
           todayKoreanDay={todayKorean as DayOfWeek}
-          onQuickMoveRequest={(st, cls) => setQuickMoveTarget({ student: st, fromClass: cls })}
+          onQuickMoveRequest={handleQuickMoveRequest}
           onDropMove={handleDropMove}
           onDropSwap={handleDropSwap}
           onRevertMove={handleRevertMove}
           makeupTokensMap={makeupTokensMap}
-          onOpenIssueMakeupToken={(st, date) =>
-            setIssueMakeupTarget({ student: st, originDate: date || today })
-          }
+          onOpenIssueMakeupToken={handleOpenIssueMakeupToken}
         />
       )}
 
@@ -576,12 +617,8 @@ export const TodayLessonView: FC<{ compactHeader?: boolean; embedded?: boolean }
                   (quickMoveTarget.student as unknown as { shuttleRoute?: string }).shuttleRoute,
                 shuttleStopName:
                   (quickMoveTarget.student as unknown as { shuttleStopName?: string }).shuttleStopName,
-                latestSongTitle: lessons
-                  .filter((l) => l.studentId === quickMoveTarget.student.id)
-                  .slice(0, 1)[0]?.songTitle,
-                progressMemo: lessons
-                  .filter((l) => l.studentId === quickMoveTarget.student.id)
-                  .slice(0, 1)[0]?.progress,
+                latestSongTitle: quickMoveLatestLesson?.songTitle,
+                progressMemo: quickMoveLatestLesson?.progress,
               }
             : null
         }

@@ -226,6 +226,30 @@ const StudentListView = lazy(() =>
 const RotationDatingHubView = lazy(() =>
   import('@/industries/rotation_dating').then((m) => ({ default: m.RotationDatingHubView }))
 );
+const InstructorMatchView = lazy(() =>
+  import('@/capabilities/instructor_match').then((m) => ({ default: m.InstructorMatchManagementView }))
+);
+const VolunteerManagePage = lazy(() =>
+  import('@/capabilities/volunteer_activity').then((m) => ({ default: m.VolunteerManagePage }))
+);
+const VolunteerListView = lazy(() =>
+  import('@/capabilities/volunteer_activity').then((m) => ({ default: m.VolunteerListView }))
+);
+const MealSurveyManagePage = lazy(() =>
+  import('@/capabilities/meal_survey').then((m) => ({ default: m.MealSurveyManagePage }))
+);
+const MealSurveyMyView = lazy(() =>
+  import('@/capabilities/meal_survey').then((m) => ({ default: m.MealSurveyMyView }))
+);
+const MealSurveySettingsPage = lazy(() =>
+  import('@/capabilities/meal_survey').then((m) => ({ default: m.MealSurveySettingsPage }))
+);
+const ShuttleRoutesPage = lazy(() =>
+  import('@/capabilities/shuttle_dispatch').then((m) => ({ default: m.ShuttleRoutesPage }))
+);
+const ShuttleRosterPage = lazy(() =>
+  import('@/capabilities/shuttle_dispatch').then((m) => ({ default: m.ShuttleRosterPage }))
+);
 
 function renderLazySlot(Component: ComponentType<any>): () => ReactNode {
   return () => (
@@ -263,8 +287,10 @@ export function createGenericDefaultViewMap(options: {
       </Suspense>
     ),
     'seat-rooms': renderLazySlot(SeatRoomView),
+    spaces: renderLazySlot(SeatRoomView),
     attendance: renderLazySlot(AttendanceView),
     passes: renderLazySlot(PassesView),
+    tickets: renderLazySlot(PassesView),
     lockers: renderLazySlot(LockersView),
     consultations: renderLazySlot(ConsultationView),
     'billing-invoices': () => (
@@ -272,7 +298,17 @@ export function createGenericDefaultViewMap(options: {
         {financeViewEntries.finance()}
       </Suspense>
     ),
+    invoices: () => (
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
+        {financeViewEntries.finance()}
+      </Suspense>
+    ),
     ledger: () => (
+      <Suspense fallback={<PageListSkeleton rows={4} />}>
+        {financeViewEntries.finance()}
+      </Suspense>
+    ),
+    closing: () => (
       <Suspense fallback={<PageListSkeleton rows={4} />}>
         {financeViewEntries.finance()}
       </Suspense>
@@ -286,12 +322,24 @@ export function createGenericDefaultViewMap(options: {
     retail: renderLazySlot(ProductListView),
     products: renderLazySlot(ProductListView),
     inventory: renderLazySlot(InventoryView),
+    stock: renderLazySlot(InventoryView),
     consents: renderLazySlot(SafetyConsentView),
     pipelines: renderLazySlot(TaskPipelineView),
     charts: renderLazySlot(TreatmentChartView),
     rentals: renderLazySlot(RentalEquipmentView),
     maintenance: renderLazySlot(MaintenanceChecklistView),
+    checklists: renderLazySlot(MaintenanceChecklistView),
+    instructors: renderLazySlot(InstructorMatchView),
+    matching: renderLazySlot(InstructorMatchView),
     shifts: renderLazySlot(ShiftScheduleView),
+    volunteer: renderLazySlot(VolunteerListView),
+    'volunteer-manage': renderLazySlot(VolunteerManagePage),
+    'meal-survey': renderLazySlot(MealSurveyMyView),
+    'meal-survey-manage': renderLazySlot(MealSurveyManagePage),
+    'meal-survey-settings': renderLazySlot(MealSurveySettingsPage),
+    'shuttle-routes': renderLazySlot(ShuttleRoutesPage),
+    'shuttle-roster': renderLazySlot(ShuttleRosterPage),
+    'daily-pos': renderLazySlot(CAPABILITY_LIST_VIEWS['pos-reconciliations'].View),
     curriculum: renderLazySlot(CurriculumProgressView),
     retention: renderLazySlot(RetentionMarketingView),
     kds: renderLazySlot(KitchenDisplaySystemView),

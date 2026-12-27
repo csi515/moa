@@ -186,6 +186,17 @@ export const BUSINESS_INVARIANT_TESTS = [
   { script: 'test:drop-mbo-migration-contract', group: 'platform', kind: 'contract', ci: 'always', order: 108, note: 'MBO DB 정리 마이그레이션(재실행 안전·CASCADE 금지·project_categories 보존)' },
   { script: 'test:drop-risk-office-supply-migration-contract', group: 'platform', kind: 'contract', ci: 'always', order: 109, note: '위험성평가·사무용품 DB 정리 마이그레이션(재실행 안전·CASCADE 금지·공용 객체 보존)' },
   { script: 'test:migration-chain-safety', group: 'platform', kind: 'contract', ci: 'always', order: 120, note: '마이그레이션 체인: down/초기화 파일 금지, 드리프트 보정 함수 본문 동기화' },
+  { script: 'test:phase0-1-security', group: 'authorization', kind: 'contract', ci: 'always', order: 121, note: 'Phase 0~1 긴급 보안 핫픽스·RLS·RBAC 단일화 계약 및 anon 차단' },
+  { script: 'test:vite-preload', group: 'platform', kind: 'unit', ci: 'always', order: 122, note: 'Vite 청크 preload 에러 복구 및 쿨다운/캐시 정리' },
+  { script: 'test:attendance-offline', group: 'attendance', kind: 'unit', ci: 'always', order: 123, note: '오프라인 출결 Dexie 큐 FIFO 동기화' },
+  { script: 'test:logout-protection', group: 'authorization', kind: 'unit', ci: 'always', order: 124, note: '미전송 변경사항 및 오프라인 큐 로그아웃 보호' },
+  { script: 'test:data-provider', group: 'authorization', kind: 'contract', ci: 'always', order: 125, note: 'DataProvider 테넌트 스코프 목록 및 격리 필터 가드' },
+  { script: 'test:data-provider-tenant-parity', group: 'authorization', kind: 'contract', ci: 'always', order: 126, note: 'DataProvider TENANT_COLUMN_MAP vs 마이그레이션 정합성' },
+  { script: 'test:industry-capability-map', group: 'industry', kind: 'contract', ci: 'always', order: 127, note: '전용 업종 + 프리셋 병합 Capability 런타임 스냅샷' },
+  { script: 'test:phase2-resilience', group: 'platform', kind: 'contract', ci: 'always', order: 128, note: 'Phase 2 Env Fail-Closed, SW MIME 가드, 캐시/쿼리/감사 정합성' },
+  { script: 'test:phase3-parity', group: 'industry', kind: 'contract', ci: 'always', order: 129, note: 'Phase 3 Generic 네비게이션-뷰맵 일치성 및 목/데모 제거' },
+  { script: 'test:phase4-docs', group: 'architecture', kind: 'static', ci: 'always', order: 130, note: 'Phase 4 CI 엄격 모드 및 문서 SSOT 수치/상태 일치성' },
+  { script: 'test:phase5-debt', group: 'architecture', kind: 'contract', ci: 'always', order: 131, note: 'Phase 5 아키텍처 부채·EP_Apps 정리·원자 RPC·DB 최적화 계약' },
 ];
 
 /** 메타/그룹 러너 — inventory 후보가 아님 */
@@ -283,7 +294,6 @@ export const INVENTORY_OUT_OF_SCOPE = {
   'test:capability-packs-finance-isolation': 'capability pack grouping & finance isolation invariant',
   'test:ads-cloudflare': 'Cloudflare & AdSlot UI component unit',
   'test:atomic-booking': 'atomic schedule slot booking DB/RPC contract',
-  'test:attendance-offline': 'attendance offline IndexedDB queue unit',
   'test:audit-export': 'audit export interceptor unit',
   'test:booking-logic': 'booking available time slot calculation unit',
   'test:jwt-revocation': 'JWT revocation token_version RLS contract',
@@ -326,7 +336,6 @@ export const INVENTORY_OUT_OF_SCOPE = {
   'test:safe-transfer': 'customer identity safe transfer RPC contract',
   'test:stamp-resizer': 'canvas stamp resizer util unit',
   'test:tenant-query': 'tenant query keys factory unit',
-  'test:vite-preload': 'Vite preload error recovery handler unit',
   'test:session-pass-mappers': 'session pass & core.passes adapter mapper unit',
   'test:cross-cache-bridge': 'Refine QueryClient & StorageService cross-cache bridge unit',
   'test:book-schedule-slot': 'atomic schedule slot booking client & local mirror unit',
@@ -345,13 +354,11 @@ export const INVENTORY_OUT_OF_SCOPE = {
  */
 export const INVENTORY_CANDIDATES = {
   'test:types-ownership': 'P19 type ownership. architecture 후보',
-  'test:industry-capability-map': 'industry contract 후보',
   'test:booking-query': 'booking unit 후보',
   'test:reschedule-booking': 'booking capability rescheduleBooking domain unit 후보',
   'test:attendance-pipeline': 'attendance capability unified attendance pipeline unit 후보',
   'test:payroll-calc-metrics': 'finance teacher payroll performance metrics calculation unit 후보',
   'test:roster-schema': 'roster capability industry roster schema configuration unit 후보',
-  'test:data-provider': 'authorization(dataProvider tenant pinning and guard) 후보',
   'test:terminology': 'industry(universal taxonomy and terminology dictionary) 후보',
   'test:resource': 'resources capability. reservation과 별개',
   'test:availability': 'scheduling capability 후보',
@@ -374,12 +381,10 @@ export const INVENTORY_CANDIDATES = {
   'test:tenant-isolation': 'authorization(tenant data isolation & rls regression hardening). ci-cd static security에 있음',
   'test:supabase-error-parser': 'platform/shared(canonical supabase error parser unit test). ci-cd static integration에 있음',
   'test:access-control': 'authorization(refine access control adapter integration). ci-cd static security에 있음',
-  'test:data-provider-tenant-parity': 'authorization(dataProvider TENANT_COLUMN_MAP vs migrations parity)',
   'test:security-sanitizers': 'security(XSS escapeXml, PostgREST filter sanitize, Edge Function auth invariants)',
   'test:student-crud': 'students(refine student crud data provider contract). ci-cd static integration에 있음',
   'test:standard-list-view': 'shared/components/ui StandardListView pagination/debounce/CSV unit test',
   'test:moa-data-hooks': 'shared/hooks/data Moa-v2 integrated data hooks (useMoaTable, useMoaMutation) unit test',
-  'test:logout-protection': 'auth(conditional logout protection with offline pending mutation guard). ci-cd static integration에 있음',
   'test:settings-storage': 'persistence/settings(multi-vertical settings deep merge). candidate',
 };
 

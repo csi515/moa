@@ -22,13 +22,18 @@ export const SearchField: React.FC<SearchFieldProps> = ({
   onClear,
   'aria-label': ariaLabel,
 }) => {
-  // 디바운스 모드 지원을 위한 내부 인풋 상태
+  // 디바운스 모드 지원을 위한 내부 인풋 상태 및 최신 콜백 참조
   const [internalValue, setInternalValue] = useState(value);
-  const isFirstRender = useRef(true);
+  const lastSyncedValueRef = useRef(value);
+  const onChangeRef = useRef(onChange);
+  onChangeRef.current = onChange;
 
-  // 외부 value 동기화
+  // 외부 value 동기화 (동일 값 에코 방지)
   useEffect(() => {
-    setInternalValue(value);
+    if (value !== lastSyncedValueRef.current) {
+      lastSyncedValueRef.current = value;
+      setInternalValue(value);
+    }
   }, [value]);
 
   // 디바운스 타이머 처리
@@ -36,29 +41,31 @@ export const SearchField: React.FC<SearchFieldProps> = ({
     if (debounceMs === undefined || debounceMs <= 0) {
       return;
     }
-    if (isFirstRender.current) {
-      isFirstRender.current = false;
+    if (internalValue === lastSyncedValueRef.current) {
       return;
     }
 
     const timer = setTimeout(() => {
-      onChange(internalValue);
+      lastSyncedValueRef.current = internalValue;
+      onChangeRef.current(internalValue);
     }, debounceMs);
 
     return () => {
       clearTimeout(timer);
     };
-  }, [internalValue, debounceMs, onChange]);
+  }, [internalValue, debounceMs]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const next = e.target.value;
     setInternalValue(next);
     if (!debounceMs || debounceMs <= 0) {
+      lastSyncedValueRef.current = next;
       onChange(next);
     }
   };
 
   const handleClear = () => {
+    lastSyncedValueRef.current = '';
     setInternalValue('');
     onChange('');
     onClear?.();

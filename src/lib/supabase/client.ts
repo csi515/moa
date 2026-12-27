@@ -10,7 +10,24 @@ const defaultUrl = 'https://mock-supabase.moa.local';
 const defaultKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.e30.mock-anon-key';
 
 const isProd = Boolean(import.meta.env?.PROD);
+const isE2E = import.meta.env?.VITE_E2E === '1' || import.meta.env?.VITE_E2E === 'true';
 const hasEnvConfig = Boolean(import.meta.env?.VITE_SUPABASE_URL && import.meta.env?.VITE_SUPABASE_ANON_KEY);
+
+export function evaluateProductionEnvMisconfigured(env?: {
+  PROD?: boolean | string;
+  VITE_SUPABASE_URL?: string;
+  VITE_SUPABASE_ANON_KEY?: string;
+  VITE_E2E?: string;
+}): boolean {
+  const prod = Boolean(env?.PROD);
+  const e2e = env?.VITE_E2E === '1' || env?.VITE_E2E === 'true';
+  const configured = Boolean(env?.VITE_SUPABASE_URL && env?.VITE_SUPABASE_ANON_KEY);
+  return prod && !e2e && !configured;
+}
+
+export function isProductionEnvMisconfigured(): boolean {
+  return isProd && !isE2E && !hasEnvConfig;
+}
 
 if (isProd && !hasEnvConfig) {
   logger.error(

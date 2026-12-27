@@ -277,6 +277,10 @@ export const WorkplaceSettingsView: FC = () => {
               <img
                 src={sealUrl}
                 alt={`${placeLabel} 직인`}
+                width={40}
+                height={40}
+                loading="lazy"
+                decoding="async"
                 className="w-10 h-10 object-contain rounded-lg border border-slate-200 bg-white p-1"
               />
             ) : (

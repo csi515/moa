@@ -12,21 +12,22 @@ Moa-v2의 정적 검사, 아키텍처 경계 검사, DB 타입/마이그레이�
 | `npm run check:ui` | 공통 UI 프리미티브 SSOT 및 `LEGACY_*_BASELINE` | UI 수정 시 |
 | `npm run lint` | `tsc --noEmit` 타입 체크 | 수시 |
 | `npm run test:architecture` | 의존성 경계, UI/데이터 경계, 시간 결정론, 용어 누수, 타입 안전성, UI 일관성, 데스크톱 반응형, `check-preset-capability-parity.mjs`, `check-architecture.ts` | 아키텍처·프리셋 변경 시 |
-| `npm run test:preset-runtime-parity` | 54개 프리셋, 20개 별칭, `assemblePreset()`, 티어 분류 런타임 검증 | 프리셋·번들 변경 시 |
-| `npm run check:all` | `lint` + `check:ci-structure` + `test:architecture` + `check:db-types` + `test:business-invariants:catalog` + `test` | PR·릴리스 전 원스톱 게이트 |
+| `npm run test:preset-runtime-parity` | 49개 등록 프리셋, 17개 별칭, `assemblePreset()`, 티어 분류 런타임 검증 | 프리셋·번들 변경 시 |
+| `npm run check:all` | `lint` + `check:ci-structure` + `test:architecture` + `check:db-types` + `test:business-invariants:catalog` + `test` (Phase 0~5 불변식 포함) | PR·릴리스 전 원스톱 게이트 |
 
 ---
 
-## 2. 알려진 검증 스크립트 사각지대 (주의사항)
+## 2. 검증 체계 및 CI 게이트 동작 기준
 
 1. **`npm run check:preset-parity` (`scripts/check-preset-capability-parity.mjs`)**:
-   - 실제 검사 범위: `listIndustryPresets()`의 `p.id` 문자열이 `docs/PRESET_CAPABILITY_MATRIX.md`에 `` `${p.id}` `` 형태로 포함되는지만 검사합니다.
-   - **미검사 범위**: `p.capabilities` / `p.requiredCapabilities` / `p.name`의 문서 일치 여부, 문서에만 남은 구 프리셋, 실제 DB/UI 구현 여부를 검증하지 않습니다. (런타임 정합성은 `npm run test:preset-runtime-parity`로 보완합니다.)
+   - `listIndustryPresets()`의 `p.id` 문자열이 `docs/PRESET_CAPABILITY_MATRIX.md`와 일치하는지 검사합니다. (런타임 구성 및 뷰 연결은 `npm run test:preset-runtime-parity`, `npm run test:phase3-parity`가 함께 검증합니다.)
 2. **`npm run check:db-types` (`scripts/check-database-types.mjs`)**:
-   - 테이블 누락은 실패 처리하나, `src/lib/supabase/database.types.ts`에 함수가 누락되어도(현행 187개 누락) 경고만 출력하고 exit 0으로 통과합니다.
+   - 마이그레이션 테이블(`223개`) 누락 시 실패 처리하며, 함수 타입 누락은 허용 래치(213개 상한) 초과 시 실패합니다.
 3. **CI 워크플로우 (`.github/workflows/ci-cd.yml`)**:
-   - `quality` 잡은 `check:ci-structure`, `lint`, `test:business-invariants`만 실행하며, `test:architecture`·`check:db-types`·`check:migration-syntax`는 별도 로컬/게이트 실행이 필요합니다.
-   - `security-db` 잡(`test:rls-audit` 등)은 `vars.ENABLE_SECURITY_AUDIT == 'true'` 조건부 실행입니다.
+   - `quality` 잡은 `check:ci-structure`, `lint`, `test:business-invariants`(내부 카탈로그에 `test:architecture`, `check:db-types`, `test:phase0-1-security`, `test:phase2-resilience`, `test:phase3-parity`, `test:phase4-docs`, `test:phase5-debt` 포함)를 실행합니다.
+   - `security-db` 잡은 `vars.ENABLE_SECURITY_AUDIT == 'true'` 조건에서 `AUDIT_REQUIRE_LIVE=1`을 전달해 시드/JWT 누락 시 dry-run 통과가 아닌 즉시 실패(`exit 1`)로 동작합니다. (`check:migration-syntax` / `check:migrations`는 마이그레이션 변경 시 별도 게이트로 함께 실행합니다.)
+4. **Supabase Auth 수동 보안 설정 (SQL 범위 외)**:
+   - `auth_leaked_password_protection` (HaveIBeenPwned 유출 비밀번호 차단)은 SQL 마이그레이션이 아닌 Supabase Dashboard(`Authentication → Sign In / Security`)에서 활성화 상태를 운영 환경에 맞게 유지합니다.
 
 ---
 

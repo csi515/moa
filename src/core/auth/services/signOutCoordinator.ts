@@ -24,11 +24,15 @@ export const SIGN_OUT_COPY = {
 type PromptListener = (prompt: ConfirmDialogOptions | null) => void;
 type CompletionListener = () => void;
 type QueryClientClearListener = () => void;
+type OfflineAttendanceFlushHandler = () => Promise<void>;
+type OfflineAttendancePendingChecker = () => Promise<boolean>;
 
 let promptListener: PromptListener | null = null;
 const completionListeners = new Set<CompletionListener>();
 const queryClientClearListeners = new Set<QueryClientClearListener>();
 let testAuthSignOutHandler: (() => Promise<void>) | null = null;
+let offlineAttendanceFlushHandler: OfflineAttendanceFlushHandler | null = null;
+let offlineAttendancePendingChecker: OfflineAttendancePendingChecker | null = null;
 
 export function registerPromptListener(listener: PromptListener): () => void {
   promptListener = listener;
@@ -55,6 +59,18 @@ export function registerQueryClientClear(listener: QueryClientClearListener): ()
 
 export function setTestAuthSignOutHandler(handler: (() => Promise<void>) | null): void {
   testAuthSignOutHandler = handler;
+}
+
+export function registerOfflineAttendanceFlushHandler(
+  handler: OfflineAttendanceFlushHandler | null
+): void {
+  offlineAttendanceFlushHandler = handler;
+}
+
+export function registerOfflineAttendancePendingChecker(
+  checker: OfflineAttendancePendingChecker | null
+): void {
+  offlineAttendancePendingChecker = checker;
 }
 
 export function dismissPrompt(): void {
@@ -189,16 +205,32 @@ export async function requestSignOut(options?: { force?: boolean }): Promise<'si
     return 'signed_out';
   }
 
-  // 2. 실제 pending offline mutation이 없는 경우 (일반적인 온라인 상태)
-  if (!hasPendingOfflineMutations()) {
+  // 2. 실제 pending offline mutation 또는 IndexedDB 오프라인 출결 큐 확인
+  const hasStoragePending = hasPendingOfflineMutations();
+  const hasAttendancePending = offlineAttendancePendingChecker
+    ? await offlineAttendancePendingChecker()
+    : false;
+  if (!hasStoragePending && !hasAttendancePending) {
     dismissPrompt();
     await completeSignOut();
     return 'signed_out';
   }
 
-  // 3. 실제 pending offline mutation이 있는 경우: flush 시도
-  const prepared = await StorageService.prepareSignOut({ discardUnsynced: false });
-  if (prepared === 'ready') {
+  // 3. 실제 pending offline mutation / 출결 큐가 있는 경우: flush 시도
+  if (hasAttendancePending && offlineAttendanceFlushHandler) {
+    try {
+      await offlineAttendanceFlushHandler();
+    } catch {
+      /* flush 실패 시 아래 pending 재확인으로 블록 처리 */
+    }
+  }
+  const stillHasAttendancePending = offlineAttendancePendingChecker
+    ? await offlineAttendancePendingChecker()
+    : false;
+  const prepared = hasStoragePending
+    ? await StorageService.prepareSignOut({ discardUnsynced: false })
+    : 'ready';
+  if (prepared === 'ready' && !stillHasAttendancePending) {
     dismissPrompt();
     await completeSignOut();
     return 'signed_out';

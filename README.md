@@ -13,7 +13,7 @@
       ↓
 2. Capability  (src/capabilities/)  업종 중립적 독립 업무 영역 (출결, 예약, 수납, 재고 등)
       ↓
-3. Preset      (src/app/presets/)   Capability 조합 + 업종별 설정 (54개 등록 프리셋)
+3. Preset      (src/app/presets/)   Capability 조합 + 업종별 설정 (49개 등록 프리셋)
 ```
 
 - **개발 헌법 및 규칙**: [`AGENTS.md`](AGENTS.md) · [`docs/DOCUMENTATION_INDEX.md`](docs/DOCUMENTATION_INDEX.md) · [`docs/rules/`](docs/rules/1_ARCHITECTURE_BOUNDARIES.md)
@@ -55,8 +55,14 @@ npm run lint
 # 아키텍처·경계·UI·프리셋 정합성 일괄 검사
 npm run test:architecture
 
-# 최종 배포 전 원스톱 통합 검증 (타입 + CI구조 + 아키텍처 + DB타입 + 불변식 테스트)
+# 최종 배포 전 원스톱 통합 검증 (타입 + CI구조 + 아키텍처 + DB타입 + Phase 0~4 불변식/계약 테스트)
 npm run check:all
+
+# Phase별 보안·상태·업종 정합성 검증
+npm run test:phase0-1-security
+npm run test:phase2-resilience
+npm run test:phase3-parity
+npm run test:phase4-docs
 
 # DB 마이그레이션 구문 및 린트 검사
 npm run check:migration-syntax

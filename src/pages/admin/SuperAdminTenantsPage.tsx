@@ -293,11 +293,15 @@ export const SuperAdminTenantsPage: React.FC = () => {
       });
       await selectOrganization(tenant.id);
       void logAdminAuditAction({
-        adminId: user.email || 'admin',
+        adminId: user.id,
         action: 'IMPERSONATE_LOGIN',
         targetOrgId: tenant.id,
         targetOrgName: tenant.name,
-        details: { industryType: tenant.industryType, publicCode: tenant.publicCode },
+        details: {
+          industryType: tenant.industryType,
+          publicCode: tenant.publicCode,
+          adminEmail: user.email ?? undefined,
+        },
       });
       showGlobalToast.info(`'${tenant.name}' 사업장으로 대리 접속합니다.`);
       navigate('/workspace');
@@ -308,6 +312,7 @@ export const SuperAdminTenantsPage: React.FC = () => {
 
   // 2. 테넌트 상태 토글 (확인 모달 후 실행)
   const handleToggleStatus = (tenant: AdminTenantSummary) => {
+    if (!user?.id) return;
     if (isSampleTenantId(tenant.id)) {
       showGlobalToast.warning('예시(샘플) 데이터는 실제 DB 상태를 변경할 수 없습니다.');
       return;
@@ -326,7 +331,7 @@ export const SuperAdminTenantsPage: React.FC = () => {
           const nextStatus = await toggleTenantStatus(
             tenant.id,
             tenant.isActive,
-            user?.email || 'admin',
+            user.id,
             tenant.name
           );
           setTenants((prev) =>
@@ -346,6 +351,7 @@ export const SuperAdminTenantsPage: React.FC = () => {
 
   // 3. 플랜 변경 (확인 모달 후 실행)
   const handlePlanChange = (tenant: AdminTenantSummary, newPlan: SubscriptionPlan) => {
+    if (!user?.id) return;
     if (newPlan === tenant.subscriptionPlan) return;
     if (isSampleTenantId(tenant.id)) {
       showGlobalToast.warning('예시(샘플) 데이터는 실제 DB 플랜을 변경할 수 없습니다.');
@@ -361,7 +367,7 @@ export const SuperAdminTenantsPage: React.FC = () => {
           await changeSubscriptionPlan(
             tenant.id,
             newPlan,
-            user?.email || 'admin',
+            user.id,
             tenant.name
           );
           setTenants((prev) =>
@@ -397,7 +403,7 @@ export const SuperAdminTenantsPage: React.FC = () => {
     const res = await approveManualPayment({
       organizationId: selectedTenantForPayment.id,
       orgName: selectedTenantForPayment.name,
-      adminId: user.email || 'admin',
+      adminId: user.id,
       amount: data.amount,
       depositorName: data.depositorName,
       extendedMonths: data.extendedMonths,

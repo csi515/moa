@@ -27,6 +27,9 @@ async function main(): Promise<void> {
   const provider = env('AUTH_HIJACK_PROVIDER') || 'kakao';
   const providerUserId = env('AUTH_HIJACK_PROVIDER_USER_ID');
 
+  const requireLive =
+    process.argv.includes('--strict') || process.env.AUDIT_REQUIRE_LIVE === '1';
+
   if (!url || !anonKey || !userBJwt || !providerUserId) {
     console.log('[auth-hijack-audit] dry-run — 시드/JWT 환경변수 미설정. 시나리오만 안내합니다.');
     console.log('  H1 User B → register_auth_provider(User A identity) = EXCEPTION (탈취 차단)');
@@ -34,6 +37,10 @@ async function main(): Promise<void> {
     console.log('필요 env: SUPABASE_URL, SUPABASE_ANON_KEY, AUTH_HIJACK_USER_B_JWT,');
     console.log('         AUTH_HIJACK_PROVIDER_USER_ID [, AUTH_HIJACK_PROVIDER]');
     console.log('선택: AUTH_HIJACK_USER_A_ID (H2용 — User A UUID)');
+    if (requireLive) {
+      console.error('[auth-hijack-audit] FAIL — AUDIT_REQUIRE_LIVE/--strict 모드에서 필수 시드/JWT가 누락되었습니다.');
+      process.exit(1);
+    }
     process.exit(0);
   }
 

@@ -229,6 +229,10 @@ export const StudentDetailVideosTab: React.FC<StudentDetailVideosTabProps> = ({
                     <img
                       src={thumb}
                       alt={video.title}
+                      width={480}
+                      height={360}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity"
                     />
                   )}

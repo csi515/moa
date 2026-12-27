@@ -282,7 +282,9 @@ export const saleReturnService = {
 
     notifyStorageFromRefineResource('inventory_items');
     notifyStorageFromRefineResource('customers');
-    invalidateTenantQueries(orgId);
+    invalidateTenantQueries('inventory_items', orgId);
+    invalidateTenantQueries('customers', orgId);
+    invalidateTenantQueries('simple_ledgers', orgId);
 
     return {
       ...mapReturn(payload),

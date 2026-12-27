@@ -1,10 +1,10 @@
 import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useCallback, useEffect, useState, useMemo } from 'react';
 import { useList, useCreate, useDelete } from '@refinedev/core';
 import type { Database } from '@/lib/supabase/database.types';
 import { useApp } from '@/context/AppContext';
 import { useStaffScope } from '@/hooks';
-import { PageHeader, SummaryMetricCard, FilterBar, SearchField, StandardDataTable, Modal, StatusBadge, Select } from '@/shared/components';
+import { PageHeader, SummaryMetricCard, FilterBar, SearchField, StandardDataTable, PaginationBar, type StandardColumn, Modal, StatusBadge, Select } from '@/shared/components';
 import type { PracticeRecord } from '@/core/lessons/types';
 import { mapPracticeRecordRow } from '@/shared/lessons/practiceRecordHelpers';
 import type { Student } from '@/types/customer';
@@ -76,10 +76,16 @@ export const PracticeRecordsView: React.FC = () => {
   const [studentFilter, setStudentFilter] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [sourceFilter, setSourceFilter] = useState<'ALL' | 'pending_parent'>('ALL');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
 
   useEffect(() => {
     if (consumeOpenPendingPractice()) setSourceFilter('pending_parent');
   }, []);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [studentFilter, searchQuery, sourceFilter, pageSize]);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [formData, setFormData] = useState({
@@ -115,11 +121,22 @@ export const PracticeRecordsView: React.FC = () => {
     });
   }, [practiceList, studentFilter, searchQuery, sourceFilter]);
 
-  const pendingParentCount = practiceList.filter(
-    (p) => p.source === 'parent' && !p.staffReviewed
-  ).length;
+  const pendingParentCount = useMemo(
+    () => practiceList.filter((p) => p.source === 'parent' && !p.staffReviewed).length,
+    [practiceList]
+  );
 
-  const totalMinutes = filteredPractice.reduce((sum, p) => sum + p.minutes, 0);
+  const totalMinutes = useMemo(
+    () => filteredPractice.reduce((sum, p) => sum + p.minutes, 0),
+    [filteredPractice]
+  );
+
+  const totalPages = Math.max(1, Math.ceil(filteredPractice.length / pageSize));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedPractice = useMemo(() => {
+    const start = (safePage - 1) * pageSize;
+    return filteredPractice.slice(start, start + pageSize);
+  }, [filteredPractice, safePage, pageSize]);
 
   const handleOpenCreate = () => {
     setFormData({
@@ -135,27 +152,101 @@ export const PracticeRecordsView: React.FC = () => {
   };
 
   const { mutate: deletePractice } = useDelete();
-  const handleDelete = (p: PracticeRecord) => {
-    openConfirmDialog({
-      title: '연습 기록 삭제',
-      message: `${p.studentName}의 ${p.date} 연습 기록을 삭제하시겠습니까?`,
-      isDestructive: true,
-      confirmText: '삭제하기',
-      onConfirm: () => {
-        deletePractice(
-          {
-            resource: 'practice_records',
-            id: p.id,
-            meta: { schema: 'piano' }
-          },
-          {
-            onSuccess: () => showToast('연습 기록이 삭제되었습니다.', 'info'),
-            onError: () => showToast('삭제에 실패했습니다.', 'error')
-          }
-        );
-      }
-    });
-  };
+  const handleDelete = useCallback(
+    (p: PracticeRecord) => {
+      openConfirmDialog({
+        title: '연습 기록 삭제',
+        message: `${p.studentName}의 ${p.date} 연습 기록을 삭제하시겠습니까?`,
+        isDestructive: true,
+        confirmText: '삭제하기',
+        onConfirm: () => {
+          deletePractice(
+            {
+              resource: 'practice_records',
+              id: p.id,
+              meta: { schema: 'piano' },
+            },
+            {
+              onSuccess: () => showToast('연습 기록이 삭제되었습니다.', 'info'),
+              onError: () => showToast('삭제에 실패했습니다.', 'error'),
+            }
+          );
+        },
+      });
+    },
+    [deletePractice, openConfirmDialog, showToast]
+  );
+
+  const columns = useMemo<StandardColumn<PracticeRecord>[]>(
+    () => [
+      {
+        key: 'date',
+        header: '일자/시간',
+        render: (p) => (
+          <div>
+            <div className="font-medium text-slate-900">{p.date}</div>
+            <div className="text-slate-500 text-xs">{p.minutes}분</div>
+          </div>
+        ),
+      },
+      {
+        key: 'studentName',
+        header: '학생',
+        className: 'font-medium text-slate-900',
+        render: (p) => p.studentName,
+      },
+      {
+        key: 'songTitle',
+        header: '연습 곡명',
+        className: 'text-slate-700',
+        render: (p) => p.songTitle,
+      },
+      {
+        key: 'difficultyPart',
+        header: '어려운 부분/강조',
+        className: 'text-slate-600',
+        render: (p) => p.difficultyPart || '-',
+      },
+      {
+        key: 'homework',
+        header: '과제',
+        className: 'text-slate-600',
+        render: (p) => p.homework || '-',
+      },
+      {
+        key: 'teacherEvaluation',
+        header: '교사 평가',
+        align: 'center',
+        className: 'text-amber-500 text-xs',
+        render: (p) => p.teacherEvaluation || '-',
+      },
+      {
+        key: 'source',
+        header: '유형',
+        render: (p) =>
+          p.source === 'parent' ? (
+            <StatusBadge status="neutral" size="sm">앱 제출</StatusBadge>
+          ) : (
+            <StatusBadge status="info" size="sm">원내 기록</StatusBadge>
+          ),
+      },
+      {
+        key: 'actions',
+        header: '관리',
+        align: 'right',
+        render: (p) => (
+          <button
+            onClick={() => handleDelete(p)}
+            className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded"
+            title="삭제"
+          >
+            <Trash2 className="w-4 h-4" />
+          </button>
+        ),
+      },
+    ],
+    [handleDelete]
+  );
 
   const { mutate: createPractice, mutation } = useCreate<PracticeRecordDbRow>();
   const isCreating = mutation.isPending;
@@ -267,6 +358,7 @@ export const PracticeRecordsView: React.FC = () => {
             placeholder="학생 이름, 곡명 검색..."
             value={searchQuery}
             onChange={setSearchQuery}
+            debounceMs={200}
           />
         </FilterBar>
 
@@ -278,75 +370,9 @@ export const PracticeRecordsView: React.FC = () => {
           </div>
         ) : (
           <StandardDataTable
-            data={filteredPractice}
+            data={paginatedPractice}
             keyExtractor={(p) => p.id}
-            columns={[
-              {
-                key: 'date',
-                header: '일자/시간',
-                render: (p) => (
-                  <div>
-                    <div className="font-medium text-slate-900">{p.date}</div>
-                    <div className="text-slate-500 text-xs">{p.minutes}분</div>
-                  </div>
-                ),
-              },
-              {
-                key: 'studentName',
-                header: '학생',
-                className: 'font-medium text-slate-900',
-                render: (p) => p.studentName,
-              },
-              {
-                key: 'songTitle',
-                header: '연습 곡명',
-                className: 'text-slate-700',
-                render: (p) => p.songTitle,
-              },
-              {
-                key: 'difficultyPart',
-                header: '어려운 부분/강조',
-                className: 'text-slate-600',
-                render: (p) => p.difficultyPart || '-',
-              },
-              {
-                key: 'homework',
-                header: '과제',
-                className: 'text-slate-600',
-                render: (p) => p.homework || '-',
-              },
-              {
-                key: 'teacherEvaluation',
-                header: '교사 평가',
-                align: 'center',
-                className: 'text-amber-500 text-xs',
-                render: (p) => p.teacherEvaluation || '-',
-              },
-              {
-                key: 'source',
-                header: '유형',
-                render: (p) =>
-                  p.source === 'parent' ? (
-                    <StatusBadge status="neutral" size="sm">앱 제출</StatusBadge>
-                  ) : (
-                    <StatusBadge status="info" size="sm">원내 기록</StatusBadge>
-                  ),
-              },
-              {
-                key: 'actions',
-                header: '관리',
-                align: 'right',
-                render: (p) => (
-                  <button
-                    onClick={() => handleDelete(p)}
-                    className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded"
-                    title="삭제"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                ),
-              },
-            ]}
+            columns={columns}
             renderMobileCard={(p) => (
               <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-3.5 space-y-2.5">
                 <div className="flex items-start justify-between gap-2">
@@ -410,6 +436,18 @@ export const PracticeRecordsView: React.FC = () => {
               </div>
             )}
           />
+        )}
+        {!isLoadingStudents && !isLoadingPractice && filteredPractice.length > 0 && (
+          <div className="p-3 border-t border-slate-100">
+            <PaginationBar
+              currentPage={safePage}
+              totalItems={filteredPractice.length}
+              pageSize={pageSize}
+              pageSizeOptions={[15, 20, 30, 50]}
+              onPageChange={setCurrentPage}
+              onPageSizeChange={setPageSize}
+            />
+          </div>
         )}
       </div>
 

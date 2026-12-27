@@ -1,5 +1,7 @@
 import React from 'react';
 import { useList } from '@refinedev/core';
+import { useOrganization } from '@/core/organizations/OrganizationProvider';
+import { createTenantQueryKey } from '@/core/query/tenantQueryKeys';
 import {
   calculateExecutiveRiskScore,
   type DepartmentRiskFactors,
@@ -7,10 +9,17 @@ import {
 } from '@/capabilities/_shared/riskDashboardEngine';
 
 export const ExecutiveRiskDashboardWidget: React.FC = () => {
+  const { currentOrganization } = useOrganization();
+  const organizationId = currentOrganization?.id ?? null;
+
   // 1. 안전 사고 목록 조회
   const { query: incidentQuery } = useList<any>({
     resource: 'facility_incident_reports',
     pagination: { pageSize: 50 },
+    queryOptions: {
+      enabled: Boolean(organizationId),
+      queryKey: createTenantQueryKey(organizationId, 'facility_incident_reports', 'risk_widget'),
+    },
   });
   const incidents = incidentQuery?.data?.data || [];
   const openIncidents = incidents.filter((i: any) => i.status !== 'resolved' && i.status !== 'closed');
@@ -20,6 +29,10 @@ export const ExecutiveRiskDashboardWidget: React.FC = () => {
   const { query: feedbackQuery } = useList<any>({
     resource: 'feedbacks',
     pagination: { pageSize: 50 },
+    queryOptions: {
+      enabled: Boolean(organizationId),
+      queryKey: createTenantQueryKey(organizationId, 'feedbacks', 'risk_widget'),
+    },
   });
   const feedbacks = feedbackQuery?.data?.data || [];
   const openComplaints = feedbacks.filter((f: any) => f.status === 'open' || f.status === 'in_progress');
@@ -28,6 +41,10 @@ export const ExecutiveRiskDashboardWidget: React.FC = () => {
   const { query: invoiceQuery } = useList<any>({
     resource: 'invoices',
     pagination: { pageSize: 100 },
+    queryOptions: {
+      enabled: Boolean(organizationId),
+      queryKey: createTenantQueryKey(organizationId, 'invoices', 'risk_widget'),
+    },
   });
   const invoices = invoiceQuery?.data?.data || [];
   const unpaidInvoices = invoices.filter((inv: any) => inv.status === 'unpaid' || inv.status === 'overdue');

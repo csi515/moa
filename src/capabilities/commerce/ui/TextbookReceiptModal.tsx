@@ -191,6 +191,9 @@ export const TextbookReceiptModal: React.FC<TextbookReceiptModalProps> = ({
                 <img
                   src={academySettings.sealUrl || academySettings.stampImageUrl}
                   alt="직인"
+                  width={48}
+                  height={48}
+                  decoding="async"
                   className="w-12 h-12 object-contain"
                 />
               ) : (
