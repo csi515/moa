@@ -53,7 +53,7 @@ async function refreshPassMirror(orgId: string, passIds: string[]): Promise<void
     const client = getCoreClient();
     const adapter = getStorageAdapter();
     const { data, error } = await client
-      .from('session_passes' as never)
+      .from('session_passes')
       .select('*')
       .eq('organization_id', orgId)
       .in('id', ids);
@@ -148,7 +148,7 @@ export async function saveAttendanceWithPass(
 
   const client = getPianoClient();
   const applyPass = isSessionPassBillingStudent(input.student);
-  const { data, error } = await client.rpc('update_attendance_status_with_pass' as never, {
+  const { data, error } = await client.rpc('update_attendance_status_with_pass', {
     p_organization_id: orgId,
     p_attendance_id: input.previous?.id || null,
     p_customer_id: input.student.id,
@@ -161,7 +161,7 @@ export async function saveAttendanceWithPass(
     p_created_by: input.createdBy,
     p_memo: input.memo ?? null,
     p_absent_reason: input.absentReason ?? null,
-  } as never);
+  });
 
   if (error) {
     const message = error.message || '';

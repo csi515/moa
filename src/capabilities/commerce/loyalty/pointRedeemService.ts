@@ -166,13 +166,13 @@ export const pointRedeemService = {
       throw new Error('사용 포인트는 결제금액을 초과할 수 없습니다.');
     }
 
-    const { data, error } = await client.rpc('apply_point_redeem_for_sale' as never, {
+    const { data, error } = await client.rpc('apply_point_redeem_for_sale', {
       p_organization_id: params.organizationId,
       p_customer_id: customerId,
       p_sale_id: params.saleId,
       p_points_to_use: requested,
       p_sale_total_amount: saleTotal,
-    } as never);
+    });
 
     if (error) {
       throw new Error(error.message || '포인트 사용 처리에 실패했습니다.');

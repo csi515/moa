@@ -65,10 +65,10 @@ export async function searchOrganizations(
   query?: string,
   limit = 20
 ): Promise<OrganizationSearchResult[]> {
-  const { data, error } = await getCoreClient().rpc('search_organizations_for_enrollment' as never, {
+  const { data, error } = await getCoreClient().rpc('search_organizations_for_enrollment', {
     p_query: query || null,
     p_limit: limit,
-  } as never);
+  });
 
   if (error) throw error;
 
@@ -85,9 +85,9 @@ export async function searchOrganizations(
 export async function findOrganizationByCode(
   code: string
 ): Promise<OrganizationSearchResult | null> {
-  const { data, error } = await getCoreClient().rpc('find_organization_by_public_code' as never, {
+  const { data, error } = await getCoreClient().rpc('find_organization_by_public_code', {
     p_code: code.trim(),
-  } as never);
+  });
 
   if (error) throw error;
   if (!data || (data as unknown[]).length === 0) return null;
@@ -109,12 +109,12 @@ export async function requestEnrollment(params: {
   consentFields?: string[];
   notes?: string;
 }): Promise<{ requestId: string; studentName: string; organizationName: string }> {
-  const { data, error } = await getCoreClient().rpc('request_guardian_enrollment' as never, {
+  const { data, error } = await getCoreClient().rpc('request_guardian_enrollment', {
     p_student_id: params.studentId,
     p_organization_id: params.organizationId,
     p_consent_fields: params.consentFields ?? ['display_name', 'birth_date'],
     p_notes: params.notes ?? null,
-  } as never);
+  });
 
   if (error) throw error;
 
@@ -137,15 +137,15 @@ export async function requestEnrollment(params: {
 }
 
 export async function cancelEnrollmentRequest(requestId: string): Promise<void> {
-  const { error } = await getCoreClient().rpc('cancel_guardian_enrollment_request' as never, {
+  const { error } = await getCoreClient().rpc('cancel_guardian_enrollment_request', {
     p_request_id: requestId,
-  } as never);
+  });
 
   if (error) throw error;
 }
 
 export async function getMyEnrollmentRequests(): Promise<EnrollmentRequest[]> {
-  const { data, error } = await getCoreClient().rpc('get_my_enrollment_requests' as never);
+  const { data, error } = await getCoreClient().rpc('get_my_enrollment_requests');
 
   if (error) throw error;
 

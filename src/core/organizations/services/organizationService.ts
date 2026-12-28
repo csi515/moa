@@ -231,7 +231,7 @@ export async function fetchUserMembershipsWithContext(): Promise<OrganizationMem
   let lastError: any = null;
 
   try {
-    const { data, error } = await getCoreClient().rpc('get_user_memberships' as never);
+    const { data, error } = await getCoreClient().rpc('get_user_memberships');
 
     if (!error && data) {
       return ((data as Record<string, unknown>[]) ?? []).map((row) => ({

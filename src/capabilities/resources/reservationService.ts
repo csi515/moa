@@ -109,13 +109,13 @@ async function listViaRpc(query: ListResourceReservationsQuery): Promise<Reserva
   // customerId / status 필터는 RPC에 없으므로 직접 조회 경로 사용
   if (query.customerId || query.status) return null;
 
-  const { data, error } = await client().rpc('list_org_room_reservations' as never, {
+  const { data, error } = await client().rpc('list_org_room_reservations', {
     p_org_id: query.organizationId,
     p_room_id: query.resourceId ?? null,
     p_from: query.fromIso ?? null,
     p_to: query.toIso ?? null,
     p_limit: query.limit ?? 200,
-  } as never);
+  });
 
   if (error) {
     // 마이그레이션 미적용 환경: 직접 조회로 폴백
@@ -180,13 +180,13 @@ export function listActiveResourceReservationRows(
 export async function requestResourceReservation(
   params: RequestResourceReservationInput
 ): Promise<string> {
-  const { data, error } = await client().rpc('request_room_reservation' as never, {
+  const { data, error } = await client().rpc('request_room_reservation', {
     p_org_id: params.organizationId,
     p_room_id: params.resourceId,
     p_starts_at: params.startsAt,
     p_ends_at: params.endsAt,
     p_memo: params.memo ?? null,
-  } as never);
+  });
   if (error) throw mapResourceReservationError(error.message, '예약 신청에 실패했습니다.');
   notifyStorageFromRefineResource('seat_rooms');
   invalidateTenantQueries('seat_rooms', params.organizationId);
@@ -201,13 +201,13 @@ export async function requestResourceReservation(
 export async function requestMemberResourceReservation(
   params: RequestResourceReservationInput
 ): Promise<string> {
-  const { data, error } = await client().rpc('request_member_room_reservation' as never, {
+  const { data, error } = await client().rpc('request_member_room_reservation', {
     p_org_id: params.organizationId,
     p_room_id: params.resourceId,
     p_starts_at: params.startsAt,
     p_ends_at: params.endsAt,
     p_memo: params.memo ?? null,
-  } as never);
+  });
   if (error) throw mapResourceReservationError(error.message, '예약에 실패했습니다.');
   notifyStorageFromRefineResource('seat_rooms');
   invalidateTenantQueries('seat_rooms', params.organizationId);
@@ -218,14 +218,14 @@ export async function requestMemberResourceReservation(
 export async function createStaffResourceReservation(
   params: CreateResourceReservationInput
 ): Promise<string> {
-  const { data, error } = await client().rpc('create_staff_room_reservation' as never, {
+  const { data, error } = await client().rpc('create_staff_room_reservation', {
     p_org_id: params.organizationId,
     p_room_id: params.resourceId,
     p_customer_id: params.customerId,
     p_starts_at: params.startsAt,
     p_ends_at: params.endsAt,
     p_memo: params.memo ?? null,
-  } as never);
+  });
   if (error) throw mapResourceReservationError(error.message, '예약 저장에 실패했습니다.');
   notifyStorageFromRefineResource('seat_rooms');
   invalidateTenantQueries('seat_rooms', params.organizationId);
@@ -234,9 +234,9 @@ export async function createStaffResourceReservation(
 }
 
 export async function cancelResourceReservation(reservationId: string): Promise<void> {
-  const { error } = await client().rpc('cancel_my_room_reservation' as never, {
+  const { error } = await client().rpc('cancel_my_room_reservation', {
     p_reservation_id: reservationId,
-  } as never);
+  });
   if (error) throw new Error(error.message || '예약 취소에 실패했습니다.');
   notifyStorageFromRefineResource('seat_rooms');
 }
@@ -246,11 +246,11 @@ export async function reviewResourceReservation(
   approve: boolean,
   memo?: string
 ): Promise<void> {
-  const { error } = await client().rpc('review_room_reservation' as never, {
+  const { error } = await client().rpc('review_room_reservation', {
     p_reservation_id: reservationId,
     p_approve: approve,
     p_memo: memo ?? null,
-  } as never);
+  });
   if (error) throw mapResourceReservationError(error.message, '예약 처리에 실패했습니다.');
   notifyStorageFromRefineResource('seat_rooms');
 }

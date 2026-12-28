@@ -10,7 +10,7 @@ export { buildAuditWriteArgs };
 
 export async function writeAuditLog(input: WriteAuditLogInput): Promise<string> {
   const client = getCoreClient();
-  const { data, error } = await client.rpc('append_audit_log', buildAuditWriteArgs(input) as never);
+  const { data, error } = await client.rpc('append_audit_log', buildAuditWriteArgs(input));
   if (error) throw new Error(error.message || '감사 기록에 실패했습니다.');
   if (!data) throw new Error('감사 기록에 실패했습니다.');
   return String(data);

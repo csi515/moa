@@ -429,10 +429,10 @@ export function guardTenantDataProvider(
       // customers 는 RLS WITH CHECK(deleted_at IS NULL) 때문에 클라이언트 UPDATE 로
       // deleted_at 을 쓸 수 없다. meta.softDelete 일 때만 SECURITY DEFINER RPC 로 숨긴다.
       if (params.resource === "customers" && params.meta?.softDelete === true) {
-        const { error } = await getCoreClient().rpc("soft_delete_record" as never, {
+        const { error } = await getCoreClient().rpc("soft_delete_record", {
           p_table_name: "customers",
           p_record_id: params.id,
-        } as never);
+        });
         if (error) {
           throw new Error(
             parseSupabaseError(error, { entity: "고객", action: "삭제" }).userMessage

@@ -41,7 +41,7 @@ function toNode(row: DepartmentRow): OrgTreeNode {
 export async function listDepartments(organizationId: string): Promise<OrgTreeNode[]> {
   const client = getCoreClient();
   const { data, error } = await client
-    .from('departments' as never)
+    .from('departments')
     .select('id,name,parent_id,path,depth')
     .eq('organization_id', organizationId)
     .order('path', { ascending: true });
@@ -52,7 +52,7 @@ export async function listDepartments(organizationId: string): Promise<OrgTreeNo
 export async function listDepartmentMembers(organizationId: string): Promise<DepartmentMemberRow[]> {
   const client = getCoreClient();
   const { data, error } = await client
-    .from('department_members' as never)
+    .from('department_members')
     .select('id,department_id,member_id,scope_type,custom_role_id')
     .eq('organization_id', organizationId);
   if (error) throw new Error(error.message);
@@ -83,7 +83,7 @@ export async function createDepartment(input: {
   const client = getCoreClient();
   const id = crypto.randomUUID();
   const path = buildDepartmentPath(input.parentPath, id);
-  const { error } = await client.from('departments' as never).insert({
+  const { error } = await client.from('departments').insert({
     id,
     organization_id: input.organizationId,
     parent_id: input.parentId,
@@ -96,10 +96,10 @@ export async function createDepartment(input: {
 
 export async function moveDepartment(departmentId: string, newParentId: string | null): Promise<void> {
   const client = getCoreClient();
-  const { error } = await client.rpc('move_department' as never, {
+  const { error } = await client.rpc('move_department', {
     p_department_id: departmentId,
     p_new_parent_id: newParentId,
-  } as never);
+  });
   if (error) throw new Error(error.message);
 }
 
@@ -112,12 +112,12 @@ export async function assignDepartmentScope(input: {
 }): Promise<void> {
   const client = getCoreClient();
   if (input.customRoleId) {
-    const { error: rpcError } = await client.rpc('assign_department_member_role' as never, {
+    const { error: rpcError } = await client.rpc('assign_department_member_role', {
       p_target_member_id: input.memberId,
       p_department_id: input.departmentId,
       p_role_id: input.customRoleId,
       p_scope_type: input.scopeType,
-    } as never);
+    });
     if (rpcError) throw new Error(rpcError.message);
     try {
       await client.auth.refreshSession();
@@ -126,7 +126,7 @@ export async function assignDepartmentScope(input: {
     }
     return;
   }
-  const { error } = await client.from('department_members' as never).upsert(
+  const { error } = await client.from('department_members').upsert(
     {
       organization_id: input.organizationId,
       department_id: input.departmentId,
@@ -141,11 +141,11 @@ export async function assignDepartmentScope(input: {
 
 export async function revokeMemberRoleViaRpc(memberId: string): Promise<void> {
   const client = getCoreClient();
-  const { error } = await client.rpc('assign_or_revoke_member_role' as never, {
+  const { error } = await client.rpc('assign_or_revoke_member_role', {
     p_member_id: memberId,
     p_role_id: null,
     p_revoke: true,
-  } as never);
+  });
   if (error) throw new Error(error.message);
 }
 
@@ -155,10 +155,10 @@ export async function transferOrganizationOwnership(input: {
   reason: string;
 }): Promise<void> {
   const client = getCoreClient();
-  const { error } = await client.rpc('transfer_organization_ownership' as never, {
+  const { error } = await client.rpc('transfer_organization_ownership', {
     p_organization_id: input.organizationId,
     p_next_owner_member_id: input.nextOwnerMemberId,
     p_reason: input.reason,
-  } as never);
+  });
   if (error) throw new Error(error.message);
 }

@@ -73,7 +73,7 @@ function runTests() {
     'resubmitApprovalDraft에 비원자적 approval_steps delete가 남아 있습니다'
   );
 
-  // 4. Phase 5 마이그레이션 파일 핵심 지시문 포함 여부 검증
+  // 4. Phase 5~6A 마이그레이션 및 읽기 전용 운영 감사 SQL, 래치 하향 검증
   const phase5Sql = readText('supabase/migrations/20261227020000_phase5_db_performance_and_advisors.sql');
   assert.ok(phase5Sql.includes('CREATE OR REPLACE FUNCTION core.replace_org_parent_student_links'));
   assert.ok(phase5Sql.includes('CREATE OR REPLACE FUNCTION core.resubmit_approval_draft_atomic'));
@@ -81,6 +81,11 @@ function runTests() {
   assert.ok(phase5Sql.includes('REVOKE ALL ON FUNCTION public.rls_auto_enable() FROM PUBLIC, anon, authenticated'));
   assert.ok(phase5Sql.includes('DROP INDEX IF EXISTS core.idx_activities_target'));
   assert.ok(phase5Sql.includes('(select auth.uid())'));
+
+  const auditSql = readText('scripts/db-traffic-advisor-audit.sql');
+  assert.ok(auditSql.includes('pg_stat_user_indexes') && !/\b(DROP|DELETE|UPDATE|ALTER)\s+(TABLE|INDEX|POLICY)\b/i.test(auditSql), 'db-traffic-advisor-audit.sql은 읽기 전용이어야 합니다');
+  assert.ok(readText('scripts/check-database-types.mjs').includes('const MAX_MISSING_FUNCTIONS = 66'));
+  assert.ok(readText('scripts/check-type-safety.mjs').includes('const MAX_ALLOWED_NEVER = 47'));
 
   console.log('phase5-debt-and-db tests passed!');
 }

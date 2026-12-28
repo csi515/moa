@@ -18,7 +18,7 @@ export interface SubmitJoinRequestParams {
  */
 export const customerJoinService = {
   async submitJoinRequest(params: SubmitJoinRequestParams): Promise<string> {
-    const { data, error } = await getCoreClient().rpc('submit_customer_join_request' as never, {
+    const { data, error } = await getCoreClient().rpc('submit_customer_join_request', {
       p_org_id: params.orgId,
       p_applicant_name: params.applicantName,
       p_applicant_phone: params.applicantPhone || null,
@@ -26,7 +26,7 @@ export const customerJoinService = {
       p_request_type: params.requestType || 'membership',
       p_message: params.message || null,
       p_customer_metadata: (params.customerMetadata as Json) || null,
-    } as never);
+    });
 
     if (error) {
       console.error('Failed to submit join request:', error);
@@ -47,7 +47,7 @@ export const customerJoinService = {
       throw new Error('로그인이 필요합니다.');
     }
 
-    const { data, error } = await getCoreClient().rpc('list_my_customer_join_requests' as never);
+    const { data, error } = await getCoreClient().rpc('list_my_customer_join_requests');
 
     if (!error && data) {
       const rows = (typeof data === 'string' ? JSON.parse(data) : data) as CustomerJoinRequest[];
@@ -70,9 +70,9 @@ export const customerJoinService = {
   },
 
   async cancelMyJoinRequest(requestId: string): Promise<void> {
-    const { error } = await getCoreClient().rpc('cancel_my_customer_join_request' as never, {
+    const { error } = await getCoreClient().rpc('cancel_my_customer_join_request', {
       p_request_id: requestId,
-    } as never);
+    });
 
     if (error) {
       console.error('Failed to cancel join request:', error);
@@ -112,10 +112,10 @@ export const customerJoinService = {
   },
 
   async approveJoinRequest(requestId: string, role: 'customer' | 'member' = 'customer'): Promise<void> {
-    const { error } = await getCoreClient().rpc('approve_customer_join_request' as never, {
+    const { error } = await getCoreClient().rpc('approve_customer_join_request', {
       p_request_id: requestId,
       p_role: role,
-    } as never);
+    });
 
     if (error) {
       console.error('Failed to approve join request:', error);
@@ -124,10 +124,10 @@ export const customerJoinService = {
   },
 
   async rejectJoinRequest(requestId: string, reason?: string): Promise<void> {
-    const { error } = await getCoreClient().rpc('reject_customer_join_request' as never, {
+    const { error } = await getCoreClient().rpc('reject_customer_join_request', {
       p_request_id: requestId,
       p_reject_reason: reason || null,
-    } as never);
+    });
 
     if (error) {
       console.error('Failed to reject join request:', error);

@@ -78,12 +78,12 @@ export async function bookScheduleSlotAtomic(
   // 1. 온라인 환경: DB Row Lock RPC 호출
   if (useRpc) {
     const client = getCoreClient();
-    const { data, error } = await client.rpc('book_schedule_slot' as never, {
+    const { data, error } = await client.rpc('book_schedule_slot', {
       p_tenant_id: orgId,
       p_schedule_id: scheduleId,
       p_customer_id: customerId,
       p_pass_id: passId || null,
-    } as never);
+    });
 
     if (error) {
       throw parseBookingRpcError(error);

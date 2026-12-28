@@ -62,7 +62,7 @@ export interface RegisterParentChildResult {
 
 /** 학부모가 자녀 기본정보를 등록 (학원 연결 전) */
 export async function registerParentChild(params: ChildProfileInput): Promise<RegisterParentChildResult> {
-  const { data, error } = await getCoreClient().rpc('parent_register_child' as never, {
+  const { data, error } = await getCoreClient().rpc('parent_register_child', {
     p_display_name: params.displayName.trim(),
     p_birth_date: params.birthDate || null,
     p_relationship: params.relationship ?? 'other',
@@ -70,7 +70,7 @@ export async function registerParentChild(params: ChildProfileInput): Promise<Re
     p_gender: params.gender || null,
     p_school: params.school || null,
     p_grade: params.grade || null,
-  } as never);
+  });
   if (error) throw error;
 
   const row = (data ?? {}) as {
@@ -98,7 +98,7 @@ export async function updateParentChild(
   studentId: string,
   params: ChildProfileInput
 ): Promise<void> {
-  const { error } = await getCoreClient().rpc('parent_update_child' as never, {
+  const { error } = await getCoreClient().rpc('parent_update_child', {
     p_student_id: studentId,
     p_display_name: params.displayName.trim(),
     p_birth_date: params.birthDate || null,
@@ -106,6 +106,6 @@ export async function updateParentChild(
     p_gender: params.gender || null,
     p_school: params.school || null,
     p_grade: params.grade || null,
-  } as never);
+  });
   if (error) throw error;
 }

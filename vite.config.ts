@@ -107,10 +107,15 @@ export default defineConfig(({ mode }) => ({
               return "react-vendor";
             }
           }
-          if (id.includes("/src/app/presets/data/")) {
+          if (
+            id.includes("/src/app/presets/data/") ||
+            id.includes("\\src\\app\\presets\\data\\") ||
+            id.includes("/src/app/presets/categories/") ||
+            id.includes("\\src\\app\\presets\\categories\\")
+          ) {
             return "presets-data";
           }
-          if (id.includes("/src/services/adapters/sync/")) {
+          if (id.includes("/src/services/adapters/sync/") || id.includes("\\src\\services\\adapters\\sync\\")) {
             return "sync-adapters";
           }
         },

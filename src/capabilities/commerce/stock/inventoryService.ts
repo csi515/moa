@@ -144,7 +144,7 @@ export async function callApplyStockMovement(params: {
   );
 
   const { data, error } = await client.rpc(
-    'apply_stock_movement' as never,
+    'apply_stock_movement',
     {
       p_organization_id: params.organizationId,
       p_product_id: params.productId,
@@ -155,7 +155,7 @@ export async function callApplyStockMovement(params: {
       p_reference_id: params.referenceId ?? null,
       p_reason: params.reason ?? null,
       p_stock_location_id: stockLocationId,
-    } as never
+    }
   );
 
   if (error) {
@@ -387,7 +387,7 @@ export const inventoryService = {
 
     const client = ensureClient();
     const { data, error } = await client.rpc(
-      'transfer_stock_between_locations' as never,
+      'transfer_stock_between_locations',
       {
         p_organization_id: input.organizationId,
         p_product_id: input.productId,
@@ -396,7 +396,7 @@ export const inventoryService = {
         p_to_location_id: input.toLocationId,
         p_quantity: qty,
         p_reason: input.reason?.trim() || null,
-      } as never
+      }
     );
     if (error) throw new Error(mapStockMovementRpcError(error.message));
 

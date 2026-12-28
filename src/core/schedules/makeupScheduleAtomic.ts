@@ -52,7 +52,7 @@ export async function scheduleMakeupAtomic(
   }
 
   const client = getCoreClient();
-  const { error } = await client.rpc('schedule_makeup' as never, {
+  const { error } = await client.rpc('schedule_makeup', {
     p_organization_id: orgId,
     p_attendance_id: input.attendanceId,
     p_makeup_date: input.makeup.date,
@@ -61,7 +61,7 @@ export async function scheduleMakeupAtomic(
     p_room: input.makeup.room || null,
     p_teacher_id: input.makeup.teacherId || null,
     p_teacher_name: input.makeup.teacherName || null,
-  } as never);
+  });
 
   if (error) {
     return { ok: false, warning: mapMakeupScheduleError(error.message || '') };

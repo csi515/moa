@@ -27,12 +27,12 @@ export async function fetchRetentionMarketingData(orgId: string): Promise<{
       .eq('status', 'active')
       .not('expires_at', 'is', null),
     client
-      .from('retention_templates' as never)
+      .from('retention_templates')
       .select('trigger_type, title, body')
       .eq('organization_id', orgId)
       .eq('is_active', true),
     client
-      .from('retention_dispatch_logs' as never)
+      .from('retention_dispatch_logs')
       .select('customer_id, trigger_type, sent_at')
       .eq('organization_id', orgId)
       .order('sent_at', { ascending: false })

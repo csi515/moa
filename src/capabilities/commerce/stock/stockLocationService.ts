@@ -71,8 +71,8 @@ export const stockLocationService = {
     const pending = (async () => {
       const client = ensureClient();
       const { data, error } = await client.rpc(
-        'ensure_central_stock_location_id' as never,
-        { p_organization_id: organizationId } as never
+        'ensure_central_stock_location_id',
+        { p_organization_id: organizationId }
       );
       if (error) {
         centralLocationCache.delete(organizationId);
@@ -97,7 +97,7 @@ export const stockLocationService = {
     const client = ensureClient();
     await this.ensureCentral(organizationId);
     let query = client
-      .from('stock_locations' as never)
+      .from('stock_locations')
       .select(LOCATION_COLUMNS)
       .eq('organization_id', organizationId)
       .order('code', { ascending: true });
@@ -140,7 +140,7 @@ export const stockLocationService = {
     if (!input.departmentId) throw new Error('부서를 선택해 주세요.');
 
     const { data, error } = await client
-      .from('stock_locations' as never)
+      .from('stock_locations')
       .insert({
         organization_id: input.organizationId,
         name,
@@ -172,7 +172,7 @@ export const stockLocationService = {
     }
     const client = ensureClient();
     const { data, error } = await client
-      .from('stock_locations' as never)
+      .from('stock_locations')
       .insert({
         organization_id: input.organizationId,
         name,
@@ -196,7 +196,7 @@ export const stockLocationService = {
     if (!trimmed) throw new Error('창고 이름을 입력해 주세요.');
     const client = ensureClient();
     const { data: current, error: readError } = await client
-      .from('stock_locations' as never)
+      .from('stock_locations')
       .select(LOCATION_COLUMNS)
       .eq('id', locationId)
       .eq('organization_id', organizationId)
@@ -204,7 +204,7 @@ export const stockLocationService = {
     if (readError) throw readError;
     const row = current as StockLocationRow;
     const { data, error } = await client
-      .from('stock_locations' as never)
+      .from('stock_locations')
       .update({
         name: trimmed,
         metadata: withConfigured(row.metadata, {}),
@@ -224,7 +224,7 @@ export const stockLocationService = {
   ): Promise<StockLocation> {
     const client = ensureClient();
     const { data: current, error: readError } = await client
-      .from('stock_locations' as never)
+      .from('stock_locations')
       .select(LOCATION_COLUMNS)
       .eq('id', locationId)
       .eq('organization_id', organizationId)
@@ -235,7 +235,7 @@ export const stockLocationService = {
       throw new Error('판매에 연결된 기본 창고는 끌 수 없습니다. 이름만 바꿀 수 있습니다.');
     }
     const { data, error } = await client
-      .from('stock_locations' as never)
+      .from('stock_locations')
       .update({
         is_active: isActive,
         metadata: withConfigured(row.metadata, {}),

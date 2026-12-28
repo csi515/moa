@@ -11,16 +11,16 @@ export async function fetchMembershipReferralData(orgId: string): Promise<{
   const client = getCoreClient();
   const [groupsRes, membersRes, referralsRes] = await Promise.all([
     client
-      .from('family_groups' as never)
+      .from('family_groups')
       .select('*')
       .eq('organization_id', orgId)
       .order('created_at', { ascending: false }),
     client
-      .from('family_group_members' as never)
+      .from('family_group_members')
       .select('*')
       .eq('organization_id', orgId),
     client
-      .from('referral_rewards' as never)
+      .from('referral_rewards')
       .select('*')
       .eq('organization_id', orgId)
       .order('created_at', { ascending: false }),
@@ -75,7 +75,7 @@ export async function createFamilyGroupRecord(
   representativeName: string
 ): Promise<FamilyGroup> {
   const { data, error } = await getCoreClient()
-    .from('family_groups' as never)
+    .from('family_groups')
     .insert({
       organization_id: orgId,
       family_name: familyName,
@@ -104,7 +104,7 @@ export async function updateFamilyGroupCreditBalance(
   sharedCreditBalance: number
 ): Promise<void> {
   const { error } = await getCoreClient()
-    .from('family_groups' as never)
+    .from('family_groups')
     .update({ shared_credit_balance: sharedCreditBalance } as never)
     .eq('organization_id', orgId)
     .eq('id', groupId);
@@ -119,7 +119,7 @@ export async function addFamilyGroupMemberRecord(params: {
   monthlyTuition: number;
 }): Promise<void> {
   const { error } = await getCoreClient()
-    .from('family_group_members' as never)
+    .from('family_group_members')
     .insert({
       organization_id: params.orgId,
       group_id: params.groupId,
@@ -133,7 +133,7 @@ export async function addFamilyGroupMemberRecord(params: {
 
 export async function markReferralRewardGranted(orgId: string, referralId: string): Promise<void> {
   const { error } = await getCoreClient()
-    .from('referral_rewards' as never)
+    .from('referral_rewards')
     .update({ status: 'GRANTED', granted_at: new Date().toISOString() } as never)
     .eq('organization_id', orgId)
     .eq('id', referralId);

@@ -98,14 +98,14 @@ async function applyAdjustRpc(params: {
 }): Promise<{ tx: PointTransaction | null; duplicate: boolean }> {
   const client = ensureClient();
   const { data, error } = await client.rpc(
-    'apply_point_adjust_for_sale_return' as never,
+    'apply_point_adjust_for_sale_return',
     {
       p_organization_id: params.organizationId,
       p_customer_id: params.customerId,
       p_return_id: params.returnId,
       p_amount: params.amount,
       p_description: params.description,
-    } as never
+    }
   );
 
   if (error) {

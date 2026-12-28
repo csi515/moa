@@ -160,13 +160,13 @@ export const customerLinkService = {
 
   /** 스태프용 — 앱 없이 등록된 비회원 Customer 확보 (user_id NULL) */
   async ensureGuestCustomer(params: EnsureGuestCustomerParams): Promise<string> {
-    const { data, error } = await getCoreClient().rpc('ensure_guest_customer' as never, {
+    const { data, error } = await getCoreClient().rpc('ensure_guest_customer', {
       p_org_id: params.organizationId,
       p_name: params.name,
       p_phone: params.phone ?? null,
       p_email: params.email ?? null,
       p_source: params.source ?? 'walk_in',
-    } as never);
+    });
 
     if (error) {
       if (error.message.includes('Not allowed')) {
@@ -190,10 +190,10 @@ export const customerLinkService = {
     customerId: string,
     expectedPhone?: string | null
   ): Promise<CustomerLinkResult> {
-    const { data, error } = await getCoreClient().rpc('link_customer_to_current_user' as never, {
+    const { data, error } = await getCoreClient().rpc('link_customer_to_current_user', {
       p_customer_id: customerId,
       p_expected_phone: expectedPhone ?? null,
-    } as never);
+    });
 
     if (error) {
       if (error.message.includes('already linked to another user')) {

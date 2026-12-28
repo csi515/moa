@@ -183,10 +183,10 @@ export async function revokeMemberSession(
   userId: string
 ): Promise<number> {
   const client = getCoreClient();
-  const { data, error } = await client.rpc('revoke_member_token' as never, {
+  const { data, error } = await client.rpc('revoke_member_token', {
     p_organization_id: organizationId,
     p_user_id: userId,
-  } as never);
+  });
 
   if (error) {
     throw new Error(error.message || '세션 무효화 처리에 실패했습니다.');

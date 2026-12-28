@@ -38,7 +38,7 @@ function mapEnrollment(raw: Record<string, unknown>): StudentPortalEnrollment {
 
 /** 성인 수강생 포털 컨텍스트 (RPC) */
 export async function fetchStudentPortalContext(): Promise<StudentPortalContext> {
-  const { data, error } = await getCoreClient().rpc('get_my_student_portal_context' as never);
+  const { data, error } = await getCoreClient().rpc('get_my_student_portal_context');
   if (error) {
     throw new Error(error.message || '수강생 정보를 불러오지 못했습니다.');
   }

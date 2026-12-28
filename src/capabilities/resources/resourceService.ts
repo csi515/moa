@@ -21,10 +21,10 @@ export async function listBookableResources(params: {
   organizationId: string;
   kind?: string;
 }): Promise<BookableResource[]> {
-  const { data, error } = await client().rpc('list_org_bookable_resources' as never, {
+  const { data, error } = await client().rpc('list_org_bookable_resources', {
     p_org_id: params.organizationId,
     p_kind: params.kind ?? null,
-  } as never);
+  });
   if (error) throw new Error(error.message || '자원 목록을 불러오지 못했습니다.');
   return ((data as BookableResource[] | null) ?? []).map(normalizeBookableResource);
 }
@@ -44,7 +44,7 @@ export async function getResourceById(
   resourceId: string
 ): Promise<Resource | null> {
   const { data, error } = await client()
-    .from('bookable_resources' as never)
+    .from('bookable_resources')
     .select('*')
     .eq('organization_id', organizationId)
     .eq('id', resourceId)
@@ -55,19 +55,19 @@ export async function getResourceById(
 
 export async function upsertBookableResource(params: UpsertBookableResourceInput): Promise<string> {
   if (params.kind === PRACTICE_ROOM_RESOURCE_KIND) {
-    const { data, error } = await client().rpc('upsert_practice_room' as never, {
+    const { data, error } = await client().rpc('upsert_practice_room', {
       p_org_id: params.organizationId,
       p_name: params.name,
       p_capacity: params.capacity ?? 1,
       p_open_time: params.openTime ?? '09:00',
       p_close_time: params.closeTime ?? '22:00',
       p_id: params.id ?? null,
-    } as never);
+    });
     if (error) throw new Error(error.message || '자원 저장에 실패했습니다.');
     return data as string;
   }
 
-  const { data, error } = await client().rpc('upsert_bookable_resource' as never, {
+  const { data, error } = await client().rpc('upsert_bookable_resource', {
     p_org_id: params.organizationId,
     p_kind: params.kind,
     p_name: params.name,
@@ -76,7 +76,7 @@ export async function upsertBookableResource(params: UpsertBookableResourceInput
     p_close_time: params.closeTime ?? '22:00',
     p_id: params.id ?? null,
     p_memo: params.memo ?? null,
-  } as never);
+  });
   if (error) throw new Error(error.message || '자원 저장에 실패했습니다.');
 
   const resourceId = data as string;
@@ -141,11 +141,11 @@ export async function setResourceActive(
   resourceId: string,
   active: boolean
 ): Promise<void> {
-  const { error } = await client().rpc('set_bookable_resource_active' as never, {
+  const { error } = await client().rpc('set_bookable_resource_active', {
     p_org_id: organizationId,
     p_id: resourceId,
     p_active: active,
-  } as never);
+  });
   if (error) throw new Error(error.message || '자원 상태를 변경하지 못했습니다.');
 }
 

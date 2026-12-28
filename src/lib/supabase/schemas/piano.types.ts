@@ -724,7 +724,66 @@ export interface PianoDatabaseSchema {
     };
   };
   Views: Record<string, never>;
-  Functions: Record<string, never>;
+  Functions: {
+    approve_song_progress: {
+      Args: {
+        p_progress_id: string;
+        p_stamps?: number | null;
+      };
+      Returns: boolean;
+    };
+    approve_song_progress_bulk: {
+      Args: {
+        p_progress_ids: string[];
+        p_stamps?: number | null;
+      };
+      Returns: number;
+    };
+    attendance_class_key: {
+      Args: {
+        p_service_id: string;
+        p_metadata: Json;
+      };
+      Returns: string;
+    };
+    grant_song_stamp_direct: {
+      Args: {
+        p_org_id: string;
+        p_customer_id: string;
+        p_book_name: string;
+        p_song_title: string;
+        p_stamps?: number | null;
+      };
+      Returns: string;
+    };
+    request_song_completion: {
+      Args: {
+        p_org_id: string;
+        p_customer_id: string;
+        p_book_name: string;
+        p_song_title: string;
+        p_memo?: string | null;
+      };
+      Returns: string;
+    };
+    update_attendance_status_with_pass: {
+      Args: {
+        p_organization_id: string;
+        p_attendance_id: string | null;
+        p_customer_id: string;
+        p_service_id: string;
+        p_attendance_date: string;
+        p_new_status: string;
+        p_apply_pass?: boolean | null;
+        p_student_name?: string | null;
+        p_class_name?: string | null;
+        p_created_by?: string | null;
+        p_memo?: string | null;
+        p_absent_reason?: string | null;
+      };
+      Returns: Json;
+    };
+  };
   Enums: {
     attendance_status: PianoAttendanceStatus;
     inventory_transaction_type: PianoInventoryTransactionType;

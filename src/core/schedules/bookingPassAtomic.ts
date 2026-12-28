@@ -69,7 +69,7 @@ export async function refreshAffectedPassMirror(
     const client = getCoreClient();
     const adapter = getStorageAdapter();
     const { data: passRows, error } = await client
-      .from('session_passes' as never)
+      .from('session_passes')
       .select('*')
       .eq('organization_id', orgId)
       .in('id', passIds);
@@ -115,13 +115,13 @@ export async function updateBookingStatusAtomic(
       const rpcName = idempotencyKey
         ? 'update_booking_status_with_pass_idempotent'
         : 'update_booking_status_with_pass';
-      const { data, error } = await client.rpc(rpcName as never, {
+      const { data, error } = await client.rpc(rpcName, {
         p_organization_id: orgId,
         p_booking_id: bookingId,
         p_new_status: status,
         p_consume_on_no_show: options?.consumeOnNoShow === true,
         ...(idempotencyKey ? { p_idempotency_key: idempotencyKey } : {}),
-      } as never);
+      });
       return {
         data: data as {
           action?: string;

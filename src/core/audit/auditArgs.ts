@@ -1,3 +1,4 @@
+import type { Json } from '@/lib/supabase/database.types';
 import { sanitizeAuditPair } from './sanitize';
 import type { WriteAuditLogInput } from './types';
 
@@ -9,8 +10,8 @@ export function buildAuditWriteArgs(input: WriteAuditLogInput) {
     p_entity_id: input.entityId,
     p_action: input.action,
     p_location_id: input.locationId ?? null,
-    p_before_data: sanitized.beforeData,
-    p_after_data: sanitized.afterData,
+    p_before_data: sanitized.beforeData as Json,
+    p_after_data: sanitized.afterData as Json,
     p_request_id: input.requestId ?? null,
     p_idempotency_key: input.idempotencyKey ?? null,
   };

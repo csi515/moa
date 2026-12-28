@@ -43,10 +43,10 @@ export async function cancelBookingAsParent(bookingId: string): Promise<Booking 
   return runOnlineBookingPassUpdate(existing, 'cancelled', {
     rpc: async () => {
       const client = getCoreClient();
-      const { data, error } = await client.rpc('cancel_booking_as_parent' as never, {
+      const { data, error } = await client.rpc('cancel_booking_as_parent', {
         p_organization_id: orgId,
         p_booking_id: bookingId,
-      } as never);
+      });
       return {
         data: data as {
           action?: string;

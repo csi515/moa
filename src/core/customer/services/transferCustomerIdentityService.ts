@@ -62,12 +62,12 @@ export async function issueCustomerTransferToken(
 
   try {
     const client = getCoreClient();
-    const { data, error } = await client.rpc('issue_customer_transfer_token' as never, {
+    const { data, error } = await client.rpc('issue_customer_transfer_token', {
       p_organization_id: orgId,
       p_phone: params.phone,
       p_customer_name: params.customerName.trim(),
       p_target_customer_id: params.targetCustomerId || null,
-    } as never);
+    });
 
     if (error) {
       return { success: false, error: error.message };
@@ -111,12 +111,12 @@ export async function safeTransferCustomerIdentity(
 
   try {
     const client = getCoreClient();
-    const { data, error } = await client.rpc('safe_transfer_customer_identity' as never, {
+    const { data, error } = await client.rpc('safe_transfer_customer_identity', {
       p_token: params.token.trim(),
       p_organization_id: orgId,
       p_phone: params.phone,
       p_customer_name: params.customerName.trim(),
-    } as never);
+    });
 
     if (error) {
       const msg = error.message;

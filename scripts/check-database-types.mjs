@@ -17,8 +17,8 @@ const SCHEMAS = ['core', 'piano', 'bath', 'platform'];
 
 /** 누락 테이블 허용 목록 (Phase 1 완료: 100% 타이핑 달성으로 0개 유지) */
 const KNOWN_MISSING_TABLES = new Set([]);
-/** 누락 함수 상한선 래치 (기존 레거시 213개 이상 증가 시 CI 차단) */
-const MAX_MISSING_FUNCTIONS = 213;
+/** 누락 함수 상한선 래치 (Phase 6-A 1차 감축: 213 → 66 트리거/내부 루틴만 허용) */
+const MAX_MISSING_FUNCTIONS = 66;
 
 const CREATE_TABLE_RE =
   /CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?(core|piano|bath|platform)\.([A-Za-z_][A-Za-z0-9_]*)/gi;
@@ -26,6 +26,8 @@ const DROP_TABLE_RE =
   /DROP\s+TABLE\s+(?:IF\s+EXISTS\s+)?(core|piano|bath|platform)\.([A-Za-z_][A-Za-z0-9_]*)/gi;
 const CREATE_FN_RE =
   /CREATE\s+(?:OR\s+REPLACE\s+)?FUNCTION\s+(core|piano|bath|platform)\.([A-Za-z_][A-Za-z0-9_]*)\s*\(/gi;
+const DROP_FN_RE =
+  /DROP\s+FUNCTION\s+(?:IF\s+EXISTS\s+)?(core|piano|bath|platform)\.([A-Za-z_][A-Za-z0-9_]*)\s*\(/gi;
 
 function keyOf(schema, name) {
   return `${schema}.${name}`;
@@ -40,14 +42,25 @@ function collectMigrationObjects() {
 
   for (const file of files) {
     const sql = readFileSync(join(migrationsDir, file), 'utf8');
+    const ops = [];
     for (const match of sql.matchAll(CREATE_TABLE_RE)) {
-      tables.set(keyOf(match[1], match[2]), true);
+      ops.push({ index: match.index ?? 0, kind: 'create_table', key: keyOf(match[1], match[2]) });
     }
     for (const match of sql.matchAll(DROP_TABLE_RE)) {
-      tables.delete(keyOf(match[1], match[2]));
+      ops.push({ index: match.index ?? 0, kind: 'drop_table', key: keyOf(match[1], match[2]) });
     }
     for (const match of sql.matchAll(CREATE_FN_RE)) {
-      functions.add(keyOf(match[1], match[2]));
+      ops.push({ index: match.index ?? 0, kind: 'create_fn', key: keyOf(match[1], match[2]) });
+    }
+    for (const match of sql.matchAll(DROP_FN_RE)) {
+      ops.push({ index: match.index ?? 0, kind: 'drop_fn', key: keyOf(match[1], match[2]) });
+    }
+    ops.sort((a, b) => a.index - b.index);
+    for (const op of ops) {
+      if (op.kind === 'create_table') tables.set(op.key, true);
+      else if (op.kind === 'drop_table') tables.delete(op.key);
+      else if (op.kind === 'create_fn') functions.add(op.key);
+      else if (op.kind === 'drop_fn') functions.delete(op.key);
     }
   }
   return { tables: [...tables.keys()].sort(), functions: [...functions].sort() };

@@ -92,14 +92,14 @@ export async function updateMyParentPhone(phone: string): Promise<string | null>
   const norm = normalizeToE164(phone);
   const normalizedPhone = norm.isValid ? norm.e164 : phone.trim();
 
-  let res = await getCoreClient().rpc('update_customer_phone_atomic' as never, {
+  let res = await getCoreClient().rpc('update_customer_phone_atomic', {
     p_new_phone_e164: normalizedPhone || null,
-  } as never);
+  });
 
   if (res.error && (res.error.message.includes('function') || res.error.message.includes('does not exist'))) {
-    res = await getCoreClient().rpc('update_my_parent_phone' as never, {
+    res = await getCoreClient().rpc('update_my_parent_phone', {
       p_phone: normalizedPhone || null,
-    } as never);
+    });
   }
 
   if (res.error) throw res.error;

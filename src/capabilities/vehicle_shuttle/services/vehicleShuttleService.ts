@@ -7,7 +7,7 @@ export async function fetchShuttleBoardingLogs(
 ): Promise<BoardingCheckRecord[]> {
   if (!orgId || !isSupabaseConfigured()) return [];
   const { data, error } = await getCoreClient()
-    .from('shuttle_boarding_logs' as never)
+    .from('shuttle_boarding_logs')
     .select('customer_id, stop_id, status, logged_at')
     .eq('organization_id', orgId)
     .eq('boarding_date', boardingDate);
@@ -31,7 +31,7 @@ export async function upsertShuttleBoardingLog(params: {
 }): Promise<void> {
   if (!params.orgId || !isSupabaseConfigured()) return;
   await getCoreClient()
-    .from('shuttle_boarding_logs' as never)
+    .from('shuttle_boarding_logs')
     .upsert(
       {
         organization_id: params.orgId,

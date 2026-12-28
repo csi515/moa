@@ -268,13 +268,13 @@ export const saleService = {
       throw new Error(`재고가 부족합니다: ${detail}`);
     }
 
-    const { data, error } = await client.rpc('create_sale' as never, {
+    const { data, error } = await client.rpc('create_sale', {
       p_organization_id: input.organizationId,
       p_customer_id: input.customerId || null,
       p_payment_method: input.paymentMethod,
       p_points_used: pointsUsed,
       p_items: rpcItems,
-    } as never);
+    });
 
     if (error) {
       throw new Error(mapCreateSaleRpcError(error.message));

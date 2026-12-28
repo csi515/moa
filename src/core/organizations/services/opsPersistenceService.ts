@@ -18,7 +18,7 @@ export async function listOpsRows<T extends object>(
 ): Promise<T[]> {
   const client = getCoreClient();
   const { data, error } = await client
-    .from(table as never)
+    .from(table)
     .select('*')
     .eq('organization_id', organizationId)
     .order('created_at', { ascending: false });
@@ -45,7 +45,7 @@ export async function upsertOpsRow(
     organization_id: organizationId,
     updated_at: new Date().toISOString(),
   };
-  const { error } = await client.from(table as never).upsert(payload as never);
+  const { error } = await client.from(table).upsert(payload as never);
   if (error) throw new Error(error.message);
 }
 
@@ -56,7 +56,7 @@ export async function insertOpsRow(
 ): Promise<string> {
   const client = getCoreClient();
   const id = typeof row.id === 'string' ? row.id : crypto.randomUUID();
-  const { error } = await client.from(table as never).insert({
+  const { error } = await client.from(table).insert({
     ...row,
     id,
     organization_id: organizationId,
@@ -74,7 +74,7 @@ export async function updateOpsRow(
   if (!organizationId) throw new Error('organizationId is required');
   const client = getCoreClient();
   const { error } = await client
-    .from(table as never)
+    .from(table)
     .update({ ...patch, updated_at: new Date().toISOString() } as never)
     .eq('id', id)
     .eq('organization_id', organizationId);
@@ -89,7 +89,7 @@ export async function deleteOpsRow(
   if (!organizationId) throw new Error('organizationId is required');
   const client = getCoreClient();
   const { error } = await client
-    .from(table as never)
+    .from(table)
     .delete()
     .eq('id', id)
     .eq('organization_id', organizationId);

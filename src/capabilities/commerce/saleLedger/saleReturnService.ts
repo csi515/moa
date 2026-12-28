@@ -261,7 +261,7 @@ export const saleReturnService = {
       });
     }
 
-    const { data, error } = await client.rpc('create_sale_return' as never, {
+    const { data, error } = await client.rpc('create_sale_return', {
       p_organization_id: orgId,
       p_sale_id: saleId,
       p_reason: input.reason?.trim() || null,
@@ -269,7 +269,7 @@ export const saleReturnService = {
         sale_item_id: line.saleItemId,
         quantity: line.quantity,
       })),
-    } as never);
+    });
 
     if (error) {
       throw new Error(mapCreateSaleReturnRpcError(error.message));

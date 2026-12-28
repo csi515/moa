@@ -369,6 +369,69 @@ export interface BathDatabaseSchema {
       };
       Returns: Json;
     };
+    assert_service_access: {
+      Args: {
+        p_organization_id: string;
+        p_service_id: string;
+      };
+      Returns: string;
+    };
+    booking_payload: {
+      Args: {
+        p_booking: string;
+      };
+      Returns: Json;
+    };
+    cancel_reservation_if_open: {
+      Args: {
+        p_reservation_id: string;
+      };
+      Returns: undefined;
+    };
+    ensure_staff_resource: {
+      Args: {
+        p_organization_id: string;
+        p_staff_id: string;
+      };
+      Returns: string;
+    };
+    resolve_booking_kind: {
+      Args: {
+        p_service_id: string;
+        p_room_id: string;
+      };
+      Returns: string;
+    };
+    room_to_json: {
+      Args: {
+        p_room: string;
+      };
+      Returns: Json;
+    };
+    service_payload: {
+      Args: {
+        p_service: string;
+      };
+      Returns: Json;
+    };
+    sync_room_resource: {
+      Args: {
+        p_organization_id: string;
+        p_resource_id: string;
+        p_room_number: string;
+        p_name: string;
+        p_capacity: number;
+        p_active: boolean;
+      };
+      Returns: string;
+    };
+    visit_to_json: {
+      Args: {
+        p_visit: string;
+        p_action: string;
+      };
+      Returns: Json;
+    };
   };
   Enums: {
     visit_status: BathVisitStatus;

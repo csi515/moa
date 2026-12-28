@@ -166,14 +166,14 @@ export const pointEarnService = {
       };
     }
 
-    const { data, error } = await client.rpc('apply_point_earn_for_sale' as never, {
+    const { data, error } = await client.rpc('apply_point_earn_for_sale', {
       p_organization_id: params.organizationId,
       p_customer_id: customerId,
       p_sale_id: params.saleId,
       p_points_earned: pointsEarned,
       p_earn_rate_percent: earnRatePercent,
       p_base_amount: eligibleAmount,
-    } as never);
+    });
 
     if (error) {
       throw new Error(error.message || '포인트 적립 처리에 실패했습니다.');

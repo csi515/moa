@@ -247,13 +247,13 @@ export async function processApprovalStepAtomic(params: {
   signatureUrl?: string;
 }): Promise<ProcessApprovalStepResult> {
   const client = getCoreClient();
-  const { data, error } = await client.rpc('process_approval_step_atomic' as never, {
+  const { data, error } = await client.rpc('process_approval_step_atomic', {
     p_request_id: params.requestId,
     p_step_id: params.stepId,
     p_action: params.action,
     p_comment: params.comment ?? null,
     p_signature_url: params.signatureUrl ?? null,
-  } as never);
+  });
 
   if (error) {
     return { success: false, error: error.message };

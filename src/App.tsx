@@ -10,7 +10,11 @@ import { BrowserRouter, Route, Routes, Outlet, Navigate } from "react-router-dom
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Ticket, Lock } from "lucide-react";
 
-import { InPlaceReAuthModal } from "@/components/auth/InPlaceReAuthModal";
+const InPlaceReAuthModal = lazy(() =>
+  import("@/components/auth/InPlaceReAuthModal").then((m) => ({
+    default: m.InPlaceReAuthModal,
+  }))
+);
 import { GlobalNetworkStatusBar } from "@/core/platform/GlobalNetworkStatusBar";
 import { installAuthInterceptor } from "@/providers/authInterceptor";
 import { AuthProvider } from "@/core/auth/AuthProvider";
@@ -44,7 +48,11 @@ import { LoadingScreen } from "@/shared/components/LoadingScreen";
 import { Button } from "@/shared/components/ui";
 import { OverlayProvider } from "@/shared/overlay";
 
-import { FinanceRouteGate } from "@/pages/settings/FinanceRouteGate";
+const FinanceRouteGate = lazy(() =>
+  import("@/pages/settings/FinanceRouteGate").then((m) => ({
+    default: m.FinanceRouteGate,
+  }))
+);
 import { registerCombinedPaymentModal } from "@/shared/billing/combinedPaymentPort";
 import { registerStudentInvoiceDueDateSync } from "@/shared/billing/tuitionDueDatePort";
 import { yearMonthLocal } from "@/shared/utils/localDate";
@@ -71,7 +79,6 @@ registerStudentInvoiceDueDateSync((studentId, paymentDay) => {
   });
 });
 const DynamicRoleSettingsPage = lazy(() => import("@/pages/settings/DynamicRoleSettingsPage").then((m) => ({ default: m.DynamicRoleSettingsPage })));
-const ConsentSignatureModal = lazy(() => import("@/capabilities/safety_consent/ui/ConsentSignatureModal").then((m) => ({ default: m.ConsentSignatureModal })));
 const LazyCombinedPaymentModal = lazy(() =>
   import("@/capabilities/billing/components/tuition/CombinedPaymentModal").then((m) => ({
     default: m.CombinedPaymentModal,
@@ -83,25 +90,25 @@ registerCombinedPaymentModal((props) => (
   </Suspense>
 ));
 
-import { Header } from "./components/layout/Header";
-import { Layout } from "./components/layout/Layout";
+const Header = lazy(() => import("./components/layout/Header").then((m) => ({ default: m.Header })));
+const Layout = lazy(() => import("./components/layout/Layout").then((m) => ({ default: m.Layout })));
 const LoginPage = lazy(() => import("./pages/auth/LoginPage").then((m) => ({ default: m.LoginPage })));
 const AuthPage = lazy(() => import("./core/auth/AuthPage").then((m) => ({ default: m.AuthPage })));
-import { SuperAdminGuard } from "./pages/admin/SuperAdminGuard";
-import { ImpersonationFloatingBanner } from "./components/layout/ImpersonationFloatingBanner";
+const SuperAdminGuard = lazy(() => import("./pages/admin/SuperAdminGuard").then((m) => ({ default: m.SuperAdminGuard })));
+const ImpersonationFloatingBanner = lazy(() =>
+  import("./components/layout/ImpersonationFloatingBanner").then((m) => ({
+    default: m.ImpersonationFloatingBanner,
+  }))
+);
 
 // 라우트 단위 코드 스플리팅: 초기 번들에서 부가 화면을 분리한다.
 const VehicleShuttleManagementView = lazy(() => import("@/capabilities/vehicle_shuttle/components/VehicleShuttleManagementView").then((m) => ({ default: m.VehicleShuttleManagementView })));
 const ScheduleCalendarPage = lazy(() => import("@/capabilities/booking/pages/ScheduleCalendarPage").then((m) => ({ default: m.ScheduleCalendarPage })));
-const MemberBookingView = lazy(() => import("@/capabilities/booking/pages/MemberBookingView").then((m) => ({ default: m.MemberBookingView })));
 const DashboardPage = lazy(() => import("./pages/dashboard").then((m) => ({ default: m.DashboardPage })));
 const StudentListPage = lazy(() => import("./pages/students").then((m) => ({ default: m.StudentListPage })));
 const StudentCreatePage = lazy(() => import("./pages/students").then((m) => ({ default: m.StudentCreatePage })));
 const StudentShowPage = lazy(() => import("./pages/students").then((m) => ({ default: m.StudentShowPage })));
 const StudentEditPage = lazy(() => import("./pages/students").then((m) => ({ default: m.StudentEditPage })));
-const ClaimTokenPage = lazy(() => import("./pages/customer/ClaimTokenPage").then((m) => ({ default: m.ClaimTokenPage })));
-const CustomerSignUpFlow = lazy(() => import("@/core/customer/CustomerSignUpFlow").then((m) => ({ default: m.CustomerSignUpFlow })));
-const MyPassView = lazy(() => import("./pages/customer/MyPassView").then((m) => ({ default: m.MyPassView })));
 const RolesPage = lazy(() => import("./pages/settings/RolesPage").then((m) => ({ default: m.RolesPage })));
 const AcceptStaffInvitePage = lazy(() => import("./pages/invite/AcceptStaffInvitePage").then((m) => ({ default: m.AcceptStaffInvitePage })));
 const AcceptInviteLandingPage = lazy(() => import("./pages/invite/AcceptInviteLandingPage").then((m) => ({ default: m.AcceptInviteLandingPage })));
@@ -397,8 +404,6 @@ const RefineApp: React.FC = () => {
             <Route path="/schedules" element={<WeeklyTimetableView />} />
             <Route path="/booking/week" element={<ScheduleCalendarPage />} />
             <Route path="/billing" element={<FinanceRouteGate><TuitionManagementView /></FinanceRouteGate>} />
-            <Route path="/customer/pass" element={<><MyPassView /><ConsentSignatureModal /></>} />
-            <Route path="/customer/booking" element={<MemberBookingView />} />
             <Route path="/passes" element={<PassesListPage />} />
             <Route path="/lockers" element={<LockersGridPage />} />
             <Route path="/settings/roles" element={<RolesPage />} />
@@ -426,10 +431,8 @@ const RefineApp: React.FC = () => {
         <Route path="/c/:code" element={<PublicOrgLandingPage />} />
         <Route path="/c/:code/consultation" element={<PublicOrgLandingPage mode="consultation" />} />
         <Route path="/p/:slug" element={<PublicStoreLandingPage />} />
-        <Route path="/claim/:token" element={<ClaimTokenPage />} />
         <Route path="/invite/accept" element={<AcceptInviteLandingPage />} />
         <Route path="/invite/staff/:token" element={<AcceptStaffInvitePage />} />
-        <Route path="/signup/customer" element={<CustomerSignUpFlow />} />
         <Route path="/auth/recovery" element={<RecoveryPasswordPage />} />
         <Route path="/terms" element={<LegalPageView page="terms" />} />
         <Route path="/privacy" element={<LegalPageView page="privacy" />} />
@@ -491,7 +494,9 @@ export const App: React.FC = () => {
                 <OverlayProvider>
                   <GlobalNetworkStatusBar />
                   <SupabaseRoleSync />
-                  <InPlaceReAuthModal />
+                  <Suspense fallback={null}>
+                    <InPlaceReAuthModal />
+                  </Suspense>
                   <AppBootstrapGate>
                     <RefineApp />
                   </AppBootstrapGate>

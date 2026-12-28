@@ -105,13 +105,13 @@ export function listActiveResourceReservationRows(
 export async function requestResourceReservation(
   params: RequestResourceReservationInput
 ): Promise<string> {
-  const { data, error } = await client().rpc('request_room_reservation' as never, {
+  const { data, error } = await client().rpc('request_room_reservation', {
     p_org_id: params.organizationId,
     p_room_id: params.resourceId,
     p_starts_at: params.startsAt,
     p_ends_at: params.endsAt,
     p_memo: params.memo ?? null,
-  } as never);
+  });
   if (error) throw mapResourceReservationError(error.message, '예약 신청에 실패했습니다.');
   return data as string;
 }
@@ -119,22 +119,22 @@ export async function requestResourceReservation(
 export async function createStaffResourceReservation(
   params: CreateResourceReservationInput
 ): Promise<string> {
-  const { data, error } = await client().rpc('create_staff_room_reservation' as never, {
+  const { data, error } = await client().rpc('create_staff_room_reservation', {
     p_org_id: params.organizationId,
     p_room_id: params.resourceId,
     p_customer_id: params.customerId,
     p_starts_at: params.startsAt,
     p_ends_at: params.endsAt,
     p_memo: params.memo ?? null,
-  } as never);
+  });
   if (error) throw mapResourceReservationError(error.message, '예약 저장에 실패했습니다.');
   return data as string;
 }
 
 export async function cancelResourceReservation(reservationId: string): Promise<void> {
-  const { error } = await client().rpc('cancel_my_room_reservation' as never, {
+  const { error } = await client().rpc('cancel_my_room_reservation', {
     p_reservation_id: reservationId,
-  } as never);
+  });
   if (error) throw new Error(error.message || '예약 취소에 실패했습니다.');
 }
 
@@ -143,11 +143,11 @@ export async function reviewResourceReservation(
   approve: boolean,
   memo?: string
 ): Promise<void> {
-  const { error } = await client().rpc('review_room_reservation' as never, {
+  const { error } = await client().rpc('review_room_reservation', {
     p_reservation_id: reservationId,
     p_approve: approve,
     p_memo: memo ?? null,
-  } as never);
+  });
   if (error) throw mapResourceReservationError(error.message, '예약 처리에 실패했습니다.');
 }
 

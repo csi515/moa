@@ -94,7 +94,7 @@ export async function recordTuitionPaymentAtomic(params: {
 
   const client = getCoreClient();
   const key = params.idempotencyKey || newPaymentIdempotencyKey();
-  const { data, error } = await client.rpc('record_tuition_payment_idempotent' as never, {
+  const { data, error } = await client.rpc('record_tuition_payment_idempotent', {
     p_organization_id: orgId,
     p_invoice_id: params.invoiceId,
     p_amount: params.amount,
@@ -103,7 +103,7 @@ export async function recordTuitionPaymentAtomic(params: {
     p_memo: params.notes ?? null,
     p_cash_receipt_issued: params.cashReceiptIssued === true,
     p_idempotency_key: key,
-  } as never);
+  });
 
   const payload = data as {
     action?: string;
@@ -171,7 +171,7 @@ export async function ensureMonthlyTuitionInvoiceAtomic(params: {
   if (!isSupabaseConfigured() || !orgId) return null;
 
   const client = getCoreClient();
-  const { data, error } = await client.rpc('ensure_monthly_tuition_invoice' as never, {
+  const { data, error } = await client.rpc('ensure_monthly_tuition_invoice', {
     p_organization_id: orgId,
     p_customer_id: params.studentId,
     p_year_month: params.yearMonth,
@@ -184,7 +184,7 @@ export async function ensureMonthlyTuitionInvoiceAtomic(params: {
       ...(params.metadata || {}),
     } as unknown as Json,
     p_invoice_id: params.invoiceId || null,
-  } as never);
+  });
 
   if (error) throw new Error(error.message || '청구서 생성에 실패했습니다.');
   const payload = data as { invoice?: InvoiceRow } | null;

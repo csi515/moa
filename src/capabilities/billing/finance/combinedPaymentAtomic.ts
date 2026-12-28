@@ -117,7 +117,7 @@ export async function recordCombinedPaymentAtomic(
   }
 
   const client = getCoreClient();
-  const { data, error } = await client.rpc('record_combined_payment' as never, {
+  const { data, error } = await client.rpc('record_combined_payment', {
     p_organization_id: orgId,
     p_tuition_items: toJsonItems(
       command.tuitionItems.map((item) => ({
@@ -140,7 +140,7 @@ export async function recordCombinedPaymentAtomic(
     p_memo: req.memo ?? null,
     p_cash_receipt_issued: false,
     p_command_key: command.commandKey,
-  } as never);
+  });
 
   if (error) {
     throw new CombinedPaymentCommandError({
