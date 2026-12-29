@@ -9,7 +9,7 @@
  *   node scripts/check-ssot-read-boundary.mjs --self-test
  *   node scripts/check-ssot-read-boundary.mjs --print-baseline
  */
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -94,6 +94,7 @@ export const SSOT_LEGACY_READ_BASELINE = {
 };
 
 function walkTsFiles(dir, out = []) {
+  if (!existsSync(dir)) return out;
   for (const entry of readdirSync(dir)) {
     const fullPath = join(dir, entry);
     if (statSync(fullPath).isDirectory()) {
