@@ -118,7 +118,6 @@ export const ALLOWED_TAB_SHELL_HUBS = new Set([
   'src/capabilities/booking/ui/BookingCustomerHubView.tsx',
   'src/capabilities/booking/ui/BookingScheduleHubView.tsx',
   'src/capabilities/event_contest_hub/ui/EventContestHubView.tsx',
-  'src/capabilities/finance/components/FinanceHubView.tsx',
   'src/capabilities/scheduling/components/schedule/ClassScheduleHubView.tsx',
   'src/core/customer/components/CustomerHubView.tsx',
   'src/core/organizations/components/SettingsHubView.tsx',

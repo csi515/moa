@@ -1,6 +1,4 @@
 import { createNotificationsStorage } from '@/services/storage/notificationsStorage';
-import { getOrganizationId } from '@/services/adapters/storageContext';
-import { dispatchAppPush } from '@/core/push';
 import type { NotificationType } from '@/core/notices/notificationTypes';
 
 const notifications = createNotificationsStorage();
@@ -29,8 +27,8 @@ export interface PublishParentAlertParams {
 }
 
 /**
- * Core Parent Notification Infrastructure
- * 학부모 포털 알림 저장 및 모바일 앱 푸시 디스패치를 수행합니다.
+ * Core Operational Notification Log
+ * 원내 운영 알림 이력을 저장합니다. (소비자 앱 푸시 발송은 포털 폐지로 제거됨)
  */
 export function publishParentAlert(params: PublishParentAlertParams): void {
   notifications.saveNotification({
@@ -46,15 +44,5 @@ export function publishParentAlert(params: PublishParentAlertParams): void {
     eventKey: params.eventKey,
     status: 'sent',
     sentAt: new Date().toISOString(),
-  });
-
-  const organizationId = getOrganizationId() || undefined;
-  void dispatchAppPush({
-    title: params.title,
-    body: params.message,
-    organizationId,
-    studentId: params.student.id,
-    portalTab: params.portalTab || 'notices',
-    type: params.type,
   });
 }

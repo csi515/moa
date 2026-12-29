@@ -4,7 +4,6 @@ import { billingCapability } from './billing/manifest';
 import { bookingCapability } from './booking/manifest';
 import { commerceCapability } from './commerce/manifest';
 import { consultationCapability } from './consultation/manifest';
-import { enrollmentCapability } from './enrollment/manifest';
 import { parentCapability } from './parent/manifest';
 import { resourcesCapability } from './resources/manifest';
 import { rosterCapability } from './roster/manifest';
@@ -118,7 +117,6 @@ export const CAPABILITY_MANIFESTS: readonly CapabilityManifest[] = [
   resourcesCapability,
   transportCapability,
   rosterCapability,
-  enrollmentCapability,
   consultationCapability,
   passesCapability,
   lockerCapability,

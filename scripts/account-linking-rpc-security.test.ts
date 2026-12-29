@@ -127,12 +127,12 @@ console.log('[5] Auditing supabase/functions/auth-toss/index.ts implementation..
 }
 console.log('    -> PASS: auth-toss edge function integrates safely with link_toss_customer_by_phone.');
 
-console.log('[6] Auditing ClaimTokenPage.tsx client error handling...');
+// Consumer ClaimTokenPage removed in business-only unification; verify drop migration removes consumer QR RPCs.
 {
-  const claimPage = readFileSync(join(root, 'src/pages/customer/ClaimTokenPage.tsx'), 'utf8');
-  assert.match(claimPage, /\(data\s+as\s+any\)\?\.error/, 'ClaimTokenPage must forward server error message for hijack defense display');
-  assert.match(claimPage, /msg\.includes\(['"]hijack['"]\)/, 'ClaimTokenPage must handle hijack defense message in UI');
+  const dropMig = stripComments(readFileSync(join(migDir, '20261229000000_drop_consumer_portal_objects.sql'), 'utf8'));
+  assert.match(dropMig, /DROP\s+FUNCTION\s+IF\s+EXISTS\s+core\.claim_store_token\(/i);
+  assert.match(dropMig, /DROP\s+FUNCTION\s+IF\s+EXISTS\s+core\.claim_store_token_v2\(/i);
+  assert.match(dropMig, /DROP\s+FUNCTION\s+IF\s+EXISTS\s+core\.consume_customer_qr\(/i);
 }
-console.log('    -> PASS: ClaimTokenPage client error handling verified.');
 
 console.log('\nAll Account Linking & RPC Security Audit tests passed successfully!');

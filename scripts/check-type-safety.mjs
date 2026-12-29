@@ -95,7 +95,7 @@ console.log(`📊 [TYPE-SAFETY] 'as any' 현황: 총 ${violations.length}개 파
 console.log(`📊 [TYPE-SAFETY] 'as never' 현황: 총 ${neverViolations.length}개 파일, ${totalNeverCount}건 감지`);
 
 const MAX_ALLOWED_ANY = 40;
-const MAX_ALLOWED_NEVER = 47;
+const MAX_ALLOWED_NEVER = 17;
 
 if (totalCount > MAX_ALLOWED_ANY) {
   console.error(`❌ [TYPE-SAFETY] 'as any' 캐스팅이 허용 한도(${MAX_ALLOWED_ANY}건)를 초과했습니다 (현재: ${totalCount}건). 신규 'as any' 유입을 멈추고 useMoaTable/Database 타입을 바인딩하세요.`);

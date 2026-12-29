@@ -41,9 +41,7 @@ export const FROZEN_PLUGIN_MANIFEST_PROPERTIES = new Set([
   'showsMakeupList',
   'usesWithdrawalExitLabel',
   'savesAttendanceWithPass',
-  'showsPracticeRoomTab',
   'showsCustomerPoints',
-  'showsAdultPracticeGuide',
   'showsStaffPracticeGuide',
   'includesLinkedBillingIncome',
   'rosterList',
@@ -54,16 +52,8 @@ export const FROZEN_PLUGIN_MANIFEST_PROPERTIES = new Set([
   'bookingAdapter',
   'showsPerformanceVideos',
   'showsSongStamps',
-  'parentEventsSectionTitle',
   // 업종 id 비교 이전(동결 해제 승인): 기본값은 PLUGIN_FLAG_DEFAULTS
   'attendanceRecordNounDefault',
-  'portalRoleLabel',
-  'parentPortalRoleLabel',
-  'parentPortalNav',
-  'parentPortalSecondaryTabs',
-  'parentPortalFeeTitle',
-  'parentBookingVariant',
-  'loyaltyStampTemplate',
 ]);
 
 /**

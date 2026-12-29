@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Stamp } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
+import { useTenantCustomers } from '@/core/query/useTenantEntities';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import {
   registerStudentDetailExtension,
@@ -65,6 +66,8 @@ function PianoStudentDetailModals({
   triggerRefresh,
   onCloseDetail,
 }: StudentDetailModalsProps) {
+  const org = useOrganization();
+  const { data: tenantCustomers } = useTenantCustomers(org.currentOrganization?.id);
   const { showToast, setActiveTab, academySettings } = useApp() as ReturnType<typeof useApp> & {
     academySettings?: CommerceAcademySettings;
   };
@@ -76,7 +79,7 @@ function PianoStudentDetailModals({
           deps={{
             showToast,
             setActiveTab,
-            getCustomers: () => StorageService.getStudents(),
+            getCustomers: () => tenantCustomers,
             getActiveItems: () =>
               StorageService.getActiveTextbooks
                 ? StorageService.getActiveTextbooks()

@@ -82,7 +82,7 @@ export async function createFamilyGroupRecord(
       representative_name: representativeName,
       shared_credit_balance: 0,
       discount_rate: 10,
-    } as never)
+    })
     .select('*')
     .single();
   if (error) throw error;
@@ -105,7 +105,7 @@ export async function updateFamilyGroupCreditBalance(
 ): Promise<void> {
   const { error } = await getCoreClient()
     .from('family_groups')
-    .update({ shared_credit_balance: sharedCreditBalance } as never)
+    .update({ shared_credit_balance: sharedCreditBalance })
     .eq('organization_id', orgId)
     .eq('id', groupId);
   if (error) throw error;
@@ -127,14 +127,14 @@ export async function addFamilyGroupMemberRecord(params: {
       member_name: params.memberName,
       relationship: 'child',
       monthly_tuition: params.monthlyTuition,
-    } as never);
+    });
   if (error) throw error;
 }
 
 export async function markReferralRewardGranted(orgId: string, referralId: string): Promise<void> {
   const { error } = await getCoreClient()
     .from('referral_rewards')
-    .update({ status: 'GRANTED', granted_at: new Date().toISOString() } as never)
+    .update({ status: 'GRANTED', granted_at: new Date().toISOString() })
     .eq('organization_id', orgId)
     .eq('id', referralId);
   if (error) throw error;

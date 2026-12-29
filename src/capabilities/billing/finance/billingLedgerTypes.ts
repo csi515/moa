@@ -1,9 +1,9 @@
 import type { TextbookSale, TextbookPaymentStatus } from '@/capabilities/commerce/textbookTypes';
 import type { PaymentMethod } from './paymentMethod';
 
+import type { TeacherPayType } from '@/shared/contracts/teacherPayroll';
 export type { PaymentMethod } from './paymentMethod';
-
-export type TeacherPayType = 'hourly' | 'attendance' | 'work_hours' | 'monthly' | 'none';
+export type { TeacherPayType };
 
 export type InvoiceStatus = 'paid' | 'partial' | 'unpaid' | 'overdue' | 'cancelled';
 

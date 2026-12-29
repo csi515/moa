@@ -121,13 +121,11 @@ function run() {
     '../../../src/shared/components/layout/Header.tsx',
     '../../../src/core/dashboard/IndustryDashboardShell.tsx',
     '../../../src/capabilities/roster/components/StudentListView.tsx',
-    '../../../src/modules/parent/components/ParentMakeupRequestModal.tsx',
     '../../../src/industries/piano/components/practiceRooms/PianoRoomTuningModal.tsx',
     '../../../src/industries/piano/components/practiceRooms/pianoTuningHelpers.ts',
     '../../../src/capabilities/scheduling/domain/temporaryMoveHelpers.ts',
     '../../../src/capabilities/attendance/domain/pinAttendanceValidation.ts',
     '../../../src/capabilities/attendance/ui/AttendanceManagementView.tsx',
-    '../../../src/modules/parent/views/industryHomeWidgets.tsx',
   ];
   for (const rel of pianoFiles) {
     const src = readFileSync(join(here, rel), 'utf8');

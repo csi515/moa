@@ -1,11 +1,10 @@
 import type { NavTab } from '@/context/AppContext';
-import type { FC, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { GymDashboardView } from './components/dashboard/GymDashboardView';
 import { StudentListView } from './components/students/StudentListView';
 import { CustomerHubView } from '@/core/customer';
 import { SettingsHubView } from '@/core/organizations/components/SettingsHubView';
 import { ClassManagementView, ClassScheduleHubView } from '@/capabilities/scheduling';
-import { GuardianEnrollmentRequestsView } from '@/capabilities/enrollment';
 import {
   attendanceViewEntry,
   financeViewEntries,
@@ -20,19 +19,12 @@ const gymSettingsHub = () => (
   />
 );
 
-const customerHub = () => (
-  <CustomerHubView
-    listView={StudentListView}
-    enrollmentLabel="회원 등록 요청"
-    guardianEnrollmentView={GuardianEnrollmentRequestsView}
-  />
-);
+const customerHub = () => <CustomerHubView listView={StudentListView} />;
 
 const GYM_VIEW_MAP: Record<string, () => ReactNode> = {
   dashboard: () => <GymDashboardView />,
   students: customerHub,
   parents: customerHub,
-  'enrollment-requests': customerHub,
   classes: () => <ClassManagementView />,
   timetable: () => <ClassScheduleHubView />,
   calendar: () => <ClassScheduleHubView />,
@@ -44,6 +36,5 @@ const GYM_VIEW_MAP: Record<string, () => ReactNode> = {
   notices: gymSettingsHub,
   account: gymSettingsHub,
 };
-
 
 export default GYM_VIEW_MAP;

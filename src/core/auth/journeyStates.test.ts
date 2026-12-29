@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import {
   AUTH_RECOVERY_PATH,
-  CUSTOMER_HOME_PATH,
   INVITE_ACCEPT_PATH,
   JOURNEY_LOADING_MESSAGES,
   ORG_ONBOARDING_PATH,
@@ -26,7 +25,6 @@ assert.match(JOURNEY_LOADING_MESSAGES.loadingOrganizations, /사업장/);
 assert.match(JOURNEY_LOADING_MESSAGES.hydrating, /데이터/);
 assert.equal(ORG_ONBOARDING_PATH, '/onboarding/org');
 assert.equal(WORKPLACE_HOME_PATH, '/workspace');
-assert.equal(CUSTOMER_HOME_PATH, '/customer/pass');
 assert.equal(AUTH_RECOVERY_PATH, '/auth/recovery');
 assert.equal(INVITE_ACCEPT_PATH, '/invite/accept');
 assert.equal(isOrgOnboardingPath('/onboarding/org'), true);
@@ -40,7 +38,6 @@ const JOURNEY_PUBLIC_ROUTES = [
   AUTH_RECOVERY_PATH,
   INVITE_ACCEPT_PATH,
   '/invite/staff/:token',
-  '/signup/customer',
   ORG_ONBOARDING_PATH,
   WORKPLACE_HOME_PATH,
 ] as const;

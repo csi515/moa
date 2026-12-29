@@ -53,7 +53,7 @@ AI 개발 도구와 개발자는 새로운 업종이나 기능을 추가할 때 
 
 | 문서 | 관할 영역 |
 | :--- | :--- |
-| [`docs/capabilities/CAPABILITY_CATALOG.md`](capabilities/CAPABILITY_CATALOG.md) | 98개 등록 Capability 성숙도 등급표, Alias/중복, 유령 테이블·EP_Apps 제외 목록 |
+| [`docs/capabilities/CAPABILITY_CATALOG.md`](capabilities/CAPABILITY_CATALOG.md) | 97개 등록 Capability 성숙도 등급표, Alias/중복, 유령 테이블·EP_Apps 제외 목록 |
 | [`docs/capabilities/_TEMPLATE_CAPABILITY_SPEC.md`](capabilities/_TEMPLATE_CAPABILITY_SPEC.md) | 신규/기존 Capability 기능정의서 표준 템플릿 |
 | `docs/capabilities/specs/*.md` | `VERIFIED`/`PERSISTED` 핵심 Capability 상세 스펙 (`billing`, `booking`, `attendance`, `passes`, `commerce`, `roster`, `scheduling` 등) |
 

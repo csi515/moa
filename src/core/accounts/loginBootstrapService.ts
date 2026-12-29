@@ -3,7 +3,6 @@ import {
   syncAuthProvidersOnLogin,
   syncOAuthIdentitiesFromSession,
 } from '../auth/services/authProviderService';
-import { connectParentOnLogin } from '../parent/services/parentAccountService';
 import { connectStaffOnLogin } from '../staff/services/staffAccountService';
 import { getCoreClient } from '@/lib/supabase';
 
@@ -34,9 +33,4 @@ export async function runLoginAccountSync(user?: User | null): Promise<void> {
     );
   }
 
-  try {
-    await connectParentOnLogin();
-  } catch (err) {
-    console.warn('[loginBootstrap] connectParentOnLogin soft-fail:', err);
-  }
 }

@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { getCoreClient, isSupabaseConfigured } from '@/lib/supabase';
 import { createTenantQueryKey } from '@/core/query/tenantQueryKeys';
-import { StorageService } from '@/services/storage';
+import { offlineTenantFallback } from '@/services/storage/offlineTenantFallback';
 import { useStorageRefresh } from '@/hooks';
 import {
   consultationRowToApp,
@@ -69,10 +69,10 @@ export function useTenantExportCounts(organizationId?: string | null): TenantExp
     void refreshKey;
     if (remoteCounts) return remoteCounts;
     return {
-      students: StorageService.getStudents().length,
-      attendance: StorageService.getAttendance().length,
-      invoices: StorageService.getInvoices().length,
-      consultations: StorageService.getConsultations().length,
+      students: offlineTenantFallback.getStudents().length,
+      attendance: offlineTenantFallback.getAttendance().length,
+      invoices: offlineTenantFallback.getInvoices().length,
+      consultations: offlineTenantFallback.getConsultations().length,
     };
   }, [remoteCounts, refreshKey]);
 }
@@ -89,10 +89,10 @@ export async function fetchTenantExportStudents(
       .eq('organization_id', organizationId);
     if (error) throw error;
     return (data ?? [])
-      .filter((row) => isStudentCustomer((row as { metadata?: unknown }).metadata as never))
+      .filter((row) => isStudentCustomer((row as { metadata?: unknown }).metadata))
       .map((row) => customerRowToStudent(row as Parameters<typeof customerRowToStudent>[0]));
   }
-  return StorageService.getStudents();
+  return offlineTenantFallback.getStudents();
 }
 
 /** 내보내기용 출결 기록 조회 (DB SSOT + 오프라인 폴백) */
@@ -135,7 +135,7 @@ export async function fetchTenantExportAttendance(
       } as AttendanceRecord;
     });
   }
-  return StorageService.getAttendance();
+  return offlineTenantFallback.getAttendance();
 }
 
 /** 내보내기용 청구/수납 장부 조회 (DB SSOT + 오프라인 폴백) */
@@ -153,7 +153,7 @@ export async function fetchTenantExportInvoices(
       paymentRowToInvoice(row as Parameters<typeof paymentRowToInvoice>[0])
     );
   }
-  return StorageService.getInvoices();
+  return offlineTenantFallback.getInvoices();
 }
 
 /** 내보내기용 상담 기록 조회 (DB SSOT + 오프라인 폴백) */
@@ -171,5 +171,5 @@ export async function fetchTenantExportConsultations(
       consultationRowToApp(row as Parameters<typeof consultationRowToApp>[0])
     );
   }
-  return StorageService.getConsultations();
+  return offlineTenantFallback.getConsultations();
 }

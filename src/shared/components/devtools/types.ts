@@ -1,8 +1,4 @@
-/**
- * Moa-v2 Visual DevTools Sandbox 타입 정의
- */
-
-export type SandboxRole = 'owner' | 'admin' | 'staff' | 'customer' | 'parent';
+export type SandboxRole = 'owner' | 'admin' | 'staff';
 
 export interface SandboxRoleOption {
   role: SandboxRole;

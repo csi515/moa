@@ -19,7 +19,7 @@ import type {
   PianoInventoryTransactionType,
   PianoTextbookPaymentStatus,
 } from '../../../../lib/supabase/database.types';
-import { attendanceClassKey, isAttendanceServiceUuid } from '../../../../core/attendance/attendanceClassKey';
+import { attendanceClassKey, isAttendanceServiceUuid } from '@/shared/attendance/attendanceClassKey';
 
 
 // ─── Attendance ───────────────────────────────────────────────────

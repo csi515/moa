@@ -10,12 +10,12 @@ import { pianoRowToPayment } from '@/services/adapters/sync/piano/textbookPaymen
 import { pianoRowToSale } from '@/services/adapters/sync/piano/textbookSalesMappers';
 import type { PaymentMethod } from '@/capabilities/billing/finance/billingLedgerTypes';
 import type { TextbookPayment, TextbookSale } from '@/capabilities/commerce/textbookTypes';
-import { upsertLinkedIncome } from '@/capabilities/finance/billingIncomeLink';
-import { createAdapterFinanceMirrorPort } from '@/capabilities/finance/financePaymentMirrorAdapter';
+import { upsertLinkedIncome } from '@/capabilities/billing/finance/billingIncomeLink';
+import { createAdapterFinanceMirrorPort } from '@/capabilities/billing/finance/financePaymentMirrorAdapter';
 import {
   projectIfRemoteApplied,
   textbookPaymentMirrorJobs,
-} from '@/capabilities/finance/financePaymentMirror';
+} from '@/capabilities/billing/finance/financePaymentMirror';
 import { requireTextbookOrgId } from './textbookSaleDb';
 import { todayIsoLocal } from '@/shared/utils/localDate';
 

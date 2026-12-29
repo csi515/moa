@@ -46,7 +46,7 @@ export function createScheduleStorage() {
 
     /**
      * legacy/local-only: status 필드만 저장. 이용권 규칙·RLS 없음.
-     * production 상태 전이는 ScheduleService.updateBookingStatus / cancelBookingAsParent.
+     * production 상태 전이는 ScheduleService.updateBookingStatus.
      */
     updateBookingStatus(id: string, status: BookingStatus): Booking | null {
       const list = this.getBookings();

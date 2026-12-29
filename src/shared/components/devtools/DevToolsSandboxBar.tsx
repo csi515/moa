@@ -7,8 +7,6 @@ export const SANDBOX_ROLES: SandboxRoleOption[] = [
   { role: 'owner', label: '원장/사업주', badgeColor: 'bg-slate-100 text-slate-800 border-slate-200' },
   { role: 'admin', label: '운영관리자', badgeColor: 'bg-slate-100 text-slate-800 border-slate-200' },
   { role: 'staff', label: '강사/직원', badgeColor: 'bg-blue-100 text-blue-800 border-blue-200' },
-  { role: 'customer', label: '고객/수강생', badgeColor: 'bg-emerald-100 text-emerald-800 border-emerald-200' },
-  { role: 'parent', label: '학부모 포털', badgeColor: 'bg-amber-100 text-amber-800 border-amber-200' },
 ];
 
 export const SANDBOX_INDUSTRIES: SandboxIndustryOption[] = [
@@ -38,13 +36,7 @@ export function DevToolsSandboxBar() {
 
 function DevToolsSandboxBarInner() {
 
-  const {
-    currentOrganization,
-    enterParentPortal,
-    exitParentPortal,
-    enterCustomerPortal,
-    exitCustomerPortal,
-  } = useOrganization();
+  const { currentOrganization } = useOrganization();
   const { user } = useAuth();
 
   const [isOpen, setIsOpen] = useState<boolean>(false);
@@ -72,19 +64,10 @@ function DevToolsSandboxBarInner() {
       setActiveRole(role);
       sessionStorage.setItem('moa_sandbox_role', role);
 
-      if (role === 'parent') {
-        enterParentPortal();
-      } else if (role === 'customer') {
-        enterCustomerPortal();
-      } else {
-        exitParentPortal();
-        exitCustomerPortal();
-      }
-
       // 개발 모드 역할 변경 알림 커스텀 이벤트
       window.dispatchEvent(new CustomEvent('moa:sandbox-role-change', { detail: { role } }));
     },
-    [enterParentPortal, exitParentPortal, enterCustomerPortal, exitCustomerPortal]
+    []
   );
 
   // 업종 스위칭 핸들러

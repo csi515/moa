@@ -156,8 +156,6 @@ function run() {
   const displayFiles = [
     '../../../capabilities/roster/components/detail/StudentDetailTuitionTab.tsx',
     '../components/tuition/TuitionInvoiceListView.tsx',
-    '../../../modules/parent/views/ParentTuitionView.tsx',
-    '../../../core/customer/CustomerHomeView.tsx',
   ];
   for (const relative of displayFiles) {
     const src = readFileSync(join(here, relative), 'utf8');

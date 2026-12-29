@@ -5,8 +5,7 @@ import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { isOrgAdmin } from '@/core/auth/permissions';
 import { useList, useCreate, useUpdate, useDelete } from '@refinedev/core';
 
-import { STORAGE_KEYS } from '@/services/adapters/storageKeys';
-import { getTenantStorageKey } from '@/shared/utils/tenantStorage';
+import { useTenantClasses } from '@/core/query/useTenantEntities';
 import {
   fetchStaffAccountStatuses,
   inviteStaffMember,
@@ -26,8 +25,8 @@ import { StandardDataTable } from '@/shared/components/ui/StandardDataTable';
 import { Button, Input, Select } from '@/shared/components/ui';
 import { todayIsoLocal } from '@/shared/utils/localDate';
 import type { Teacher } from '@/types/teacher';
-import type { TeacherPayType } from '@/capabilities/billing/finance/billingLedgerTypes';
-import { payTypeLabel, payTypeRateUnitLabel, payTypeUsesUnitRate } from '@/capabilities/billing/finance/teacherPayroll';
+import type { TeacherPayType } from '@/shared/contracts/teacherPayroll';
+import { payTypeLabel, payTypeRateUnitLabel, payTypeUsesUnitRate } from '@/shared/contracts/teacherPayroll';
 import {
   TeacherFormModal,
   TeacherInviteEmailModal,
@@ -101,24 +100,16 @@ export const TeacherManagementView: React.FC = () => {
   const staffRows = staffList.query.data?.data || [];
   const isStaffLoading = staffList.query.isLoading;
 
-  // DB 스키마에는 legacy `classes` 테이블이 없으므로 테넌트 스토리지 캐시에서 안전하게 개설 반 수 집계
-  const classRows = useMemo(() => {
-    if (!currentOrganization?.id) return [] as ClassRow[];
-    try {
-      const raw = localStorage.getItem(getTenantStorageKey(STORAGE_KEYS.CLASSES));
-      if (!raw) return [] as ClassRow[];
-      const parsed = JSON.parse(raw) as Array<{ id: string; name: string; teacherId?: string; metadata?: { teacherId?: string } }>;
-      if (!Array.isArray(parsed)) return [] as ClassRow[];
-      return parsed.map((c) => ({
+  const { data: tenantClasses, isLoading: isClassesLoading } = useTenantClasses(currentOrganization?.id);
+  const classRows = useMemo<ClassRow[]>(
+    () =>
+      tenantClasses.map((c) => ({
         id: c.id,
         name: c.name,
-        metadata: { teacherId: c.teacherId ?? c.metadata?.teacherId },
-      }));
-    } catch {
-      return [] as ClassRow[];
-    }
-  }, [currentOrganization?.id]);
-  const isClassesLoading = false;
+        metadata: { teacherId: c.teacherId },
+      })),
+    [tenantClasses]
+  );
 
   const customersList = useList<CustomerRow>({
     resource: 'customers',

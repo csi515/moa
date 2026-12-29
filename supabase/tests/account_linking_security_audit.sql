@@ -99,177 +99,7 @@ END $$;
 
 
 -- =============================================================================
--- TEST 3: Hijack defense in core.claim_store_token_v2
--- Attacker attempts to claim a store token pointing to victim's customer.
--- Must return BLOCKED_ALREADY_CLAIMED and increment attempt_count!
--- =============================================================================
-INSERT INTO core.onboarding_tokens (
-  id, tenant_id, issuer_type, claim_token, token_hash, customer_id, expires_at, is_used, attempt_count, max_attempts
-) VALUES (
-  gen_random_uuid(),
-  current_setting('t.org1')::uuid,
-  'STORE',
-  'ST-VICTIMTOK1',
-  encode(sha256(convert_to('ST-VICTIMTOK1', 'UTF8')), 'hex'),
-  current_setting('t.cust_claim')::uuid,
-  now() + interval '5 minutes',
-  false,
-  0,
-  5
-);
-
-SET LOCAL ROLE authenticated;
-SELECT set_config('request.jwt.claim.sub', current_setting('t.attacker'), true);
-SELECT set_config('request.jwt.claim.role', 'authenticated', true);
-
-DO $$
-DECLARE
-  v_res JSONB;
-  v_tok RECORD;
-BEGIN
-  v_res := core.claim_store_token_v2('ST-VICTIMTOK1');
-  IF (v_res->>'success')::boolean = true THEN
-    RAISE EXCEPTION 'FAIL 3: claim_store_token_v2 allowed claiming already bound customer! %', v_res;
-  END IF;
-  IF v_res->>'status' <> 'BLOCKED_ALREADY_CLAIMED' THEN
-    RAISE EXCEPTION 'FAIL 3: Expected BLOCKED_ALREADY_CLAIMED, got %', v_res;
-  END IF;
-
-  SELECT * INTO v_tok FROM core.onboarding_tokens WHERE claim_token = 'ST-VICTIMTOK1';
-  IF v_tok.attempt_count <> 1 THEN
-    RAISE EXCEPTION 'FAIL 3b: attempt_count was not persisted on failed attempt! count=%', v_tok.attempt_count;
-  END IF;
-
-  RAISE NOTICE 'PASS 3: claim_store_token_v2 blocked hijack and persisted attempt_count atomically';
-END $$;
-RESET ROLE;
-
-
--- =============================================================================
--- TEST 4: Cross-tenant isolation in claim_store_token_v2
--- Token tenant_id is Org 1, but customer_id belongs to Org 2.
--- Must be rejected with Target customer not found in tenant!
--- =============================================================================
-INSERT INTO core.onboarding_tokens (
-  id, tenant_id, issuer_type, claim_token, token_hash, customer_id, expires_at, is_used
-) VALUES (
-  gen_random_uuid(),
-  current_setting('t.org1')::uuid,
-  'STORE',
-  'ST-CROSSTORG',
-  encode(sha256(convert_to('ST-CROSSTORG', 'UTF8')), 'hex'),
-  current_setting('t.cust_org2')::uuid, -- Belongs to org2, not org1
-  now() + interval '5 minutes',
-  false
-);
-
-SET LOCAL ROLE authenticated;
-SELECT set_config('request.jwt.claim.sub', current_setting('t.victim'), true);
-SELECT set_config('request.jwt.claim.role', 'authenticated', true);
-
-DO $$
-BEGIN
-  BEGIN
-    PERFORM core.claim_store_token_v2('ST-CROSSTORG');
-    RAISE EXCEPTION 'FAIL 4: Cross-tenant token was accepted!';
-  EXCEPTION WHEN OTHERS THEN
-    IF SQLERRM ~* 'Target customer not found in tenant' THEN
-      RAISE NOTICE 'PASS 4: Cross-tenant customer claim rejected';
-    ELSE
-      RAISE;
-    END IF;
-  END;
-END $$;
-RESET ROLE;
-
-
--- =============================================================================
--- TEST 5: Token type isolation
--- Staff invite token cannot be claimed via claim_store_token_v2
--- Store token cannot be claimed via claim_staff_invite
--- =============================================================================
-INSERT INTO core.onboarding_tokens (
-  id, tenant_id, issuer_type, claim_token, token_hash, customer_id, expires_at, is_used
-) VALUES (
-  gen_random_uuid(),
-  current_setting('t.org1')::uuid,
-  'STORE_STAFF_INVITE',
-  'SI-STAFFONLY',
-  encode(sha256(convert_to('SI-STAFFONLY', 'UTF8')), 'hex'),
-  current_setting('t.cust_free')::uuid,
-  now() + interval '5 minutes',
-  false
-);
-
-SET LOCAL ROLE authenticated;
-SELECT set_config('request.jwt.claim.sub', current_setting('t.victim'), true);
-SELECT set_config('request.jwt.claim.role', 'authenticated', true);
-
-DO $$
-BEGIN
-  BEGIN
-    -- Attempt to claim staff invite via store token RPC
-    PERFORM core.claim_store_token_v2('SI-STAFFONLY');
-    RAISE EXCEPTION 'FAIL 5a: Staff invite token was accepted by claim_store_token_v2!';
-  EXCEPTION WHEN OTHERS THEN
-    IF SQLERRM ~* 'Invalid or expired token' THEN
-      RAISE NOTICE 'PASS 5a: Staff invite token rejected by claim_store_token_v2';
-    ELSE
-      RAISE;
-    END IF;
-  END;
-END $$;
-RESET ROLE;
-
-
--- =============================================================================
--- TEST 6: Normal legitimate claim of unlinked customer
--- =============================================================================
-INSERT INTO core.onboarding_tokens (
-  id, tenant_id, issuer_type, claim_token, token_hash, customer_id, expires_at, is_used
-) VALUES (
-  gen_random_uuid(),
-  current_setting('t.org1')::uuid,
-  'STORE',
-  'ST-VALIDTOK1',
-  encode(sha256(convert_to('ST-VALIDTOK1', 'UTF8')), 'hex'),
-  current_setting('t.cust_free')::uuid,
-  now() + interval '5 minutes',
-  false
-);
-
-SET LOCAL ROLE authenticated;
-SELECT set_config('request.jwt.claim.sub', current_setting('t.victim'), true);
-SELECT set_config('request.jwt.claim.role', 'authenticated', true);
-
-DO $$
-DECLARE
-  v_res JSONB;
-  v_cust RECORD;
-  v_tok RECORD;
-BEGIN
-  v_res := core.claim_store_token_v2('ST-VALIDTOK1');
-  IF (v_res->>'success')::boolean <> true THEN
-    RAISE EXCEPTION 'FAIL 6: Normal valid token claim failed: %', v_res;
-  END IF;
-
-  SELECT * INTO v_cust FROM core.customers WHERE id = current_setting('t.cust_free')::uuid;
-  IF v_cust.auth_user_id <> current_setting('t.victim')::uuid THEN
-    RAISE EXCEPTION 'FAIL 6b: Customer auth_user_id not updated to caller!';
-  END IF;
-
-  SELECT * INTO v_tok FROM core.onboarding_tokens WHERE claim_token = 'ST-VALIDTOK1';
-  IF v_tok.is_used <> true THEN
-    RAISE EXCEPTION 'FAIL 6c: Token was not marked used!';
-  END IF;
-
-  RAISE NOTICE 'PASS 6: Legitimate onboarding token claim succeeded and is atomic';
-END $$;
-RESET ROLE;
-
-
--- =============================================================================
--- TEST 7: Staff invite claimed by store owner preserves owner role
+-- TEST 3: Staff invite claimed by store owner preserves owner role
 -- =============================================================================
 INSERT INTO core.onboarding_tokens (
   id, tenant_id, issuer_type, claim_token, expires_at, is_used
@@ -293,7 +123,7 @@ DECLARE
 BEGIN
   v_res := core.claim_staff_invite('SI-OWNERCLAIM');
   IF (v_res->>'success')::boolean <> true THEN
-    RAISE EXCEPTION 'FAIL 7: Staff invite claim failed for owner: %', v_res;
+    RAISE EXCEPTION 'FAIL 3: Staff invite claim failed for owner: %', v_res;
   END IF;
 
   SELECT * INTO v_member FROM core.organization_members
@@ -301,10 +131,10 @@ BEGIN
     AND user_id = current_setting('t.owner')::uuid;
 
   IF v_member.role <> 'owner' THEN
-    RAISE EXCEPTION 'FAIL 7b: Owner was demoted to % after claiming staff invite!', v_member.role;
+    RAISE EXCEPTION 'FAIL 3b: Owner was demoted to % after claiming staff invite!', v_member.role;
   END IF;
 
-  RAISE NOTICE 'PASS 7: Owner role preserved when claiming staff invite';
+  RAISE NOTICE 'PASS 3: Owner role preserved when claiming staff invite';
 END $$;
 RESET ROLE;
 

@@ -23,8 +23,9 @@ const QUICK_HOMEWORK_TAGS = [
 ];
 import React, { useState, useMemo, useEffect } from 'react';
 import { useApp } from '@/context/AppContext';
+import { useOptionalOrganization } from '@/core/organizations/OrganizationProvider';
+import { useTenantStaff } from '@/core/query/useTenantEntities';
 import { useStaffScope, useStorageRefresh } from '@/hooks';
-import { StorageService } from '@/services/storage';
 import { StudentService } from '@/core/students';
 import { LessonService } from '@/core/lessons';
 import {
@@ -59,9 +60,11 @@ import { syncLessonHomeworkToWeeklyAssignment } from '../../services/lessonHomew
 import { todayIsoLocal } from '@/shared/utils/localDate';
 
 export const LessonRecordsView: React.FC<{ embedded?: boolean }> = ({ embedded = false }) => {
+  const orgId = useOptionalOrganization()?.currentOrganization?.id ?? null;
   const { showToast, openConfirmDialog, currentUser, setSelectedStudentId, setActiveTab } = useApp();
   const refreshKey = useStorageRefresh();
   const { staffId, scopeStudents, scopeLessons } = useStaffScope();
+  const { data: teachers } = useTenantStaff(orgId);
 
   const [lessons, setLessons] = useState<LessonRecord[]>(() =>
     scopeLessons(LessonService.getLessonRecords())
@@ -70,7 +73,6 @@ export const LessonRecordsView: React.FC<{ embedded?: boolean }> = ({ embedded =
     () => scopeStudents(StudentService.getStudents()),
     [scopeStudents, refreshKey]
   );
-  const teachers = useMemo(() => StorageService.getTeachers(), [refreshKey]);
 
   useEffect(() => {
     setLessons(scopeLessons(LessonService.getLessonRecords()));
@@ -197,7 +199,7 @@ export const LessonRecordsView: React.FC<{ embedded?: boolean }> = ({ embedded =
       ...(editingLesson ? { id: editingLesson.id } : {}),
       studentId: st.id,
       studentName: st.name,
-      teacherId: staffId || StorageService.getTeachers()[0]?.id || '',
+      teacherId: staffId || teachers[0]?.id || '',
       teacherName: currentUser.name,
       date: formData.date,
       songTitle: formData.songTitle.trim(),

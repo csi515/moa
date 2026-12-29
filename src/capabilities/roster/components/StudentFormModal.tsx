@@ -4,8 +4,6 @@ import { syncStudentUnpaidInvoiceDueDate } from '@/shared/billing/tuitionDueDate
 import { useWorkUi as useApp } from '@/shared/navigation/useWorkUi';
 import { usePermissions } from '@/core/auth/usePermissions';
 import { useOptionalOrganization } from '@/core/organizations/OrganizationProvider';
-import { renderParentInviteResult } from '@/core/staff/staffUi';
-import type { StudentRegistrationInviteResult } from '@/core/students/services/studentRegistrationService';
 import {
   registerStudentWithParent,
   updateStudentWithParent,
@@ -21,7 +19,6 @@ import { searchParents, getGuardiansForStudent } from '@/core/parent/guardianHel
 import { requestPlaceStudentOnTimetable } from '@/core/customer/studentJoinInbox';
 import { rosterStorage } from '@/capabilities/roster/infrastructure/rosterStorage';
 import { settingsStorage } from '@/services/storage/settingsStorage';
-import { isSupabaseConfigured } from '@/lib/supabase';
 import type { Student, Parent } from '@/types/customer';
 import { formatCurrency } from '@/utils/formatters';
 import {
@@ -113,7 +110,6 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
   );
   const showPickupFields = rosterConfig.showPickupFields;
   const showSchoolFields = rosterConfig.showSchoolFields;
-  const canInviteParent = isSupabaseConfigured() && organizationId !== 'local-org';
   const isEdit = Boolean(student?.id);
 
   useEffect(() => {
@@ -160,7 +156,6 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showAdvanced, setShowAdvanced] = useState(true);
   const [showDetails, setShowDetails] = useState(isEdit);
-  const [inviteModal, setInviteModal] = useState<StudentRegistrationInviteResult | null>(null);
   const [postSaveStudent, setPostSaveStudent] = useState<Student | null>(null);
   const [hasAutoInvoice, setHasAutoInvoice] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<StudentFormErrors>({});
@@ -218,7 +213,6 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
               email: g.parentEmail || '',
               relationship: g.relationship,
               isPrimary: g.isPrimary,
-              invite: false,
             }))
           : [
               {
@@ -407,7 +401,6 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
         email: g.email.trim() || undefined,
         relationship: g.relationship,
         isPrimary: g.isPrimary,
-        invite: Boolean(g.invite && g.email.trim() && canInviteParent),
       };
     });
   };
@@ -521,18 +514,9 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
       if (autoInvoiceCreated) {
         message += ` (첫 달 수강료 ${formatCurrency(payload.tuitionFee)} 청구서 자동 생성됨)`;
       }
-      if (result.invitesSent > 0) message += ` (${contactLabel} 초대 ${result.invitesSent}건)`;
       showToast(message, 'success');
-      result.inviteErrors.forEach((err) => showToast(err, 'warning'));
       setPostSaveStudent(result.student);
       setHasAutoInvoice(autoInvoiceCreated);
-
-      const invitedWithCodes = result.inviteResults.find(
-        (item) => item.result.linkCodes.length > 0
-      );
-      if (invitedWithCodes) {
-        setInviteModal(invitedWithCodes);
-      }
     } catch (err) {
       showToast.error(err, '저장 중 오류가 발생했습니다.');
     } finally {
@@ -585,7 +569,7 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
         confirmClose={confirmUnsavedClose}
         footer={footer}
       >
-        {postSaveStudent && !inviteModal && (
+        {postSaveStudent && (
           <StudentFormPostSave
             student={postSaveStudent}
             showTimetablePlacement={showTimetablePlacement}
@@ -680,7 +664,6 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
             ) : (
               <GuardianSection
                 isEdit={isEdit}
-                canInviteParent={canInviteParent}
                 guardians={guardians}
                 activeSearchIdx={activeSearchIdx}
                 searchResults={searchResults}
@@ -795,25 +778,6 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
           )}
         </form>
       </Modal>
-
-      {inviteModal &&
-        renderParentInviteResult({
-          parentName: inviteModal.parentName,
-          email: inviteModal.email,
-          organizationName:
-            inviteModal.result.organizationName || org?.currentOrganization?.name || placeLabel,
-          linkCodes: inviteModal.result.linkCodes,
-          contactLabel,
-          emailSent: inviteModal.emailSent,
-          emailMessage: inviteModal.emailMessage,
-          onClose: () => {
-            setInviteModal(null);
-            if (postSaveStudent) {
-              return;
-            }
-            onClose();
-          },
-        })}
     </>
   );
 };

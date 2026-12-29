@@ -58,13 +58,7 @@ async function runTests() {
     'PublicOrgLanding must render AdSlotPlaceholder'
   );
 
-  const myPagePath = join(root, 'src/modules/parent/views/ParentMoreView.tsx');
-  const myPageContent = readFileSync(myPagePath, 'utf8');
-  assert.match(
-    myPageContent,
-    /<AdSlotPlaceholder/,
-    'ParentMoreView must render AdSlotPlaceholder'
-  );
+  // PublicOrgLanding & PublicStoreLandingPage only (consumer portal removed)
 
   // 5. Zero exposure in Admin workspace
   const adminFiles = [

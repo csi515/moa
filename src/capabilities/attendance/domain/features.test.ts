@@ -111,7 +111,7 @@ function run() {
   assert.equal(backfillExplicit.enabled, true);
 
   const here = dirname(fileURLToPath(import.meta.url));
-  const featuresSrc = readFileSync(join(here, 'features.ts'), 'utf8');
+  const featuresSrc = readFileSync(join(here, '../../../core/attendance/features.ts'), 'utf8');
   assert.match(featuresSrc, /resolveAttendanceFeatureEnabled/);
   assert.match(featuresSrc, /getIndustryPlugin\(industry\)\.attendanceDefault/);
 

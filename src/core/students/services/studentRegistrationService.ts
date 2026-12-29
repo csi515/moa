@@ -5,12 +5,7 @@ import { StorageService } from '@/services/storage';
 import { StudentService } from '@/core/students/services/studentService';
 import { isAttendanceModuleEnabled } from '@/core/attendance/features';
 import { isSupabaseConfigured } from '@/lib/supabase';
-import {
-  inviteParentWithSync,
-  syncAllParentStudentLinks,
-  type InviteParentResult,
-} from '@/core/parent/services/parentAccountService';
-import { sendParentInvitationEmail } from '@/core/parent/services/parentInviteService';
+import { syncAllParentStudentLinks } from '@/core/parent/services/parentLinkSync';
 import { getIndustryType } from '@/services/adapters/storageContext';
 import { resolveIndustryId } from '@/core/industry/resolveIndustry';
 
@@ -23,7 +18,6 @@ export interface GuardianRegistrationInput {
   email?: string;
   relationship: GuardianRelationship;
   isPrimary?: boolean;
-  invite?: boolean;
 }
 
 export interface StudentRegistrationOptions {
@@ -33,26 +27,14 @@ export interface StudentRegistrationOptions {
   organizationId?: string;
 }
 
-export interface StudentRegistrationInviteResult {
-  parentId: string;
-  parentName: string;
-  email: string;
-  result: InviteParentResult;
-  emailSent: boolean;
-  emailMessage?: string;
-}
-
 export interface StudentRegistrationResult {
   student: Student;
   parents: Parent[];
   primaryParent: Parent | null;
   generatedPin?: string;
-  invitesSent: number;
-  inviteErrors: string[];
-  inviteResults: StudentRegistrationInviteResult[];
 }
 
-/** 학생 + 보호자 links + PIN + 초대 */
+/** 학생 + 보호자 links + PIN 등록 */
 export async function registerStudentWithParent(
   studentData: Omit<Student, 'id' | 'createdAt' | 'updatedAt'> & { id?: string },
   options: StudentRegistrationOptions
@@ -66,9 +48,6 @@ export async function registerStudentWithParent(
   const savedStudent = StudentService.saveStudent(studentCore as typeof studentData);
 
   const parents: Parent[] = [];
-  const inviteErrors: string[] = [];
-  const inviteResults: StudentRegistrationInviteResult[] = [];
-  let invitesSent = 0;
 
   for (const guardian of options.guardians) {
     const parent = StorageService.createOrLinkParent({
@@ -81,47 +60,6 @@ export async function registerStudentWithParent(
       isPrimary: guardian.isPrimary,
     });
     parents.push(parent);
-
-    if (
-      guardian.invite &&
-      guardian.email?.trim() &&
-      isSupabaseConfigured() &&
-      organizationId !== 'local-org'
-    ) {
-      try {
-        const inviteResult = await inviteParentWithSync(
-          organizationId,
-          parent.id,
-          guardian.email.trim()
-        );
-        let emailSent = false;
-        let emailMessage: string | undefined;
-
-        if (inviteResult.linkCodes.length > 0) {
-          const emailResult = await sendParentInvitationEmail({
-            organizationId,
-            parentCustomerId: parent.id,
-            linkCodes: inviteResult.linkCodes,
-          });
-          emailSent = emailResult.emailSent;
-          emailMessage = emailResult.message;
-        }
-
-        inviteResults.push({
-          parentId: parent.id,
-          parentName: parent.name,
-          email: guardian.email.trim(),
-          result: inviteResult,
-          emailSent,
-          emailMessage,
-        });
-        invitesSent++;
-      } catch (e) {
-        inviteErrors.push(
-          e instanceof Error ? e.message : `${parent.name} 학부모 초대에 실패했습니다.`
-        );
-      }
-    }
   }
 
   let generatedPin: string | undefined;
@@ -165,9 +103,6 @@ export async function registerStudentWithParent(
     parents,
     primaryParent,
     generatedPin,
-    invitesSent,
-    inviteErrors,
-    inviteResults,
   };
 }
 

@@ -1,6 +1,6 @@
 # Capability 전수 카탈로그 (`CAPABILITY_CATALOG`)
 
-`src/capabilities/` 하위 **98개 등록 Capability** (`CAPABILITY_IDS` / `CAPABILITY_MANIFESTS` 98개; `finance` 제외)의 실측 성숙도, 중복/Alias 정리 및 제품 범위 SSOT입니다.
+`src/capabilities/` 하위 **97개 등록 Capability** (`CAPABILITY_IDS` / `CAPABILITY_MANIFESTS` 97개; `finance` 제외)의 실측 성숙도, 중복/Alias 정리 및 제품 범위 SSOT입니다.
 
 > **정리 이력**: 기존 EP_Apps 전용 Capability 27종(`mbo`, `sop_risk_assessment` + 순수 기업형 25종)은 코드 및 DB에서 제거 완료되었으며, Moa 프리셋과 연결된 4종(`approval_workflow`, `quality_inspection`, `change_management`, `vendor_ap_invoice`)은 Moa 기능으로 유지됩니다.
 

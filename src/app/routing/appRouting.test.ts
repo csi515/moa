@@ -154,7 +154,6 @@ function runRoutingTests() {
     "passes",
     "lockers",
     "dashboard",
-    "customer/pass",
     "settings/roles",
     "onboarding/quick",
     // App.tsx 전용 workspace 셔틀 라우트 (shuttle_dispatch)

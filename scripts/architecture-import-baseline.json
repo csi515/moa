@@ -1,102 +1,12 @@
 [
   {
-    "file": "src/core/attendance/attendanceClassKey.ts",
-    "spec": "@/capabilities/attendance/domain/attendanceClassKey",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/attendance/attendanceIndustryCopy.ts",
-    "spec": "@/capabilities/attendance/attendanceIndustryCopy",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/attendance/attendanceNotifyCopy.ts",
-    "spec": "@/capabilities/attendance/domain/attendanceNotifyCopy",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/attendance/dayAttendance.ts",
-    "spec": "@/capabilities/attendance/dayAttendance",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/attendance/features.ts",
-    "spec": "@/capabilities/attendance/domain/features",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/attendance/index.ts",
-    "spec": "@/capabilities/attendance",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/attendance/pinCheckInSideEffects.ts",
-    "spec": "@/capabilities/attendance/pinCheckInSideEffects",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/attendance/services/attendanceService.ts",
-    "spec": "@/capabilities/attendance/application/attendanceService",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/attendance/types.ts",
-    "spec": "@/capabilities/attendance/domain/types",
-    "kind": "core-out"
-  },
-  {
     "file": "src/core/capabilities/capabilityDependency.test.ts",
     "spec": "@/capabilities/_shared/capabilityTypes",
     "kind": "core-out"
   },
   {
-    "file": "src/core/capabilities/capabilityDependency.ts",
-    "spec": "../presets/types",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/customer/CustomerHomeView.tsx",
-    "spec": "@/capabilities/billing/finance",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/customer/CustomerHomeView.tsx",
-    "spec": "@/capabilities/billing/finance/paymentMethodLabels",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/customer/CustomerRetailPointsView.tsx",
-    "spec": "@/capabilities/commerce/loyalty",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/customer/services/myCustomerPointsService.ts",
-    "spec": "@/capabilities/commerce/loyalty",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/customer/services/myCustomerPointsService.ts",
-    "spec": "@/capabilities/commerce/loyalty",
-    "kind": "core-out"
-  },
-  {
     "file": "src/core/industry/IndustryAdapter.ts",
     "spec": "@/core/presets/types",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/invariants/capabilityPacksAndFinanceIsolation.invariant.test.ts",
-    "spec": "@/capabilities/billing/finance/teacherPayroll/calc",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/invariants/pointBalance.invariant.test.ts",
-    "spec": "@/capabilities/commerce/loyalty/earnPolicy",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/invariants/pointBalance.invariant.test.ts",
-    "spec": "@/capabilities/commerce/loyalty/saleReturnPointPlan",
     "kind": "core-out"
   },
   {
@@ -222,16 +132,6 @@
   {
     "file": "src/core/schedules/types/availability.ts",
     "spec": "@/capabilities/scheduling/availability/windows",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/staff/components/TeacherManagementView.tsx",
-    "spec": "@/capabilities/billing/finance/billingLedgerTypes",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/staff/components/TeacherManagementView.tsx",
-    "spec": "@/capabilities/billing/finance/teacherPayroll",
     "kind": "core-out"
   },
   {
@@ -420,251 +320,6 @@
     "kind": "capability-cross"
   },
   {
-    "file": "src/capabilities/finance/application/combinedPaymentSelection.ts",
-    "spec": "@/capabilities/billing/finance/application/combinedPaymentSelection",
-    "kind": "capability-cross"
-  },
-  {
-    "file": "src/capabilities/finance/application/combinedPaymentSubmit.ts",
-    "spec": "@/capabilities/billing/finance/application/combinedPaymentSubmit",
-    "kind": "capability-cross"
-  },
-  {
-    "file": "src/capabilities/finance/application/recordCombinedPayment.ts",
-    "spec": "@/capabilities/billing/finance/application/recordCombinedPayment",
-    "kind": "capability-cross"
-  },
-  {
-    "file": "src/capabilities/finance/application/submitTuitionInvoicePayment.ts",
-    "spec": "@/capabilities/billing/finance/application/submitTuitionInvoicePayment",
-    "kind": "capability-cross"
-  },
-  {
-    "file": "src/capabilities/finance/application/useCombinedPaymentSubmit.ts",
-    "spec": "@/capabilities/billing/finance/application/useCombinedPaymentSubmit",
-    "kind": "capability-cross"
-  },
-  {
-    "file": "src/capabilities/finance/application/useTuitionInvoicePayment.ts",
-    "spec": "@/capabilities/billing/finance/application/useTuitionInvoicePayment",
-    "kind": "capability-cross"
-  },
-  {
-    "file": "src/capabilities/finance/billingIncomeLink.ts",
-    "spec": "@/capabilities/billing/finance/billingIncomeLink",
-    "kind": "capability-cross"
-  },
-  {
-    "file": "src/capabilities/finance/billingLinkageValidation.ts",
-    "spec": "@/capabilities/billing/finance/billingLinkageValidation",
-    "kind": "capability-cross"
-  },
-  {
-    "file": "src/capabilities/finance/categories.ts",
-    "spec": "@/capabilities/billing/finance/categories",
-    "kind": "capability-cross"
-  },
-  {
-    "file": "src/capabilities/finance/combinedPaymentAtomic.ts",
-    "spec": "@/capabilities/billing/finance/combinedPaymentAtomic",
-    "kind": "capability-cross"
-  },
-  {
-    "file": "src/capabilities/finance/combinedPaymentCommand.ts",
-    "spec": "@/capabilities/billing/finance/combinedPaymentCommand",
-    "kind": "capability-cross"
-  },
-  {
-    "file": "src/capabilities/finance/combinedPaymentLocal.ts",
-    "spec": "@/capabilities/billing/finance/combinedPaymentLocal",
-    "kind": "capability-cross"
-  },
-  {
-    "file": "src/capabilities/finance/components/ExpenseManagementView.tsx",
-    "spec": "@/capabilities/billing/finance/components/ExpenseManagementView",
-    "kind": "capability-cross"
-  },
-  {
-    "file": "src/capabilities/finance/components/FinanceHubView.tsx",
-    "spec": "@/capabilities/billing/finance/components/FinanceHubView",
-    "kind": "capability-cross"
-  },
-  {
-    "file": "src/capabilities/finance/components/FinanceOverviewView.tsx",
-    "spec": "@/capabilities/billing/finance/components/FinanceOverviewView",
-    "kind": "capability-cross"
-  },
-  {
-    "file": "src/capabilities/finance/components/IncomeManagementView.tsx",
-    "spec": "@/capabilities/billing/finance/components/IncomeManagementView",
-    "kind": "capability-cross"
-  },
-  {
-    "file": "src/capabilities/finance/components/TeacherPayrollDetailModal.tsx",
-    "spec": "@/capabilities/billing/finance/components/TeacherPayrollDetailModal",
-    "kind": "capability-cross"
-  },
-  {
-    "file": "src/capabilities/finance/components/TeacherPayrollList.tsx",
-    "spec": "@/capabilities/billing/finance/components/TeacherPayrollList",
-    "kind": "capability-cross"
-  },
-  {
-    "file": "src/capabilities/finance/components/TeacherPayrollStatusBadge.tsx",
-    "spec": "@/capabilities/billing/finance/components/TeacherPayrollStatusBadge",
-    "kind": "capability-cross"
-  },
-  {
-    "file": "src/capabilities/finance/components/TeacherPayrollSummaryCards.tsx",
-    "spec": "@/capabilities/billing/finance/components/TeacherPayrollSummaryCards",
-    "kind": "capability-cross"
-  },
-  {
-    "file": "src/capabilities/finance/components/TeacherPayrollView.tsx",
-    "spec": "@/capabilities/billing/finance/components/TeacherPayrollView",
-    "kind": "capability-cross"
-  },
-  {
-    "file": "src/capabilities/finance/components/useTeacherPayroll.ts",
-    "spec": "@/capabilities/billing/finance/components/useTeacherPayroll",
-    "kind": "capability-cross"
-  },
-  {
-    "file": "src/capabilities/finance/financePaymentMirror.ts",
-    "spec": "@/capabilities/billing/finance/financePaymentMirror",
-    "kind": "capability-cross"
-  },
-  {
-    "file": "src/capabilities/finance/financePaymentMirrorAdapter.ts",
-    "spec": "@/capabilities/billing/finance/financePaymentMirrorAdapter",
-    "kind": "capability-cross"
-  },
-  {
-    "file": "src/capabilities/finance/financePaymentOutcome.ts",
-    "spec": "@/capabilities/billing/finance/financePaymentOutcome",
-    "kind": "capability-cross"
-  },
-  {
-    "file": "src/capabilities/finance/index.ts",
-    "spec": "@/capabilities/billing",
-    "kind": "capability-cross"
-  },
-  {
-    "file": "src/capabilities/finance/invoiceDedupe.ts",
-    "spec": "@/capabilities/billing/finance/invoiceDedupe",
-    "kind": "capability-cross"
-  },
-  {
-    "file": "src/capabilities/finance/invoiceModel.ts",
-    "spec": "@/capabilities/billing/finance/invoiceModel",
-    "kind": "capability-cross"
-  },
-  {
-    "file": "src/capabilities/finance/invoiceTextbookLink.ts",
-    "spec": "@/capabilities/billing/finance/invoiceTextbookLink",
-    "kind": "capability-cross"
-  },
-  {
-    "file": "src/capabilities/finance/latestTuitionPayment.ts",
-    "spec": "@/capabilities/billing/finance/latestTuitionPayment",
-    "kind": "capability-cross"
-  },
-  {
-    "file": "src/capabilities/finance/linkedTextbookSettle.ts",
-    "spec": "@/capabilities/billing/finance/linkedTextbookSettle",
-    "kind": "capability-cross"
-  },
-  {
-    "file": "src/capabilities/finance/monthlyTuitionEligibility.ts",
-    "spec": "@/capabilities/billing/finance/monthlyTuitionEligibility",
-    "kind": "capability-cross"
-  },
-  {
-    "file": "src/capabilities/finance/monthlyTuitionEnsure.ts",
-    "spec": "@/capabilities/billing/finance/monthlyTuitionEnsure",
-    "kind": "capability-cross"
-  },
-  {
-    "file": "src/capabilities/finance/monthlyTuitionStatus.ts",
-    "spec": "@/capabilities/billing/finance/monthlyTuitionStatus",
-    "kind": "capability-cross"
-  },
-  {
-    "file": "src/capabilities/finance/paymentMethodLabels.ts",
-    "spec": "@/capabilities/billing/finance/paymentMethodLabels",
-    "kind": "capability-cross"
-  },
-  {
-    "file": "src/capabilities/finance/services/invoicePaymentService.ts",
-    "spec": "@/capabilities/billing/finance/services/invoicePaymentService",
-    "kind": "capability-cross"
-  },
-  {
-    "file": "src/capabilities/finance/services/tuitionService.ts",
-    "spec": "@/capabilities/billing/finance/services/tuitionService",
-    "kind": "capability-cross"
-  },
-  {
-    "file": "src/capabilities/finance/teacherPayroll/buildRows.ts",
-    "spec": "@/capabilities/billing/finance/teacherPayroll/buildRows",
-    "kind": "capability-cross"
-  },
-  {
-    "file": "src/capabilities/finance/teacherPayroll/calc.ts",
-    "spec": "@/capabilities/billing/finance/teacherPayroll/calc",
-    "kind": "capability-cross"
-  },
-  {
-    "file": "src/capabilities/finance/teacherPayroll/expenseDraft.ts",
-    "spec": "@/capabilities/billing/finance/teacherPayroll/expenseDraft",
-    "kind": "capability-cross"
-  },
-  {
-    "file": "src/capabilities/finance/teacherPayroll/index.ts",
-    "spec": "@/capabilities/billing/finance/teacherPayroll/index",
-    "kind": "capability-cross"
-  },
-  {
-    "file": "src/capabilities/finance/teacherPayroll/labels.ts",
-    "spec": "@/capabilities/billing/finance/teacherPayroll/labels",
-    "kind": "capability-cross"
-  },
-  {
-    "file": "src/capabilities/finance/teacherPayroll/settlements.ts",
-    "spec": "@/capabilities/billing/finance/teacherPayroll/settlements",
-    "kind": "capability-cross"
-  },
-  {
-    "file": "src/capabilities/finance/teacherPayroll/types.ts",
-    "spec": "@/capabilities/billing/finance/teacherPayroll/types",
-    "kind": "capability-cross"
-  },
-  {
-    "file": "src/capabilities/finance/teacherPayrollSettlements.ts",
-    "spec": "@/capabilities/billing/finance/teacherPayrollSettlements",
-    "kind": "capability-cross"
-  },
-  {
-    "file": "src/capabilities/finance/tuitionPaymentAtomic.ts",
-    "spec": "@/capabilities/billing/finance/tuitionPaymentAtomic",
-    "kind": "capability-cross"
-  },
-  {
-    "file": "src/capabilities/finance/tuitionPaymentPlan.ts",
-    "spec": "@/capabilities/billing/finance/tuitionPaymentPlan",
-    "kind": "capability-cross"
-  },
-  {
-    "file": "src/capabilities/finance/tuitionPaymentRpcResult.ts",
-    "spec": "@/capabilities/billing/finance/tuitionPaymentRpcResult",
-    "kind": "capability-cross"
-  },
-  {
-    "file": "src/capabilities/finance/types.ts",
-    "spec": "@/capabilities/billing/finance/types",
-    "kind": "capability-cross"
-  },
-  {
     "file": "src/capabilities/resources/index.ts",
     "spec": "@/capabilities/scheduling/capacity",
     "kind": "capability-cross"
@@ -731,17 +386,17 @@
   },
   {
     "file": "src/capabilities/roster/components/detail/StudentDetailTuitionTab.tsx",
-    "spec": "@/capabilities/finance/invoiceModel",
+    "spec": "@/capabilities/billing/finance/invoiceModel",
     "kind": "capability-cross"
   },
   {
     "file": "src/capabilities/roster/components/detail/StudentDetailTuitionTab.tsx",
-    "spec": "@/capabilities/finance/latestTuitionPayment",
+    "spec": "@/capabilities/billing/finance/latestTuitionPayment",
     "kind": "capability-cross"
   },
   {
     "file": "src/capabilities/roster/components/detail/StudentDetailTuitionTab.tsx",
-    "spec": "@/capabilities/finance",
+    "spec": "@/capabilities/billing",
     "kind": "capability-cross"
   },
   {
@@ -826,7 +481,7 @@
   },
   {
     "file": "src/capabilities/roster/components/useStudentDetailModal.ts",
-    "spec": "@/capabilities/finance",
+    "spec": "@/capabilities/billing",
     "kind": "capability-cross"
   },
   {

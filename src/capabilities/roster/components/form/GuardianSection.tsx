@@ -23,7 +23,6 @@ import { formatSmartPhoneInput } from './studentSmartInputHelpers';
 
 interface Props {
   isEdit: boolean;
-  canInviteParent: boolean;
   guardians: GuardianFormEntry[];
   activeSearchIdx: number | null;
   searchResults: Parent[];
@@ -38,7 +37,6 @@ interface Props {
 
 export const GuardianSection: React.FC<Props> = ({
   isEdit,
-  canInviteParent,
   guardians,
   activeSearchIdx,
   searchResults,
@@ -270,18 +268,6 @@ export const GuardianSection: React.FC<Props> = ({
               )}
             </div>
           </div>
-
-          {canInviteParent && g.mode === 'new' && (
-            <label className="flex items-center gap-2 text-xs text-slate-600">
-              <input
-                type="checkbox"
-                checked={g.invite}
-                onChange={(e) => onUpdateGuardian(idx, { invite: e.target.checked })}
-                disabled={!g.email.trim()}
-              />
-              등록과 동시에 {contactLabel} 포털 초대
-            </label>
-          )}
         </div>
       ))}
     </div>

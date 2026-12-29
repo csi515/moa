@@ -3,6 +3,7 @@
  * practice_room kind는 기존 upsert_practice_room 호환 경로를 유지한다.
  */
 import { getCoreClient } from '@/lib/supabase';
+import type { Json } from '@/lib/supabase/database.types';
 import { normalizeBookableResource, toPracticeRoomRow, toResource } from './resourceMappers';
 import { PRACTICE_ROOM_RESOURCE_KIND } from './types';
 import type {
@@ -86,7 +87,7 @@ export async function upsertBookableResource(params: UpsertBookableResourceInput
     try {
       const { error: metaError } = await (client()
         .from('bookable_resources')
-        .update({ metadata: params.metadata } as never)
+        .update({ metadata: params.metadata as Json })
         .eq('id', resourceId)
         .eq('organization_id', params.organizationId));
       if (metaError) {

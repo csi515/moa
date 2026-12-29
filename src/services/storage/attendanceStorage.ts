@@ -1,14 +1,14 @@
 import type { AttendanceRecord, MakeupItem, MakeupScheduleInput, Student } from '../../types';
 import { getStorageAdapter, STORAGE_KEYS } from '../adapters';
 import { generateEntityId, getItem, setItem, type StorageApi } from './helpers';
-import type { AttendanceSession, CheckInMethod, PinCheckResult } from '../../core/attendance/types';
+import type { AttendanceSession, CheckInMethod, PinCheckResult } from '@/shared/attendance/types';
 import { isAttendanceModuleEnabled } from '../../core/attendance/features';
-import { DAY_ATTENDANCE_CLASS_ID } from '../../core/attendance/dayAttendance';
+import { DAY_ATTENDANCE_CLASS_ID } from '@/shared/attendance/dayAttendance';
 import {
   assignCustomerPin,
   generateUniquePin,
   toggleCheckInByPinLocal,
-} from '../../core/attendance/services/attendanceService';
+} from '@/capabilities/attendance';
 import { getIndustryType } from '../adapters/storageContext';
 import { dispatchAppPush } from '@/core/push';
 import { resolveIndustryId } from '@/core/industry/resolveIndustry';

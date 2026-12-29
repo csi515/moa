@@ -4,7 +4,7 @@ import { usePermissions } from '@/core/auth/usePermissions';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { useTerminology } from '@/core/terminology';
 import { getIndustryLabel } from '@/core/industry/types';
-import { StorageService } from '@/services/storage';
+import { useTenantCustomers } from '@/core/query/useTenantEntities';
 import { ScheduleService } from '@/core/services/scheduleService';
 import { yearMonthLocal } from '@/shared/utils/localDate';
 import { GettingStartedQuestWidget } from '@/app/onboarding/GettingStartedQuestWidget';
@@ -33,7 +33,7 @@ export function GenericDashboardView({ onNavigate, enabledCaps = [] }: GenericDa
 
   const industryLabel = getIndustryLabel(currentOrganization?.industry_type || industry);
 
-  const allCustomers = StorageService.getStudents();
+  const { data: allCustomers } = useTenantCustomers(currentOrganization?.id);
   const activeCustomers = allCustomers.filter((c) => c.status === 'active');
 
   const { expiringCount, reEnrolledCount } = useMemo(() => {

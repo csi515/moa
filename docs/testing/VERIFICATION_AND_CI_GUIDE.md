@@ -22,7 +22,7 @@ Moa-v2의 정적 검사, 아키텍처 경계 검사, DB 타입/마이그레이�
 1. **`npm run check:preset-parity` (`scripts/check-preset-capability-parity.mjs`)**:
    - `listIndustryPresets()`의 `p.id` 문자열이 `docs/PRESET_CAPABILITY_MATRIX.md`와 일치하는지 검사합니다. (런타임 구성 및 뷰 연결은 `npm run test:preset-runtime-parity`, `npm run test:phase3-parity`가 함께 검증합니다.)
 2. **`npm run check:db-types` (`scripts/check-database-types.mjs`)**:
-   - 마이그레이션 테이블(`223개`) 누락 시 실패 처리하며, 함수 타입 누락은 허용 래치(66개 상한, 트리거/내부 루틴 중심) 초과 시 실패합니다. (`as never` 상한은 `check-type-safety.mjs` 기준 `47건`입니다.)
+   - 마이그레이션 테이블(`215개`) 누락 시 실패 처리하며, 함수 타입 누락은 허용 래치(30개 상한, 트리거/내부 루틴 중심) 초과 시 실패합니다. (`as never` 상한은 `check-type-safety.mjs` 기준 `17건`, `SSOT_LEGACY_READ_BASELINE`은 `59개 파일 / 150건`, `architecture-import-baseline.json`은 `108건`입니다.)
 3. **CI 워크플로우 (`.github/workflows/ci-cd.yml`)**:
    - `quality` 잡은 `check:ci-structure`, `lint`, `test:business-invariants`(내부 카탈로그에 `test:architecture`, `check:db-types`, `test:phase0-1-security`, `test:phase2-resilience`, `test:phase3-parity`, `test:phase4-docs`, `test:phase5-debt` 포함)를 실행합니다.
    - `security-db` 잡은 `vars.ENABLE_SECURITY_AUDIT == 'true'` 조건에서 `AUDIT_REQUIRE_LIVE=1`을 전달해 시드/JWT 누락 시 dry-run 통과가 아닌 즉시 실패(`exit 1`)로 동작합니다. (`check:migration-syntax` / `check:migrations`는 마이그레이션 변경 시 별도 게이트로 함께 실행합니다.)

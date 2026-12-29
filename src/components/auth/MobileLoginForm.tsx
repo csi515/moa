@@ -14,9 +14,6 @@ import { AlertBanner, Button, Input, PasswordInput, SegmentedControl } from "@/s
 /** SNS(OAuth) 로그인 — 아직 활성화할 수 없으므로 비활성화 유지 */
 const SNS_LOGIN_ENABLED = false;
 
-export type LoginTargetGroup = 'workplace' | 'customer';
-export type WorkplaceRole = 'owner' | 'staff';
-
 export interface MobileLoginFormProps {
   email: string;
   setEmail: (email: string) => void;
@@ -36,10 +33,6 @@ export interface MobileLoginFormProps {
   rememberMe?: boolean;
   onRememberMeChange?: (remember: boolean) => void;
   returnUrl?: string;
-  loginTargetGroup?: LoginTargetGroup;
-  onLoginTargetGroupChange?: (group: LoginTargetGroup) => void;
-  workplaceRole?: WorkplaceRole;
-  onWorkplaceRoleChange?: (role: WorkplaceRole) => void;
 }
 
 export const MobileLoginForm: React.FC<MobileLoginFormProps> = ({
@@ -50,8 +43,6 @@ export const MobileLoginForm: React.FC<MobileLoginFormProps> = ({
   onSubmit,
   isLoading,
   errorMessage,
-  onGoogleLogin,
-  onAppleLogin,
   onKakaoLogin,
   onNaverLogin,
   onTossLogin,
@@ -61,21 +52,9 @@ export const MobileLoginForm: React.FC<MobileLoginFormProps> = ({
   rememberMe: externalRememberMe,
   onRememberMeChange,
   returnUrl,
-  loginTargetGroup: externalGroup,
-  onLoginTargetGroupChange,
-  workplaceRole: externalRole,
-  onWorkplaceRoleChange,
 }) => {
   const navigate = useNavigate();
-  const [internalGroup, setInternalGroup] = useState<LoginTargetGroup>('workplace');
-  const [internalRole, setInternalRole] = useState<WorkplaceRole>('owner');
   const [internalRememberMe, setInternalRememberMe] = useState(true);
-
-  const targetGroup = externalGroup ?? internalGroup;
-  const setTargetGroup = onLoginTargetGroupChange ?? setInternalGroup;
-
-  const currentRole = externalRole ?? internalRole;
-  const setCurrentRole = onWorkplaceRoleChange ?? setInternalRole;
 
   const isRemember = externalRememberMe ?? internalRememberMe;
   const setRemember = onRememberMeChange ?? setInternalRememberMe;
@@ -146,9 +125,7 @@ export const MobileLoginForm: React.FC<MobileLoginFormProps> = ({
 
   // =========================================================================
   // 표준 정돈된 단일 화면:
-  // [1. 최상위 2대 선택: 사업장 로그인 vs 고객 로그인]
-  // [2. 사업장 선택 시 세부 역할: 사업주 vs 직원]
-  // [3. 이메일/비밀번호 폼] -> [4. 회원가입/소셜 로그인]
+  // [1. 이메일/비밀번호 폼] -> [2. 초대 코드 / 회원가입 / 언어 선택]
   // =========================================================================
   return (
     <div data-testid="login-container" className="w-full space-y-4">

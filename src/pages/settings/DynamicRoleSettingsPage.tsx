@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { Modal } from '@/shared/components/ui/Modal';
 import { OrganizationTreePage } from '../organization/OrganizationTreePage';
-import { StorageService } from '@/services/storage';
+import { useActiveUser } from '@/shared/session/useActiveUser';
 import {
   assignOrganizationRole,
   deleteDynamicRole,
@@ -73,7 +73,7 @@ export function DynamicRoleSettingsPage() {
   const [dictOpen, setDictOpen] = useState(true);
 
   const isOwner = role === 'owner';
-  const activeUser = StorageService.getActiveUser();
+  const activeUser = useActiveUser();
   const canManage = isOwner || canManageRoles(activeUser);
   const scopedCapIds = useMemo(
     () => resolveActiveCapabilityIds(activeCapabilities, hiddenCapabilities),

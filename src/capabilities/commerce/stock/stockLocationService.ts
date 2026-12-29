@@ -148,7 +148,7 @@ export const stockLocationService = {
         department_id: input.departmentId,
         is_active: true,
         metadata: { kind: 'department', configured: true },
-      } as never)
+      })
       .select(LOCATION_COLUMNS)
       .single();
     if (error) throw error;
@@ -180,7 +180,7 @@ export const stockLocationService = {
         department_id: null,
         is_active: true,
         metadata: { kind: 'store', configured: true },
-      } as never)
+      })
       .select(LOCATION_COLUMNS)
       .single();
     if (error) throw error;
@@ -208,7 +208,7 @@ export const stockLocationService = {
       .update({
         name: trimmed,
         metadata: withConfigured(row.metadata, {}),
-      } as never)
+      })
       .eq('id', locationId)
       .eq('organization_id', organizationId)
       .select(LOCATION_COLUMNS)
@@ -239,7 +239,7 @@ export const stockLocationService = {
       .update({
         is_active: isActive,
         metadata: withConfigured(row.metadata, {}),
-      } as never)
+      })
       .eq('id', locationId)
       .eq('organization_id', organizationId)
       .select(LOCATION_COLUMNS)

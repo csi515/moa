@@ -97,25 +97,6 @@ export interface LearningReport {
   publishedAt?: string;
 }
 
-export type ParentPortalTab =
-  | 'home'
-  | 'attendance'
-  | 'tuition'
-  | 'assignments'
-  | 'progress'
-  | 'stamps'
-  | 'reports'
-  | 'events'
-  | 'notices'
-  | 'journals'
-  | 'medications'
-  | 'incidents'
-  | 'pickups'
-  | 'schedule'
-  | 'bookings'
-  | 'shuttle'
-  | 'more';
-
 export type AcademyEventType =
   | 'concert'
   | 'competition'

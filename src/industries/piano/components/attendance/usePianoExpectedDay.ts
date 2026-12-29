@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useStaffScope } from '@/hooks';
+import { useOptionalOrganization } from '@/core/organizations/OrganizationProvider'; import { useTenantClasses } from '@/core/query/useTenantEntities'; import { useStaffScope } from '@/hooks';
 import { StorageService } from '@/services/storage';
 import { StudentService } from '@/core/students';
 import { usePianoDayAttendanceMaps } from './usePianoDayAttendanceMaps';
@@ -26,7 +26,7 @@ export type ExpectedDayStatusRow = {
  * 일자별 「예정 학생 + DAY_ATTENDANCE/PIN 맵」 단일 조회.
  * 출결 화면·원장/강사 홈에서 동일 스토리지 경로를 재사용한다.
  */
-export function usePianoExpectedDay(dateIso: string) {
+export function usePianoExpectedDay(dateIso: string) { const orgId = useOptionalOrganization()?.currentOrganization?.id ?? null; const { data: tenantClasses } = useTenantClasses(orgId);
   const { scopeStudents, scopeClasses } = useStaffScope();
   const { dayRecordMap, pinCheckInIds, refreshKey } = usePianoDayAttendanceMaps(dateIso);
 
@@ -36,8 +36,8 @@ export function usePianoExpectedDay(dateIso: string) {
   );
 
   const classes = useMemo(
-    () => scopeClasses(StorageService.getClasses()),
-    [scopeClasses, refreshKey]
+    () => scopeClasses(tenantClasses),
+    [scopeClasses, tenantClasses]
   );
 
   const expected = useMemo(

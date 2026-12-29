@@ -149,6 +149,5 @@ export function useScheduleService() {
     },
     getCustomerRemainingSessions: () => 0,
     getCustomerSessionPasses: () => [],
-    cancelBookingAsParent: async () => {},
   };
 }

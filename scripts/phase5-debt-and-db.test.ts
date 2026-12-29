@@ -15,8 +15,8 @@ function runTests() {
     kind: string;
   }>;
   assert.ok(
-    baseline.length <= 177,
-    `architecture-import-baseline.json은 177건 이하로 유지되어야 합니다 (현재 ${baseline.length})`
+    baseline.length <= 108,
+    `architecture-import-baseline.json은 108건 이하로 유지되어야 합니다 (현재 ${baseline.length})`
   );
   const missingFiles = baseline.filter((row) => !fs.existsSync(path.resolve(process.cwd(), row.file)));
   assert.deepEqual(
@@ -53,7 +53,7 @@ function runTests() {
   assert.ok(!approvalActions.includes("resource: 'research_projects'"), 'useApprovalInboxActions에 research_projects 무효화 잔존');
 
   // 3. P1-08 잔여 2건 원자적 RPC 전환 검증
-  const parentAccountSvc = readText('src/core/parent/services/parentAccountService.ts');
+  const parentAccountSvc = readText('src/core/parent/services/parentLinkSync.ts');
   assert.ok(
     parentAccountSvc.includes("rpc('replace_org_parent_student_links'"),
     'syncAllParentStudentLinks는 replace_org_parent_student_links 원자 RPC를 호출해야 합니다'
@@ -84,8 +84,8 @@ function runTests() {
 
   const auditSql = readText('scripts/db-traffic-advisor-audit.sql');
   assert.ok(auditSql.includes('pg_stat_user_indexes') && !/\b(DROP|DELETE|UPDATE|ALTER)\s+(TABLE|INDEX|POLICY)\b/i.test(auditSql), 'db-traffic-advisor-audit.sql은 읽기 전용이어야 합니다');
-  assert.ok(readText('scripts/check-database-types.mjs').includes('const MAX_MISSING_FUNCTIONS = 66'));
-  assert.ok(readText('scripts/check-type-safety.mjs').includes('const MAX_ALLOWED_NEVER = 47'));
+  assert.ok(readText('scripts/check-database-types.mjs').includes('const MAX_MISSING_FUNCTIONS = 24'));
+  assert.ok(readText('scripts/check-type-safety.mjs').includes('const MAX_ALLOWED_NEVER = 17'));
 
   console.log('phase5-debt-and-db tests passed!');
 }

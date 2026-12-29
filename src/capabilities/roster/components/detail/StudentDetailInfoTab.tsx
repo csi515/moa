@@ -10,7 +10,7 @@ import {
   studentUsesShuttleService,
 } from '@/capabilities/transport';
 import { formatCurrency, formatPhone, getLevelColor } from '@/utils/formatters';
-import { Award, Bus, Edit, Link2, MapPin, Star, Music2 } from 'lucide-react';
+import { Award, Bus, Edit, MapPin, Star, Music2 } from 'lucide-react';
 import { extractWishlistFromStudent } from '../../helpers/studentWishlistHelpers';
 import { usePermissions } from '@/core/auth/usePermissions';
 import { useModuleLabels } from '@/core/labels';
@@ -32,7 +32,6 @@ interface StudentDetailInfoTabProps {
   showTuition?: boolean;
   canEditStudent?: boolean;
   onEdit: (student: Student) => void;
-  onOpenGuardianLink: () => void;
 }
 
 export const StudentDetailInfoTab: React.FC<StudentDetailInfoTabProps> = ({
@@ -48,7 +47,6 @@ export const StudentDetailInfoTab: React.FC<StudentDetailInfoTabProps> = ({
   showTuition = true,
   canEditStudent = true,
   onEdit,
-  onOpenGuardianLink,
 }) => {
   const { industry } = usePermissions();
   const { t } = useTenantTerms();
@@ -95,18 +93,6 @@ export const StudentDetailInfoTab: React.FC<StudentDetailInfoTabProps> = ({
               {contactLabel} ({guardians.length}명)
             </span>
             <div className="flex items-center gap-2">
-              {/* 학부모 앱 연결 안내 버튼 임시 숨김
-              {isAdmin && isSupabaseConfigured && (
-                <button
-                  type="button"
-                  onClick={onOpenGuardianLink}
-                  className="text-[10px] font-bold text-slate-800 hover:underline min-h-[44px] px-2 flex items-center gap-1"
-                >
-                  <Link2 className="w-3 h-3" />
-                  {contactLabel}에게 MOA 연결 안내
-                </button>
-              )}
-              */}
               {canEditStudent && (
                 <Button
                   type="button"

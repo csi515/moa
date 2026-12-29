@@ -127,8 +127,8 @@ export async function createOrganizationWithPresetSeed(
         addressParts: input.addressParts,
         settings: {
           directorName: input.directorName,
-          representativeName: input.directorName,
-        } as never,
+          representative: input.directorName,
+        },
       });
     } catch (err) {
       console.warn('[organizationPresetSeed] updateOrganization failed:', err instanceof Error ? err.message : 'unknown');

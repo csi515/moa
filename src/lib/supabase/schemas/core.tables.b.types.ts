@@ -709,31 +709,6 @@ export type CoreTablesB = {
     Update: Partial<Database['core']['Tables']['security_profile_email_snapshot']['Insert']>;
     Relationships: [];
   };
-  /** 보호자 연결 코드 preview/redeem 시도 기록 (클라이언트 접근 불가, RPC 내부 전용) */
-  guardian_link_attempts: {
-    Row: {
-      id: string;
-      user_id: string;
-      action: 'preview' | 'redeem';
-      token_hash: string | null;
-      success: boolean;
-      reason: string | null;
-      organization_id: string | null;
-      created_at: string;
-    };
-    Insert: {
-      id?: string;
-      user_id: string;
-      action: 'preview' | 'redeem';
-      token_hash?: string | null;
-      success?: boolean;
-      reason?: string | null;
-      organization_id?: string | null;
-      created_at?: string;
-    };
-    Update: Partial<Database['core']['Tables']['guardian_link_attempts']['Insert']>;
-    Relationships: [];
-  };
   onboarding_tokens: {
     Row: {
       id: string;
@@ -3564,5 +3539,39 @@ export type CoreTablesB = {
         referencedColumns: ['id'];
       },
     ];
+  };
+  events: {
+    Row: {
+      id: string;
+      organization_id: string;
+      owner_user_id: string | null;
+      visibility: string;
+      title: string;
+      start_date: string;
+      end_date: string | null;
+      event_type: string;
+      description: string | null;
+      color: string | null;
+      metadata: Json;
+      created_at: string;
+      updated_at: string;
+    };
+    Insert: {
+      id?: string;
+      organization_id: string;
+      owner_user_id?: string | null;
+      visibility?: string;
+      title: string;
+      start_date: string;
+      end_date?: string | null;
+      event_type?: string;
+      description?: string | null;
+      color?: string | null;
+      metadata?: Json;
+      created_at?: string;
+      updated_at?: string;
+    };
+    Update: Partial<Database['core']['Tables']['events']['Insert']>;
+    Relationships: [];
   };
 }

@@ -8,17 +8,12 @@ export {
 export {
   parseDeepLinksFromUrl,
   parseDeepLinksFromHref,
-  normalizeGuardianLinkCode,
-  isValidGuardianLinkCode,
-  parseGuardianLinkCode,
-  formatGuardianLinkCode,
   parseStaffLinkCode,
 } from './deepLinkParser';
 export { getPublicAppBaseUrl, resolveAppBaseUrl } from './appBaseUrl';
 export {
   applyDeepLinkFromString,
   bootstrapWebDeepLinks,
-  GUARDIAN_LINK_PENDING_EVENT,
 } from './bootstrapDeepLinks';
 export { MobileBootstrap } from './MobileBootstrap';
 export {

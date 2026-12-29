@@ -17,8 +17,8 @@ const SCHEMAS = ['core', 'piano', 'bath', 'platform'];
 
 /** 누락 테이블 허용 목록 (Phase 1 완료: 100% 타이핑 달성으로 0개 유지) */
 const KNOWN_MISSING_TABLES = new Set([]);
-/** 누락 함수 상한선 래치 (Phase 6-A 1차 감축: 213 → 66 트리거/내부 루틴만 허용) */
-const MAX_MISSING_FUNCTIONS = 66;
+/** 누락 함수 상한선 래치 (소비자 포털 제거 후 잔여 트리거/내부 루틴만 허용: 24) */
+const MAX_MISSING_FUNCTIONS = 24;
 
 const CREATE_TABLE_RE =
   /CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?(core|piano|bath|platform)\.([A-Za-z_][A-Za-z0-9_]*)/gi;

@@ -42,7 +42,7 @@ export async function upsertShuttleBoardingLog(params: {
         boarding_date: params.boardingDate,
         status: params.status,
         logged_at: params.loggedAt,
-      } as never,
+      },
       { onConflict: 'organization_id,route_id,stop_id,customer_id,boarding_date' }
     );
 }

@@ -1,1 +1,1 @@
-﻿export { ExpenseManagementView } from '@/capabilities/finance';
+﻿export { ExpenseManagementView } from '@/capabilities/billing';

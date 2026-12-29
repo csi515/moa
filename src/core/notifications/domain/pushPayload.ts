@@ -20,12 +20,13 @@ export interface WebPushPayload {
 export function buildAttendancePushPayload(
   studentName: string,
   actionTime: string,
-  options?: { actionType?: 'checkin' | 'checkout'; url?: string }
+  options?: { actionType?: 'checkin' | 'checkout'; url?: string; nowMs?: number }
 ): WebPushPayload {
   const safeName = studentName?.trim() || '회원';
+  const nowMs = options?.nowMs ?? Date.now();
   const safeTime =
     actionTime?.trim() ||
-    new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+    new Date(nowMs).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
   const isCheckin = options?.actionType !== 'checkout';
   const actionLabel = isCheckin ? '출석' : '하원/퇴실';
 
@@ -34,9 +35,9 @@ export function buildAttendancePushPayload(
     body: `${safeName}님이 ${safeTime}에 ${actionLabel} 처리되었습니다.`,
     icon: '/vite.svg',
     badge: '/vite.svg',
-    tag: `attendance-${Date.now()}`,
+    tag: `attendance-${nowMs}`,
     url: options?.url || '/workspace/attendance',
-    timestamp: Date.now(),
+    timestamp: nowMs,
     data: {
       studentName: safeName,
       actionTime: safeTime,
@@ -51,10 +52,11 @@ export function buildAttendancePushPayload(
 export function buildPassExpiringPushPayload(
   passName: string,
   remainingDays: number,
-  options?: { url?: string }
+  options?: { url?: string; nowMs?: number }
 ): WebPushPayload {
   const safePass = passName?.trim() || '이용권';
   const days = Math.max(0, Math.floor(remainingDays));
+  const nowMs = options?.nowMs ?? Date.now();
 
   return {
     title: `[이용권 만료 예정] ${safePass}`,
@@ -62,8 +64,8 @@ export function buildPassExpiringPushPayload(
     icon: '/vite.svg',
     badge: '/vite.svg',
     tag: `pass-expiring-${safePass}`,
-    url: options?.url || '/customer/pass',
-    timestamp: Date.now(),
+    url: options?.url || '/workspace',
+    timestamp: nowMs,
     data: {
       passName: safePass,
       remainingDays: days,

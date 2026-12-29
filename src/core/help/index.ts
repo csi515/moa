@@ -1,6 +1,5 @@
 export type { FeatureGuideItem, FeatureGuideSection, PresetGuideResolver } from './featureGuides';
-export { getAdultStudentPortalGuide, getIndustryFeatureGuide, registerPresetGuideResolver } from './featureGuides';
-export { AdultStudentGuidePanel } from './components/AdultStudentGuidePanel';
+export { getIndustryFeatureGuide, registerPresetGuideResolver } from './featureGuides';
 export { IndustryFeatureGuidePanel } from './components/IndustryFeatureGuidePanel';
 export { ContextualFeatureHelp } from './components/ContextualFeatureHelp';
 export { findFeatureGuideForTab } from './findFeatureGuideForTab';

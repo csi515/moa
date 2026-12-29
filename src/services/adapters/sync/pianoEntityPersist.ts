@@ -5,6 +5,7 @@ import type {
 } from '../../../types';
 import { getPianoClient } from '../../../lib/supabase/pianoClient';
 import { getCoreClient } from '../../../lib/supabase';
+import type { Database } from '../../../lib/supabase/database.types';
 import { writeLocal } from '../localStorageEngine';
 import { STORAGE_KEYS, type StorageKey } from '../storageKeys';
 import type { PersistAbortGuard, SyncCache } from './syncTypes';
@@ -186,7 +187,9 @@ export async function persistPianoTable<T extends { id: string }>(
   const rows = toRows(items);
   const upsertRow = (row: T) => {
     if (table === 'events') {
-      return getCoreClient().from('events').upsert(row as never);
+      return getCoreClient()
+        .from('events')
+        .upsert(row as unknown as Database['core']['Tables']['events']['Insert']);
     }
     return getPianoClient().from(table).upsert(row as never);
   };

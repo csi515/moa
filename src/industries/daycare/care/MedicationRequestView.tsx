@@ -1,7 +1,8 @@
 import { useMemo, useState, type FC, type FormEvent } from 'react';
 import { useApp } from '@/context/AppContext';
+import { useOptionalOrganization } from '@/core/organizations/OrganizationProvider';
+import { useTenantCustomers } from '@/core/query/useTenantEntities';
 import { useStaffScope, useStorageRefresh } from '@/hooks';
-import { StorageService } from '@/services/storage';
 import { todayIsoLocal } from '@/shared/utils/localDate';
 import { careStorage } from './careStorage';
 import { PageHeader, EmptyState, Modal } from '@/shared/components';
@@ -18,13 +19,15 @@ type StatusFilter = 'ALL' | MedicationStatus;
 
 export const MedicationRequestView: FC<{ embedded?: boolean }> = ({ embedded = false }) => {
   const { showToast, openConfirmDialog, currentUser } = useApp();
+  const orgId = useOptionalOrganization()?.currentOrganization?.id ?? null;
   const { scopeStudents } = useStaffScope();
   const refreshKey = useStorageRefresh();
+  const { data: tenantStudents } = useTenantCustomers(orgId);
   const labels = useModuleLabels();
 
   const students = useMemo(
-    () => scopeStudents(StorageService.getStudents()).filter((s) => s.status === 'active'),
-    [scopeStudents, refreshKey]
+    () => scopeStudents(tenantStudents).filter((s) => s.status === 'active'),
+    [scopeStudents, tenantStudents]
   );
   const requests = useMemo(() => careStorage.getMedicationRequests(), [refreshKey]);
 

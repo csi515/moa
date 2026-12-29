@@ -63,71 +63,59 @@ test.describe('4대 페르소나 종합 케이스 점검 (Four Personas Audit)',
     ).toBeVisible({ timeout: 10000 });
   });
 
-  test('Case 3: 일반 고객(Customer) - 모바일 이용권 지갑 및 잔여 횟수 셀프서비스 점검', async ({ page }) => {
+  test('Case 3: 비회원/폐지된 소비자 경로(/customer/pass, /signup/customer) 안전 폴백 및 모바일 뷰포트 점검', async ({ page }) => {
     await setupE2EMocks(page, {
       userId: 'b2b4631b-ab64-4536-8451-fbcae1a6bedf',
-      userEmail: 'customer_test@moa.app',
-      userName: '박수강',
+      userEmail: 'member_mobile@moa.app',
+      userName: '김원장',
       orgName: ORG_NAME,
       orgId: ORG_ID,
-      role: 'customer',
+      role: 'owner',
     });
 
-    // 고객 모바일 뷰포트 설정
     await page.setViewportSize({ width: 375, height: 667 });
 
     await page.goto('/login');
     await expect(page.getByTestId('login-container')).toBeVisible();
-    await page.getByTestId('input-email').fill('customer_test@moa.app');
+    await page.getByTestId('input-email').fill('member_mobile@moa.app');
     await page.getByTestId('input-password').fill('TestPassword123!');
     await page.getByTestId('btn-email-submit').click();
 
-    // 고객 이용권 지갑 이동
-    await page.goto('/customer/pass');
-    await page.waitForLoadState('domcontentloaded');
-    await expect(page.locator('body')).toBeVisible();
+    // 폐지된 소비자 경로 진입 시 에러 바운더리 없이 안전 폴백
+    for (const removedRoute of ['/customer/pass', '/signup/customer']) {
+      await page.goto(removedRoute);
+      await page.waitForLoadState('domcontentloaded');
+      await expect(page.locator('body')).toBeVisible();
+      await expect(page.getByText(/Something went wrong|Unhandled/i)).toHaveCount(0);
+    }
 
     // 모바일 뷰포트 오버플로우 없음 검증
     const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
     const clientWidth = await page.evaluate(() => document.documentElement.clientWidth);
     expect(scrollWidth).toBeLessThanOrEqual(clientWidth + 2);
-
-    // 고객 역할로 관리자 라우트(/admin/tenants) 접근 시 차단 확인
-    await page.goto('/admin/tenants');
-    await page.waitForLoadState('domcontentloaded');
-    await expect(page.getByText(/슈퍼관리자|전체 테넌트 목록/i)).toHaveCount(0);
-
-    // 고객 역할로 메인 루트(/) 접근 시 수강생 전용 포털(CustomerShell) 안전 렌더링 검증
-    await page.goto('/');
-    await page.waitForLoadState('domcontentloaded');
-    await expect(page.locator('body')).toBeVisible();
-    const homeText = await page.textContent('body');
-    expect(homeText).toBeDefined();
   });
 
-  test('Case 4: 학부모(Parent) - 학부모 포털 및 자녀 원생 정보 연결 점검', async ({ page }) => {
+  test('Case 4: 폐지된 학부모 포털(/parent, /claim) 폴백 및 직원 민감 재무 라우트 차단 점검', async ({ page }) => {
     await setupE2EMocks(page, {
       userId: '178baa57-7fdc-42b6-a609-70a38caedf71',
-      userEmail: 'parent_test@moa.app',
-      userName: '최학부모',
+      userEmail: 'staff_audit@moa.app',
+      userName: '박강사',
       orgName: ORG_NAME,
       orgId: ORG_ID,
-      role: 'parent',
+      role: 'instructor',
     });
 
-    // 학부모 포털 진입
     await page.goto('/login');
-    await page.getByTestId('input-email').fill('parent_test@moa.app');
+    await page.getByTestId('input-email').fill('staff_audit@moa.app');
     await page.getByTestId('input-password').fill('TestPassword123!');
     await page.getByTestId('btn-email-submit').click();
 
-    await page.goto('/parent');
-    await page.waitForLoadState('domcontentloaded');
-    await expect(page.locator('body')).toBeVisible();
-
-    // 학부모 전용 포털 레이아웃 확인 및 관리자/재무 단독 라우트 차단 검증
-    const bodyText = await page.textContent('body');
-    expect(bodyText).toBeDefined();
+    for (const removedRoute of ['/parent', '/claim/test-token']) {
+      await page.goto(removedRoute);
+      await page.waitForLoadState('domcontentloaded');
+      await expect(page.locator('body')).toBeVisible();
+      await expect(page.getByText(/Something went wrong|Unhandled/i)).toHaveCount(0);
+    }
 
     await page.goto('/billing');
     await page.waitForLoadState('domcontentloaded');

@@ -14,7 +14,7 @@ import {
 } from './entityMappers';
 import type { Booking, ServiceOffering, SessionPass } from '../../../core/types/schedule';
 import { sessionToCoreRow } from './attendanceEntityMappers';
-import type { AttendanceSession } from '../../../core/attendance/types';
+import type { AttendanceSession } from '@/shared/attendance/types';
 import type { PersistAbortGuard, SyncCache } from './syncTypes';
 import {
   buildValidStaffIdSet,
@@ -301,7 +301,7 @@ export async function persistSessionPasses(
   const ok = await runRowUpserts(
     rows,
     isAborted,
-    (row) => client.from('session_passes' as 'schedules').upsert(row as never),
+    (row) => client.from('session_passes').upsert(row),
     logUpsertError('session_pass')
   );
 

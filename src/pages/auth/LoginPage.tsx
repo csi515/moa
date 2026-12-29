@@ -9,7 +9,7 @@ import {
   CheckCircle2,
   Zap,
 } from "lucide-react";
-import { MobileLoginForm, type LoginTargetGroup, type WorkplaceRole } from "@/components/auth/MobileLoginForm";
+import { MobileLoginForm } from "@/components/auth/MobileLoginForm";
 import { useAuth } from "@/core/auth/AuthProvider";
 import { isAppsInToss } from "@/core/auth/domain/platformDetector";
 import { loginWithToss } from "@/core/auth/services/tossAuthService";
@@ -20,12 +20,10 @@ import {
 import {
   readLoginReturnPath,
   resolvePostLoginPath,
-  shouldEnterCustomerPortal,
 } from "@/core/auth/utils/postLoginNavigation";
 import { consumeOAuthCallbackError } from "@/core/auth/oauthCallbackError";
 import * as authService from "@/core/auth/services/authService";
 import { appBrand } from "@/core/brand";
-import { useOrganization } from "@/core/organizations/OrganizationProvider";
 import { AlertBanner, Button } from "@/shared/components/ui";
 
 export const LoginPage: React.FC = () => {
@@ -37,26 +35,19 @@ export const LoginPage: React.FC = () => {
   const [isTossLoading, setIsTossLoading] = useState(false);
   const [language, setLanguage] = useState<'ko' | 'en'>('ko');
   const [rememberMe, setRememberMe] = useState(true);
-  const [loginTargetGroup, setLoginTargetGroup] = useState<LoginTargetGroup>('workplace');
-  const [workplaceRole, setWorkplaceRole] = useState<WorkplaceRole>('owner');
 
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const returnUrl = readLoginReturnPath(searchParams);
   const { mutate: login, isPending: isLoading } = useLogin<{ email: string; password: string; rememberMe?: boolean }>();
   const { signInWithGoogle, signInWithApple, signInWithKakao, signInWithNaver } = useAuth();
-  const { enterCustomerPortal } = useOrganization();
   const isEn = language === "en";
 
-  const goAfterLogin = (redirectTo: string | null | undefined, group: LoginTargetGroup) => {
+  const goAfterLogin = (redirectTo: string | null | undefined) => {
     const path = resolvePostLoginPath({
       returnPath: returnUrl,
-      loginTargetGroup: group,
       redirectTo,
     });
-    if (shouldEnterCustomerPortal(path, group)) {
-      enterCustomerPortal();
-    }
     navigate(path);
   };
 
@@ -106,9 +97,7 @@ export const LoginPage: React.FC = () => {
     try {
       const result = await loginWithToss();
       if (result.success) {
-        const group: LoginTargetGroup =
-          loginTargetGroup === "customer" || result.role === "customer" ? "customer" : "workplace";
-        goAfterLogin(null, group);
+        goAfterLogin(null);
       } else {
         setErrorMessage(
           result.error || "토스 로그인 연동에 실패했습니다. 다시 시도해 주세요."
@@ -162,7 +151,7 @@ export const LoginPage: React.FC = () => {
             setErrorMessage(mapLoginErrorMessage(data?.error?.message));
             return;
           }
-          goAfterLogin(data?.redirectTo, loginTargetGroup);
+          goAfterLogin(data?.redirectTo);
         },
         onError: (error: any) => {
           setErrorMessage(mapLoginErrorMessage(error?.message));
@@ -356,10 +345,6 @@ export const LoginPage: React.FC = () => {
             rememberMe={rememberMe}
             onRememberMeChange={setRememberMe}
             returnUrl={returnUrl ?? undefined}
-            loginTargetGroup={loginTargetGroup}
-            onLoginTargetGroupChange={setLoginTargetGroup}
-            workplaceRole={workplaceRole}
-            onWorkplaceRoleChange={setWorkplaceRole}
           />
         </div>
       </main>

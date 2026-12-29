@@ -62,9 +62,6 @@ export function validateStudentForm(input: StudentFormValidationInput): StudentF
         if (!g.name.trim()) errors[`guardian-${idx}-name`] = message;
         if (!g.phone.trim()) errors[`guardian-${idx}-phone`] = message;
       }
-      if (g.invite && !g.email.trim()) {
-        errors[`guardian-${idx}-email`] = `초대 기능 사용 시 ${contactLabel} 이메일을 입력해 주세요`;
-      }
     });
 
     const parentKeys = guardians.map((g) =>

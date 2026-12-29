@@ -13,7 +13,6 @@ export interface GuardianFormEntry {
   email: string;
   relationship: GuardianRelationship;
   isPrimary: boolean;
-  invite: boolean;
 }
 
 export interface StudentFormData {
@@ -61,7 +60,6 @@ export function newGuardianEntry(primary = false): GuardianFormEntry {
     email: '',
     relationship: 'mother',
     isPrimary: primary,
-    invite: false,
   };
 }
 

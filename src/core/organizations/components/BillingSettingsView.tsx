@@ -3,6 +3,7 @@ import { DESKTOP_CONTAINERS } from '@/shared/styles/density';
 import { useWorkUi as useApp } from '@/shared/navigation/useWorkUi';
 import { usePermissions } from '@/core/auth/usePermissions';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
+import { useTenantStaff } from '@/core/query/useTenantEntities';
 import { StorageService } from '@/services/storage';
 import {
   Button,
@@ -184,6 +185,7 @@ export const BillingSettingsView: FC = () => {
   const customerLabel = labels.customer.singular || getCustomerLabel(industry);
   const feeLabel = getFeeLabel(industry);
   const org = useOrganization();
+  const { data: staffMembers } = useTenantStaff(org.currentOrganization?.id);
   const depositSupported = industrySupportsDeposit(industry);
   const bankAccountPlaceholder = getBankAccountPlaceholder(industry);
 
@@ -750,7 +752,7 @@ export const BillingSettingsView: FC = () => {
                 </FormField>
               )}
               {renderStaffHoursFields({
-                teachers: StorageService.getTeachers().filter((t) => t.status === 'active'),
+                teachers: staffMembers.filter((t) => t.status === 'active'),
                 windows: draftSettings.staffHours || [],
                 onChange: (staffHours) => setDraftSettings({ ...draftSettings, staffHours }),
               })}

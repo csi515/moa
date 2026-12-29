@@ -3,7 +3,7 @@ import { Download, Printer, ExternalLink, Copy, Check } from 'lucide-react';
 import { QRCodeCanvas, QRCodeSVG } from 'qrcode.react';
 import { usePermissions } from '@/core/auth/usePermissions';
 import { getPlaceLabel } from '@/core/industry/industryUi';
-import { getAppBaseUrl } from '@/core/parent/services/parentInviteService';
+const getAppBaseUrl = () => (typeof window !== 'undefined' ? window.location.origin : '');
 import { Modal } from '@/shared/components/ui/Modal';
 import { showToast } from '@/shared/feedback/uiFeedback';
 

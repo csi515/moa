@@ -77,7 +77,6 @@ export function resolveNavHighlightTab(tab: NavTab): NavTab {
     case 'payroll':
       return 'finance';
     case 'parents':
-    case 'enrollment-requests':
       return 'students';
     case 'passes':
       return 'members';

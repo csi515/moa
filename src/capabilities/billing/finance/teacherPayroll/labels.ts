@@ -1,39 +1,8 @@
-import type { TeacherPayType } from '@/capabilities/billing/finance/billingLedgerTypes';
+import type { TeacherPayType } from '@/shared/contracts/teacherPayroll';
+import { payTypeLabel, payTypeRateUnitLabel, payTypeUsesUnitRate } from '@/shared/contracts/teacherPayroll';
 import type { PayrollSettlementStatus } from './types';
 
-export function payTypeUsesUnitRate(payType: TeacherPayType): boolean {
-  return payType === 'hourly' || payType === 'attendance' || payType === 'work_hours';
-}
-
-export function payTypeLabel(payType: TeacherPayType): string {
-  switch (payType) {
-    case 'hourly':
-      return '수업 실적';
-    case 'attendance':
-      return '출근 횟수';
-    case 'work_hours':
-      return '근무 시간';
-    case 'monthly':
-      return '월급';
-    default:
-      return '미설정';
-  }
-}
-
-export function payTypeRateUnitLabel(payType: TeacherPayType): string {
-  switch (payType) {
-    case 'hourly':
-      return '원 / 회';
-    case 'attendance':
-      return '원 / 출근';
-    case 'work_hours':
-      return '원 / 시간';
-    case 'monthly':
-      return '원 / 월';
-    default:
-      return '원';
-  }
-}
+export { payTypeLabel, payTypeRateUnitLabel, payTypeUsesUnitRate };
 
 export function quantityUnitLabel(payType: TeacherPayType): string {
   switch (payType) {

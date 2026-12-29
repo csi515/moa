@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { getCoreClient, isSupabaseConfigured } from '@/lib/supabase';
 import { createTenantQueryKey } from '@/core/query/tenantQueryKeys';
-import { StorageService } from '@/services/storage';
+import { offlineTenantFallback } from '@/services/storage/offlineTenantFallback';
 import { useStorageRefresh } from '@/hooks';
 import {
   consultationRowToApp,
@@ -12,10 +12,12 @@ import {
   serviceRowToClass,
   staffRowToTeacher,
 } from '@/services/adapters/sync/mappers';
+import { notificationRowToApp } from '@/services/adapters/sync/mappers/notificationMappers';
 import { todayIsoLocal } from '@/shared/utils/localDate';
 import type { Student } from '@/types/customer';
 import type { Teacher } from '@/types/teacher';
 import type { ClassItem } from '@/types/classItem';
+import type { AppNotification } from '@/core/notices/notificationTypes';
 
 type TuitionInvoice = ReturnType<typeof paymentRowToInvoice>;
 type Consultation = ReturnType<typeof consultationRowToApp>;
@@ -42,14 +44,14 @@ export function useTenantCustomers(organizationId?: string | null) {
         .abortSignal(signal);
       if (error || !Array.isArray(data)) return null;
       return data
-        .filter((row) => isStudentCustomer((row as { metadata?: unknown }).metadata as never))
+        .filter((row) => isStudentCustomer((row as { metadata?: unknown }).metadata))
         .map((row) => customerRowToStudent(row as Parameters<typeof customerRowToStudent>[0]));
     },
   });
 
   const fallback = useMemo(() => {
     void refreshKey;
-    return useRemote ? [] : StorageService.getStudents();
+    return useRemote ? [] : offlineTenantFallback.getStudents();
   }, [useRemote, refreshKey]);
 
   return {
@@ -85,7 +87,7 @@ export function useTenantStaff(organizationId?: string | null) {
 
   const fallback = useMemo(() => {
     void refreshKey;
-    return useRemote ? [] : StorageService.getTeachers();
+    return useRemote ? [] : offlineTenantFallback.getTeachers();
   }, [useRemote, refreshKey]);
 
   return {
@@ -121,7 +123,7 @@ export function useTenantClasses(organizationId?: string | null) {
 
   const fallback = useMemo(() => {
     void refreshKey;
-    return useRemote ? [] : StorageService.getClasses();
+    return useRemote ? [] : offlineTenantFallback.getClasses();
   }, [useRemote, refreshKey]);
 
   return {
@@ -159,7 +161,7 @@ export function useTenantInvoices(organizationId?: string | null) {
 
   const fallback = useMemo(() => {
     void refreshKey;
-    return useRemote ? [] : StorageService.getInvoices();
+    return useRemote ? [] : offlineTenantFallback.getInvoices();
   }, [useRemote, refreshKey]);
 
   return {
@@ -198,7 +200,7 @@ export function useTenantConsultations(organizationId?: string | null) {
 
   const fallback = useMemo(() => {
     void refreshKey;
-    return useRemote ? [] : StorageService.getConsultations();
+    return useRemote ? [] : offlineTenantFallback.getConsultations();
   }, [useRemote, refreshKey]);
 
   return {
@@ -241,7 +243,7 @@ export function useTenantCheckedInCount(organizationId?: string | null, dateIso?
   const fallback = useMemo(() => {
     void refreshKey;
     if (useRemote) return 0;
-    const sessions = StorageService.getAttendanceSessions().filter(
+    const sessions = offlineTenantFallback.getAttendanceSessions().filter(
       (session) => session.sessionDate === targetDate
     );
     return new Set(
@@ -334,7 +336,7 @@ export function useTenantPagedInvoices(
   const fallback = useMemo(() => {
     void refreshKey;
     return slicePagedFallback<TuitionInvoice>(
-      useRemote ? [] : StorageService.getInvoices(),
+      useRemote ? [] : offlineTenantFallback.getInvoices(),
       range.page,
       range.pageSize
     );
@@ -397,7 +399,7 @@ export function useTenantPagedConsultations(
   const fallback = useMemo(() => {
     void refreshKey;
     return slicePagedFallback<Consultation>(
-      useRemote ? [] : StorageService.getConsultations(),
+      useRemote ? [] : offlineTenantFallback.getConsultations(),
       range.page,
       range.pageSize
     );
@@ -412,6 +414,45 @@ export function useTenantPagedConsultations(
     page: range.page,
     pageSize: range.pageSize,
     totalPages,
+    isLoading: useRemote ? query.isLoading : false,
+    refetch: query.refetch,
+  };
+}
+
+/**
+ * 테넌트 단위 공지/알림(notifications) 목록 단일 조회 훅 (SSOT)
+ */
+export function useTenantNotifications(organizationId?: string | null) {
+  const refreshKey = useStorageRefresh();
+  const useRemote = isSupabaseConfigured() && Boolean(organizationId);
+
+  const query = useQuery({
+    queryKey: createTenantQueryKey(organizationId, 'tenant_notifications'),
+    enabled: useRemote,
+    staleTime: 30_000,
+    queryFn: async ({ signal }): Promise<AppNotification[] | null> => {
+      if (!organizationId) return null;
+      const client = getCoreClient();
+      const { data, error } = await client
+        .from('notifications')
+        .select('*')
+        .eq('organization_id', organizationId)
+        .order('created_at', { ascending: false })
+        .abortSignal(signal);
+      if (error || !Array.isArray(data)) return null;
+      return data.map((row) =>
+        notificationRowToApp(row as Parameters<typeof notificationRowToApp>[0])
+      );
+    },
+  });
+
+  const fallback = useMemo(() => {
+    void refreshKey;
+    return useRemote ? [] : offlineTenantFallback.getNotifications();
+  }, [useRemote, refreshKey]);
+
+  return {
+    data: query.data ?? fallback,
     isLoading: useRemote ? query.isLoading : false,
     refetch: query.refetch,
   };

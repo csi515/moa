@@ -20,6 +20,7 @@ import { createLogger } from '@/core/logging';
 const logger = createLogger('OrganizationService');
 import { getCoreClient } from '../../../lib/supabase';
 import type { MemberRole, Organization } from '../../../lib/supabase';
+import type { Database, Json } from '../../../lib/supabase/database.types';
 import {
   prepareCreateOrganizationInput,
   resolveCreateBusinessPhone,
@@ -421,7 +422,7 @@ export async function updateOrganization(
     addressParts?: OrganizationAddressValue;
   }
 ): Promise<void> {
-  const payload: Record<string, unknown> = {};
+  const payload: Database['core']['Tables']['organizations']['Update'] = {};
 
   if (updates.name !== undefined) {
     payload.name = updates.name;
@@ -459,7 +460,7 @@ export async function updateOrganization(
       mergedSettings.address = updates.settings.address;
       mergedSettings.businessAddress = updates.settings.address;
     }
-    payload.settings = mergedSettings;
+    payload.settings = mergedSettings as Json;
   } else if (updates.settings !== undefined) {
     const { data: currentOrg, error: fetchError } = await getCoreClient()
       .from('organizations')
@@ -470,13 +471,12 @@ export async function updateOrganization(
     if (fetchError) throw fetchError;
 
     const currentSettings = (currentOrg?.settings as Record<string, unknown>) ?? {};
-    payload.settings = { ...currentSettings, ...updates.settings };
+    payload.settings = { ...currentSettings, ...updates.settings } as Json;
   }
 
   const { error } = await getCoreClient()
     .from('organizations')
-    // Supabase Update 타입이 과도하게 좁혀져 payload(Record)를 직접 받지 못함
-    .update(payload as never)
+    .update(payload)
     .eq('id', organizationId);
 
   if (error) throw error;
@@ -548,10 +548,17 @@ export async function createInitialDepartments(
 ): Promise<void> {
   if (!organizationId || !departments || departments.length === 0) return;
   const client = getCoreClient();
-  const rows = departments.map((d) => ({
-    organization_id: organizationId,
-    name: d.name.trim(),
-  }));
+  const rows = departments.map((d) => {
+    const id = crypto.randomUUID();
+    return {
+      id,
+      organization_id: organizationId,
+      name: d.name.trim(),
+      ...(d.code ? { code: d.code } : {}),
+      path: `/${id}/`,
+      depth: 1,
+    };
+  });
 
   const { error } = await client.from('departments').insert(rows);
   if (error) {

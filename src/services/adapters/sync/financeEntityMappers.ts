@@ -1,6 +1,6 @@
 ﻿import type { Json, PaymentMethod as DbPaymentMethod } from '@/lib/supabase/database.types';
-import type { FinanceExpense, IncomeEntry } from '@/capabilities/finance/types';
-import type { TeacherPayrollSettlement } from '@/capabilities/finance/teacherPayroll/settlements';
+import type { FinanceExpense, IncomeEntry } from '@/capabilities/billing/finance/types';
+import type { TeacherPayrollSettlement } from '@/capabilities/billing/finance/teacherPayroll/settlements';
 import type { Expense, TuitionInvoice, TuitionPayment } from '@/capabilities/billing/finance/billingLedgerTypes';
 
 const APP_TO_DB_PAYMENT: Record<string, DbPaymentMethod> = {

@@ -222,38 +222,7 @@ BEGIN
 END $$;
 RESET ROLE;
 
--- ---------- 10. 레거시 1-인자 오버로드 제거: 인자 1개 호출도 안전한 (TEXT,JSONB) 로 해석 ----------
-SELECT set_config('t.parent',  gen_random_uuid()::text, true);
-SELECT set_config('t.student', gen_random_uuid()::text, true);
-INSERT INTO core.customers (id, organization_id, name, email, metadata) VALUES
-  (current_setting('t.parent')::uuid,  current_setting('t.org')::uuid, '박학부', 'p@staff.test', '{"entityType":"parent"}'),
-  (current_setting('t.student')::uuid, current_setting('t.org')::uuid, '박학생', NULL, '{"entityType":"student"}');
-INSERT INTO core.parent_student_links (organization_id, parent_customer_id, student_customer_id)
-VALUES (current_setting('t.org')::uuid, current_setting('t.parent')::uuid, current_setting('t.student')::uuid);
-SET LOCAL ROLE authenticated;
-SELECT set_config('request.jwt.claim.sub', current_setting('t.owner'), true);
-SELECT set_config('t.ptok', core.invite_parent_member(
-  current_setting('t.org')::uuid, current_setting('t.parent')::uuid, 'p@staff.test')->'link_codes'->0->>'token', true);
-SELECT set_config('request.jwt.claim.sub', current_setting('t.other'), true);
-SELECT set_config('t.r10', core.redeem_guardian_link_token(current_setting('t.ptok')::text)::text, true);
-RESET ROLE;
-DO $$
-BEGIN
-  IF (current_setting('t.r10')::jsonb->>'success')::boolean IS DISTINCT FROM true THEN
-    RAISE EXCEPTION 'FAIL 10: legacy redeem %', current_setting('t.r10');
-  END IF;
-  -- 2-인자 경로만 수행하는 동작: 학부모 고객 연결 + 동의 기록
-  IF (SELECT user_id FROM core.customers WHERE id = current_setting('t.parent')::uuid) IS DISTINCT FROM current_setting('t.other')::uuid
-     OR NOT EXISTS (SELECT 1 FROM core.academy_data_sharing_consents WHERE organization_id = current_setting('t.org')::uuid) THEN
-    RAISE EXCEPTION 'FAIL 10b: single-arg call did not use 2-arg path';
-  END IF;
-  IF to_regprocedure('core.redeem_guardian_link_token(text)') IS NOT NULL THEN
-    RAISE EXCEPTION 'FAIL 10c: legacy overload still exists';
-  END IF;
-  RAISE NOTICE 'PASS 10: single-arg redeem call resolves to redeem(TEXT,JSONB)';
-END $$;
-
--- ---------- 11. register_auth_provider: 클라이언트 email 불신 ----------
+-- ---------- 10. register_auth_provider: 클라이언트 email 불신 ----------
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub', current_setting('t.other'), true);
 SELECT core.register_auth_provider('kakao', 'kakao-123', 'owner@staff.test', NULL, '{}'::jsonb);

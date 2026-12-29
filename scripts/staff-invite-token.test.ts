@@ -101,7 +101,7 @@ assert.match(acceptModal, /previewStaffInvite\(/);
 assert.match(acceptModal, /acceptStaffInvite\(code\)/);
 assert.match(read('src/SupabaseAppGate.tsx'), /<PendingStaffInviteGate \/>/);
 assert.match(read('src/core/platform/bootstrapDeepLinks.ts'), /notifyStaffLinkPending\(\)/);
-const teacherView = read('src/core/academy/components/teachers/TeacherManagementView.tsx');
+const teacherView = read('src/core/staff/components/TeacherManagementView.tsx');
 assert.match(teacherView, /<StaffInviteResultModal/);
 assert.match(teacherView, /재발급/);
 assert.doesNotMatch(teacherView, /가입 시 자동 연결|다시 초대하면 연결/);

@@ -32,10 +32,9 @@ export const authProvider: AuthProvider = {
               },
             };
           }
-          const targetPath = result.role === "customer" ? "/customer/pass" : "/workspace";
           return {
             success: true,
-            redirectTo: targetPath,
+            redirectTo: "/workspace",
           };
         }
         if (provider === "google") {

@@ -1,4 +1,4 @@
-import { StorageService } from '@/services/storage';
+import { useOptionalOrganization } from '@/core/organizations/OrganizationProvider'; import { useTenantCustomers, useTenantInvoices } from '@/core/query/useTenantEntities'; import { StorageService } from '@/services/storage';
 import type { ClassItem } from '@/types/classItem';
 import type { Student } from '@/types/customer';
 import type { TuitionInvoice } from '@/capabilities/billing/finance/billingLedgerTypes';
@@ -24,13 +24,13 @@ export interface DirectorDashboardData {
  * @legacy 구 원장 대시보드(통계·차트). 현재 홈은 DirectorTodayHome + useDirectorTodayDashboard.
  * 참조·회귀용으로 유지. 신규 UI는 Today* 경로를 사용한다.
  */
-export function useDirectorDashboard(): DirectorDashboardData {
+export function useDirectorDashboard(): DirectorDashboardData { const orgId = useOptionalOrganization()?.currentOrganization?.id ?? null; const { data: students } = useTenantCustomers(orgId); const { data: invoices } = useTenantInvoices(orgId);
   const stats = StorageService.getDashboardStats();
   const tbStats = StorageService.getTextbookStats();
   const lowStockBooks = StorageService.getLowStockTextbooks();
   const recentSales = StorageService.getTextbookSales().slice(0, 4);
-  const students = StorageService.getStudents();
-  const recentInvoices = StorageService.getUnpaidInvoices().slice(0, 3);
+  // students resolved via useTenantCustomers above
+  const recentInvoices = invoices.filter((inv) => inv.status !== 'paid' && inv.unpaidAmount > 0).slice(0, 3);
   const unpaidStats = StorageService.getUnifiedUnpaidStats();
   const makeupPendingCount = StorageService.getMakeupItems().filter((item) => item.status === 'pending').length;
 

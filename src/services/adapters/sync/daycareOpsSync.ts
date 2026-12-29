@@ -193,7 +193,7 @@ export async function persistDaycareOpsEntity(
         organizationId,
         cache,
         key,
-        (items) => items.map((item) => childLegalRecordToRow(item as never, organizationId)),
+        (items) => items.map((item) => childLegalRecordToRow(item as Parameters<typeof childLegalRecordToRow>[0], organizationId)),
         isAborted
       );
     case STORAGE_KEYS.CARE_INCIDENTS:
@@ -202,7 +202,7 @@ export async function persistDaycareOpsEntity(
         organizationId,
         cache,
         key,
-        (items) => items.map((item) => careIncidentToRow(item as never, organizationId)),
+        (items) => items.map((item) => careIncidentToRow(item as Parameters<typeof careIncidentToRow>[0], organizationId)),
         isAborted
       );
     case STORAGE_KEYS.CARE_STAFF_HEALTH_CERTS:
@@ -211,7 +211,7 @@ export async function persistDaycareOpsEntity(
         organizationId,
         cache,
         key,
-        (items) => items.map((item) => staffHealthCertToRow(item as never, organizationId)),
+        (items) => items.map((item) => staffHealthCertToRow(item as Parameters<typeof staffHealthCertToRow>[0], organizationId)),
         isAborted
       );
     case STORAGE_KEYS.CARE_SAFETY_LOGS:
@@ -220,7 +220,7 @@ export async function persistDaycareOpsEntity(
         organizationId,
         cache,
         key,
-        (items) => items.map((item) => safetyLogToRow(item as never, organizationId)),
+        (items) => items.map((item) => safetyLogToRow(item as Parameters<typeof safetyLogToRow>[0], organizationId)),
         isAborted
       );
     case STORAGE_KEYS.CARE_MEAL_SAMPLES:
@@ -229,7 +229,7 @@ export async function persistDaycareOpsEntity(
         organizationId,
         cache,
         key,
-        (items) => items.map((item) => mealSampleToRow(item as never, organizationId)),
+        (items) => items.map((item) => mealSampleToRow(item as Parameters<typeof mealSampleToRow>[0], organizationId)),
         isAborted
       );
     case STORAGE_KEYS.CARE_CCTV_REQUESTS:
@@ -238,7 +238,7 @@ export async function persistDaycareOpsEntity(
         organizationId,
         cache,
         key,
-        (items) => items.map((item) => cctvRequestToRow(item as never, organizationId)),
+        (items) => items.map((item) => cctvRequestToRow(item as Parameters<typeof cctvRequestToRow>[0], organizationId)),
         isAborted
       );
     case STORAGE_KEYS.CARE_PICKUP_LOGS:
@@ -247,7 +247,7 @@ export async function persistDaycareOpsEntity(
         organizationId,
         cache,
         key,
-        (items) => items.map((item) => pickupLogToRow(item as never, organizationId)),
+        (items) => items.map((item) => pickupLogToRow(item as Parameters<typeof pickupLogToRow>[0], organizationId)),
         isAborted
       );
     default:

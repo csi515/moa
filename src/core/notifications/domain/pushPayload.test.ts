@@ -40,7 +40,7 @@ console.log('[TEST] pushPayload pure domain tests running...');
   const payload = buildPassExpiringPushPayload('필라테스 30회권', 5);
   assert.equal(payload.title, '[이용권 만료 예정] 필라테스 30회권');
   assert.match(payload.body, /필라테스 30회권의 유효기간이 5일 남았습니다/);
-  assert.equal(payload.url, '/customer/pass');
+  assert.equal(payload.url, '/workspace');
   assert.equal(payload.data?.remainingDays, 5);
 }
 

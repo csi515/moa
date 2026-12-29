@@ -7,8 +7,8 @@ import {
   deleteLinkedIncome,
   deleteLinkedIncomesForPaymentIds,
   upsertLinkedIncome,
-} from '@/capabilities/finance/billingIncomeLink';
-import type { LinkedTextbookPaymentOptions } from '@/capabilities/finance/linkedTextbookSettle';
+} from '@/capabilities/billing/finance/billingIncomeLink';
+import type { LinkedTextbookPaymentOptions } from '@/capabilities/billing/finance/linkedTextbookSettle';
 import { textbookCoreStock } from '@/industries/piano/services/textbookCoreStock';
 import { todayIsoLocal } from '@/shared/utils/localDate';
 import {

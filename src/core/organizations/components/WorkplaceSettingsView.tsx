@@ -74,8 +74,7 @@ export const WorkplaceSettingsView: FC = () => {
 
   const [settings, setSettings] = useState<AcademySettings>(() => StorageService.getSettings() ?? ({} as AcademySettings));
   const [addressParts, setAddressParts] = useState<OrganizationAddressValue>(() => {
-    const saved = StorageService.getSettings() ?? ({} as AcademySettings);
-    const existing = (saved?.address || '').trim();
+    const existing = (settings?.address || '').trim();
     return existing
       ? { ...EMPTY_ORGANIZATION_ADDRESS, roadAddress: existing }
       : EMPTY_ORGANIZATION_ADDRESS;

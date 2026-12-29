@@ -42,7 +42,6 @@ function run() {
     'core/schedules/bookingPassAtomic.ts',
     'core/schedules/bookScheduleSlotAtomic.ts',
     'core/services/scheduleService.ts',
-    'core/schedules/parentBookingCancel.ts',
   ]);
 
   for (const file of files) {
@@ -63,7 +62,7 @@ function run() {
     ) {
       if (
         /(persistSchedules|upsertThenDiffDelete|flushPersist)\s*\(/.test(src) &&
-        /updateBookingStatus|cancelBookingAsParent|saveBooking/.test(src)
+        /updateBookingStatus|saveBooking/.test(src)
       ) {
         if (
           path !== 'services/adapters/sync/corePersistCatalog.ts' &&
@@ -91,24 +90,12 @@ function run() {
   assert.doesNotMatch(calendar, /StorageService\.updateBookingStatus/);
   assert.doesNotMatch(calendar, /update_booking_status_with_pass/);
 
-  const parentView = readFileSync(
-    join(srcRoot, 'modules/parent/views/PilatesParentBookingsView.tsx'),
-    'utf8'
-  );
-  assert.match(parentView, /ScheduleService\.cancelBookingAsParent/);
-  assert.doesNotMatch(parentView, /ScheduleService\.updateBookingStatus/);
-
   const atomic = readFileSync(join(srcRoot, 'core/schedules/bookingPassAtomic.ts'), 'utf8');
   assert.match(atomic, /update_booking_status_with_pass/);
   assert.match(atomic, /writeLocalMirror/);
   assert.doesNotMatch(atomic, /persistSchedules/);
   assert.doesNotMatch(atomic, /upsertThenDiffDelete/);
   assert.doesNotMatch(atomic, /flushPersist/);
-
-  const parentCancel = readFileSync(join(srcRoot, 'core/schedules/parentBookingCancel.ts'), 'utf8');
-  assert.match(parentCancel, /cancel_booking_as_parent/);
-  assert.doesNotMatch(parentCancel, /update_booking_status_with_pass/);
-  assert.doesNotMatch(parentCancel, /persistSchedules/);
 
   const persistCatalog = readFileSync(
     join(srcRoot, 'services/adapters/sync/corePersistCatalog.ts'),
@@ -124,7 +111,7 @@ function run() {
 
   assert.deepEqual(
     persistFromMutation.filter((p) =>
-      /bookingPassAtomic|parentBookingCancel|scheduleService/.test(p)
+      /bookingPassAtomic|scheduleService/.test(p)
     ),
     [],
     `예약 mutation이 snapshot persist를 호출하면 안 됩니다: ${persistFromMutation.join(', ')}`

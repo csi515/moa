@@ -30,23 +30,6 @@ export async function setupE2EMocks(page: Page, context: Partial<MockE2EContext>
 
   // 1. Supabase REST/RPC Fallback Catch-all Mocking (LIFO 등록에 의해 최하위 우선순위)
   await page.route('**/rest/v1/**', async (route) => {
-    const url = route.request().url();
-    if (url.includes('/rpc/get_my_parent_portal_tree')) {
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify({ parent: null, children: [] }),
-      });
-      return;
-    }
-    if (url.includes('/rpc/ensure_global_parent_profile')) {
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify('parent-1001'),
-      });
-      return;
-    }
     await route.fulfill({
       status: 200,
       contentType: 'application/json',

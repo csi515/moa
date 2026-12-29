@@ -1,5 +1,5 @@
 -- RLS org 격리 감사 시나리오 (수동/CI에서 anon + 테스트 유저 JWT로 검증)
--- 실행 전제: 두 개의 조직(OrgA, OrgB), 각각 owner/staff/parent 멤버십 시드
+-- 실행 전제: 두 개의 조직(OrgA, OrgB), 각각 owner/staff 멤버십 시드
 -- Retail: OrgB에 products / inventory / sales / point_* 시드 행이 있어야 "0행"이 의미 있음
 -- 정책 대량 재작성 없음 — 실패 시 해당 정책만 수정
 --
@@ -52,15 +52,7 @@
 -- 기대: 0
 
 -- =============================================================================
--- S3. Parent는 연결되지 않은 타 자녀 customer를 SELECT 할 수 없다
--- =============================================================================
--- SET LOCAL request.jwt.claim.sub = '<parent_user_id>';
--- SELECT count(*) FROM core.customers c
--- WHERE c.id = '<unrelated_student_id>';
--- 기대: 0
-
--- =============================================================================
--- S4. OrgA owner는 자사 customers만 본다
+-- S3. OrgA owner는 자사 customers만 본다 (타 조직 격리)
 -- =============================================================================
 -- SET LOCAL request.jwt.claim.sub = '<orgA_owner_user_id>';
 -- SELECT count(*) FILTER (WHERE organization_id = '<orgA_id>') AS own_count,

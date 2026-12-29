@@ -5,18 +5,14 @@ import {
   MapPin, 
   Phone, 
   Clock, 
-  CheckCircle2, 
   MessageSquare,
   ArrowLeft,
   QrCode,
-  Link2,
 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { appBrand } from '@/core/brand';
 import { LoadingScreen } from '@/shared/components/LoadingScreen';
 import { getIndustryLabel } from '@/core/industry/types';
-import { storePendingOrgPublicCode } from '@/core/parent/services/pendingOrgConnect';
-import { setParentPortalModeActive } from '@/core/parent/services/appModeService';
 import { usePublicOrganization } from './usePublicOrganization';
 import { ConsultationForm } from './ConsultationForm';
 import { PublicChildEnrollmentForm } from './PublicChildEnrollmentForm';
@@ -32,7 +28,7 @@ interface PublicOrgLandingProps {
 export function PublicOrgLanding({ code, mode = 'default' }: PublicOrgLandingProps) {
   const navigate = useNavigate();
   const isConsultationMode = mode === 'consultation';
-  const { org, loading, error, isAuthenticated, placeLabel, adultFirst } =
+  const { org, loading, error, isAuthenticated, placeLabel } =
     usePublicOrganization(code);
 
   const [showQR, setShowQR] = useState(false);
@@ -41,31 +37,6 @@ export function PublicOrgLanding({ code, mode = 'default' }: PublicOrgLandingPro
   const [consultSubmitted, setConsultSubmitted] = useState(false);
   const consultSectionRef = useRef<HTMLDivElement>(null);
   const displayPlaceLabel = placeLabel === '사업장' ? '학원' : placeLabel;
-
-  const handleJoinRequest = () => {
-    navigate('/signup/customer', {
-      state: {
-        selectedOrgId: org?.id,
-        publicCode: org?.public_code,
-        orgName: org?.name,
-      },
-    });
-  };
-
-  const handleParentConnect = () => {
-    if (!org) return;
-    storePendingOrgPublicCode(org.public_code);
-    setParentPortalModeActive(true);
-    if (isAuthenticated) {
-      navigate('/', { state: { openParentPortal: true } });
-      return;
-    }
-    navigate('/', {
-      state: {
-        openParentPortal: true,
-      },
-    });
-  };
 
   if (loading) {
     return <LoadingScreen message="조직 정보 준비 중" />;
@@ -185,79 +156,28 @@ export function PublicOrgLanding({ code, mode = 'default' }: PublicOrgLandingPro
         {!isConsultationMode && (
           <section className="space-y-3">
             <div>
-              <h2 className="text-lg font-bold text-slate-900">이용 대상 선택</h2>
+              <h2 className="text-lg font-bold text-slate-900">상담 및 방문 문의</h2>
               <p className="text-sm text-slate-600 mt-1">
-                {adultFirst
-                  ? '본인 계정 가입과 자녀 연결은 서로 다른 경로입니다. 목적에 맞게 선택하세요.'
-                  : '자녀를 연결할지, 본인 계정으로 가입할지 선택하세요. 두 경로는 다릅니다.'}
+                로그인 없이 {displayPlaceLabel} 상담·입학 인적사항을 간편하게 남길 수 있습니다.
               </p>
             </div>
 
-            {(adultFirst
-              ? (['adult', 'parent', 'consult'] as const)
-              : (['parent', 'adult', 'consult'] as const)
-            ).map((kind) => {
-              if (kind === 'parent') {
-                return (
-                  <div key="parent" className="space-y-1">
-                    <button
-                      type="button"
-                      onClick={handleParentConnect}
-                      className={`w-full py-4 rounded-xl font-semibold text-lg transition-all duration-200 active:scale-[0.98] flex items-center justify-center gap-2 min-h-[44px] ${
-                        adultFirst
-                          ? 'bg-white text-slate-800 border-2 border-slate-200 hover:bg-slate-50'
-                          : 'bg-slate-900 text-white hover:bg-slate-800 shadow-lg shadow-indigo-200'
-                      }`}
-                    >
-                      <Link2 className="w-6 h-6" />
-                      학부모 · 우리 아이 {displayPlaceLabel} 연결
-                    </button>
-                    <p className="text-xs text-slate-500 text-center">
-                      자녀 프로필을 등록한 뒤 {displayPlaceLabel}에 연결 요청합니다 (본인 회원 가입 아님)
-                    </p>
-                  </div>
-                );
-              }
-              if (kind === 'adult') {
-                return (
-                  <div key="adult" className="space-y-1">
-                    <button
-                      type="button"
-                      onClick={handleJoinRequest}
-                      className={`w-full py-4 rounded-xl font-semibold text-lg transition-all duration-200 active:scale-[0.98] flex items-center justify-center gap-2 min-h-[44px] ${
-                        adultFirst
-                          ? 'bg-slate-900 text-white hover:bg-slate-800 shadow-lg shadow-indigo-200'
-                          : 'bg-white text-slate-800 border-2 border-slate-200 hover:bg-slate-50'
-                      }`}
-                    >
-                      <CheckCircle2 className={`w-6 h-6 ${adultFirst ? '' : 'text-slate-800'}`} />
-                      성인 수강생 · 회원 가입
-                    </button>
-                    <p className="text-xs text-slate-500 text-center">
-                      본인 MOA 계정으로 {displayPlaceLabel} 회원 가입을 신청합니다 (자녀 연결 아님)
-                    </p>
-                  </div>
-                );
-              }
-              return (
-                <div key="consult" className="space-y-1">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setShowConsultForm(true);
-                      setConsultSubmitted(false);
-                      requestAnimationFrame(() => {
-                        consultSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                      });
-                    }}
-                    className="w-full py-4 bg-white text-slate-800 border-2 border-slate-900 rounded-xl font-semibold text-lg hover:bg-slate-50 transition-all duration-200 active:scale-[0.98] flex items-center justify-center gap-2 min-h-[44px]"
-                  >
-                    <MessageSquare className="w-6 h-6" />
-                    상담만 문의
-                  </button>
-                </div>
-              );
-            })}
+            <div className="space-y-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowConsultForm(true);
+                  setConsultSubmitted(false);
+                  requestAnimationFrame(() => {
+                    consultSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  });
+                }}
+                className="w-full py-4 bg-slate-900 text-white rounded-xl font-semibold text-lg hover:bg-slate-800 transition-all duration-200 active:scale-[0.98] flex items-center justify-center gap-2 min-h-[44px]"
+              >
+                <MessageSquare className="w-6 h-6" />
+                상담 문의하기
+              </button>
+            </div>
           </section>
         )}
 

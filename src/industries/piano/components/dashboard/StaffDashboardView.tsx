@@ -9,7 +9,6 @@ import {
   Stamp,
   CalendarDays,
 } from 'lucide-react';
-import { requestOpenPendingPractice } from '@/core/customer/studentJoinInbox';
 import {
   STATUS_META,
   formatExpectedScheduleLabel,
@@ -53,7 +52,6 @@ export const StaffDashboardView: React.FC = () => {
               key={label}
               type="button"
               onClick={() => {
-                if (tab === 'practice') requestOpenPendingPractice();
                 setActiveTab(tab);
               }}
               className="shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-2.5 rounded-lg bg-white/10 border border-white/15 text-xs font-bold"

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type FC } from 'react';
+import { useOptionalOrganization } from '@/core/organizations/OrganizationProvider';
+import { useTenantStaff } from '@/core/query/useTenantEntities';
 import { useStorageRefresh } from '@/hooks';
-import { StorageService } from '@/services/storage';
 import { careStorage } from './careStorage';
 import { FilterTabs } from '@/shared/components/ui';
 import { ChildLegalRecordsView } from './ChildLegalRecordsView';
@@ -13,7 +14,9 @@ type RecordSegment = 'children' | 'incidents' | 'ops';
 
 /** 보육 화면 — 원아 법정 기록·사고 */
 export const CareRecordsView: FC = () => {
+  const orgId = useOptionalOrganization()?.currentOrganization?.id ?? null;
   const refreshKey = useStorageRefresh();
+  const { data: tenantTeachers } = useTenantStaff(orgId);
   const [segment, setSegment] = useState<RecordSegment>('children');
   const [opsSegment, setOpsSegment] = useState<'health' | 'meals'>('health');
   const [opsKey, setOpsKey] = useState(0);
@@ -31,12 +34,12 @@ export const CareRecordsView: FC = () => {
   }, []);
 
   const warnings = useMemo(() => {
-    const teachers = StorageService.getTeachers().filter((teacher) => teacher.status === 'active');
+    const teachers = tenantTeachers.filter((teacher) => teacher.status === 'active');
     const certs = careStorage.getStaffHealthCerts();
     return teachers
       .map((teacher) => ({ teacher, cert: findHealthCert(certs, teacher.id) }))
       .filter((item) => isHealthCertWarning(item.cert?.expiresAt));
-  }, [refreshKey]);
+  }, [refreshKey, tenantTeachers]);
 
   return (
     <div className="max-w-6xl mx-auto w-full space-y-4">

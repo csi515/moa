@@ -1,8 +1,5 @@
-import {
-  PIN_ATTENDANCE_DIRECTOR_COPY,
-  PIN_ATTENDANCE_PARENT_COPY,
-} from '@/core/attendance/attendanceNotifyCopy';
-import { showsAdultPracticeGuide, showsStaffPracticeGuide } from '@/core/industry/industryUi';
+import { PIN_ATTENDANCE_DIRECTOR_COPY } from '@/shared/attendance/attendanceNotifyCopy';
+import { showsStaffPracticeGuide } from '@/core/industry/industryUi';
 import { normalizeIndustryType, type IndustryType } from '@/core/industry/types';
 import {
   buildBillingSection,
@@ -246,27 +243,7 @@ const PIANO_GUIDE: FeatureGuideSection[] = [
         summary:
           '성인 자가가입(Customer Join)과 학부모 자녀 등록(Guardian Enrollment)을 구분해 승인합니다.',
         howTo:
-          '자녀 연결은 「학부모 자녀 등록」에서, 본인 계정 가입은 「수강생 자가가입」에서 처리합니다. 이미 학생으로 등록된 경우는 학생 상세의 학부모 연결 QR을 사용하세요.',
-      },
-    ],
-  }),
-  buildGuideSection({
-    id: 'parent-portal-piano',
-    title: '학부모 포털',
-    description:
-      '학부모가 앱에서 과제·진도·연습·안내·출석 알림을 확인합니다. 카카오·문자는 보내지 않습니다.',
-    items: [
-      {
-        id: 'parent-home',
-        title: '홈·과제·진도',
-        summary: '수업 피드백, 주간 과제, 진도·연습 일지, 학습 리포트를 봅니다.',
-        howTo: '하단 메뉴와 홈 바로가기로 과제·진도·리포트로 이동합니다.',
-      },
-      {
-        id: 'parent-push',
-        title: '출석·앱 알림',
-        summary: PIN_ATTENDANCE_PARENT_COPY.helpSummary,
-        howTo: PIN_ATTENDANCE_PARENT_COPY.helpHowTo,
+          '이미 학생으로 등록된 경우 학생 상세에서 보호자 연락처를 함께 관리합니다.',
       },
     ],
   }),
@@ -460,13 +437,6 @@ const DAYCARE_GUIDE: FeatureGuideSection[] = [
         title: '상담 이력',
         summary: '보호자 상담 내용을 남겨 둡니다.',
       },
-      {
-        id: 'parent-portal-care',
-        title: '보호자 포털 (알림장·투약)',
-        summary: '보호자가 앱에서 알림장을 보고 투약 의뢰·등하원·안내장을 확인합니다.',
-        howTo:
-          '보호자 계정으로 로그인하면 어린이집 전용 메뉴(알림장·투약·안내·등하원·보육료)가 보입니다.',
-      },
     ],
   },
   buildBillingSection({
@@ -526,7 +496,7 @@ const STAFF_PRACTICE_ROOMS_GUIDE_ITEM: FeatureGuideItem = {
   id: 'practice-rooms',
   title: '연습실 예약',
   summary: '학생별 연습실 사용 시간을 잡고 수업·보강과 충돌을 확인합니다.',
-  howTo: '일정 > 연습실에서 예약합니다. 학부모 일정 탭과 앱 푸시로 안내됩니다.',
+  howTo: '일정 > 연습실에서 예약합니다.',
 };
 
 function withStaffPracticeRoomsGuide(sections: FeatureGuideSection[]): FeatureGuideSection[] {
@@ -573,95 +543,5 @@ export function getIndustryFeatureGuide(industry: IndustryType | string | null |
   return {
     intro: (type && INTRO_BY_INDUSTRY[type]) || GENERIC_INTRO,
     sections: showsStaffPracticeGuide(industry) ? withStaffPracticeRoomsGuide(base) : base,
-  };
-}
-
-/** 성인 수강생(본인) 포털 이용 안내 */
-const ADULT_STUDENT_PORTAL_SECTIONS: FeatureGuideSection[] = [
-  {
-    id: 'adult-home',
-    title: '홈',
-    description: '이용권·미납·오늘 출결·최근 알림을 한눈에 봅니다.',
-    items: [
-      {
-        id: 'adult-pass',
-        title: '이용권·미납',
-        summary: '잔여 이용권과 사업장이 발송한 청구서의 미납만 표시됩니다.',
-        howTo: '초안(미발송) 청구서는 보이지 않습니다. 청구서를 눌러 계좌·현금영수증을 확인하세요.',
-      },
-      {
-        id: 'adult-alerts',
-        title: '청구·잔여 알림',
-        summary: '청구서 도착·이용권 잔여 부족 시 홈 상단에 안내가 뜹니다.',
-      },
-    ],
-  },
-  {
-    id: 'adult-schedule-attendance',
-    title: '일정·출결',
-    description: '이번 주 수업과 출입 기록을 확인합니다.',
-    items: [
-      {
-        id: 'adult-schedule',
-        title: '일정',
-        summary: '오늘·이번 주 수업과 연습실 예약을 모아서 봅니다.',
-      },
-      {
-        id: 'adult-attendance',
-        title: '출결',
-        summary: '출석·보강 등 출결 기록을 확인합니다.',
-        howTo: '키오스크·PIN 출석은 사업장에서 기능을 켠 경우에만 사용할 수 있습니다.',
-      },
-    ],
-  },
-  {
-    id: 'adult-practice',
-    title: '연습실',
-    description: '피아노학원에서만 표시됩니다.',
-    items: [
-      {
-        id: 'adult-practice-book',
-        title: '예약·취소',
-        summary: '날짜별 빈 시간을 골라 예약하고, 내 예약을 취소할 수 있습니다.',
-        howTo: '취소는 되돌릴 수 없으니 확인 후 진행하세요. 충돌·운영시간 밖은 예약되지 않습니다.',
-      },
-    ],
-  },
-  {
-    id: 'adult-notices-billing',
-    title: '알림·수납',
-    description: '사업장 안내와 청구·납부 안내입니다. 앱 안에서 확인하고, 알림 허용 시 휴대폰 알림을 받을 수 있습니다.',
-    items: [
-      {
-        id: 'adult-notices',
-        title: '알림함',
-        summary: '홈의 최근 알림과 계정 탭에서 안내·청구·출결 알림을 확인합니다.',
-        howTo:
-          '카카오·문자는 보내지 않습니다. 앱 안내함에서 확인할 수 있고, 알림 권한을 허용하면 휴대폰 알림도 받을 수 있습니다.',
-      },
-      {
-        id: 'adult-billing',
-        title: '청구서 납부',
-        summary: '계좌이체·현장 결제(카드·지역사랑상품권 등)로 정산합니다. 앱 자동결제는 없습니다.',
-        howTo: '청구서 상세에서 계좌번호를 복사하거나, 현금영수증 발행을 요청할 수 있습니다.',
-      },
-    ],
-  },
-];
-
-export function getAdultStudentPortalGuide(industry?: IndustryType | string | null): {
-  intro: { title: string; body: string };
-  sections: FeatureGuideSection[];
-} {
-  const sections = showsAdultPracticeGuide(industry)
-    ? ADULT_STUDENT_PORTAL_SECTIONS
-    : ADULT_STUDENT_PORTAL_SECTIONS.filter((s) => s.id !== 'adult-practice');
-
-  return {
-    intro: {
-      title: '성인 수강생 이용 안내',
-      body: '본인 계정으로 일정·출결·청구·알림을 확인합니다. 자녀 연결은 학부모 포털을 이용하세요.',
-    },
-    sections,
   };
 }

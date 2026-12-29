@@ -118,7 +118,6 @@ export async function runStudentBulkImport(
                 email: row.guardianEmail || undefined,
                 relationship: row.relationship,
                 isPrimary: true,
-                invite: false,
               },
             ],
       });

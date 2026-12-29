@@ -14,9 +14,6 @@ import {
 export type {
   IndustryAccent,
   LoyaltyStampTemplateId,
-  ParentBookingVariant,
-  ParentPortalNavIcon,
-  ParentPortalNavSpec,
 } from './pluginTypes';
 export { getIndustryPlugin, getInstalledIndustryPlugin } from './registry';
 export {

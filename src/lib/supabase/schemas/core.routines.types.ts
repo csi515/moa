@@ -49,55 +49,6 @@ export type CoreFunctions = {
     Args: Record<PropertyKey, never>;
     Returns: boolean;
   };
-  search_organizations_for_enrollment: {
-    Args: {
-      p_query?: string;
-      p_limit?: number;
-    };
-    Returns: Json;
-  };
-  find_organization_by_public_code: {
-    Args: {
-      p_code: string;
-    };
-    Returns: Json;
-  };
-  request_guardian_enrollment: {
-    Args: {
-      p_student_id: string;
-      p_organization_id: string;
-      p_consent_fields?: Json;
-      p_notes?: string;
-    };
-    Returns: Json;
-  };
-  cancel_guardian_enrollment_request: {
-    Args: {
-      p_request_id: string;
-    };
-    Returns: Json;
-  };
-  get_my_enrollment_requests: {
-    Args: Record<PropertyKey, never>;
-    Returns: Json;
-  };
-  unlink_parent_enrollment: {
-    Args: {
-      p_enrollment_id: string;
-    };
-    Returns: Json;
-  };
-  staff_unlink_parent_enrollment: {
-    Args: {
-      p_org_id: string;
-      p_enrollment_id: string;
-    };
-    Returns: Json;
-  };
-  get_my_student_portal_context: {
-    Args: Record<PropertyKey, never>;
-    Returns: Json;
-  };
   request_room_reservation: {
     Args: {
       p_org_id: string;
@@ -143,34 +94,6 @@ export type CoreFunctions = {
       p_memo?: string;
     };
     Returns: string;
-  };
-  list_my_customer_join_requests: {
-    Args: Record<PropertyKey, never>;
-    Returns: Json;
-  };
-  cancel_my_customer_join_request: {
-    Args: {
-      p_request_id: string;
-    };
-    Returns: boolean;
-  };
-  parent_update_child: {
-    Args: {
-      p_student_id: string;
-      p_display_name: string;
-      p_birth_date?: string;
-      p_relationship?: Json;
-      p_gender?: string;
-      p_school?: string;
-      p_grade?: string;
-    };
-    Returns: Json;
-  };
-  update_my_parent_phone: {
-    Args: {
-      p_phone: string;
-    };
-    Returns: Json;
   };
   create_sale: {
     Args: {
@@ -273,13 +196,6 @@ export type CoreFunctions = {
       p_room?: string;
       p_teacher_id?: string;
       p_teacher_name?: string;
-    };
-    Returns: Json;
-  };
-  cancel_booking_as_parent: {
-    Args: {
-      p_organization_id: string;
-      p_booking_id: string;
     };
     Returns: Json;
   };
@@ -443,46 +359,6 @@ export type CoreFunctions = {
     };
     Returns: undefined;
   };
-  approve_guardian_enrollment: {
-    Args: {
-      p_request_id: string;
-    };
-    Returns: Json;
-  };
-  reject_guardian_enrollment: {
-    Args: {
-      p_request_id: string;
-      p_reason?: string | null;
-    };
-    Returns: Json;
-  };
-  get_org_enrollment_requests: {
-    Args: {
-      p_org_id: string;
-      p_status?: string;
-    };
-    Returns: {
-      id: string;
-      parent_id: string;
-      parent_name: string;
-      parent_phone: string | null;
-      parent_email: string | null;
-      student_id: string;
-      student_name: string;
-      birth_date: string | null;
-      relationship: string;
-      status: string;
-      requested_at: string;
-      reviewed_at: string | null;
-      reviewed_by_name: string | null;
-      rejection_reason: string | null;
-      notes: string | null;
-      consent_fields?: string[] | null;
-      gender?: string | null;
-      school?: string | null;
-      grade?: string | null;
-    }[];
-  };
   create_organization_with_preset: {
     Args: {
       p_org_name: string;
@@ -506,19 +382,6 @@ export type CoreFunctions = {
   deduct_pass_atomic: {
     Args: {
       p_pass_id: string;
-    };
-    Returns: Json;
-  };
-  claim_store_token: {
-    Args: {
-      p_token: string;
-    };
-    Returns: Json;
-  };
-  consume_customer_qr: {
-    Args: {
-      p_token: string;
-      p_tenant_id: string;
     };
     Returns: Json;
   };
@@ -815,18 +678,6 @@ export type CoreFunctions = {
     Args: Record<string, never>;
     Returns: Json;
   };
-  parent_set_child_check_in_pin: {
-    Args: { p_org_id: string; p_customer_id: string; p_pin: string };
-    Returns: Json;
-  };
-  parent_clear_child_check_in_pin: {
-    Args: { p_org_id: string; p_customer_id: string };
-    Returns: Json;
-  };
-  parent_generate_child_check_in_pin: {
-    Args: { p_org_id: string; p_customer_id: string };
-    Returns: Json;
-  };
   invite_staff_member: {
     Args: { p_org_id: string; p_staff_id: string; p_email: string };
     Returns: Json;
@@ -845,10 +696,6 @@ export type CoreFunctions = {
   };
   accept_staff_invite: {
     Args: { p_token: string };
-    Returns: Json;
-  };
-  connect_parent_on_login: {
-    Args: Record<string, never>;
     Returns: Json;
   };
   connect_staff_on_login: {
@@ -889,92 +736,6 @@ export type CoreFunctions = {
     };
     Returns: Json;
   };
-  invite_parent_member: {
-    Args: { p_org_id: string; p_parent_customer_id: string; p_email: string };
-    Returns: Json;
-  };
-  revoke_parent_invitation: {
-    Args: { p_org_id: string; p_parent_customer_id: string };
-    Returns: undefined;
-  };
-  get_parent_account_statuses: {
-    Args: { p_org_id: string };
-    Returns: Json;
-  };
-  ensure_global_parent_profile: {
-    Args: Record<string, never>;
-    Returns: string;
-  };
-  get_my_parent_portal_tree: {
-    Args: Record<string, never>;
-    Returns: Json;
-  };
-  create_guardian_link_token: {
-    Args: {
-      p_org_id: string;
-      p_customer_id: string;
-      p_expires_days?: number;
-      p_max_uses?: number;
-    };
-    Returns: Json;
-  };
-  list_guardian_link_tokens: {
-    Args: { p_org_id: string };
-    Returns: Json;
-  };
-  revoke_guardian_link_token: {
-    Args: { p_org_id: string; p_token_id: string };
-    Returns: undefined;
-  };
-  redeem_guardian_link_token: {
-    Args: { p_token: string; p_shared_fields?: Json };
-    Returns: Json;
-  };
-  preview_guardian_link_token: {
-    Args: { p_token: string };
-    Returns: Json;
-  };
-  max_linked_guardians_per_student: {
-    Args: Record<string, never>;
-    Returns: number;
-  };
-  parent_register_child: {
-    Args: {
-      p_display_name: string;
-      p_birth_date?: string | null;
-      p_relationship?: string;
-      p_is_primary?: boolean;
-    };
-    Returns: Json;
-  };
-  ensure_org_parent_customer: {
-    Args: { p_parent_id: string; p_org_id: string };
-    Returns: string;
-  };
-  sync_org_parent_student_bridge: {
-    Args: { p_org_id: string };
-    Returns: Json;
-  };
-  sync_guardians_for_parent_org: {
-    Args: { p_parent_id: string; p_org_id: string };
-    Returns: number;
-  };
-  sync_parent_student_links_for_parent_org: {
-    Args: { p_parent_id: string; p_org_id: string };
-    Returns: number;
-  };
-  sync_org_parent_student_links_reverse: {
-    Args: { p_org_id: string };
-    Returns: Json;
-  };
-  create_parent_invite_link_tokens: {
-    Args: {
-      p_org_id: string;
-      p_parent_customer_id: string;
-      p_expires_days?: number;
-    };
-    Returns: Json;
-  };
   // Phase 2: Customer join & org discovery RPCs
   search_public_organizations: {
     Args: {
@@ -1010,18 +771,6 @@ export type CoreFunctions = {
       business_hours: string | null;
       is_active: boolean;
     }>;
-  };
-  submit_customer_join_request: {
-    Args: {
-      p_org_id: string;
-      p_applicant_name: string;
-      p_applicant_phone?: string | null;
-      p_applicant_email?: string | null;
-      p_request_type?: string;
-      p_message?: string | null;
-      p_customer_metadata?: Json;
-    };
-    Returns: string;
   };
   approve_customer_join_request: {
     Args: {
@@ -1641,12 +1390,6 @@ export type CoreFunctions = {
     };
     Returns: Json;
   };
-  claim_store_token_v2: {
-    Args: {
-      p_raw_token: string;
-    };
-    Returns: Json;
-  };
   compute_return_line_amount: {
     Args: {
       p_return_qty: number;
@@ -1725,10 +1468,6 @@ export type CoreFunctions = {
     };
     Returns: string;
   };
-  generate_guardian_link_code: {
-    Args: Record<PropertyKey, never>;
-    Returns: string;
-  };
   generate_public_code: {
     Args: Record<PropertyKey, never>;
     Returns: string;
@@ -1748,16 +1487,6 @@ export type CoreFunctions = {
       p_access_token: string;
     };
     Returns: Json;
-  };
-  get_my_parent_customer_id: {
-    Args: {
-      org_id: string;
-    };
-    Returns: string;
-  };
-  get_my_parent_id: {
-    Args: Record<PropertyKey, never>;
-    Returns: string;
   };
   get_my_staff_id: {
     Args: {
@@ -1781,12 +1510,6 @@ export type CoreFunctions = {
     };
     Returns: Json;
   };
-  get_parent_invite_email_context: {
-    Args: {
-      p_tokens: unknown[];
-    };
-    Returns: Json;
-  };
   get_public_dating_events: {
     Args: {
       p_organization_id: string;
@@ -1799,23 +1522,6 @@ export type CoreFunctions = {
       p_customer_id: string;
     };
     Returns: Json;
-  };
-  guardian_link_code_hash: {
-    Args: {
-      p_token: string;
-    };
-    Returns: string;
-  };
-  guardian_link_rate_guard: {
-    Args: {
-      p_user_id: string;
-      p_token_hash: string;
-    };
-    Returns: Json;
-  };
-  guardian_link_token_ttl: {
-    Args: Record<PropertyKey, never>;
-    Returns: string;
   };
   handle_toss_unlink: {
     Args: {
@@ -1916,12 +1622,6 @@ export type CoreFunctions = {
     };
     Returns: boolean;
   };
-  is_org_parent: {
-    Args: {
-      org_id: string;
-    };
-    Returns: boolean;
-  };
   is_org_staff: {
     Args: {
       org_id: string;
@@ -1978,17 +1678,6 @@ export type CoreFunctions = {
     };
     Returns: number;
   };
-  log_guardian_link_attempt: {
-    Args: {
-      p_user_id: string;
-      p_action: string;
-      p_token_hash: string;
-      p_success: boolean;
-      p_reason: string;
-      p_org_id: string;
-    };
-    Returns: undefined;
-  };
   mark_customer_notification_read: {
     Args: {
       p_notification_id: string;
@@ -2024,13 +1713,6 @@ export type CoreFunctions = {
     };
     Returns: boolean;
   };
-  merge_parent_created_student_if_duplicate: {
-    Args: {
-      p_parent_id: string;
-      p_academy_student_id: string;
-    };
-    Returns: number;
-  };
   normalize_brn: {
     Args: {
       p_brn: string;
@@ -2042,12 +1724,6 @@ export type CoreFunctions = {
       p_capacity: number;
     };
     Returns: number;
-  };
-  normalize_guardian_link_code: {
-    Args: {
-      p_token: string;
-    };
-    Returns: string;
   };
   normalize_identity_email: {
     Args: {
@@ -2109,27 +1785,6 @@ export type CoreFunctions = {
       p_aggregate_id: string;
     };
     Returns: string;
-  };
-  parent_child_in_service: {
-    Args: {
-      org_id: string;
-      service_id: string;
-    };
-    Returns: boolean;
-  };
-  parent_owns_customer: {
-    Args: {
-      org_id: string;
-      cust_id: string;
-    };
-    Returns: boolean;
-  };
-  parent_owns_student: {
-    Args: {
-      org_id: string;
-      student_id: string;
-    };
-    Returns: boolean;
   };
   record_quality_inspection_atomic: {
     Args: {
@@ -2404,15 +2059,6 @@ export type CoreFunctions = {
       p_action: string;
     };
     Returns: Json;
-  };
-  write_guardian_link_audit: {
-    Args: {
-      p_org_id: string;
-      p_action: string;
-      p_entity_id: string;
-      p_after: Json;
-    };
-    Returns: undefined;
   };
 }
 

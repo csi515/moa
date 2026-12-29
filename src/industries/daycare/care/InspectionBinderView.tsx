@@ -1,6 +1,7 @@
 import { useMemo, type FC } from 'react';
+import { useOptionalOrganization } from '@/core/organizations/OrganizationProvider';
+import { useTenantCustomers, useTenantStaff } from '@/core/query/useTenantEntities';
 import { useStorageRefresh } from '@/hooks';
-import { StorageService } from '@/services/storage';
 import { careStorage } from './careStorage';
 import { Printer } from 'lucide-react';
 import { CHILD_RECORD_GAP_LABEL, CCTV_VIEW_STATUS_LABEL, SAFETY_CHECK_KIND_LABEL } from './types';
@@ -16,16 +17,19 @@ function formatWhen(value?: string): string {
 
 /** 지도점검용 모아보기 — 인쇄만 */
 export const InspectionBinderView: FC = () => {
+  const orgId = useOptionalOrganization()?.currentOrganization?.id ?? null;
   const refreshKey = useStorageRefresh();
+  const { data: tenantStudents } = useTenantCustomers(orgId);
+  const { data: tenantTeachers } = useTenantStaff(orgId);
   const students = useMemo(
-    () => StorageService.getStudents().filter((student) => student.status === 'active'),
-    [refreshKey]
+    () => tenantStudents.filter((student) => student.status === 'active'),
+    [tenantStudents]
   );
   const childRecords = useMemo(() => careStorage.getChildLegalRecords(), [refreshKey]);
   const incidents = useMemo(() => careStorage.getCareIncidents(), [refreshKey]);
   const teachers = useMemo(
-    () => StorageService.getTeachers().filter((teacher) => teacher.status === 'active'),
-    [refreshKey]
+    () => tenantTeachers.filter((teacher) => teacher.status === 'active'),
+    [tenantTeachers]
   );
   const certs = useMemo(() => careStorage.getStaffHealthCerts(), [refreshKey]);
   const safetyLogs = useMemo(() => careStorage.getSafetyInspectionLogs(), [refreshKey]);

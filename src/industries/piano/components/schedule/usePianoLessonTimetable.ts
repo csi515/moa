@@ -8,9 +8,9 @@ import { useApp } from '@/context/AppContext';
 import { weekdayFromDate } from '@/shared/utils/weekdayKo';
 import { consumePlaceStudentOnTimetable, peekPlaceStudentOnTimetable } from '@/core/customer/studentJoinInbox';
 import { StudentService } from '@/core/students';
-import { useMediaQuery, useStaffScope, useStorageRefresh } from '@/hooks';
+import { useOptionalOrganization } from '@/core/organizations/OrganizationProvider'; import { useTenantClasses, useTenantStaff } from '@/core/query/useTenantEntities'; import { useMediaQuery, useStaffScope, useStorageRefresh } from '@/hooks';
 import { STORAGE_REFRESH_DOMAINS } from '@/hooks/useStorageRefresh';
-import { StorageService } from '@/services/storage';
+import type { AcademySettings } from '@/core/organizations/settingsTypes';
 import { getRoomNames } from '@/core/organizations/utils/academyRooms';
 import type { DayOfWeek } from '@/core/staff/workWindow';
 import type { Student } from '@/types/customer';
@@ -34,6 +34,10 @@ export type TimetableLayoutMode = 'week' | 'byTeacher' | 'byRoom';
  * ClassItem + student.classIds만 변경. DAY_ATTENDANCE는 건드리지 않음.
  */
 export function usePianoLessonTimetable() {
+  const currentOrg = useOptionalOrganization()?.currentOrganization;
+  const orgId = currentOrg?.id ?? null;
+  const { data: rawClasses } = useTenantClasses(orgId);
+  const { data: rawStaff } = useTenantStaff(orgId);
   const { showToast, openConfirmDialog, triggerRefresh } = useApp();
   const { isScoped, staffId, scopeClasses, scopeStudents } = useStaffScope();
   const useDragGrid = useMediaQuery('(min-width: 1024px) and (hover: hover) and (pointer: fine)');
@@ -57,14 +61,14 @@ export function usePianoLessonTimetable() {
   const [pendingStudentId, setPendingStudentId] = useState<string | null>(null);
   const [pendingTeacherId, setPendingTeacherId] = useState<string | undefined>(undefined);
 
-  const rawClasses = useMemo(() => StorageService.getClasses(), [refreshKey]);
   const classes = useMemo(() => scopeClasses(rawClasses), [scopeClasses, rawClasses]);
 
-  const teachers = useMemo(() => {
-    const rawStaff = StorageService.getTeachers();
-    const active = rawStaff.filter((t) => t.status === 'active');
-    return active.length > 0 ? active : rawStaff;
-  }, [refreshKey]);
+
+
+    const active = rawStaff.filter((t) => t.status === 'active'); const teachers = active.length > 0 ? active : rawStaff;
+
+
+
 
   const students = useMemo(
     () =>
@@ -82,7 +86,7 @@ export function usePianoLessonTimetable() {
     const rooms = useMemo(
     () =>
       getRoomNames({
-        settings: StorageService.getSettings(),
+        settings: (currentOrg?.settings as unknown as AcademySettings | undefined) ?? null,
         classes: rawClasses,
       }),
     [rawClasses, refreshKey]

@@ -39,7 +39,6 @@ import {
   FileSpreadsheet,
   Download,
   CalendarClock,
-  Share2,
 } from 'lucide-react';
 import { showToast } from '@/shared/feedback/uiFeedback';
 const StudentBulkImportModal = lazy(() =>
@@ -47,9 +46,6 @@ const StudentBulkImportModal = lazy(() =>
 );
 const BulkScheduleAssignModal = lazy(() =>
   import('./schedule/BulkScheduleAssignModal').then((m) => ({ default: m.BulkScheduleAssignModal }))
-);
-const ParentInviteShareModal = lazy(() =>
-  import('./ParentInviteShareModal').then((m) => ({ default: m.ParentInviteShareModal }))
 );
 import {
   WEEKDAY_FILTER_OPTIONS,
@@ -151,14 +147,6 @@ export const StudentListView: React.FC<{ embedded?: boolean }> = ({ embedded = f
   const [isBulkImportOpen, setIsBulkImportOpen] = useState(false);
   const [isBulkScheduleModalOpen, setIsBulkScheduleModalOpen] = useState(false);
   const [editingStudent, setEditingStudent] = useState<Student | null>(null);
-  const [inviteTargetStudents, setInviteTargetStudents] = useState<Student[]>([]);
-  const [isInviteShareModalOpen, setIsInviteShareModalOpen] = useState(false);
-
-  const handleOpenInviteShare = (student: Student, e?: React.MouseEvent) => {
-    e?.stopPropagation();
-    setInviteTargetStudents([student]);
-    setIsInviteShareModalOpen(true);
-  };
 
   /** 스코프 강사는 담당만 — draft와 중복 저장하지 않음 */
   const teacherFilter = isScoped && staffId ? staffId : teacherFilterDraft;
@@ -671,19 +659,6 @@ export const StudentListView: React.FC<{ embedded?: boolean }> = ({ embedded = f
                 align: 'right',
                 render: (st) => (
                   <div className="flex items-center justify-end gap-1" onClick={(e) => e.stopPropagation()}>
-                    {false && (
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon-sm"
-                        onClick={(e) => handleOpenInviteShare(st, e)}
-                        className="rounded-lg text-slate-400 hover:text-slate-800 hover:bg-slate-50"
-                        title="학부모 앱 초대장 복사/공유"
-                        aria-label="학부모 초대"
-                      >
-                        <Share2 className="w-3.5 h-3.5" />
-                      </Button>
-                    )}
                     <Button
                       type="button"
                       variant="outline"
@@ -753,19 +728,6 @@ export const StudentListView: React.FC<{ embedded?: boolean }> = ({ embedded = f
                         </p>
                     </div>
                     <div className="flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
-                      {false && (
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon-md"
-                          onClick={(e) => handleOpenInviteShare(st, e)}
-                          className="rounded-lg text-slate-400 hover:text-slate-800 hover:bg-slate-50"
-                          title="학부모 앱 초대장 복사/공유"
-                          aria-label="학부모 초대"
-                        >
-                          <Share2 className="w-3.5 h-3.5" />
-                        </Button>
-                      )}
                       <Button
                         type="button"
                         variant="outline"
@@ -889,18 +851,6 @@ export const StudentListView: React.FC<{ embedded?: boolean }> = ({ embedded = f
               setSelectedIds([]);
             }}
             onNavigateToTimetable={() => setActiveTab('classes')}
-          />
-        </Suspense>
-      )}
-      {isInviteShareModalOpen && (
-        <Suspense fallback={null}>
-          <ParentInviteShareModal
-            isOpen={isInviteShareModalOpen}
-            onClose={() => {
-              setIsInviteShareModalOpen(false);
-              setInviteTargetStudents([]);
-            }}
-            students={inviteTargetStudents}
           />
         </Suspense>
       )}

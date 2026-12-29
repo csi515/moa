@@ -90,7 +90,7 @@ export async function createDepartment(input: {
     name: trimmed,
     path,
     depth: depthFromPath(path),
-  } as never);
+  });
   if (error) throw new Error(error.message);
 }
 
@@ -133,8 +133,8 @@ export async function assignDepartmentScope(input: {
       member_id: input.memberId,
       scope_type: input.scopeType,
       custom_role_id: input.customRoleId ?? null,
-    } as never,
-    { onConflict: 'department_id,member_id' } as never,
+    },
+    { onConflict: 'department_id,member_id' },
   );
   if (error) throw new Error(error.message);
 }

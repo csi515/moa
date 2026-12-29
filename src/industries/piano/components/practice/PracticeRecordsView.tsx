@@ -8,7 +8,6 @@ import { PageHeader, SummaryMetricCard, FilterBar, SearchField, StandardDataTabl
 import type { PracticeRecord } from '@/core/lessons/types';
 import { mapPracticeRecordRow } from '@/shared/lessons/practiceRecordHelpers';
 import type { Student } from '@/types/customer';
-import { consumeOpenPendingPractice } from '@/core/customer/studentJoinInbox';
 import { todayIsoLocal } from '@/shared/utils/localDate';
 import {
   BookOpenCheck,
@@ -75,17 +74,12 @@ export const PracticeRecordsView: React.FC = () => {
 
   const [studentFilter, setStudentFilter] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
-  const [sourceFilter, setSourceFilter] = useState<'ALL' | 'pending_parent'>('ALL');
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
 
   useEffect(() => {
-    if (consumeOpenPendingPractice()) setSourceFilter('pending_parent');
-  }, []);
-
-  useEffect(() => {
     setCurrentPage(1);
-  }, [studentFilter, searchQuery, sourceFilter, pageSize]);
+  }, [studentFilter, searchQuery, pageSize]);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [formData, setFormData] = useState({
@@ -108,9 +102,6 @@ export const PracticeRecordsView: React.FC = () => {
   const filteredPractice = useMemo(() => {
     return practiceList.filter((p) => {
       if (studentFilter !== 'ALL' && p.studentId !== studentFilter) return false;
-      if (sourceFilter === 'pending_parent') {
-        if (p.source !== 'parent' || p.staffReviewed) return false;
-      }
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
         if (!p.studentName.toLowerCase().includes(q) && !p.songTitle.toLowerCase().includes(q)) {
@@ -119,12 +110,7 @@ export const PracticeRecordsView: React.FC = () => {
       }
       return true;
     });
-  }, [practiceList, studentFilter, searchQuery, sourceFilter]);
-
-  const pendingParentCount = useMemo(
-    () => practiceList.filter((p) => p.source === 'parent' && !p.staffReviewed).length,
-    [practiceList]
-  );
+  }, [practiceList, studentFilter, searchQuery]);
 
   const totalMinutes = useMemo(
     () => filteredPractice.reduce((sum, p) => sum + p.minutes, 0),
@@ -308,7 +294,7 @@ export const PracticeRecordsView: React.FC = () => {
         }
       />
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <SummaryMetricCard
           label="누적 연습 시간"
           value={`${totalMinutes}분`}
@@ -317,11 +303,6 @@ export const PracticeRecordsView: React.FC = () => {
           label="기록된 연습 건수" 
           value={`${filteredPractice.length}건`} 
           variant="indigo" 
-        />
-        <SummaryMetricCard
-          label="학부모 미확인 건수"
-          value={`${pendingParentCount}건`}
-          variant="amber"
         />
       </div>
 
@@ -339,18 +320,6 @@ export const PracticeRecordsView: React.FC = () => {
               {students.map((s) => (
                 <option key={s.id} value={s.id}>{s.name}</option>
               ))}
-            </Select>
-          </div>
-          <div className="w-44 shrink-0">
-            <Select
-              selectSize="sm"
-              value={sourceFilter}
-              onChange={(e) => setSourceFilter(e.target.value as 'ALL' | 'pending_parent')}
-              aria-label="제출 출처 필터"
-              className="bg-white"
-            >
-              <option value="ALL">전체 기록</option>
-              <option value="pending_parent">학부모 제출 (미확인)</option>
             </Select>
           </div>
           <div className="flex-1" />

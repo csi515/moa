@@ -136,11 +136,6 @@ async function runTests() {
   );
   assert.match(
     loginPageCode,
-    /onLoginTargetGroupChange=\{setLoginTargetGroup\}/,
-    'LoginPage must bind the workplace/customer choice used after login'
-  );
-  assert.match(
-    loginPageCode,
     /readLoginReturnPath/,
     'LoginPage must accept both returnUrl and Refine to query params'
   );

@@ -50,7 +50,7 @@ export const TAB_REQUIRED_CAPABILITIES: Record<string, readonly string[]> = {
   'vendor-scorecards': ['vendor_scorecard'],
   'baby-food': ['baby_food_coop'],
   'baby-food/settlement': ['baby_food_coop'],
-  students: ['roster', 'enrollment', 'attendance', 'passes', 'consultation_crm'],
+  students: ['roster', 'attendance', 'passes', 'consultation_crm'],
   // 기본 5대 기능 및 재무 허브
   bookings: ['booking', 'seat_room'],
   fleet: ['booking', 'seat_room'],

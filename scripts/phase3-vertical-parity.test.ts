@@ -40,7 +40,7 @@ function runTests() {
     assert.equal(typeof viewMap[tab], 'function', `Tab "${tab}" must exist in genericDefaultViewMap`);
   }
 
-  // 3. LoyaltyStampView & ParentInviteShareModal 데모·목 데이터 잔존 차단
+  // 3. LoyaltyStampView 데모·목 데이터 잔존 차단
   const loyaltySrc = fs.readFileSync(
     path.resolve(process.cwd(), 'src/capabilities/loyalty_stamp/components/LoyaltyStampView.tsx'),
     'utf8'
@@ -48,13 +48,6 @@ function runTests() {
   for (const forbidden of ['demo-org', 'cust-demo-', 'att-mock-', 'sale-mock-']) {
     assert.ok(!loyaltySrc.includes(forbidden), `LoyaltyStampView must not contain "${forbidden}"`);
   }
-
-  const inviteModalSrc = fs.readFileSync(
-    path.resolve(process.cwd(), 'src/capabilities/roster/components/ParentInviteShareModal.tsx'),
-    'utf8'
-  );
-  assert.ok(!inviteModalSrc.includes('demo-org'), 'ParentInviteShareModal must not use demo-org fallback');
-  assert.ok(!inviteModalSrc.includes('demo_'), 'ParentInviteShareModal must not fabricate demo_ tokens');
 
   // 4. 미사용 Placeholder 파일 삭제 확인
   assert.equal(

@@ -10,8 +10,6 @@ import type {
   AttendanceRecordNoun,
   IndustryPluginManifest,
   LoyaltyStampTemplateId,
-  ParentBookingVariant,
-  ParentPortalNavSpec,
 } from './pluginTypes';
 
 export const PLUGIN_FLAG_DEFAULTS = {
@@ -37,11 +35,6 @@ export const PLUGIN_FLAG_DEFAULTS = {
   placeLabel: '사업장',
   attendanceRecordNounDefault: null as AttendanceRecordNoun | null,
   portalRoleLabel: '학부모 포털',
-  parentPortalRoleLabel: null as string | null,
-  parentPortalNav: null as readonly ParentPortalNavSpec[] | null,
-  parentPortalSecondaryTabs: ['notices', 'more'] as readonly string[],
-  parentPortalFeeTitle: null as string | null,
-  parentBookingVariant: 'standard' as ParentBookingVariant,
   loyaltyStampTemplate: 'RETAIL_CAFE' as LoyaltyStampTemplateId,
 } as const satisfies Partial<Record<keyof IndustryPluginManifest, unknown>>;
 

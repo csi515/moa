@@ -5,7 +5,6 @@ import type { BookableSchedule, ReservationRequest } from '@/core/schedules/type
 import { reservationService } from '@/core/schedules';
 import { Modal } from '@/shared/components/ui/Modal';
 import { Textarea } from '@/shared/components/ui';
-import { getPublicMyBookingsView } from './publicMyBookingsSlot';
 
 interface ReservationModalProps {
   schedule: BookableSchedule;
@@ -23,21 +22,18 @@ const EMPTY_BOOKING_FORM: Omit<ReservationRequest, 'schedule_id'> = {
 
 export function ReservationModal({
   schedule,
-  isAuthenticated,
+  isAuthenticated: _isAuthenticated,
   onClose,
   formatDateTime,
 }: ReservationModalProps) {
   const [bookingSubmitted, setBookingSubmitted] = useState(false);
-  const [showMyReservations, setShowMyReservations] = useState(false);
   const [bookingForm, setBookingForm] =
     useState<Omit<ReservationRequest, 'schedule_id'>>(EMPTY_BOOKING_FORM);
-  const MyBookings = getPublicMyBookingsView();
 
   // 슬롯 변경 시 기존 handleOpenBookingForm과 동일하게 폼·성공 상태 초기화
   useEffect(() => {
     setBookingForm(EMPTY_BOOKING_FORM);
     setBookingSubmitted(false);
-    setShowMyReservations(false);
   }, [schedule.id]);
 
   const handleBookingSubmit = async (e: FormEvent) => {
@@ -58,59 +54,28 @@ export function ReservationModal({
     }
   };
 
-  const title = bookingSubmitted
-    ? showMyReservations
-      ? '내 예약'
-      : '예약 신청 완료'
-    : '예약 신청';
+  const title = bookingSubmitted ? '예약 신청 완료' : '예약 신청';
 
   return (
     <Modal isOpen onClose={onClose} title={title} maxWidth="lg">
         {bookingSubmitted ? (
           <div className="p-6 sm:p-8">
-            {showMyReservations ? (
-              <div className="space-y-4">
-                <button
-                    type="button"
-                    onClick={() => setShowMyReservations(false)}
-                    className="text-sm font-bold text-slate-800 min-h-[44px]"
-                  >
-                    완료 화면
-                  </button>
-                {MyBookings ? <MyBookings /> : null}
-              </div>
-            ) : (
               <div className="text-center p-6 sm:p-8">
                 <div className="w-16 h-16 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-4">
                   <CheckCircle2 className="w-8 h-8 text-white" />
                 </div>
                 <h3 className="text-xl font-bold text-slate-900 mb-2">예약 신청이 완료되었습니다</h3>
-                <p className="text-slate-700 mb-2">담당자가 확인 후 승인하면 확정됩니다</p>
-                <p className="text-sm text-slate-500 mb-6">
-                  {isAuthenticated
-                    ? '이 화면에서 신청한 예약을 확인할 수 있습니다'
-                    : '로그인 후 내 예약에서 확인할 수 있습니다'}
-                </p>
+                <p className="text-slate-700 mb-6">담당자가 확인 후 승인하면 확정됩니다</p>
                 <div className="flex gap-3">
                   <button
                     type="button"
                     onClick={onClose}
-                    className="flex-1 py-3 bg-slate-100 text-slate-700 rounded-xl font-semibold hover:bg-slate-200 transition-colors min-h-[44px]"
+                    className="flex-1 py-3 bg-slate-900 text-white rounded-xl font-semibold hover:bg-slate-800 transition-colors min-h-[44px]"
                   >
                     닫기
                   </button>
-                  {isAuthenticated && (
-                    <button
-                      type="button"
-                      onClick={() => setShowMyReservations(true)}
-                      className="flex-1 py-3 bg-slate-900 text-white rounded-xl font-semibold hover:bg-slate-800 transition-colors min-h-[44px]"
-                    >
-                      내 예약 보기
-                    </button>
-                  )}
                 </div>
               </div>
-            )}
           </div>
         ) : (
           <form onSubmit={handleBookingSubmit} className="p-6 space-y-6">

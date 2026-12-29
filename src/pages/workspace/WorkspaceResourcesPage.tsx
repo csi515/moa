@@ -4,7 +4,7 @@ import { ArrowLeft } from 'lucide-react';
 import { useCreate, useDelete, useList } from '@refinedev/core';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { canManageResourceCatalog } from '@/domain/permissions';
-import { StorageService } from '@/services/storage';
+import { useActiveUser } from '@/shared/session/useActiveUser';
 import { listBookableResources, upsertBookableResource } from '@/capabilities/resources';
 import type { ResourceCategory } from '@/capabilities/resources';
 import { UniversalResourceCalendarView } from '@/capabilities/resources';
@@ -49,7 +49,7 @@ export const WorkspaceResourcesPage: React.FC = () => {
   const settings = (currentOrganization?.settings ?? null) as Record<string, unknown> | null;
   const defaultRequiresApproval = settings?.resource_types_require_approval_default === true;
   const orgId = currentOrganization?.id ?? null;
-  const active = StorageService.getActiveUser();
+  const active = useActiveUser();
   const canManage = canManageResourceCatalog({
     role: active?.role === 'owner' ? 'owner' : 'staff',
     customRole: { permissions: active?.customRole?.permissions ?? null },

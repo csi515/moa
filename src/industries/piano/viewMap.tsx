@@ -117,7 +117,6 @@ const consultationAvailabilitySettings = () => (
 const customerHub = () => (
   <CustomerHubView
     listView={StudentListView}
-    showEnrollmentTab={true}
     showParentsTab={false}
   />
 );

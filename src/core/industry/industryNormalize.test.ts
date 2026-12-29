@@ -19,12 +19,7 @@ import { resolveIndustryAppKind } from './industryAppResolve';
 import { INDUSTRY_DEFINITIONS } from './catalog';
 import { buildGenericPluginManifest } from './genericPlugin';
 import { installIndustryPlugin } from './pluginHost';
-import { pianoPluginManifest } from '@/industries/piano/plugin';
 import { resolveHydrateModules } from '../../services/adapters/hydrateModules';
-import {
-  getParentPortalNav,
-  getParentPortalSecondaryTabs,
-} from '../../modules/parent/parentPortalNav';
 
 function declaredSyncCapabilities(pluginRel: string): string[] {
   const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), pluginRel), 'utf8');
@@ -36,9 +31,6 @@ function run() {
   installIndustryPlugin({
     ...buildGenericPluginManifest(INDUSTRY_DEFINITIONS.piano),
     syncCapabilities: declaredSyncCapabilities('../../industries/piano/plugin.ts'),
-    // 포털 고정 표는 업종 id 비교 대신 매니페스트 필드로 읽는다.
-    parentPortalNav: pianoPluginManifest.parentPortalNav,
-    parentPortalSecondaryTabs: pianoPluginManifest.parentPortalSecondaryTabs,
   });
 
   assert.equal(DEFAULT_CREATE_INDUSTRY_TYPE, 'piano');
@@ -95,33 +87,12 @@ function run() {
   });
   assert.equal(resolveHydrateModules(null).piano, false);
 
-  const pianoNav = getParentPortalNav('piano').map((t) => t.id);
-  assert.ok(pianoNav.includes('schedule'));
-  assert.deepEqual(getParentPortalNav(null).map((t) => t.id), getParentPortalNav('not_a_real_type').map((t) => t.id));
-  assert.deepEqual(getParentPortalNav('').map((t) => t.id), getParentPortalNav('not_a_real_type').map((t) => t.id));
-  assert.deepEqual(getParentPortalNav('taekwondo').map((t) => t.id), getParentPortalNav('gym').map((t) => t.id));
-
-  const genericNav = getParentPortalNav('english_academy').map((t) => t.id);
-  assert.equal(genericNav.includes('schedule'), false);
-  assert.deepEqual(genericNav, getParentPortalNav('academy').map((t) => t.id));
-  assert.ok(genericNav.includes('home'));
-  assert.ok(genericNav.includes('attendance'));
-  assert.ok(genericNav.includes('tuition'));
-  assert.deepEqual(getParentPortalSecondaryTabs('english_academy'), ['notices', 'more']);
-  assert.ok(getParentPortalSecondaryTabs('piano').includes('assignments'));
-
   const hydrator = readFileSync(
     join(dirname(fileURLToPath(import.meta.url)), '../../StorageHydrator.tsx'),
     'utf8'
   );
   assert.match(hydrator, /StorageService\.hydrate\(organizationId, industryType\)/);
   assert.equal(hydrator.includes('normalizeIndustryType'), false);
-
-  const portal = readFileSync(
-    join(dirname(fileURLToPath(import.meta.url)), '../../modules/parent/ParentAcademyPortal.tsx'),
-    'utf8'
-  );
-  assert.equal(portal.includes('normalizeIndustryType'), false);
 
   console.log('industryNormalize.test.ts: ok');
 }

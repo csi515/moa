@@ -16,7 +16,7 @@ import { resolveIndustryId } from '@/core/industry/resolveIndustry';
  */
 export function usePermissions() {
   const org = useOptionalOrganization();
-  const { role, staffId, parentCustomerId, requestContext, authorization } = useAuthorization();
+  const { role, staffId, requestContext, authorization } = useAuthorization();
   const industry = resolveIndustryId(org?.currentOrganization?.industry_type);
   const navigation = useNavigationPermissions({ role, staffId, industry });
 
@@ -42,7 +42,6 @@ export function usePermissions() {
       role,
       requestContext,
       staffId,
-      parentCustomerId,
       industry,
       settings: navigation.settings,
       attendanceEnabled: navigation.attendanceEnabled,
@@ -62,7 +61,6 @@ export function usePermissions() {
       role,
       requestContext,
       staffId,
-      parentCustomerId,
       industry,
       navigation.settings,
       navigation.attendanceEnabled,

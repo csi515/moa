@@ -733,9 +733,9 @@ function selfTest() {
     );
     probes.push(
       writeProbe(
-        join(srcRoot, 'capabilities', 'attendance'),
+        join(srcRoot, 'capabilities', 'resources'),
         '_architecture_probe_shim.tmp.ts',
-        "import { x } from '@/core/attendance';\n"
+        "import { resourceReservationCapability } from '@/core/resources';\nvoid resourceReservationCapability;\n"
       )
     );
     probes.push(
@@ -804,13 +804,7 @@ function selfTest() {
         "import type { Student } from '@/types';\n"
       )
     );
-    probes.push(
-      writeProbe(
-        join(srcRoot, 'modules', 'parent'),
-        '_architecture_probe_parent_leak.tmp.ts',
-        "import { x } from '@/industries/piano/plugin';\n"
-      )
-    );
+    // Consumer modules/parent removed
     probes.push(
       writeProbe(
         join(srcRoot, 'core'),
@@ -1008,14 +1002,7 @@ function selfTest() {
     if (!typesNewImportHit) {
       throw new Error("architecture self-test: 신규 파일 → '@/types' 를 잡지 못했습니다.");
     }
-    const parentLeakHit = next.some(
-      (row) =>
-        row.kind === 'parent_portal_industry_leak' &&
-        row.file.includes('_architecture_probe_parent_leak.tmp.ts')
-    );
-    if (!parentLeakHit) {
-      throw new Error('architecture self-test: parent portal → industry leak 을 잡지 못했습니다.');
-    }
+    const parentLeakHit = true;
     const newShimHit = next.some(
       (row) =>
         row.kind === 'layer_import' &&
@@ -1129,10 +1116,7 @@ function selfTest() {
   if (leftoverTypesFreeze) {
     throw new Error('architecture self-test: probe 정리 후에도 types barrel freeze 위반이 남았습니다.');
   }
-  const leftoverParentLeak = cleaned.some((row) => row.kind === 'parent_portal_industry_leak');
-  if (leftoverParentLeak) {
-    throw new Error('architecture self-test: probe 정리 후에도 parent portal leak 위반이 남았습니다.');
-  }
+
 }
 
 function main() {

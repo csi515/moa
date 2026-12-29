@@ -1,18 +1,21 @@
 import { useMemo, type FC } from 'react';
 import { usePermissions } from '@/core/auth/usePermissions';
+import { useOptionalOrganization } from '@/core/organizations/OrganizationProvider';
+import { useTenantStaff } from '@/core/query/useTenantEntities';
 import { useStorageRefresh } from '@/hooks';
-import { StorageService } from '@/services/storage';
 import { careStorage } from './careStorage';
 import { FORM_CONTROL_CLASS } from '@/shared/components/ui';
 import { findHealthCert, healthCertWarningLabel, isHealthCertWarning } from './complianceUtils';
 
 /** 원장만 보건증 만료일을 고친다 */
 export const StaffHealthCertView: FC = () => {
+  const orgId = useOptionalOrganization()?.currentOrganization?.id ?? null;
   const { isOwner } = usePermissions();
   const refreshKey = useStorageRefresh();
+  const { data: tenantTeachers } = useTenantStaff(orgId);
   const teachers = useMemo(
-    () => StorageService.getTeachers().filter((teacher) => teacher.status === 'active'),
-    [refreshKey]
+    () => tenantTeachers.filter((teacher) => teacher.status === 'active'),
+    [tenantTeachers]
   );
   const certs = useMemo(() => careStorage.getStaffHealthCerts(), [refreshKey]);
 

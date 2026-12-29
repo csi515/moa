@@ -8,7 +8,7 @@ import { commerceStorage } from '@/capabilities/commerce/infrastructure/commerce
 import { parentStorage } from '@/capabilities/parent/infrastructure/parentStorage';
 import { schedulingStorage } from '@/capabilities/scheduling/infrastructure/schedulingStorage';
 import { StudentService } from '@/core/students';
-import { TuitionService } from '@/capabilities/finance';
+import { TuitionService } from '@/capabilities/billing';
 import { LessonService } from '@/core/lessons';
 import type { PerformanceVideo } from '@/core/lessons/types';
 import type { Student } from '@/types/customer';
@@ -128,7 +128,6 @@ export function useStudentDetailModal({
   const labels = useModuleLabels();
   const industryPlugin = getIndustryPlugin(industry);
   const [currentTab, setCurrentTab] = useState<DetailTab>('info');
-  const [guardianLinkOpen, setGuardianLinkOpen] = useState(false);
 
   React.useEffect(() => {
     if (isOpen && initialTab) {
@@ -491,8 +490,6 @@ export function useStudentDetailModal({
   return {
     currentTab,
     setCurrentTab,
-    guardianLinkOpen,
-    setGuardianLinkOpen,
     attendanceEnabled,
     isAdmin,
     industryPlugin,

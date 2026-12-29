@@ -33,7 +33,6 @@ export const INDUSTRY_CAPABILITY_COMPOSITION = {
       billing: true,
       attendance: true,
       parent: true,
-      enrollment: true,
       consultation: true,
       resources: true,
       booking: true,
@@ -58,7 +57,6 @@ export const INDUSTRY_CAPABILITY_COMPOSITION = {
       billing: true,
       transport: true,
       parent: true,
-      enrollment: true,
     },
     defaults: { attendance: true },
   },
@@ -88,7 +86,6 @@ export const INDUSTRY_CAPABILITY_COMPOSITION = {
       parent: true,
       scheduling: true,
       billing: true,
-      enrollment: true,
       consultation: true,
     },
     defaults: { attendance: true },
@@ -138,7 +135,6 @@ function resolveComposition(
       resources: caps.includes('seat_room') || caps.includes('rental_equipment'),
       consultation: caps.includes('consultation_crm'),
       parent: caps.includes('attendance') && preset.category === 'education',
-      enrollment: preset.category === 'education',
     };
 
     // 프리셋에 선언된 61개 모든 원자적 Capability 번들을 동적으로 활성화

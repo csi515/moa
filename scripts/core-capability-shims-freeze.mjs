@@ -9,14 +9,6 @@
  */
 
 export const FROZEN_CORE_CAPABILITY_SHIMS = new Set([
-  'src/core/attendance/attendanceClassKey.ts',
-  'src/core/attendance/attendanceIndustryCopy.ts',
-  'src/core/attendance/attendanceNotifyCopy.ts',
-  'src/core/attendance/dayAttendance.ts',
-  'src/core/attendance/features.ts',
-  'src/core/attendance/index.ts',
-  'src/core/attendance/services/attendanceService.ts',
-  'src/core/attendance/types.ts',
   'src/core/resources/index.ts',
   'src/core/schedules/classAttendanceLedger.ts',
 ]);

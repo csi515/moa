@@ -17,7 +17,6 @@ export const CAPABILITY_IDS = [
   'resources',
   'transport',
   'roster',
-  'enrollment',
   'consultation',
   'passes',
   'locker',
@@ -171,12 +170,6 @@ export const CAPABILITY_DOMAIN_RELATIONS = {
     parent: 'consultation',
     children: ['consultation_crm', 'treatment_chart', 'safety_consent'],
     description: '상담 CRM, 시술 차트, 안전 동의서는 consultation 도메인의 특화 하위 기능',
-  },
-  // 회원 및 고객 명부 도메인 (Roster)
-  roster_lifecycle: {
-    parent: 'roster',
-    children: ['enrollment'],
-    description: '수강 등록은 roster 회원 라이프사이클의 진입 단계',
   },
   // 재고 및 커머스 도메인
   commerce_stock: {

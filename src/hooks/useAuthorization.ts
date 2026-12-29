@@ -16,7 +16,6 @@ export type AuthorizationState = {
   organizationId: string;
   locationId: string | null;
   staffId: string | null;
-  parentCustomerId: string | null;
   extraGrants: readonly AuthorizationGrant[];
   requestContext: RequestContext | null;
   authorization: AuthorizationApi;
@@ -29,7 +28,6 @@ export function useAuthorization(): AuthorizationState {
   const organizationId = organization?.currentOrganization?.id ?? '';
   const locationId = organization?.currentLocation?.id ?? null;
   const staffId = currentUser.staffId ?? organization?.currentStaffId ?? null;
-  const parentCustomerId = currentUser.parentCustomerId ?? organization?.currentParentCustomerId ?? null;
   const [extraGrants, setExtraGrants] = useState<AuthorizationGrant[]>([]);
 
   useEffect(() => {
@@ -52,10 +50,10 @@ export function useAuthorization(): AuthorizationState {
         organizationId,
         role,
         locationId,
-        customerId: parentCustomerId,
+        customerId: null,
         extraGrants,
       }),
-    [extraGrants, locationId, organizationId, parentCustomerId, role]
+    [extraGrants, locationId, organizationId, role]
   );
 
   const requestContext = useMemo<RequestContext | null>(() => {
@@ -68,7 +66,7 @@ export function useAuthorization(): AuthorizationState {
       staffId,
       extraGrants,
       locations: organization?.locations ?? [],
-      customerId: parentCustomerId,
+      customerId: null,
     });
   }, [
     currentUser.id,
@@ -76,7 +74,6 @@ export function useAuthorization(): AuthorizationState {
     locationId,
     organization?.locations,
     organizationId,
-    parentCustomerId,
     role,
     staffId,
   ]);
@@ -86,7 +83,6 @@ export function useAuthorization(): AuthorizationState {
     organizationId,
     locationId,
     staffId,
-    parentCustomerId,
     extraGrants,
     requestContext,
     authorization,

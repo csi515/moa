@@ -1,4 +1,6 @@
 import { useMemo } from 'react';
+import { useOptionalOrganization } from '@/core/organizations/OrganizationProvider';
+import { useTenantCustomers } from '@/core/query/useTenantEntities';
 import { useStaffScope, useStorageRefresh } from '@/hooks';
 import { StorageService } from '@/services/storage';
 import type { PracticeRecord } from '@/core/lessons/types';
@@ -10,16 +12,14 @@ import {
 
 /** 강사 홈 — 담당 범위 오늘 예정·출결·보강·연습 집계 */
 export function useStaffDashboardData() {
+  const orgId = useOptionalOrganization()?.currentOrganization?.id ?? null;
   const refreshKey = useStorageRefresh();
   const { scopeMakeupItems, scopeByStudentIds } = useStaffScope();
   const today = todayIsoLocal();
   const { students: activeStudents, expected, dayRecordMap, pinCheckInIds } =
     usePianoExpectedDay(today);
 
-  const allStudents = useMemo(() => {
-    void refreshKey;
-    return StorageService.getStudents();
-  }, [refreshKey]);
+  const { data: allStudents } = useTenantCustomers(orgId);
 
   const pendingMakeups = useMemo(
     () =>

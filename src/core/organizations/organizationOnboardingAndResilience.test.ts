@@ -38,16 +38,21 @@ console.log('[test:org-onboarding] Starting Organization Onboarding & Resilience
   );
 }
 
-// 2. 소스 코드 불변성 검증: OrganizationProvider의 계정 동기화 이중 격리
+// 2. 소스 코드 불변성 검증: OrganizationProvider는 소비자 포털 동기화 없이 useOrganizationBootstrap만 사용한다
 {
   const providerSource = readFileSync(
     join(process.cwd(), 'src/core/organizations/OrganizationProvider.tsx'),
     'utf8'
   );
+  assert.equal(
+    providerSource.includes('runLoginAccountSync'),
+    false,
+    '소비자 포털 제거 후 OrganizationProvider에는 runLoginAccountSync가 남아있지 않아야 합니다.'
+  );
   assert.match(
     providerSource,
-    /try \{\s*await runLoginAccountSync\(\);\s*\} catch/,
-    'runLoginAccountSync가 OrganizationProvider 내부에서 try-catch로 격리되어 있어야 합니다.'
+    /useOrganizationBootstrap\(/,
+    'OrganizationProvider는 useOrganizationBootstrap 훅으로 조직 부트스트랩을 수행해야 합니다.'
   );
 }
 
@@ -57,9 +62,6 @@ console.log('[test:org-onboarding] Starting Organization Onboarding & Resilience
   const session = applyBootstrapToSession({
     memberships: emptyMemberships,
     blockedOwnerOrgIds: [],
-    portalChildren: 0,
-    parentId: null,
-    parentPortalModeActive: false,
     storedOrganizationId: null,
   });
 
@@ -67,11 +69,6 @@ console.log('[test:org-onboarding] Starting Organization Onboarding & Resilience
     session.selectedMembership,
     null,
     '사업장이 0개인 신규 사용자의 selectedMembership은 null이어야 합니다.'
-  );
-  assert.equal(
-    session.portalMode,
-    'none',
-    '사업장이 0개인 신규 사용자의 portalMode는 none이어야 합니다.'
   );
   assert.equal(
     session.storage.action,
@@ -82,57 +79,15 @@ console.log('[test:org-onboarding] Starting Organization Onboarding & Resilience
 
 // 4. 신규 사용자(isNewUser) 판정 조건 불변성 검증
 {
-  function computeIsNewUser(params: {
-    organizationsCount: number;
-    canAccessCustomerPortal: boolean;
-    canAccessParentPortal: boolean;
-  }): boolean {
-    return (
-      params.organizationsCount === 0 &&
-      !params.canAccessCustomerPortal &&
-      !params.canAccessParentPortal
-    );
+  function computeIsNewUser(organizationsCount: number): boolean {
+    return organizationsCount === 0;
   }
 
   // 완전 신규 가입자: 참
-  assert.equal(
-    computeIsNewUser({
-      organizationsCount: 0,
-      canAccessCustomerPortal: false,
-      canAccessParentPortal: false,
-    }),
-    true
-  );
+  assert.equal(computeIsNewUser(0), true);
 
   // 사업주(사업장 1개 이상): 거짓
-  assert.equal(
-    computeIsNewUser({
-      organizationsCount: 1,
-      canAccessCustomerPortal: false,
-      canAccessParentPortal: false,
-    }),
-    false
-  );
-
-  // 수강생(사업장은 없으나 승인된 수강생 포털 권한 보유): 거짓
-  assert.equal(
-    computeIsNewUser({
-      organizationsCount: 0,
-      canAccessCustomerPortal: true,
-      canAccessParentPortal: false,
-    }),
-    false
-  );
-
-  // 학부모(사업장은 없으나 학부모 포털 권한 보유): 거짓
-  assert.equal(
-    computeIsNewUser({
-      organizationsCount: 0,
-      canAccessCustomerPortal: false,
-      canAccessParentPortal: true,
-    }),
-    false
-  );
+  assert.equal(computeIsNewUser(1), false);
 }
 
 // 5. 고객 가입 신청(Customer Join Request) 데이터 정규화 및 상태 전이 검증
@@ -217,12 +172,10 @@ console.log('[test:org-onboarding] Starting Organization Onboarding & Resilience
   assert.equal(getRoleLabel('owner', 'hair_salon'), '대표');
   assert.equal(roleSectionLabel('staff', 'hair_salon'), '관리사 활동');
 
-  // 교육/학원(piano): 직원은 '선생님', 대표는 '원장', 학부모는 '학부모'
+  // 교육/학원(piano): 직원은 '선생님', 대표는 '원장'
   assert.equal(getRoleLabel('staff', 'piano'), '선생님');
   assert.equal(getRoleLabel('owner', 'piano'), '원장');
-  assert.equal(getRoleLabel('parent', 'piano'), '학부모');
   assert.equal(roleSectionLabel('staff', 'piano'), '선생님 활동');
-  assert.equal(roleSectionLabel('parent', 'piano'), '학부모 포털');
 
   // 업종 미지정 시 레거시 기본값(하위 호환) 유지
   assert.equal(getRoleLabel('staff', null), '강사');

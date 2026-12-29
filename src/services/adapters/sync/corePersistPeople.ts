@@ -16,6 +16,7 @@ import {
 import type { ParentStudentLink } from '../../../core/parent/types';
 import { linkToRow } from './parentLinkEntityMappers';
 import type { PersistAbortGuard, SyncCache } from './syncTypes';
+import type { Json } from '../../../lib/supabase/database.types';
 import { filterValidSyncRows, validatePersonSyncRow } from './syncValidation';
 import {
   formatSyncError,
@@ -44,7 +45,7 @@ export async function persistSettings(
 
   const { error } = await client
     .from('organizations')
-    .update({ settings: payload as never })
+    .update({ settings: payload as unknown as Json })
     .eq('id', orgId);
 
   // local mirror 유지 + 원격 실패 시 false → outbox 재시도 (로컬이 SoT가 아님)

@@ -103,7 +103,7 @@ function run() {
   assert.match(scheduleService, /appointment Booking/);
   assert.match(scheduleService, /core\.reservations/);
 
-  const attendanceTypes = readRel('src/capabilities/attendance/domain/types.ts').replace(/\r/g, '');
+  const attendanceTypes = readRel('src/shared/attendance/types.ts').replace(/\r/g, '');
   assert.match(attendanceTypes, /AttendanceCheckIn/);
   assert.match(attendanceTypes, /core\.attendance_sessions/);
   assert.doesNotMatch(attendanceTypes, /customer_sessions/);

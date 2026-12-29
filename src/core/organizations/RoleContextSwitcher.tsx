@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import {
   Building2,
   ChevronDown,
@@ -9,7 +8,6 @@ import {
   Briefcase,
   GraduationCap,
   UserRound,
-  UserPlus,
   Loader2,
   MapPin,
 } from 'lucide-react';
@@ -18,8 +16,6 @@ import { useOptionalAuth } from '../auth/AuthProvider';
 import { useOptionalOrganization } from './OrganizationProvider';
 import { getRoleLabel } from './services/organizationService';
 import type { MemberRole } from '@/lib/supabase';
-import { StorageService } from '@/services/storage';
-import { useStorageRefresh } from '@/hooks/useStorageRefresh';
 import { LOCATION_SCOPE_LABELS } from '@/core/locations/locationLabels';
 import { focusInitialElement, handleMenuKeydown } from '@/shared/components/ui/modalFocus';
 import {
@@ -44,7 +40,6 @@ interface MembershipGroup {
 export const RoleContextSwitcher: React.FC = () => {
   const auth = useOptionalAuth();
   const org = useOptionalOrganization();
-  const navigate = useNavigate();
   const { currentUser, setActiveTab, showToast } = useApp();
   const [open, setOpen] = useState(false);
   const [switchingId, setSwitchingId] = useState<string | null>(null);
@@ -64,8 +59,7 @@ export const RoleContextSwitcher: React.FC = () => {
 
   const memberships = org?.memberships ?? [];
   const selectedMembership = org?.selectedMembership;
-  useStorageRefresh('settings');
-  const settingsName = StorageService.getSettings().name?.trim();
+  const settingsName = org?.currentOrganization?.name?.trim();
   const currentOrgId = selectedMembership?.organizationId;
 
   const groupedMemberships = useMemo(() => {
@@ -98,17 +92,12 @@ export const RoleContextSwitcher: React.FC = () => {
   const {
     switchMembership,
     clearOrganization,
-    enterParentPortal,
-    canAccessParentPortal,
-    enterCustomerPortal,
-    canAccessCustomerPortal,
     selectLocation,
     locations,
     currentLocation,
     locationLabel,
     canChangeLocation,
     canClearLocation,
-    portalMode,
   } = org;
 
   const currentOrgName = settingsName || selectedMembership?.organization.name || '';
@@ -206,14 +195,6 @@ export const RoleContextSwitcher: React.FC = () => {
                 <p className="text-xs font-bold uppercase tracking-wider text-teal-700">역할</p>
                 <p className="text-[11px] font-semibold text-slate-700">{currentRoleLabel || '-'}</p>
               </div>
-              {portalMode !== 'none' && (
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-violet-700">모드</p>
-                  <p className="text-[11px] font-semibold text-violet-800">
-                    {portalMode === 'parent' ? '학부모 포털' : '수강생 포털'}
-                  </p>
-                </div>
-              )}
             </div>
 
             {canChangeLocation && (
@@ -317,44 +298,6 @@ export const RoleContextSwitcher: React.FC = () => {
               사업장 추가/선택
             </button>
 
-            {(canAccessParentPortal || canAccessCustomerPortal) && (
-              <div className="border-t border-slate-100 mt-2 pt-2">
-                <p className="text-[11px] font-bold text-slate-400 px-3 py-1 uppercase tracking-wider">
-                  보기 전환
-                </p>
-                {canAccessParentPortal && (
-                  <button
-                    type="button"
-                    role="menuitem"
-                    disabled={Boolean(switchingId)}
-                    onClick={() => {
-                      enterParentPortal();
-                      closeMenu();
-                    }}
-                    className="w-full flex items-center gap-2 p-2.5 rounded-xl text-xs font-bold text-slate-800 hover:bg-slate-50 min-h-[44px]"
-                  >
-                    <Users className="w-4 h-4" />
-                    학부모 포털
-                  </button>
-                )}
-                {canAccessCustomerPortal && (
-                  <button
-                    type="button"
-                    role="menuitem"
-                    disabled={Boolean(switchingId)}
-                    onClick={() => {
-                      enterCustomerPortal();
-                      closeMenu();
-                    }}
-                    className="w-full flex items-center gap-2 p-2.5 rounded-xl text-xs font-bold text-slate-800 hover:bg-slate-50 min-h-[44px]"
-                  >
-                    <UserRound className="w-4 h-4" />
-                    이용자 포털
-                  </button>
-                )}
-              </div>
-            )}
-
             <div className="border-t border-slate-100 mt-2 pt-2 space-y-1">
               <p className="text-[11px] font-bold text-slate-400 px-3 py-1 uppercase tracking-wider">
                 계정
@@ -365,19 +308,6 @@ export const RoleContextSwitcher: React.FC = () => {
                   <p className="text-[11px] text-slate-500 truncate mt-0.5">{auth.user.email}</p>
                 )}
               </div>
-              <button
-                type="button"
-                role="menuitem"
-                disabled={Boolean(switchingId)}
-                onClick={() => {
-                  closeMenu();
-                  navigate('/signup/customer');
-                }}
-                className="w-full flex items-center gap-2 p-2.5 rounded-xl text-xs font-bold text-slate-800 hover:bg-slate-50 min-h-[44px]"
-              >
-                <UserPlus className="w-4 h-4 shrink-0" />
-                다른 사업장에 이용 신청
-              </button>
               <button
                 type="button"
                 role="menuitem"

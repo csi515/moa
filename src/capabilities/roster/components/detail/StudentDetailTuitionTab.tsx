@@ -2,12 +2,12 @@ import React, { useMemo, useState } from 'react';
 import type { TuitionInvoice, StudentMonthlyBillingSummary, PaymentMethod, InvoiceStatus } from '@/capabilities/billing/finance/billingLedgerTypes';
 import type { TextbookSale } from '@/capabilities/commerce/textbookTypes';
 import { formatCurrency, getInvoiceStatusBadge } from '@/utils/formatters';
-import { resolveInvoiceBaseFee } from '@/capabilities/finance/invoiceModel';
+import { resolveInvoiceBaseFee } from '@/capabilities/billing/finance/invoiceModel';
 import {
   getLatestTuitionPaymentForInvoice,
   lastTuitionPaymentSummaryText,
-} from '@/capabilities/finance/latestTuitionPayment';
-import { TuitionService } from '@/capabilities/finance';
+} from '@/capabilities/billing/finance/latestTuitionPayment';
+import { TuitionService } from '@/capabilities/billing';
 import { AlertCircle, Plus, Receipt } from 'lucide-react';
 import { Button } from '@/shared/components/ui/Button';
 import { PaginationBar } from '@/shared/components/ui';

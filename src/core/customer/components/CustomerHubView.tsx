@@ -8,29 +8,16 @@ import { useModuleLabels } from '@/core/labels';
 import { PageHeader, SegmentedControl } from '@/shared/components';
 import { DESKTOP_CONTAINERS } from '@/shared/styles/density';
 import { ParentManagementView } from '@/core/parent/components/ParentManagementView';
-import { CustomerJoinRequestsPanel } from '@/core/customer/CustomerJoinRequestsPanel';
 
-type CustomerSegment = 'list' | 'parents' | 'enrollment';
-
-let registeredGuardianEnrollmentView: FC | null = null;
-
-export function registerCustomerHubGuardianEnrollment(view: FC): void {
-  registeredGuardianEnrollmentView = view;
-}
+type CustomerSegment = 'list' | 'parents';
 
 type EmbeddedView = FC<{ embedded?: boolean }>;
 
 export const CustomerHubView: FC<{
   listView?: EmbeddedView;
-  enrollmentLabel?: string;
-  guardianEnrollmentView?: FC;
-  showEnrollmentTab?: boolean; // 기본값 false
-  showParentsTab?: boolean;    // 기본값 true (학부모 목록)
+  showParentsTab?: boolean;
 }> = ({
   listView,
-  enrollmentLabel = '등록 요청',
-  guardianEnrollmentView,
-  showEnrollmentTab = false,
   showParentsTab = true,
 }) => {
   const { activeTab, setActiveTab } = useApp();
@@ -38,15 +25,13 @@ export const CustomerHubView: FC<{
   const labels = useModuleLabels();
   const listTab = getCustomerListTab(industry) as NavTab;
   const ListView = listView;
-  const GuardianView = guardianEnrollmentView ?? registeredGuardianEnrollmentView;
   const customerLabel = labels.customer.singular;
   const contactLabel = labels.contact.singular;
 
   const segment: CustomerSegment = useMemo(() => {
     if (showParentsTab && activeTab === 'parents') return 'parents';
-    if (showEnrollmentTab && activeTab === 'enrollment-requests') return 'enrollment';
     return 'list';
-  }, [activeTab, showEnrollmentTab, showParentsTab]);
+  }, [activeTab, showParentsTab]);
 
   const options = useMemo(() => {
     const opts: { value: CustomerSegment; label: string }[] = [
@@ -55,32 +40,20 @@ export const CustomerHubView: FC<{
     if (showParentsTab) {
       opts.push({ value: 'parents', label: contactLabel });
     }
-    if (showEnrollmentTab) {
-      opts.push({
-        value: 'enrollment',
-        label: enrollmentLabel.length > 4 ? '등록 요청' : enrollmentLabel,
-      });
-    }
     return opts;
-  }, [contactLabel, customerLabel, enrollmentLabel, showEnrollmentTab, showParentsTab]);
+  }, [contactLabel, customerLabel, showParentsTab]);
 
   const handleChange = (next: CustomerSegment) => {
     if (next === 'parents') setActiveTab('parents');
-    else if (next === 'enrollment') setActiveTab('enrollment-requests');
     else setActiveTab(listTab);
   };
 
-  let body = ListView ? <ListView embedded /> : null;
-  if (segment === 'parents') {
-    body = <ParentManagementView embedded />;
-  } else if (segment === 'enrollment') {
-    body = (
-      <div className="space-y-4">
-        <CustomerJoinRequestsPanel embedded title={`${customerLabel} 가입 신청`} />
-        {GuardianView ? <GuardianView /> : null}
-      </div>
-    );
-  }
+  const body =
+    segment === 'parents' ? (
+      <ParentManagementView embedded />
+    ) : ListView ? (
+      <ListView embedded />
+    ) : null;
 
   return (
     <div

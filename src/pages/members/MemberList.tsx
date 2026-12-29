@@ -33,7 +33,7 @@ import {
 import { OwnershipTransferCard } from '@/pages/settings/OwnershipTransferCard';
 import { listAuditLogs } from '@/core/audit';
 import type { AuditLog } from '@/core/audit/types';
-import { StorageService } from '@/services/storage';
+import { useActiveUser } from '@/shared/session/useActiveUser';
 import { canManageRoles } from '@/domain/permissions';
 import { resolveActiveCapabilityIds } from '@/domain/permissionVisibility';
 import {
@@ -102,7 +102,7 @@ export function MemberList({ hideHeader = false }: MemberListProps = {}): React.
   const [featureTarget, setFeatureTarget] = useState<DynamicMemberRow | null>(null);
   const [featureSavingKey, setFeatureSavingKey] = useState<string | null>(null);
 
-  const activeUser = StorageService.getActiveUser();
+  const activeUser = useActiveUser();
   const canViewRoleAudit =
     callerRole === 'owner' || canManageRoles(activeUser);
 

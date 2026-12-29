@@ -1,12 +1,11 @@
 import type { NavTab } from '@/context/AppContext';
-import type { FC, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { DaycareDashboardView } from './components/dashboard/DaycareDashboardView';
 import { StudentListView } from './components/students/StudentListView';
 import { CustomerHubView } from '@/core/customer';
 import { SettingsHubView } from '@/core/organizations/components/SettingsHubView';
 import { ClassManagementView, ClassScheduleHubView } from '@/capabilities/scheduling';
 import { ConsultationRecordsView } from '@/capabilities/consultation';
-import { GuardianEnrollmentRequestsView } from '@/capabilities/enrollment';
 import {
   attendanceViewEntry,
   financeViewEntries,
@@ -22,13 +21,7 @@ const daycareSettingsHub = () => (
   />
 );
 
-const customerHub = () => (
-  <CustomerHubView
-    listView={StudentListView}
-    enrollmentLabel="학부모 등록 요청"
-    guardianEnrollmentView={GuardianEnrollmentRequestsView}
-  />
-);
+const customerHub = () => <CustomerHubView listView={StudentListView} />;
 
 const careHub = () => (
   <DaycareCareHubView
@@ -42,7 +35,6 @@ const DAYCARE_VIEW_MAP: Record<string, () => ReactNode> = {
   dashboard: () => <DaycareDashboardView />,
   students: customerHub,
   parents: customerHub,
-  'enrollment-requests': customerHub,
   classes: () => <ClassManagementView />,
   timetable: () => <ClassScheduleHubView />,
   calendar: () => <ClassScheduleHubView />,
@@ -56,6 +48,5 @@ const DAYCARE_VIEW_MAP: Record<string, () => ReactNode> = {
   notices: daycareSettingsHub,
   account: daycareSettingsHub,
 };
-
 
 export default DAYCARE_VIEW_MAP;

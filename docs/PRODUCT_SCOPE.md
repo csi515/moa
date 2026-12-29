@@ -9,7 +9,7 @@
 | 구분 | **Moa-v2 (현행 저장소)** | **EP_Apps (별도 제품 영역)** |
 | :--- | :--- | :--- |
 | **타깃 고객** | 소규모 매장, 학원, 스튜디오, 웰니스, 케어 사업장 (SMB / 1인~소규모 팀) | 중견·기업용 업무관리(ERP/ISO/제조/R&D/전사 결재) |
-| **핵심 업무** | 출결, 예약/스케줄, 수강권/이용권, 수납/결제, 재고/POS, 고객/학부모 포털, 락커/셔틀 | MBO 성과관리, 다단계 전자결재, 3-Way 구매매칭, 4M 변경관리, ELN, 특허/IP, MSDS, 내부고발 |
+| **핵심 업무** | 출결, 예약/스케줄, 수강권/이용권, 수납/결제, 재고/POS, 락커/셔틀 | MBO 성과관리, 다단계 전자결재, 3-Way 구매매칭, 4M 변경관리, ELN, 특허/IP, MSDS, 내부고발 |
 | **아키텍처** | **Core – Capability – Preset** (3계층 단일화, 중간 Domain Capability 금지) | 별도 제품 코드베이스로 분리 대상 |
 
 > **AI 개발 도구 절대 수칙**: Moa-v2에 신규 업종이나 기능을 추가할 때, 기업용(EP_Apps) 워크플로우를 Moa 표준으로 가정하거나 임의로 구현하지 않습니다.
@@ -31,7 +31,7 @@
 ### 결정 2. Core 내 혼재된 6개 도메인 로직 → 향후 Capability로 분리
 현행 `src/core/`에 잔존하는 아래 6개 영역의 업종/도메인 비즈니스 로직은 **Core의 이상적 책임이 아니며, 향후 Capability 계층으로 분리·이관할 대상**입니다.
 - `src/core/schedules/` (예약 상태머신, 세션패스 차감, 보강, 상담 QR)
-- `src/core/parent/` (학부모 포털 데이터/RPC 31종)
+- `src/core/parent/` (직원용 보호자 연락처/관계 연결 디렉터리만 유지; 소비자 포털 RPC·테이블은 제거됨)
 - `src/core/resources/` (`capabilities/resources`와 중복된 시설 예약 서비스)
 - `src/core/transport/` (`capabilities/transport`와 중복된 셔틀 요청/헬퍼)
 - `src/core/students/` (학원 `billingMode`, 학년/레벨 등)

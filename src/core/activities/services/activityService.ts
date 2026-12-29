@@ -29,6 +29,16 @@ function getLocalActivityKey(orgId: string, targetType: string, targetId: string
   return getTenantStorageKey(`moa_activities_${orgId}_${targetType}_${targetId}`);
 }
 
+function readLocalActivityItems(key: string): ActivityItem[] {
+  if (typeof window === 'undefined' || !window.localStorage) return [];
+  try {
+    const raw = window.localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as ActivityItem[]) : [];
+  } catch {
+    return [];
+  }
+}
+
 /**
  * 신규 활동 기록
  */
@@ -91,8 +101,7 @@ export async function recordActivity(
   if (typeof window !== 'undefined' && window.localStorage) {
     try {
       const key = getLocalActivityKey(activity.organizationId, activity.targetType, activity.targetId);
-      const raw = window.localStorage.getItem(key);
-      const existing: ActivityItem[] = raw ? JSON.parse(raw) : [];
+      const existing = readLocalActivityItems(key);
       existing.unshift(itemToSave);
       window.localStorage.setItem(key, JSON.stringify(existing.slice(0, 100))); // 최근 100건 보관
     } catch (err) {
@@ -144,15 +153,8 @@ export async function listActivities(
   }
 
   // 2. 로컬스토리지 폴백 조회
-  if (typeof window !== 'undefined' && window.localStorage) {
-    try {
-      const key = getLocalActivityKey(organizationId, targetType, targetId);
-      const raw = window.localStorage.getItem(key);
-      return raw ? JSON.parse(raw) : [];
-    } catch {
-      return [];
-    }
-  }
+  const key = getLocalActivityKey(organizationId, targetType, targetId);
+  return readLocalActivityItems(key);
 
   return [];
 }
@@ -186,9 +188,8 @@ export async function updateActivityContent(
   if (typeof window !== 'undefined' && window.localStorage) {
     try {
       const key = getLocalActivityKey(organizationId, targetType, targetId);
-      const raw = window.localStorage.getItem(key);
-      if (raw) {
-        const existing: ActivityItem[] = JSON.parse(raw);
+      const existing = readLocalActivityItems(key);
+      if (existing.length > 0) {
         const updated = existing.map((item) =>
           item.id === activityId ? { ...item, content: trimmed } : item
         );
@@ -227,9 +228,8 @@ export async function deleteActivity(
   if (typeof window !== 'undefined' && window.localStorage) {
     try {
       const key = getLocalActivityKey(organizationId, targetType, targetId);
-      const raw = window.localStorage.getItem(key);
-      if (raw) {
-        const existing: ActivityItem[] = JSON.parse(raw);
+      const existing = readLocalActivityItems(key);
+      if (existing.length > 0) {
         const filtered = existing.filter((item) => item.id !== activityId);
         window.localStorage.setItem(key, JSON.stringify(filtered));
       }

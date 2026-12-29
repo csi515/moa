@@ -3,7 +3,6 @@ import React, {
   useCallback,
   useContext,
   useEffect,
-  useMemo,
   useRef,
   useState,
   type ReactNode,
@@ -13,24 +12,14 @@ import { useAuth } from '../auth/AuthProvider';
 import { saveOrganizationBusinessStatus } from '../auth/services/ownerBusinessGate';
 import type { Organization, MemberRole } from '../../lib/supabase';
 import { StorageService } from '../../services/storage';
-import {
-  isCustomerPortalModeActive,
-  isParentPortalModeActive,
-  setCustomerPortalModeActive,
-  setParentPortalModeActive,
-} from '../parent/services/appModeService';
 import * as orgService from './services/organizationService';
 import {
   applyBootstrapToSession,
-  computePortalAccessFlags,
   deriveSelectionFields,
-  portalModeToFlags,
   resolveMembershipById,
   resolveMembershipByOrganizationId,
   resolveMembershipAfterRefresh,
   nextOrganizationLocalStateAction,
-  STAFF_ROLES,
-  type AppPortalMode,
   type MembershipSelectionResult,
 } from './resolveOrganizationContext';
 import { useOrganizationLocationState } from '@/core/locations/useOrganizationLocationState';
@@ -45,20 +34,9 @@ import {
   useOrganizationBootstrap,
   buildImpersonationMembership,
 } from './hooks/useOrganizationBootstrap';
-import { usePortalModeActions } from './hooks/usePortalModeActions';
 import { useOrganizationSettingsActions } from './hooks/useOrganizationSettingsActions';
 
 export { buildImpersonationMembership };
-
-/**
- * OrganizationProvider 책임 (단일 Context 유지):
- * 1. membership 목록 조회·갱신 (useOrganizationBootstrap)
- * 2. Organization Selection (selectedMembership + localStorage org id)
- * 3. Portal Mode (parent/customer/none) — usePortalModeActions
- * 4. parent profile (globalParentId, portalChildCount)
- * 5. blocked owner org ids
- * 6. settings/capability/terminology 업데이트 — useOrganizationSettingsActions
- */
 
 interface OrganizationContextType {
   organizations: orgService.OrganizationMembership[];
@@ -71,20 +49,10 @@ interface OrganizationContextType {
   canChangeLocation: boolean;
   canClearLocation: boolean;
   locationsStatus: 'loading' | 'ready' | 'error';
-  portalMode: AppPortalMode;
   organizationsStatus: 'loading' | 'ready' | 'error';
   organizationsError: string | null;
   currentRole: MemberRole | null;
   currentStaffId: string | null;
-  currentParentCustomerId: string | null;
-  globalParentId: string | null;
-  isParentOnly: boolean;
-  isCustomerOnly: boolean;
-  canAccessParentPortal: boolean;
-  canAccessCustomerPortal: boolean;
-  parentPortalActive: boolean;
-  customerPortalActive: boolean;
-  portalChildCount: number;
   blockedOwnerOrgIds: string[];
   loading: boolean;
   selectOrganization: (organizationId: string) => Promise<void>;
@@ -97,12 +65,7 @@ interface OrganizationContextType {
     settings?: orgService.CreateOrganizationFormExtras
   ) => Promise<string>;
   refreshOrganizations: (opts?: { quiet?: boolean }) => Promise<void>;
-  /** 설정 저장 직후 헤더·사업장 선택 UI에 이름 반영 */
   patchOrganization: (organizationId: string, patch: { name: string }) => void;
-  enterParentPortal: () => void;
-  exitParentPortal: () => void;
-  enterCustomerPortal: () => void;
-  exitCustomerPortal: () => void;
   activeCapabilities: string[];
   hiddenCapabilities: string[];
   customTerms: Record<string, string>;
@@ -113,25 +76,15 @@ interface OrganizationContextType {
 
 const OrganizationContext = createContext<OrganizationContextType | undefined>(undefined);
 
-function readStoredPortalMode(): AppPortalMode {
-  if (isParentPortalModeActive()) return 'parent';
-  if (isCustomerPortalModeActive()) return 'customer';
-  return 'none';
-}
-
 export const OrganizationProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const { user } = useAuth();
   const userId = user?.id ?? null;
   const userRef = useRef(user);
   userRef.current = user;
 
-  // ── Source state ──────────────────────────────────────────────
   const [memberships, setMemberships] = useState<orgService.OrganizationMembership[]>([]);
   const [selectedMembership, setSelectedMembership] =
     useState<orgService.OrganizationMembership | null>(null);
-  const [portalMode, setPortalMode] = useState<AppPortalMode>(readStoredPortalMode);
-  const [globalParentId, setGlobalParentId] = useState<string | null>(null);
-  const [portalChildCount, setPortalChildCount] = useState(0);
   const [blockedOwnerOrgIds, setBlockedOwnerOrgIds] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [organizationsStatus, setOrganizationsStatus] = useState<
@@ -140,12 +93,10 @@ export const OrganizationProvider: React.FC<{ children: ReactNode }> = ({ childr
   const [organizationsError, setOrganizationsError] = useState<string | null>(null);
   const hasMembershipsRef = useRef(false);
 
-  // ── Derived: selection ────────────────────────────────────────
   const {
     currentOrganization,
     currentRole,
     currentStaffId,
-    currentParentCustomerId,
   } = deriveSelectionFields(selectedMembership);
   const {
     locations,
@@ -158,34 +109,20 @@ export const OrganizationProvider: React.FC<{ children: ReactNode }> = ({ childr
   } = useOrganizationLocationState(currentOrganization?.id ?? null, currentRole);
   hasMembershipsRef.current = memberships.length > 0;
 
-  const portalAccess = useMemo(
-    () =>
-      computePortalAccessFlags(memberships, {
-        blockedOwnerOrgIds,
-        portalChildren: portalChildCount,
-        parentId: globalParentId,
-      }),
-    [memberships, blockedOwnerOrgIds, portalChildCount, globalParentId]
-  );
-
-  const { parentPortalActive, customerPortalActive } = portalModeToFlags(portalMode);
-
-  // 테넌트·포털·역할 컨텍스트 전환 시 TanStack Query 캐시 원자적 소멸 (Tenant Leaking 원천 차단)
   const prevContextKeyRef = useRef<string | null>(null);
   useEffect(() => {
-    const contextKey = `${currentOrganization?.id ?? ''}:${portalMode}:${selectedMembership?.role ?? ''}`;
+    const contextKey = `${currentOrganization?.id ?? ''}:${selectedMembership?.role ?? ''}`;
     if (prevContextKeyRef.current !== null && prevContextKeyRef.current !== contextKey) {
       void evictTenantMemoryCache();
     }
     prevContextKeyRef.current = contextKey;
-  }, [currentOrganization?.id, portalMode, selectedMembership?.role]);
+  }, [currentOrganization?.id, selectedMembership?.role]);
 
   const selectionEpochRef = useRef(0);
   const bumpSelectionEpoch = useCallback(() => {
     selectionEpochRef.current += 1;
   }, []);
 
-  /** 선택 결과 1곳 커밋 (상태 + localStorage 부작용) */
   const commitMembershipSelection = useCallback((result: MembershipSelectionResult) => {
     setSelectedMembership(result.membership);
     if (result.storage.action === 'store') {
@@ -193,12 +130,6 @@ export const OrganizationProvider: React.FC<{ children: ReactNode }> = ({ childr
     } else if (result.storage.action === 'clear') {
       orgService.clearStoredOrganizationId();
     }
-  }, []);
-
-  const commitPortalMode = useCallback((mode: AppPortalMode) => {
-    setPortalMode(mode);
-    setParentPortalModeActive(mode === 'parent');
-    setCustomerPortalModeActive(mode === 'customer');
   }, []);
 
   const applyMembershipSelection = useCallback(
@@ -215,12 +146,9 @@ export const OrganizationProvider: React.FC<{ children: ReactNode }> = ({ childr
     userRef,
     hasMembershipsRef,
     selectionEpochRef,
-    commitPortalMode,
     commitMembershipSelection,
     setMemberships,
     setSelectedMembership,
-    setGlobalParentId,
-    setPortalChildCount,
     setBlockedOwnerOrgIds,
     setLoading,
     setOrganizationsStatus,
@@ -244,15 +172,12 @@ export const OrganizationProvider: React.FC<{ children: ReactNode }> = ({ childr
         StorageService.clearOrganization();
       }
       await evictTenantMemoryCache();
-      if (STAFF_ROLES.has(membership.role)) {
-        commitPortalMode('none');
-      }
       applyMembershipSelection(memberships, membershipId);
       setMemberships((prev) =>
         prev.map((item) => ({ ...item, isCurrentContext: item.id === membershipId }))
       );
     },
-    [memberships, applyMembershipSelection, currentOrganization?.id, commitPortalMode, bumpSelectionEpoch]
+    [memberships, applyMembershipSelection, currentOrganization?.id, bumpSelectionEpoch]
   );
 
   const selectOrganization = useCallback(
@@ -277,7 +202,6 @@ export const OrganizationProvider: React.FC<{ children: ReactNode }> = ({ childr
               StorageService.clearOrganization();
             }
             await evictTenantMemoryCache();
-            commitPortalMode('none');
             setSelectedMembership(buildImpersonationMembership(impOrg));
             orgService.storeOrganizationId(impOrg.id);
             return;
@@ -294,9 +218,6 @@ export const OrganizationProvider: React.FC<{ children: ReactNode }> = ({ childr
         StorageService.clearOrganization();
       }
       await evictTenantMemoryCache();
-      if (STAFF_ROLES.has(resolved.membership.role)) {
-        commitPortalMode('none');
-      }
       applyMembershipSelection(list, resolved.membership.id);
       setMemberships(
         list.map((item) => ({
@@ -305,7 +226,7 @@ export const OrganizationProvider: React.FC<{ children: ReactNode }> = ({ childr
         }))
       );
     },
-    [memberships, currentOrganization?.id, commitPortalMode, applyMembershipSelection, bumpSelectionEpoch]
+    [memberships, currentOrganization?.id, applyMembershipSelection, bumpSelectionEpoch]
   );
 
   const clearOrganization = useCallback(async () => {
@@ -357,23 +278,6 @@ export const OrganizationProvider: React.FC<{ children: ReactNode }> = ({ childr
   }, []);
 
   const {
-    enterParentPortal,
-    exitParentPortal,
-    enterCustomerPortal,
-    exitCustomerPortal,
-  } = usePortalModeActions({
-    userId,
-    memberships,
-    selectedMembership,
-    currentOrganization,
-    commitPortalMode,
-    commitMembershipSelection,
-    applyMembershipSelection,
-    selectOrganization,
-    bumpSelectionEpoch,
-  });
-
-  const {
     activeCapabilities,
     hiddenCapabilities,
     customTerms,
@@ -399,20 +303,10 @@ export const OrganizationProvider: React.FC<{ children: ReactNode }> = ({ childr
         canChangeLocation,
         canClearLocation,
         locationsStatus,
-        portalMode,
         organizationsStatus,
         organizationsError,
         currentRole,
         currentStaffId,
-        currentParentCustomerId,
-        globalParentId,
-        isParentOnly: portalAccess.isParentOnly,
-        isCustomerOnly: portalAccess.isCustomerOnly,
-        canAccessParentPortal: portalAccess.canAccessParentPortal,
-        canAccessCustomerPortal: portalAccess.canAccessCustomerPortal,
-        parentPortalActive,
-        customerPortalActive,
-        portalChildCount,
         blockedOwnerOrgIds,
         loading,
         selectOrganization,
@@ -422,10 +316,6 @@ export const OrganizationProvider: React.FC<{ children: ReactNode }> = ({ childr
         createOrganization,
         refreshOrganizations,
         patchOrganization,
-        enterParentPortal,
-        exitParentPortal,
-        enterCustomerPortal,
-        exitCustomerPortal,
         activeCapabilities,
         hiddenCapabilities,
         customTerms,

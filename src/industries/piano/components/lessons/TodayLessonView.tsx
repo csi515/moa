@@ -2,12 +2,13 @@ import { useCallback, useEffect, useMemo, useState, type FC, type MouseEvent } f
 import { Clock, CreditCard, Piano, Ticket } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
+import { useTenantClasses } from '@/core/query/useTenantEntities';
 import { usePermissions } from '@/core/auth/usePermissions';
 import { useStaffScope, useStorageRefresh } from '@/hooks';
 import { StorageService } from '@/services/storage';
 import { StudentService } from '@/core/students';
 import { LessonService } from '@/core/lessons';
-import { TuitionService } from '@/capabilities/finance';
+import { TuitionService } from '@/capabilities/billing';
 import { resolveStudentUnpaidBadge, type StudentUnpaidBadgeInfo } from '@/capabilities/billing/studentBillingStatusHelpers';
 import { EmptyState, PageHeader } from '@/shared/components';
 import { cn } from '@/shared/lib/utils';
@@ -41,11 +42,7 @@ import {
 } from '@/capabilities/scheduling';
 import { QuickTemporaryMoveModal } from './QuickTemporaryMoveModal';
 import { IssueMakeupTokenModal } from '@/capabilities/makeup_lesson_pass/components/IssueMakeupTokenModal';
-import {
-  findActiveMakeupTokenForAbsence,
-  getPendingMakeupRequests,
-} from '@/capabilities/makeup_lesson_pass/infrastructure/makeupLessonStorage';
-import { PendingMakeupRequestsModal } from './PendingMakeupRequestsModal';
+import { findActiveMakeupTokenForAbsence } from '@/capabilities/makeup_lesson_pass/infrastructure/makeupLessonStorage';
 
 const EMPTY_UNPAID_BADGE_MAP: Record<string, StudentUnpaidBadgeInfo | null> = {};
 
@@ -76,17 +73,12 @@ export const TodayLessonView: FC<{ compactHeader?: boolean; embedded?: boolean }
     originDate: string;
   } | null>(null);
   const [makeupTokensVersion, setMakeupTokensVersion] = useState(0);
-  const [isPendingMakeupsOpen, setIsPendingMakeupsOpen] = useState(false);
   const { currentOrganization } = useOrganization();
   const orgId =
     currentOrganization?.id ||
     (currentUser as unknown as { organizationId?: string; tenantId?: string })?.organizationId ||
     (currentUser as unknown as { tenantId?: string })?.tenantId ||
     'default-org';
-  const pendingMakeupRequests = useMemo(
-    () => getPendingMakeupRequests(orgId),
-    [orgId, refreshKey, makeupTokensVersion]
-  );
 
   const today = todayIsoLocal();
   const todayKorean = weekdayFromDate();
@@ -104,12 +96,13 @@ export const TodayLessonView: FC<{ compactHeader?: boolean; embedded?: boolean }
     () => scopeStudents(StudentService.getStudents()).filter((s) => s.status === 'active'),
     [scopeStudents, refreshKey]
   );
+  const { data: tenantClasses } = useTenantClasses(currentOrganization?.id);
   const classes = useMemo(
     () =>
-      scopeClasses(StorageService.getClasses())
+      scopeClasses(tenantClasses)
         .filter((c) => c.daysOfWeek.includes(todayKorean as ClassItem['daysOfWeek'][number]))
         .sort((a, b) => a.startTime.localeCompare(b.startTime)),
-    [scopeClasses, todayKorean, refreshKey]
+    [scopeClasses, todayKorean, tenantClasses]
   );
 
   const attendance = useMemo(() => StorageService.getAttendance(), [refreshKey]);
@@ -662,20 +655,6 @@ export const TodayLessonView: FC<{ compactHeader?: boolean; embedded?: boolean }
             `${record.studentName} 학생이 오늘 ${record.targetStartTime} 수업으로 임시 변경되었습니다.`,
             'success'
           );
-        }}
-      />
-
-      {/* 대기 중인 보강 신청 확인/승인 모달 */}
-      <PendingMakeupRequestsModal
-        isOpen={isPendingMakeupsOpen}
-        onClose={() => setIsPendingMakeupsOpen(false)}
-        requests={pendingMakeupRequests}
-        organizationId={orgId}
-        reviewerName={currentUser?.name || '원장님'}
-        onProcessed={() => {
-          setMakeupTokensVersion((v) => v + 1);
-          setTempMoves(getActiveTemporaryMovesForDate(today));
-          showToast('보강 신청이 승인되어 해당 일자 시간표에 자동 배정되었습니다.', 'success');
         }}
       />
 

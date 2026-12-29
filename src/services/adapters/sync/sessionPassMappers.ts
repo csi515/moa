@@ -1,4 +1,4 @@
-import type { SessionPass } from '@/core/types/schedule';
+import type { SessionPass, SessionPassStatus } from '@/core/types/schedule';
 import { todayIsoLocal } from '@/shared/utils/localDate';
 
 export type SessionPassRow = {
@@ -9,7 +9,7 @@ export type SessionPassRow = {
   label: string;
   total_sessions: number;
   used_sessions: number;
-  status: string;
+  status: SessionPassStatus;
   purchased_at: string;
   expires_at: string | null;
   memo: string | null;

@@ -24,40 +24,6 @@
       "placeLabel": "학원",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": [
-        {
-          "id": "home",
-          "label": "홈",
-          "icon": "home"
-        },
-        {
-          "id": "schedule",
-          "label": "일정",
-          "icon": "calendar"
-        },
-        {
-          "id": "tuition",
-          "label": "수납",
-          "icon": "card"
-        },
-        {
-          "id": "more",
-          "label": "더보기",
-          "icon": "menu"
-        }
-      ],
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "assignments",
-        "progress",
-        "stamps",
-        "reports",
-        "events",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "ACADEMY_PRAISE"
     },
     "features": {
@@ -143,40 +109,6 @@
       "placeLabel": "스튜디오",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": [
-        {
-          "id": "home",
-          "label": "홈",
-          "icon": "home"
-        },
-        {
-          "id": "bookings",
-          "label": "예약",
-          "icon": "calendarClock"
-        },
-        {
-          "id": "tuition",
-          "label": "수강료",
-          "icon": "card"
-        },
-        {
-          "id": "attendance",
-          "label": "출입",
-          "icon": "check"
-        },
-        {
-          "id": "more",
-          "label": "더보기",
-          "icon": "menu"
-        }
-      ],
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "pilates",
       "loyaltyStampTemplate": "FITNESS_BEAUTY"
     },
     "features": {
@@ -262,46 +194,6 @@
       "placeLabel": "체육관",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": [
-        {
-          "id": "home",
-          "label": "홈",
-          "icon": "home"
-        },
-        {
-          "id": "schedule",
-          "label": "수업",
-          "icon": "calendar"
-        },
-        {
-          "id": "shuttle",
-          "label": "차량",
-          "icon": "bus"
-        },
-        {
-          "id": "attendance",
-          "label": "출결",
-          "icon": "check"
-        },
-        {
-          "id": "tuition",
-          "label": "수강료",
-          "icon": "card"
-        },
-        {
-          "id": "more",
-          "label": "더보기",
-          "icon": "menu"
-        }
-      ],
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "events",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "FITNESS_BEAUTY"
     },
     "features": {
@@ -387,46 +279,6 @@
       "placeLabel": "체육관",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": [
-        {
-          "id": "home",
-          "label": "홈",
-          "icon": "home"
-        },
-        {
-          "id": "schedule",
-          "label": "수업",
-          "icon": "calendar"
-        },
-        {
-          "id": "shuttle",
-          "label": "차량",
-          "icon": "bus"
-        },
-        {
-          "id": "attendance",
-          "label": "출결",
-          "icon": "check"
-        },
-        {
-          "id": "tuition",
-          "label": "수강료",
-          "icon": "card"
-        },
-        {
-          "id": "more",
-          "label": "더보기",
-          "icon": "menu"
-        }
-      ],
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "events",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "FITNESS_BEAUTY"
     },
     "features": {
@@ -512,46 +364,6 @@
       "placeLabel": "체육관",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": [
-        {
-          "id": "home",
-          "label": "홈",
-          "icon": "home"
-        },
-        {
-          "id": "schedule",
-          "label": "수업",
-          "icon": "calendar"
-        },
-        {
-          "id": "shuttle",
-          "label": "차량",
-          "icon": "bus"
-        },
-        {
-          "id": "attendance",
-          "label": "출결",
-          "icon": "check"
-        },
-        {
-          "id": "tuition",
-          "label": "수강료",
-          "icon": "card"
-        },
-        {
-          "id": "more",
-          "label": "더보기",
-          "icon": "menu"
-        }
-      ],
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "events",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "FITNESS_BEAUTY"
     },
     "features": {
@@ -637,47 +449,6 @@
       "placeLabel": "원",
       "attendanceRecordNounDefault": "등하원",
       "portalRoleLabel": "보호자 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": [
-        {
-          "id": "home",
-          "label": "홈",
-          "icon": "home"
-        },
-        {
-          "id": "journals",
-          "label": "알림장",
-          "icon": "book"
-        },
-        {
-          "id": "medications",
-          "label": "투약",
-          "icon": "pill"
-        },
-        {
-          "id": "attendance",
-          "label": "등하원",
-          "icon": "check"
-        },
-        {
-          "id": "tuition",
-          "label": "보육료",
-          "icon": "card"
-        },
-        {
-          "id": "more",
-          "label": "더보기",
-          "icon": "menu"
-        }
-      ],
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "incidents",
-        "pickups",
-        "more"
-      ],
-      "parentPortalFeeTitle": "보호자 결제/보육료",
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "ACADEMY_PRAISE"
     },
     "features": {
@@ -763,40 +534,6 @@
       "placeLabel": "샵",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "고객 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": [
-        {
-          "id": "home",
-          "label": "홈",
-          "icon": "home"
-        },
-        {
-          "id": "bookings",
-          "label": "예약",
-          "icon": "calendarClock"
-        },
-        {
-          "id": "tuition",
-          "label": "이용권",
-          "icon": "card"
-        },
-        {
-          "id": "attendance",
-          "label": "출입",
-          "icon": "check"
-        },
-        {
-          "id": "more",
-          "label": "더보기",
-          "icon": "menu"
-        }
-      ],
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "skin",
       "loyaltyStampTemplate": "FITNESS_BEAUTY"
     },
     "features": {
@@ -882,35 +619,6 @@
       "placeLabel": "매장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": "고객 멤버십",
-      "parentPortalNav": [
-        {
-          "id": "home",
-          "label": "홈",
-          "icon": "home"
-        },
-        {
-          "id": "stamps",
-          "label": "포인트",
-          "icon": "coins"
-        },
-        {
-          "id": "reports",
-          "label": "구매내역",
-          "icon": "history"
-        },
-        {
-          "id": "more",
-          "label": "더보기",
-          "icon": "menu"
-        }
-      ],
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -996,14 +704,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -1089,14 +789,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -1182,14 +874,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -1275,14 +959,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -1368,14 +1044,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -1461,14 +1129,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -1554,14 +1214,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -1647,14 +1299,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -1740,14 +1384,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -1833,14 +1469,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -1926,14 +1554,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -2019,14 +1639,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -2112,14 +1724,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -2205,14 +1809,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -2298,14 +1894,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -2391,14 +1979,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -2484,14 +2064,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -2577,14 +2149,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -2670,14 +2234,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -2763,14 +2319,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -2856,14 +2404,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -2949,14 +2489,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -3042,14 +2574,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -3135,14 +2659,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -3228,14 +2744,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -3321,14 +2829,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -3414,14 +2914,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -3507,14 +2999,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -3600,14 +3084,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -3693,14 +3169,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -3786,14 +3254,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -3879,14 +3339,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -3972,14 +3424,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -4065,14 +3509,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -4158,14 +3594,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -4251,14 +3679,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -4344,14 +3764,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -4437,14 +3849,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -4530,14 +3934,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -4623,14 +4019,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -4716,14 +4104,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -4809,14 +4189,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -4902,14 +4274,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -4995,14 +4359,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -5088,14 +4444,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -5181,14 +4529,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -5274,14 +4614,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -5367,14 +4699,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -5460,14 +4784,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -5553,14 +4869,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -5646,14 +4954,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -5739,14 +5039,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -5832,14 +5124,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -5925,14 +5209,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -6018,14 +5294,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -6111,14 +5379,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -6204,14 +5464,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -6297,14 +5549,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -6390,14 +5634,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -6483,14 +5719,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -6576,14 +5804,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -6669,14 +5889,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -6762,14 +5974,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -6855,14 +6059,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -6948,14 +6144,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -7041,14 +6229,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -7134,14 +6314,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -7227,14 +6399,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -7320,14 +6484,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {
@@ -7413,14 +6569,6 @@
       "placeLabel": "사업장",
       "attendanceRecordNounDefault": null,
       "portalRoleLabel": "학부모 포털",
-      "parentPortalRoleLabel": null,
-      "parentPortalNav": null,
-      "parentPortalSecondaryTabs": [
-        "notices",
-        "more"
-      ],
-      "parentPortalFeeTitle": null,
-      "parentBookingVariant": "standard",
       "loyaltyStampTemplate": "RETAIL_CAFE"
     },
     "features": {

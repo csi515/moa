@@ -5,7 +5,6 @@ import {
   Edit2,
   Trash2,
   Eye,
-  QrCode,
   Ticket,
   Phone,
   ShieldCheck,
@@ -13,7 +12,6 @@ import {
 
 import { useTerminology } from "@/core/terminology";
 import { useOrganization } from "@/core/organizations/OrganizationProvider";
-import { StoreClaimModal, CounterClaimScanner } from "@/core/auth";
 import { CustomerTransferModal } from "@/core/customer/components/CustomerTransferModal";
 import {
   StandardListView,
@@ -55,10 +53,8 @@ export const StudentListPage: React.FC = () => {
 
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
-  const [claimTarget, setClaimTarget] = useState<{ id: string; name: string } | null>(null);
   const [transferTarget, setTransferTarget] = useState<{ id: string; name: string } | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string } | null>(null);
-  const [showScanner, setShowScanner] = useState<boolean>(false);
 
   // Refine 선언형 useTable: URL 쿼리와 자동 동기화 (syncWithLocation: true)
   const {
@@ -247,14 +243,6 @@ export const StudentListPage: React.FC = () => {
         <div className="flex items-center justify-end gap-1.5">
           <button
             type="button"
-            onClick={() => setClaimTarget({ id: student.id, name: student.name })}
-            className="p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-50 rounded-xl transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
-            title="스마트폰 1회용 QR 연결"
-          >
-            <QrCode className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
             onClick={() => setTransferTarget({ id: student.id, name: student.name })}
             className="p-2 text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 rounded-xl transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
             title="신원 안전 인계 (전화번호 변경·데드락 방어)"
@@ -332,15 +320,7 @@ export const StudentListPage: React.FC = () => {
           </span>
         </div>
 
-        <div className="pt-2 border-t border-slate-100 grid grid-cols-4 gap-1.5">
-          <button
-            type="button"
-            onClick={() => setClaimTarget({ id: student.id, name: student.name })}
-            className="h-11 flex items-center justify-center gap-1 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition"
-          >
-            <QrCode className="w-3.5 h-3.5" />
-            <span>QR</span>
-          </button>
+        <div className="pt-2 border-t border-slate-100 grid grid-cols-3 gap-1.5">
           <button
             type="button"
             onClick={() => show("customers", student.id)}
@@ -382,19 +362,6 @@ export const StudentListPage: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setShowScanner((prev) => !prev)}
-            className={`min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition-colors border ${
-              showScanner
-                ? "bg-slate-50 border-slate-200 text-slate-700"
-                : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50 shadow-2xs"
-            }`}
-          >
-            <QrCode className="h-4 w-4" />
-            <span>QR 등록</span>
-          </button>
-
           {canCreate?.can && (
             <button
               type="button"
@@ -407,18 +374,6 @@ export const StudentListPage: React.FC = () => {
           )}
         </div>
       </div>
-
-      {/* QR 스캐너 패널 (열려있을 때) */}
-      {showScanner && (
-        <div className="animate-in fade-in duration-200">
-          <CounterClaimScanner
-            tenantId={currentOrganization?.id || ""}
-            onSuccess={() => {
-              tableQuery.refetch();
-            }}
-          />
-        </div>
-      )}
 
       {/* 올인원 StandardListView 적용 */}
       <StandardListView<CustomerRecord>
@@ -493,15 +448,6 @@ export const StudentListPage: React.FC = () => {
           onDismiss={() => setDeleteTarget(null)}
         />
       )}
-
-      {/* 스마트폰 1회용 QR 연결 모달 */}
-      <StoreClaimModal
-        isOpen={!!claimTarget}
-        onClose={() => setClaimTarget(null)}
-        tenantId={currentOrganization?.id || ""}
-        customerId={claimTarget?.id || ""}
-        customerName={claimTarget?.name}
-      />
 
       {/* 회원 신원 안전 인계 (번호 변경/데드락 방어) 모달 */}
       {transferTarget && (

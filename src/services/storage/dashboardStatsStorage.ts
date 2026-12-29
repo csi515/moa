@@ -1,7 +1,7 @@
 import type { Student, TuitionInvoice } from '../../types';
 import type { StorageApi } from './helpers';
 import { storageApi } from './storageApi';
-import { pickUniqueDayAttendanceStatuses } from '../../core/attendance/dayAttendance';
+import { pickUniqueDayAttendanceStatuses } from '@/shared/attendance/dayAttendance';
 import { todayIsoLocal, yearMonthLocal } from '../../shared/utils/localDate';
 import { filterMonthlyBillingStudents } from '@/capabilities/billing/utils/billingMode';
 
@@ -68,7 +68,7 @@ export function createDashboardStatsStorage(api: StorageApi) {
       const netProfitThisMonth = totalPaidThisMonth - totalExpensesThisMonth;
 
       const todayClasses = classes.filter((cls) =>
-        cls.daysOfWeek.includes(todayKoreanDay as never)
+        (cls.daysOfWeek as readonly string[]).includes(todayKoreanDay)
       );
       const todayAttendance = attendance.filter((record) => record.date === todayStr);
       const { present: todayPresent, absent: todayAbsent, late: todayLate } =

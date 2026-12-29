@@ -1,7 +1,8 @@
 import { useMemo, useState, type FC, type FormEvent } from 'react';
 import { useApp } from '@/context/AppContext';
+import { useOptionalOrganization } from '@/core/organizations/OrganizationProvider';
+import { useTenantCustomers } from '@/core/query/useTenantEntities';
 import { useStaffScope, useStorageRefresh } from '@/hooks';
-import { StorageService } from '@/services/storage';
 import { careStorage } from './careStorage';
 import { EmptyState, Modal } from '@/shared/components';
 import { FormField, FORM_CONTROL_CLASS } from '@/shared/components/ui';
@@ -28,13 +29,15 @@ function formatWhen(value?: string): string {
 
 export const CareIncidentView: FC = () => {
   const { showToast, openConfirmDialog, currentUser } = useApp();
+  const orgId = useOptionalOrganization()?.currentOrganization?.id ?? null;
   const { scopeStudents } = useStaffScope();
   const refreshKey = useStorageRefresh();
+  const { data: tenantStudents } = useTenantCustomers(orgId);
   const labels = useModuleLabels();
 
   const students = useMemo(
-    () => scopeStudents(StorageService.getStudents()).filter((student) => student.status === 'active'),
-    [scopeStudents, refreshKey]
+    () => scopeStudents(tenantStudents).filter((student) => student.status === 'active'),
+    [scopeStudents, tenantStudents]
   );
   const incidents = useMemo(() => careStorage.getCareIncidents(), [refreshKey]);
   const studentIds = useMemo(() => new Set(students.map((student) => student.id)), [students]);

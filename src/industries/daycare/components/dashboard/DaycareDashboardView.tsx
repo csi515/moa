@@ -5,7 +5,8 @@ import { IndustryDashboardShell } from '@/core/dashboard/IndustryDashboardShell'
 import { useIndustryDashboardMetrics } from '@/core/dashboard/useIndustryDashboardMetrics';
 import { useModuleLabels } from '@/core/labels';
 import { filterParentNotices } from '@/core/notices';
-import { StorageService } from '@/services/storage';
+import { useOptionalOrganization } from '@/core/organizations/OrganizationProvider';
+import { useTenantNotifications } from '@/core/query/useTenantEntities';
 import { careStorage } from '@/industries/daycare/care/careStorage';
 import { useStorageRefresh } from '@/hooks';
 import { Baby, BookOpen, Megaphone, Pill } from 'lucide-react';
@@ -17,8 +18,10 @@ import { PickupHandoffPanel } from '@/industries/daycare/care/components/PickupH
 
 export const DaycareDashboardView: FC = () => {
   const { setActiveTab, setSelectedStudentId } = useApp();
+  const orgId = useOptionalOrganization()?.currentOrganization?.id ?? null;
   const labels = useModuleLabels();
   const refreshKey = useStorageRefresh();
+  const { data: tenantNotifications } = useTenantNotifications(orgId);
   const { today, students, checkedInToday, teachers, classes } = useIndustryDashboardMetrics();
   const todayJournals = useMemo(
     () => careStorage.getCareJournals().filter((j) => j.journalDate === today).length,
@@ -44,10 +47,10 @@ export const DaycareDashboardView: FC = () => {
   );
   const draftNotices = useMemo(
     () =>
-      filterParentNotices(StorageService.getNotifications()).filter(
+      filterParentNotices(tenantNotifications).filter(
         (n) => (n.status || 'pending') === 'pending'
       ).length,
-    [refreshKey]
+    [tenantNotifications]
   );
 
   return (

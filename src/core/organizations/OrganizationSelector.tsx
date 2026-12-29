@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import {
   Building2,
   Plus,
@@ -8,18 +7,15 @@ import {
   Loader2,
   GraduationCap,
   LogOut,
-  UserPlus,
   KeyRound,
   Sparkles,
-  UserRound,
   Compass,
 } from 'lucide-react';
 import { useOrganization } from './OrganizationProvider';
 import { getRoleLabel } from './services/organizationService';
 import { getIndustryLabel, type IndustryType } from '../industry/types';
 import { CreateOrganizationWizard } from './CreateOrganizationWizard';
-import { StatusBadge } from '@/shared/components/ui/StatusBadge';
-import { AlertBanner, Button, PageListSkeleton, Skeleton } from '@/shared/components/ui';
+import { AlertBanner, Button, PageListSkeleton, Skeleton, StatusBadge } from '@/shared/components/ui';
 import { useAuth } from '../auth/AuthProvider';
 import { useWorkUi as useApp } from '@/shared/navigation/useWorkUi';
 import { switchErrorMessage } from './roleContextHelpers';
@@ -35,16 +31,11 @@ export const OrganizationSelector: React.FC = () => {
     organizationsError,
     refreshOrganizations,
     blockedOwnerOrgIds,
-    canAccessCustomerPortal,
-    enterCustomerPortal,
-    canAccessParentPortal,
-    enterParentPortal,
   } = useOrganization();
   const [retrying, setRetrying] = useState(false);
   const [selectingId, setSelectingId] = useState<string | null>(null);
   const { signOut, user } = useAuth();
   const { showToast } = useApp();
-  const navigate = useNavigate();
   const [showWizard, setShowWizard] = useState(false);
   const [showStaffInviteAccept, setShowStaffInviteAccept] = useState(false);
   const [showMoreActions, setShowMoreActions] = useState(false);
@@ -52,7 +43,7 @@ export const OrganizationSelector: React.FC = () => {
   const missingEmail = !user?.email?.trim();
 
   // 기존 소속이 아예 없는 완전 신규 가입자인지 판정
-  const isNewUser = organizations.length === 0 && !canAccessCustomerPortal && !canAccessParentPortal;
+  const isNewUser = organizations.length === 0;
 
   const handleSignOut = () => {
     setSigningOut(true);
@@ -257,94 +248,12 @@ export const OrganizationSelector: React.FC = () => {
                   </div>
                 </div>
               </div>
-
-              {/* 2. 고객으로 시작 (수강생 및 매장 회원) */}
-              <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 transition-all hover:border-emerald-300 hover:bg-emerald-50/20">
-                <div className="flex items-start gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-                    <UserPlus className="w-5 h-5" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-1.5">
-                      <h3 className="text-base font-bold text-slate-900">고객으로 시작</h3>
-                      <StatusBadge status="success" size="sm">
-                        수강생 · 회원
-                      </StatusBadge>
-                    </div>
-                    <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-                      다니시는 학원이나 매장을 검색하여 회원으로 연결을 신청합니다
-                    </p>
-                    <button
-                      type="button"
-                      data-testid="btn-customer-signup"
-                      onClick={() => navigate('/signup/customer')}
-                      className="mt-3.5 w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white text-xs font-bold rounded-xl shadow-xs transition-all min-h-[44px]"
-                    >
-                      <span>다니는 매장 검색하여 등록 신청</span>
-                      <ChevronRight className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-              </div>
             </div>
           ) : (
             /* =========================================================================
-               CASE B: 기존 소속 사업장 또는 포털 이용자 — 즉시 진입 최우선 정돈
+               CASE B: 기존 소속 사업장 이용자 — 즉시 진입 최우선 정돈
                ========================================================================= */
             <div className="space-y-4">
-              {/* 고객/학부모 포털 진입 배너 */}
-              {canAccessCustomerPortal && (
-                <button
-                  type="button"
-                  onClick={enterCustomerPortal}
-                  className="w-full flex items-center justify-between p-4 rounded-2xl bg-slate-50 border border-slate-200 hover:bg-slate-100 hover:border-slate-300 transition-all text-left min-h-[44px] shadow-xs"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center shrink-0 shadow-sm shadow-indigo-200">
-                      <UserRound className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-sm font-bold text-slate-900">내 수강권 · 회원권 포털로 이동</span>
-                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-200 text-slate-900 font-bold">
-                          고객 전용
-                        </span>
-                      </div>
-                      <p className="text-xs text-slate-800 font-medium mt-0.5">
-                        등록된 매장의 출석·이용권·예약 현황을 확인합니다
-                      </p>
-                    </div>
-                  </div>
-                  <ChevronRight className="w-5 h-5 text-slate-700 shrink-0" />
-                </button>
-              )}
-
-              {canAccessParentPortal && (
-                <button
-                  type="button"
-                  onClick={enterParentPortal}
-                  className="w-full flex items-center justify-between p-4 rounded-2xl bg-emerald-50/80 border border-emerald-200 hover:bg-emerald-100 hover:border-emerald-300 transition-all text-left min-h-[44px] shadow-xs"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm shadow-emerald-200">
-                      <GraduationCap className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-sm font-bold text-slate-900">학부모 포털로 이동</span>
-                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-200 text-emerald-900 font-bold">
-                          학부모 전용
-                        </span>
-                      </div>
-                      <p className="text-xs text-emerald-700 font-medium mt-0.5">
-                        자녀 출결 알림 및 교육 과정을 확인합니다
-                      </p>
-                    </div>
-                  </div>
-                  <ChevronRight className="w-5 h-5 text-emerald-500 shrink-0" />
-                </button>
-              )}
-
               {/* 내 소속 사업장 목록 */}
               {organizations.length > 0 && (
                 <div className="space-y-2">
@@ -440,27 +349,15 @@ export const OrganizationSelector: React.FC = () => {
                       <ChevronRight className="w-4 h-4 text-slate-700" />
                     </button>
 
-                    <div className="grid grid-cols-2 gap-2">
-                      <button
-                        type="button"
-                        data-testid="btn-customer-signup"
-                        onClick={() => navigate('/signup/customer')}
-                        className="min-h-[44px] p-2.5 border border-slate-200 rounded-xl text-left hover:bg-slate-50 transition-colors"
-                      >
-                        <p className="text-xs font-bold text-slate-800">이용자 신청</p>
-                        <p className="text-[11px] text-slate-400 mt-0.5">다른 매장 회원 등록</p>
-                      </button>
-
-                      <button
-                        type="button"
-                        data-testid="btn-staff-invite-code"
-                        onClick={() => setShowStaffInviteAccept(true)}
-                        className="min-h-[44px] p-2.5 border border-slate-200 rounded-xl text-left hover:bg-slate-50 transition-colors"
-                      >
-                        <p className="text-xs font-bold text-slate-800">직원 초대 코드</p>
-                        <p className="text-[11px] text-slate-400 mt-0.5">초대 코드로 합류</p>
-                      </button>
-                    </div>
+                    <button
+                      type="button"
+                      data-testid="btn-staff-invite-code"
+                      onClick={() => setShowStaffInviteAccept(true)}
+                      className="w-full min-h-[44px] p-2.5 border border-slate-200 rounded-xl text-left hover:bg-slate-50 transition-colors"
+                    >
+                      <p className="text-xs font-bold text-slate-800">직원 초대 코드</p>
+                      <p className="text-[11px] text-slate-400 mt-0.5">초대 코드로 합류</p>
+                    </button>
                   </div>
                 )}
               </div>

@@ -1,10 +1,7 @@
 import React, { useEffect } from 'react';
 import { useOptionalAuth } from './core/auth/AuthProvider';
 import { useOptionalOrganization } from './core/organizations/OrganizationProvider';
-import {
-  resolveActiveUserRole,
-  type AppPortalMode,
-} from './core/organizations/resolveOrganizationContext';
+import { resolveActiveUserRole } from './core/organizations/resolveOrganizationContext';
 import { StorageService } from './services/storage';
 import { bindAccessControlContextResolver } from './providers/accessControlProvider';
 
@@ -24,19 +21,10 @@ export const SupabaseRoleSync: React.FC = () => {
       auth.user.email?.split('@')[0] ||
       '사용자';
 
-    const portalMode: AppPortalMode = org
-      ? org.parentPortalActive
-        ? 'parent'
-        : org.customerPortalActive
-          ? 'customer'
-          : 'none'
-      : 'none';
-
-    // membership 없음 ≠ parent. loading 중에는 sync skip.
     const role = resolveActiveUserRole({
       loading: Boolean(org?.loading),
       currentRole: org?.currentRole ?? null,
-      portalMode,
+      portalMode: 'none',
     });
 
     const identityPatch = {
@@ -59,17 +47,15 @@ export const SupabaseRoleSync: React.FC = () => {
       ...identityPatch,
       role,
       staffId: org?.currentStaffId ?? null,
-      parentCustomerId: org?.currentParentCustomerId ?? null,
+      parentCustomerId: null,
     };
 
     StorageService.setActiveUser(activeUser);
 
-    // OrganizationProvider의 활성 컨텍스트를 Refine accessControlProvider의 최종 authority로 바인딩
     bindAccessControlContextResolver({
       getActiveUser: () => activeUser,
       getOrganizationId: () => {
         if (org?.loading) return null;
-        // 선택된 membership 또는 currentOrganization이 권한 판단의 진실 원천(SoT)임.
         return org?.selectedMembership
           ? org.currentOrganization?.id ?? org.selectedMembership.organizationId
           : null;
@@ -93,9 +79,6 @@ export const SupabaseRoleSync: React.FC = () => {
     org?.currentLocation,
     org?.currentRole,
     org?.currentStaffId,
-    org?.currentParentCustomerId,
-    org?.parentPortalActive,
-    org?.customerPortalActive,
   ]);
 
   return null;

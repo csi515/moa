@@ -69,7 +69,7 @@ export const GettingStartedQuestWidget: FC<GettingStartedQuestWidgetProps> = ({
     const all = getPresetQuests(industryType, customerWord, placeWord);
     // 재무·수납 탭 퀘스트는 사업주(canAccess)만 노출
     return all.filter(
-      (q) => !isOwnerOnlyFinanceTab(q.targetTab) || canAccess(q.targetTab as never)
+      (q) => !isOwnerOnlyFinanceTab(q.targetTab) || canAccess(q.targetTab as Parameters<typeof canAccess>[0])
     );
   }, [industryType, customerWord, placeWord, canAccess]);
 
@@ -155,7 +155,7 @@ export const GettingStartedQuestWidget: FC<GettingStartedQuestWidgetProps> = ({
       onOpenCustomerModal();
       return;
     }
-    if (!canAccess(quest.targetTab as never)) return;
+    if (!canAccess(quest.targetTab as Parameters<typeof canAccess>[0])) return;
     onNavigate(quest.targetTab);
   };
 

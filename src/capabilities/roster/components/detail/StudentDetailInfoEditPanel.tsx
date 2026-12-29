@@ -97,7 +97,6 @@ export const StudentDetailInfoEditPanel: React.FC<StudentDetailInfoEditPanelProp
   );
   const showPickupFields = rosterConfig.showPickupFields;
   const showSchoolFields = rosterConfig.showSchoolFields;
-  const canInviteParent = isSupabaseConfigured() && organizationId !== 'local-org';
 
   useEffect(() => {
     let cancelled = false;
@@ -154,7 +153,6 @@ export const StudentDetailInfoEditPanel: React.FC<StudentDetailInfoEditPanelProp
             email: g.parentEmail || '',
             relationship: g.relationship,
             isPrimary: g.isPrimary,
-            invite: false,
           }))
         : [newGuardianEntry(true)];
     const nextCustomFields = extractCustomFieldValues(student.metadata, customFieldsDef);
@@ -287,7 +285,6 @@ export const StudentDetailInfoEditPanel: React.FC<StudentDetailInfoEditPanelProp
                   existingParentId: g.existingParentId,
                   relationship: g.relationship,
                   isPrimary: g.isPrimary,
-                  invite: Boolean(g.invite && g.email.trim() && canInviteParent),
                   email: g.email.trim() || undefined,
                 }
               : {
@@ -297,7 +294,6 @@ export const StudentDetailInfoEditPanel: React.FC<StudentDetailInfoEditPanelProp
                   email: g.email.trim() || undefined,
                   relationship: g.relationship,
                   isPrimary: g.isPrimary,
-                  invite: Boolean(g.invite && g.email.trim() && canInviteParent),
                 }
           );
 
@@ -415,7 +411,6 @@ export const StudentDetailInfoEditPanel: React.FC<StudentDetailInfoEditPanelProp
           ) : (
             <GuardianSection
               isEdit={true}
-              canInviteParent={canInviteParent}
               guardians={guardians}
               activeSearchIdx={activeSearchIdx}
               searchResults={searchResults}

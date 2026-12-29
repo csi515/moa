@@ -17,7 +17,6 @@ import { sumRemainingSessions } from '@/core/schedules/sessionPassUtils';
 import { sessionPassService } from '@/core/schedules/sessionPassService';
 import { updateBookingStatusAtomic } from '@/core/schedules/bookingPassAtomic';
 import { bookScheduleSlotAtomic, type BookScheduleSlotParams, type BookScheduleSlotResult } from '@/core/schedules/bookScheduleSlotAtomic';
-import { cancelBookingAsParent } from '@/core/schedules/parentBookingCancel';
 
 /**
  * appointment Booking Domain Service (core.schedules 행).
@@ -72,14 +71,6 @@ export const ScheduleService = {
     params: BookScheduleSlotParams
   ): Promise<BookScheduleSlotResult> {
     return bookScheduleSlotAtomic(params);
-  },
-
-  /**
-   * 부모 포털 전용 예약 취소.
-   * staff RPC를 열지 않고 core.cancel_booking_as_parent만 호출한다.
-   */
-  async cancelBookingAsParent(id: string): Promise<Booking | null> {
-    return cancelBookingAsParent(id);
   },
 
   deleteBooking(id: string): boolean {

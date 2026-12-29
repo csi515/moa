@@ -434,28 +434,6 @@ export type CoreTablesA = {
     Update: Partial<Database['core']['Tables']['shuttle_ride_requests']['Insert']>;
     Relationships: [];
   };
-  academy_data_sharing_consents: {
-    Row: {
-      id: string;
-      parent_id: string;
-      student_id: string;
-      organization_id: string;
-      shared_fields: Json;
-      consented_at: string;
-      created_at: string;
-    };
-    Insert: {
-      id?: string;
-      parent_id: string;
-      student_id: string;
-      organization_id: string;
-      shared_fields?: Json;
-      consented_at?: string;
-      created_at?: string;
-    };
-    Update: Partial<Database['core']['Tables']['academy_data_sharing_consents']['Insert']>;
-    Relationships: [];
-  };
   auth_providers: {
     Row: {
       id: string;
@@ -522,92 +500,6 @@ export type CoreTablesA = {
     Update: Partial<Database['core']['Tables']['customer_join_requests']['Insert']>;
     Relationships: [];
   };
-  guardian_enrollment_requests: {
-    Row: {
-      id: string;
-      parent_id: string;
-      student_id: string;
-      organization_id: string;
-      status: string;
-      requested_at: string;
-      reviewed_at: string | null;
-      reviewed_by: string | null;
-      rejection_reason: string | null;
-      consent_fields: Json;
-      notes: string | null;
-      metadata: Json;
-      created_at: string;
-      updated_at: string;
-    };
-    Insert: {
-      id?: string;
-      parent_id: string;
-      student_id: string;
-      organization_id: string;
-      status?: string;
-      requested_at?: string;
-      reviewed_at?: string | null;
-      reviewed_by?: string | null;
-      rejection_reason?: string | null;
-      consent_fields?: Json;
-      notes?: string | null;
-      metadata?: Json;
-      created_at?: string;
-      updated_at?: string;
-    };
-    Update: Partial<Database['core']['Tables']['guardian_enrollment_requests']['Insert']>;
-    Relationships: [];
-  };
-  guardian_link_tokens: {
-    Row: {
-      id: string;
-      organization_id: string;
-      student_id: string | null;
-      enrollment_id: string | null;
-      token_hash: string;
-      token_type: string;
-      expires_at: string | null;
-      max_uses: number;
-      used_count: number;
-      created_by: string | null;
-      metadata: Json;
-      created_at: string;
-    };
-    Insert: {
-      id?: string;
-      organization_id: string;
-      student_id?: string | null;
-      enrollment_id?: string | null;
-      token_hash: string;
-      token_type?: string;
-      expires_at?: string | null;
-      max_uses?: number;
-      used_count?: number;
-      created_by?: string | null;
-      metadata?: Json;
-      created_at?: string;
-    };
-    Update: Partial<Database['core']['Tables']['guardian_link_tokens']['Insert']>;
-    Relationships: [];
-  };
-  org_parent_profiles: {
-    Row: {
-      parent_id: string;
-      organization_id: string;
-      customer_id: string;
-      created_at: string;
-      updated_at: string;
-    };
-    Insert: {
-      parent_id: string;
-      organization_id: string;
-      customer_id: string;
-      created_at?: string;
-      updated_at?: string;
-    };
-    Update: Partial<Database['core']['Tables']['org_parent_profiles']['Insert']>;
-    Relationships: [];
-  };
   organization_join_requests: {
     Row: {
       id: string;
@@ -662,74 +554,6 @@ export type CoreTablesA = {
       updated_at?: string;
     };
     Update: Partial<Database['core']['Tables']['organization_quotas']['Insert']>;
-    Relationships: [];
-  };
-  parent_invitations: {
-    Row: {
-      id: string;
-      organization_id: string;
-      parent_customer_id: string;
-      email: string;
-      role: string;
-      invited_by: string | null;
-      status: string;
-      created_at: string;
-      accepted_at: string | null;
-    };
-    Insert: {
-      id?: string;
-      organization_id: string;
-      parent_customer_id: string;
-      email: string;
-      role?: string;
-      invited_by?: string | null;
-      status?: string;
-      created_at?: string;
-      accepted_at?: string | null;
-    };
-    Update: Partial<Database['core']['Tables']['parent_invitations']['Insert']>;
-    Relationships: [];
-  };
-  parent_student_guardians: {
-    Row: {
-      parent_id: string;
-      student_id: string;
-      relationship: string;
-      is_primary: boolean;
-      created_at: string;
-      updated_at: string;
-    };
-    Insert: {
-      parent_id: string;
-      student_id: string;
-      relationship?: string;
-      is_primary?: boolean;
-      created_at?: string;
-      updated_at?: string;
-    };
-    Update: Partial<Database['core']['Tables']['parent_student_guardians']['Insert']>;
-    Relationships: [];
-  };
-  parents: {
-    Row: {
-      id: string;
-      user_id: string | null;
-      name: string;
-      phone: string | null;
-      email: string | null;
-      created_at: string;
-      updated_at: string;
-    };
-    Insert: {
-      id?: string;
-      user_id?: string | null;
-      name?: string;
-      phone?: string | null;
-      email?: string | null;
-      created_at?: string;
-      updated_at?: string;
-    };
-    Update: Partial<Database['core']['Tables']['parents']['Insert']>;
     Relationships: [];
   };
   practice_rooms: {
@@ -953,7 +777,11 @@ export type CoreTablesA = {
     Row: {
       id: string;
       organization_id: string;
+      parent_id: string | null;
       name: string;
+      code: string | null;
+      path: string;
+      depth: number;
       manager_staff_id: string | null;
       created_at: string;
       updated_at: string;
@@ -961,7 +789,11 @@ export type CoreTablesA = {
     Insert: {
       id?: string;
       organization_id: string;
+      parent_id?: string | null;
       name: string;
+      code?: string | null;
+      path: string;
+      depth?: number;
       manager_staff_id?: string | null;
       created_at?: string;
       updated_at?: string;

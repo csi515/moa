@@ -1,7 +1,7 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { useWorkUi as useApp } from '@/shared/navigation/useWorkUi';
 import { usePermissions } from '@/core/auth/usePermissions';
-import { useStaffGrants, useStaffScope, useStorageRefresh } from '@/hooks';
+import { useOptionalOrganization } from '@/core/organizations/OrganizationProvider'; import { useTenantClasses, useTenantCustomers, useTenantNotifications } from '@/core/query/useTenantEntities'; import { useStaffGrants, useStaffScope } from '@/hooks';
 import { StorageService } from '@/services/storage';
 import { useModuleLabels } from '@/core/labels';
 import { getIndustryAccent, usesClassBasedSchedule } from '@/core/industry/industryUi';
@@ -25,7 +25,10 @@ export function useParentNoticeState() {
   const { isStaff, scopeStudents, scopeClasses, getMyStudentIds } = useStaffScope();
   const { allow } = useStaffGrants();
   const canWriteNotices = allow('notices');
-  const refreshKey = useStorageRefresh();
+  const organizationId = useOptionalOrganization()?.currentOrganization?.id ?? null;
+  const { data: tenantCustomers } = useTenantCustomers(organizationId);
+  const { data: tenantClasses } = useTenantClasses(organizationId);
+  const { data: tenantNotifications } = useTenantNotifications(organizationId);
   const { placeWord, feeWord } = getNoticePlaceWords(industry);
   const templates = useMemo(
     () => buildNoticeTemplates(placeWord, feeWord),
@@ -33,22 +36,22 @@ export function useParentNoticeState() {
   );
 
   const students = useMemo(
-    () => scopeStudents(StorageService.getStudents()).filter((s) => s.status === 'active'),
-    [scopeStudents, refreshKey]
+    () => scopeStudents(tenantCustomers).filter((s) => s.status === 'active'),
+    [scopeStudents, tenantCustomers]
   );
   const classes = useMemo(
-    () => (isStaff ? scopeClasses(StorageService.getClasses()) : StorageService.getClasses()),
-    [isStaff, scopeClasses, refreshKey]
+    () => (isStaff ? scopeClasses(tenantClasses) : tenantClasses),
+    [isStaff, scopeClasses, tenantClasses]
   );
   const notices = useMemo(() => {
-    const all = filterParentNotices(StorageService.getNotifications());
+    const all = filterParentNotices(tenantNotifications);
     if (!isStaff) return all;
     const studentIds = new Set<string>(
-      Array.from(getMyStudentIds(StorageService.getStudents()) as Set<string>)
+      Array.from(getMyStudentIds(tenantCustomers) as Set<string>)
     );
     const classIds = new Set<string>(classes.map((item) => item.id));
     return all.filter((item) => noticeTargetsStaff(item, studentIds, classIds));
-  }, [isStaff, getMyStudentIds, classes, refreshKey]);
+  }, [isStaff, getMyStudentIds, tenantCustomers, tenantNotifications, classes]);
 
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('ALL');
   const [searchQuery, setSearchQuery] = useState('');

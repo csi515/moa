@@ -4,7 +4,7 @@ import { saleService, saleReturnService } from '@/capabilities/commerce';
 import type { SalePaymentMethod, SaleReturnWithItems } from '@/capabilities/commerce';
 import { customerLinkService } from '@/core/customer/services/customerLinkService';
 import type { CustomerSearchResult } from '@/core/customer/services/customerLinkService';
-import { recordRetailSaleReturnIncomeReversal } from '@/capabilities/finance/billingIncomeLink';
+import { recordRetailSaleReturnIncomeReversal } from '@/capabilities/billing/finance/billingIncomeLink';
 import { StorageService } from '@/services/storage';
 import { todayIsoLocal } from '@/shared/utils/localDate';
 import type { PaymentMethod } from '@/capabilities/billing/finance/billingLedgerTypes';

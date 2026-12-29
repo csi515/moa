@@ -7,7 +7,6 @@ export type CoreNavTab =
   | 'dashboard'
   | 'students'
   | 'parents'
-  | 'enrollment-requests'
   | 'classes'
   | 'timetable'
   | 'attendance'

@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useCallback, useEffect, useState } from "react";
+import React, { lazy, Suspense, useEffect, useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useGetIdentity, useLogout } from "@refinedev/core";
 import {
@@ -6,11 +6,7 @@ import {
   User,
   Bell,
   Building2,
-  Ticket,
-  ArrowLeftRight,
   Search,
-  UserPlus,
-  X,
   Settings,
   Menu,
 } from "lucide-react";
@@ -18,29 +14,10 @@ import { useApp } from "@/context/AppContext";
 import { requestCommandPalette } from "@/shared/components/commandPalette/GlobalCommandPalette";
 import { requestMobileSidebarToggle } from "@/shared/components/layout/mobileSidebarContext";
 import { useOrganization } from "@/core/organizations/OrganizationProvider";
-import { getCustomerLabel } from "@/core/industry/industryUi";
 import { getIndustryLabel } from "@/core/industry/types";
 import { getIndustryPreset } from "@/app/presets/presetRegistry";
 import { cn } from "@/shared/lib/utils";
-import { Modal } from "@/shared/components/ui";
 
-const THEME_BADGE_STYLES: Record<string, string> = {
-  emerald: "text-emerald-700 bg-emerald-50 border-emerald-200/80",
-  rose: "text-rose-700 bg-rose-50 border-rose-200/80",
-  orange: "text-orange-700 bg-orange-50 border-orange-200/80",
-  amber: "text-amber-700 bg-amber-50 border-amber-200/80",
-  sky: "text-sky-700 bg-sky-50 border-sky-200/80",
-  teal: "text-teal-700 bg-teal-50 border-teal-200/80",
-  purple: "text-slate-700 bg-slate-50 border-slate-200/80",
-  slate: "text-slate-700 bg-slate-100 border-slate-200/80",
-  indigo: "text-slate-700 bg-slate-50 border-slate-200/80",
-};
-import { customerJoinService } from "@/core/customer/services/customerJoinService";
-const CustomerJoinRequestsPanel = lazy(() =>
-  import("@/core/customer/CustomerJoinRequestsPanel").then((m) => ({
-    default: m.CustomerJoinRequestsPanel,
-  }))
-);
 const NotificationDrawer = lazy(() =>
   import("@/core/notifications").then((m) => ({
     default: m.NotificationDrawer,
@@ -57,20 +34,13 @@ export const Header: React.FC = () => {
     clearOrganization,
     organizations,
     selectOrganization,
-    canAccessCustomerPortal,
-    customerPortalActive,
-    enterCustomerPortal,
-    exitCustomerPortal,
   } = useOrganization();
 
   const preset = currentOrganization?.industry_type
     ? getIndustryPreset(currentOrganization.industry_type)
     : null;
   const badgeEmoji = preset?.theme?.badgeEmoji || "🏢";
-  const badgeColor = preset?.theme?.accentColor || "indigo";
 
-  const [pendingJoinCount, setPendingJoinCount] = useState<number>(0);
-  const [isJoinModalOpen, setIsJoinModalOpen] = useState<boolean>(false);
   const [isNotificationOpen, setIsNotificationOpen] = useState<boolean>(false);
   const [isOrgSwitcherOpen, setIsOrgSwitcherOpen] = useState<boolean>(false);
   const orgSwitcherRef = React.useRef<HTMLDivElement>(null);
@@ -89,21 +59,18 @@ export const Header: React.FC = () => {
     };
   }, [isOrgSwitcherOpen]);
 
-  const isCustomerView = customerPortalActive || location.pathname.startsWith("/customer");
-
   let app: ReturnType<typeof useApp> | null = null;
   try {
     // eslint-disable-next-line react-hooks/rules-of-hooks
     app = useApp();
   } catch {
-    // AppContext 미제공 영역 대비
+    // ignore
   }
 
-  const isSettingsActive = !isCustomerView && (
+  const isSettingsActive =
     app?.activeTab === "settings" ||
     location.pathname.startsWith("/workspace/settings") ||
-    location.pathname.startsWith("/settings")
-  );
+    location.pathname.startsWith("/settings");
 
   const handleSettingsClick = () => {
     if (app?.setActiveTab) {
@@ -112,69 +79,11 @@ export const Header: React.FC = () => {
     navigate("/workspace/settings");
   };
 
-  const checkPendingRequests = useCallback(async () => {
-    if (!currentOrganization?.id || isCustomerView) {
-      setPendingJoinCount(0);
-      return;
-    }
-    try {
-      const requests = await customerJoinService.getOrgJoinRequests(
-        currentOrganization.id,
-        "pending"
-      );
-      setPendingJoinCount(requests.length);
-    } catch {
-      // 권한 미달(직원 등) 또는 네트워크 에러 시 무음 처리
-      setPendingJoinCount(0);
-    }
-  }, [currentOrganization?.id, isCustomerView]);
-
-  useEffect(() => {
-    void checkPendingRequests();
-    const handleFocus = () => void checkPendingRequests();
-    window.addEventListener("focus", handleFocus);
-    const interval = setInterval(checkPendingRequests, 60000); // 1분 주기 갱신
-    return () => {
-      window.removeEventListener("focus", handleFocus);
-      clearInterval(interval);
-    };
-  }, [checkPendingRequests]);
-
-  useEffect(() => {
-    if (!isJoinModalOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setIsJoinModalOpen(false);
-        void checkPendingRequests();
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [isJoinModalOpen, checkPendingRequests]);
-
-  const handleToggleMode = () => {
-    if (isCustomerView) {
-      exitCustomerPortal();
-      navigate("/workspace");
-    } else {
-      enterCustomerPortal();
-      navigate("/customer/pass");
-    }
-  };
-
-  const handleBellClick = () => {
-    if (isCustomerView) {
-      setIsNotificationOpen(true);
-    } else {
-      setIsJoinModalOpen(true);
-    }
-  };
-
   return (
     <>
       <header className="sticky top-0 z-30 flex h-12 lg:h-[var(--moa-header-h)] w-full max-w-full min-w-0 items-center justify-between gap-2 border-b border-slate-200 bg-white/95 px-3 sm:px-4 backdrop-blur-sm overflow-x-clip">
         <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
-          {!isCustomerView && currentOrganization && (
+          {currentOrganization && (
             <button
               type="button"
               onClick={() => requestMobileSidebarToggle()}
@@ -209,7 +118,6 @@ export const Header: React.FC = () => {
                 변경
               </button>
 
-              {/* In-Place 사업장 전환 드롭다운 메뉴 (Zero-Reload) */}
               {isOrgSwitcherOpen && (
                 <div className="absolute top-full left-0 sm:left-3 mt-2 w-[min(18rem,calc(100vw-2rem))] rounded-xl bg-white p-2 shadow-xl border border-slate-200/90 z-50 animate-in fade-in-50 zoom-in-95 duration-100">
                   <div className="px-3 py-2 border-b border-slate-100 flex items-center justify-between">
@@ -282,30 +190,6 @@ export const Header: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
-          {/* 복합 권한(사업주+고객) 보유 시 모드 전환 토글 버튼 */}
-          {canAccessCustomerPortal && (
-            <button
-              type="button"
-              onClick={handleToggleMode}
-              className="hidden lg:inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 sm:px-3 text-xs font-bold text-slate-700 hover:bg-slate-100 transition-colors shadow-xs shrink-0"
-              title={isCustomerView ? "사업주 운영 모드로 전환" : "고객 이용권 모드로 전환"}
-            >
-              {isCustomerView ? (
-                <>
-                  <ArrowLeftRight className="h-3.5 w-3.5 text-slate-800 shrink-0" />
-                  <span className="hidden sm:inline">사업주 모드로 전환</span>
-                  <span className="sm:hidden">사업주</span>
-                </>
-              ) : (
-                <>
-                  <Ticket className="h-3.5 w-3.5 text-slate-800 shrink-0" />
-                  <span className="hidden sm:inline">고객 모드로 전환</span>
-                  <span className="sm:hidden">고객</span>
-                </>
-              )}
-            </button>
-          )}
-
           <button
             type="button"
             aria-label="통합 검색"
@@ -316,42 +200,30 @@ export const Header: React.FC = () => {
             <Search className="h-5 w-5" />
           </button>
 
-          {/* 알림 버튼 (대기 가입 신청 건수 배지 표시) */}
           <button
             type="button"
-            onClick={handleBellClick}
+            onClick={() => setIsNotificationOpen(true)}
             className="relative rounded-full p-2 lg:p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition-colors min-h-[44px] min-w-[44px] lg:min-h-[36px] lg:min-w-[36px] flex items-center justify-center"
-            title={isCustomerView ? "알림함" : "가입 승인 및 알림"}
+            title="알림함"
             aria-label="알림"
           >
             <Bell className="h-5 w-5" />
-            {pendingJoinCount > 0 && !isCustomerView && (
-              <span
-                className="absolute top-1.5 right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white shadow-xs animate-in zoom-in-75 duration-150"
-                title={`승인 대기 가입 신청 ${pendingJoinCount}건`}
-              >
-                {pendingJoinCount > 9 ? "9+" : pendingJoinCount}
-              </span>
-            )}
           </button>
 
-          {/* 사업장 운영 설정 / 계정 / 로그아웃 — 데스크탑 전용 (모바일 수평 오버플로우 차단) */}
-          {!isCustomerView && (
-            <button
-              type="button"
-              onClick={handleSettingsClick}
-              className={cn(
-                "hidden lg:flex rounded-full p-1.5 transition-colors min-h-[36px] min-w-[36px] items-center justify-center cursor-pointer",
-                isSettingsActive
-                  ? "bg-slate-100 text-slate-900 font-bold shadow-2xs"
-                  : "text-slate-500 hover:bg-slate-100 hover:text-slate-700"
-              )}
-              title="사업장 설정"
-              aria-label="설정"
-            >
-              <Settings className={cn("h-5 w-5", isSettingsActive && "text-slate-900")} />
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={handleSettingsClick}
+            className={cn(
+              "hidden lg:flex rounded-full p-1.5 transition-colors min-h-[36px] min-w-[36px] items-center justify-center cursor-pointer",
+              isSettingsActive
+                ? "bg-slate-100 text-slate-900 font-bold shadow-2xs"
+                : "text-slate-500 hover:bg-slate-100 hover:text-slate-700"
+            )}
+            title="사업장 설정"
+            aria-label="설정"
+          >
+            <Settings className={cn("h-5 w-5", isSettingsActive && "text-slate-900")} />
+          </button>
 
           <div className="hidden lg:flex items-center gap-2 border-l border-slate-200 pl-3">
             <div className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-600">
@@ -374,30 +246,6 @@ export const Header: React.FC = () => {
         </div>
       </header>
 
-      {/* 사업주용 신규 가입 신청 승인 모달 */}
-      <Modal
-        isOpen={isJoinModalOpen}
-        onClose={() => {
-          setIsJoinModalOpen(false);
-          void checkPendingRequests();
-        }}
-        title="신규 가입 신청 승인"
-        description={`이용을 신청한 ${getCustomerLabel(currentOrganization?.industry_type)} 목록을 검토하고 승인합니다`}
-        maxWidth="2xl"
-      >
-        <div className="p-6">
-          <Suspense fallback={null}>
-            <CustomerJoinRequestsPanel
-              title={`${getCustomerLabel(currentOrganization?.industry_type)} 가입 신청`}
-              onUpdated={() => {
-                void checkPendingRequests();
-              }}
-            />
-          </Suspense>
-        </div>
-      </Modal>
-
-      {/* 고객용 알림함 드로어 */}
       <Suspense fallback={null}>
         <NotificationDrawer
           isOpen={isNotificationOpen}

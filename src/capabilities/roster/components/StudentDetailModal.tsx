@@ -4,7 +4,6 @@ import { renderCombinedPaymentModal } from '@/shared/billing/combinedPaymentPort
 
 import React, { useMemo, useState, useEffect } from 'react';
 import type { Student } from '@/types/customer';
-import { renderGuardianInvite } from '@/core/staff/staffUi';
 import { X, UserMinus, UserCheck, CreditCard, Award, Save } from 'lucide-react';
 import { StudentGrowthReportModal } from './report/StudentGrowthReportModal';
 import { StudentDetailInfoTab } from './detail/StudentDetailInfoTab';
@@ -350,7 +349,6 @@ const StudentDetailModalContent: React.FC<
                     showGuardianContact={canCall}
                     showTuition={canTuition}
                     canEditStudent={canEdit}
-                    onOpenGuardianLink={() => modal.setGuardianLinkOpen(true)}
                   />
                 )
               )}
@@ -444,14 +442,6 @@ const StudentDetailModalContent: React.FC<
         textbooks: modal.textbooks,
         triggerRefresh: modal.triggerRefresh,
         onCloseDetail: onClose,
-      })}
-
-      {renderGuardianInvite({
-        studentId: student.id,
-        studentName: student.name,
-        isOpen: modal.guardianLinkOpen,
-        onClose: () => modal.setGuardianLinkOpen(false),
-
       })}
 
       <StudentGrowthReportModal

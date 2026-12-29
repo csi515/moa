@@ -26,7 +26,6 @@ const allowed: IndustryRuntimeCapabilityComposition['capabilities'] = {
   resources: true,
   transport: true,
   roster: true,
-  enrollment: true,
   consultation: true,
 };
 
@@ -41,7 +40,6 @@ const EXPECTED: Record<string, { on: string[]; attendanceDefault: boolean }> = {
       'billing',
       'booking',
       'consultation',
-      'enrollment',
       'parent',
       'passes',
       'resources',
@@ -78,7 +76,6 @@ const EXPECTED: Record<string, { on: string[]; attendanceDefault: boolean }> = {
       'billing',
       'diet_body_log',
       'digital_contract',
-      'enrollment',
       'equipment_lifecycle',
       'ledger_simple',
       'locker',
@@ -103,7 +100,6 @@ const EXPECTED: Record<string, { on: string[]; attendanceDefault: boolean }> = {
       'billing_invoicing',
       'consultation',
       'consultation_crm',
-      'enrollment',
       'hygiene_haccp_log',
       'parent',
       'roster',
