@@ -30,15 +30,29 @@ test.describe('Piano wave-1 ops smoke', () => {
         { name: 'timetable', testId: /시간표|timetable|schedule/i },
         { name: 'attendance', testId: /출결|attendance/i },
         { name: 'tuition', testId: /수납|tuition|미납|finance/i },
+        { name: 'finance', testId: /장부|수입|지출|마감/i },
+        { name: 'payroll', testId: /강사 정산|정산/i },
+        { name: 'passes', testId: /회차권|이용권/i },
         { name: 'consultations', testId: /상담|consultation/i },
       ] as const;
 
       for (const tab of tabs) {
         await page.goto(`/workspace/${tab.name}`);
         await expect(page.locator('body')).toBeVisible();
+        await expect(page.getByText(tab.testId).first()).toBeVisible({ timeout: 10000 });
         // 셸이 살아 있고 치명 오류 배너가 없는지
         await expect(page.getByText(/Something went wrong|Unhandled|Application error/i)).toHaveCount(0);
       }
+
+      // 학원 장부에서 월 마감 확정 버튼 노출 확인 및 출결 허브 내 오늘 수업 세그먼트 전환 검증
+      await page.goto('/workspace/finance');
+      await expect(page.getByRole('button', { name: /월 마감 확정|마감 해제/i })).toBeVisible({
+        timeout: 10000,
+      });
+      await page.goto('/workspace/attendance');
+      await expect(page.getByRole('tab', { name: /오늘 수업·일지/i })).toBeVisible({
+        timeout: 15000,
+      });
     }
   });
 

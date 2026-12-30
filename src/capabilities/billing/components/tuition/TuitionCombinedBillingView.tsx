@@ -7,7 +7,8 @@ import {
   type MonthlyTuitionWorkFilter,
 } from '@/capabilities/billing/finance';
 import { formatCurrency } from '@/utils/formatters';
-import { FilterBar, FilterTabs, StandardDataTable, type StandardColumn, StatusBadge, Button } from '@/shared/components';
+import { FilterBar, FilterTabs, StandardDataTable, type StandardColumn, StatusBadge, Button, EmptyState } from '@/shared/components';
+import { UserPlus } from 'lucide-react';
 import { COMBINED_BILLING_STATUS_FILTER_LABELS } from './tuitionViewTypes';
 
 interface TuitionCombinedBillingViewProps {
@@ -18,6 +19,7 @@ interface TuitionCombinedBillingViewProps {
   searchQuery: string;
   onSelectStudent: (studentId: string) => void;
   onCombinedPay: (student: Student) => void;
+  onOpenStudents?: () => void;
   statusFilter?: MonthlyTuitionWorkFilter;
   onStatusFilterChange?: (status: MonthlyTuitionWorkFilter) => void;
 }
@@ -37,6 +39,7 @@ export const TuitionCombinedBillingView: React.FC<TuitionCombinedBillingViewProp
   searchQuery,
   onSelectStudent,
   onCombinedPay,
+  onOpenStudents,
   statusFilter: controlledStatusFilter,
   onStatusFilterChange,
 }) => {
@@ -305,27 +308,44 @@ export const TuitionCombinedBillingView: React.FC<TuitionCombinedBillingViewProp
         </FilterBar>
       )}
 
-      <StandardDataTable
-        data={paginatedStudents}
-        columns={columns}
-        density="compact"
-        keyExtractor={(student) => student.id}
-        emptyTitle={
-          statusFilter === 'unpaid'
-            ? `이번 달 미납 ${customerLabel}이(가) 없습니다. (모두 완납)`
-            : `해당 조건에 맞는 ${customerLabel}이(가) 없습니다.`
-        }
-        emptyDescription="상태 탭이나 검색어를 변경해 보세요."
-        renderMobileCard={renderMobileCard}
-        pagination={{
-          currentPage,
-          totalItems: filteredStudents.length,
-          pageSize,
-          pageSizeOptions: [10, 20, 50],
-          onPageChange: setCurrentPage,
-          onPageSizeChange: setPageSize,
-        }}
-      />
+      {students.length === 0 ? (
+        <EmptyState
+          icon={<UserPlus className="w-8 h-8" />}
+          title={`아직 등록된 ${customerLabel}이(가) 없습니다`}
+          description={`${customerLabel}을(를) 먼저 등록하면 월별 청구서와 미납 현황이 자동으로 생성됩니다.`}
+          action={
+            onOpenStudents
+              ? {
+                  label: `${customerLabel} 등록하러 가기`,
+                  onClick: onOpenStudents,
+                  icon: <UserPlus className="w-4 h-4" />,
+                }
+              : undefined
+          }
+        />
+      ) : (
+        <StandardDataTable
+          data={paginatedStudents}
+          columns={columns}
+          density="compact"
+          keyExtractor={(student) => student.id}
+          emptyTitle={
+            statusFilter === 'unpaid'
+              ? `이번 달 미납 ${customerLabel}이(가) 없습니다. (모두 완납)`
+              : `해당 조건에 맞는 ${customerLabel}이(가) 없습니다.`
+          }
+          emptyDescription="상태 탭이나 검색어를 변경해 보세요."
+          renderMobileCard={renderMobileCard}
+          pagination={{
+            currentPage,
+            totalItems: filteredStudents.length,
+            pageSize,
+            pageSizeOptions: [10, 20, 50],
+            onPageChange: setCurrentPage,
+            onPageSizeChange: setPageSize,
+          }}
+        />
+      )}
     </div>
   );
 };

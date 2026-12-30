@@ -7,7 +7,7 @@ import type { Student } from '@/types/customer';
 import type { Teacher } from '@/types/teacher';
 import { useTerminology } from '@/core/terminology';
 import { TIMETABLE_DAYS } from './pianoTimetablePlacement';
-import { Modal } from '@/shared/components/ui';
+import { Button, Modal } from '@/shared/components/ui';
 import { formatBirthDateWithAge, formatAgeBadge } from '@/shared/utils/localDate';
 
 interface PianoTimetableStudentPickerProps {
@@ -34,6 +34,7 @@ interface PianoTimetableStudentPickerProps {
     room?: string
   ) => void;
   onMakeupScheduled?: () => void;
+  onOpenStudents?: () => void;
 }
 
 const CHO = [
@@ -81,6 +82,7 @@ export const PianoTimetableStudentPicker: FC<PianoTimetableStudentPickerProps> =
   initialDay,
   startTime,
   onConfirmRecurrence,
+  onOpenStudents,
 }) => {
   const { t } = useTerminology();
   const customerWord = t('customer.singular', '원생');
@@ -220,8 +222,24 @@ export const PianoTimetableStudentPicker: FC<PianoTimetableStudentPickerProps> =
           className="flex-1 overflow-y-auto min-h-[160px] max-h-[300px]"
         >
           {filteredList.length === 0 ? (
-            <div className="p-8 text-center text-sm text-slate-400">
-              {searchQuery ? '일치하는 학생이 없습니다.' : '등록된 재원생이 없습니다.'}
+            <div className="p-8 text-center space-y-3">
+              <p className="text-sm text-slate-500 font-medium">
+                {searchQuery ? '일치하는 학생이 없습니다.' : `등록된 재원 ${customerWord}이(가) 없습니다.`}
+              </p>
+              {!searchQuery && onOpenStudents && (
+                <Button
+                  type="button"
+                  variant="primary"
+                  size="sm"
+                  leftIcon={<UserPlus className="w-4 h-4" />}
+                  onClick={() => {
+                    onClose();
+                    onOpenStudents();
+                  }}
+                >
+                  {customerWord} 먼저 등록하기
+                </Button>
+              )}
             </div>
           ) : (
             <div

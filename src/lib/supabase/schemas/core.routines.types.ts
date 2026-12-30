@@ -1169,6 +1169,24 @@ export type CoreFunctions = {
     };
     Returns: Json;
   };
+  close_monthly_ledger: {
+    Args: {
+      p_organization_id: string;
+      p_closing_month: string;
+      p_total_income: number;
+      p_total_expense: number;
+      p_note?: string | null;
+    };
+    Returns: Json;
+  };
+  reopen_monthly_ledger: {
+    Args: {
+      p_organization_id: string;
+      p_closing_month: string;
+      p_reason?: string | null;
+    };
+    Returns: Json;
+  };
   replace_org_parent_student_links: {
     Args: {
       p_org_id: string;

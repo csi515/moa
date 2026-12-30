@@ -195,6 +195,7 @@ export function usePianoAttendanceView() {
     absentTarget,
     setAbsentTarget,
     pinCheckInIds,
+    activeStudentCount: students.length,
     expectedCount: expected.length,
     rosterCount: roster.length,
     rows,

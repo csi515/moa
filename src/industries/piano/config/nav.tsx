@@ -9,6 +9,7 @@ import {
   BarChart3,
   BookOpen,
   CalendarDays,
+  CheckSquare,
   CreditCard,
   GraduationCap,
   LayoutDashboard,
@@ -28,6 +29,7 @@ export const PIANO_MOBILE_MAIN_TABS: readonly NavTab[] = PIANO_MOBILE_MAIN.tabs;
 
 /** 모바일 더보기 — 하단 미노출 핵심 + 설정 (수납과 재무 관리 분리) */
 export const PIANO_MOBILE_MORE_TABS: readonly NavTab[] = [
+  'attendance',
   'consultations',
   'textbooks',
   'teachers',
@@ -55,6 +57,11 @@ function getPianoCoreNavItems(labels: ModuleLabels, size: 'sm' | 'md'): NavMenuI
       tab: 'timetable',
       label: '캘린더',
       icon: icon(<CalendarDays className={cls} />),
+    },
+    {
+      tab: 'attendance',
+      label: '출결',
+      icon: icon(<CheckSquare className={cls} />),
     },
     {
       tab: 'consultations',

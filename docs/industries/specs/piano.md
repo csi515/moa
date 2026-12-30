@@ -26,7 +26,7 @@
 - **고유 비즈니스 룰**:
   - **출결**: 학생 PIN 키오스크/태블릿 자율 출석은 비활성화되었으며(`plugin.ts`, `TodayLessonView.tsx`), 강사·원장이 수동으로 출결(`DAY_ATTENDANCE`) 및 회차 차감(`savesAttendanceWithPass: true`)을 처리합니다.
   - **결제·교재 연동**: `includesLinkedBillingIncome: true` 설정으로 수강료·교재 판매 내역이 재무 장부 수입과 연동됩니다.
-  - **포털/용어**: 보호자 포털(`notices`, `assignments`, `progress`, `stamps`, `reports`, `events`, `more`), 퇴원 라벨(`usesWithdrawalExitLabel: true`), 칭찬 스탬프(`ACADEMY_PRAISE`).
+  - **용어·운영 범위**: 사업주·강사 전용 ERP(소비자/학부모 포털 로그인 제거 완료), 퇴원 라벨(`usesWithdrawalExitLabel: true`), 칭찬 스탬프(`ACADEMY_PRAISE`), 보호자 연락처는 원내 명부(`core.parent_student_links`)로 관리.
 
 ## 4. 전용 DB 스키마 (`piano.*`, 21개 테이블)
 - **원생·반·출결·수업**: `piano.customers`, `piano.class_members`, `piano.attendance`, `piano.lesson_records`, `piano.practice_records`

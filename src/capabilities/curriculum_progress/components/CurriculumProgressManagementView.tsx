@@ -186,7 +186,7 @@ export function CurriculumProgressManagementView() {
     });
 
     setReports([report, ...reports.filter((r) => !(r.studentName === report.studentName && r.yearMonth === report.yearMonth))]);
-    showToast(`${currentStudent.name} 학생의 ${reportInput.yearMonth} 리포트가 학부모 포털로 발행되었습니다.`, 'success');
+    showToast(`${currentStudent.name} 학생의 ${reportInput.yearMonth} 월간 성장 리포트가 저장되었습니다.`, 'success');
   };
 
   const filteredStudents = studentsList.filter((s) =>
@@ -209,7 +209,7 @@ export function CurriculumProgressManagementView() {
               </StatusBadge>
             </div>
             <p className="text-sm text-slate-500 mt-1">
-              교재·단원별 진도율 체크, 승급 심사 판정 및 학부모 전송용 월간 성장 리포트를 관리합니다.
+              교재·단원별 진도율 체크, 승급 심사 판정 및 원내 상담용 월간 성장 리포트를 관리합니다.
             </p>
           </div>
         </div>
@@ -416,7 +416,7 @@ export function CurriculumProgressManagementView() {
                   onClick={handlePublishReport}
                 >
                   <Send className="w-3.5 h-3.5" />
-                  <span>학부모 포털 발행</span>
+                  <span>리포트 저장</span>
                 </Button>
               </div>
 

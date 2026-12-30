@@ -9,7 +9,8 @@ import { buildYearMonthOptions } from '@/capabilities/billing/finance/categories
 import { cn } from '@/shared/lib/utils';
 import { DESKTOP_CONTAINERS } from '@/shared/styles/density';
 import { yearMonthLocal } from '@/shared/utils/localDate';
-import { Button, FORM_CONTROL_CLASS } from '@/shared/components/ui';
+import { AlertBanner, Button, FORM_CONTROL_CLASS } from '@/shared/components/ui';
+import { triggerRefresh } from '@/shared/feedback/uiFeedback';
 import {
   TrendingUp,
   TrendingDown,
@@ -44,11 +45,15 @@ export const FinanceOverviewView: React.FC<{ embedded?: boolean }> = ({ embedded
     }
   }, []);
 
+  const [loadFailed, setLoadFailed] = useState(false);
+
   const rawSummary = useMemo(() => {
     try {
+      setLoadFailed(false);
       return billingStorage.getFinanceSummary(industry);
     } catch (err) {
       console.warn('getFinanceSummary failed, fallback to empty:', err);
+      setLoadFailed(true);
       return null;
     }
   }, [industry, refreshKey]);
@@ -111,6 +116,16 @@ export const FinanceOverviewView: React.FC<{ embedded?: boolean }> = ({ embedded
 
   return (
     <div className={cn(embedded ? 'space-y-4 pb-2' : DESKTOP_CONTAINERS.dashboard, 'space-y-4 pb-4')}>
+      {loadFailed && (
+        <AlertBanner variant="error">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span>재무 요약 집계를 가져오지 못했습니다. 아래 수치는 실제와 다를 수 있으니 다시 시도해 주세요.</span>
+            <Button type="button" variant="outline" size="sm" onClick={() => triggerRefresh()}>
+              다시 시도
+            </Button>
+          </div>
+        </AlertBanner>
+      )}
       {!embedded && (
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>

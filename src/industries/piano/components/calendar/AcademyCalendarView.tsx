@@ -79,7 +79,7 @@ function diffMinutes(startTime: string, endTime: string): number {
 }
 
 export const AcademyCalendarView: React.FC<{ embedded?: boolean }> = ({ embedded = false }) => {
-  const { showToast } = useApp();
+  const { showToast, setActiveTab } = useApp();
   const { t } = useTerminology();
   const customerWord = t('customer.singular', '원생');
   const { scopeRecitalEvents } = useStaffScope();
@@ -566,6 +566,7 @@ export const AcademyCalendarView: React.FC<{ embedded?: boolean }> = ({ embedded
         excludeIds={pickerExcludeIds}
         initialDay={pickerSlot?.day}
         startTime={pickerSlot?.startTime}
+        onOpenStudents={() => setActiveTab('students')}
         onClose={() => {
           setPickerSlot(null);
           setPickerRangeMeta(null);

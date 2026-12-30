@@ -74,7 +74,7 @@
       "targetTab": "students",
       "icon": "user",
       "actionText": "원생 등록 바로가기",
-      "helpTip": "보호자 연락처를 등록하면 앱 푸시·인앱 알림으로 등하원 안내를 보낼 수 있습니다. (카카오·SMS는 추후)"
+      "helpTip": "보호자 연락처를 등록해 두면 수납·보강·긴급 연락 시 즉시 확인하고 안내 문구를 복사해 전달할 수 있습니다. (카카오·SMS 자동 발송 미지원)"
     },
     {
       "id": "create_regular_class",
@@ -92,7 +92,7 @@
       "targetTab": "attendance",
       "icon": "clock",
       "actionText": "출결 바로가기",
-      "helpTip": "등원·결석 처리 시 보호자에게 앱 푸시/인앱 알림을 보낼 수 있습니다. (문자·알림톡 아님)"
+      "helpTip": "등원·결석 처리 시 출결 기록이 저장되며 회차권 원생의 경우 잔여 회차가 자동 차감됩니다. (문자·알림톡 자동 발송 없음)"
     },
     {
       "id": "issue_first_invoice",

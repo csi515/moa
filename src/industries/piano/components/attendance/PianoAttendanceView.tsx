@@ -10,15 +10,28 @@ import {
 import { useApp } from '@/context/AppContext';
 import { useTerminology } from '@/core/terminology';
 import {
+  Button,
   EmptyState,
   FilterBar,
   PageHeader,
+  PageListSkeleton,
   SearchField,
+  SegmentedControl,
   StatusBadge,
 } from '@/shared/components';
 const CombinedPaymentModal = lazy(() =>
   import('@/capabilities/billing/components/tuition/CombinedPaymentModal').then((m) => ({
     default: m.CombinedPaymentModal,
+  }))
+);
+const TodayLessonView = lazy(() =>
+  import('../lessons/TodayLessonView').then((m) => ({
+    default: m.TodayLessonView,
+  }))
+);
+const LessonRecordsView = lazy(() =>
+  import('../lessons/LessonRecordsView').then((m) => ({
+    default: m.LessonRecordsView,
   }))
 );
 import { TuitionService } from '@/capabilities/billing/finance';
@@ -47,12 +60,22 @@ type StatChip = {
   activeClass: string;
 };
 
+type AttendanceHubSegment = 'day' | 'today' | 'history';
+
+const ATTENDANCE_HUB_OPTIONS: { value: AttendanceHubSegment; label: string }[] = [
+  { value: 'day', label: '일일 출결' },
+  { value: 'today', label: '오늘 수업·일지' },
+  { value: 'history', label: '수업 기록' },
+];
+
 /**
- * 피아노 출결 — 시간대별(14:00, 15:00 등) 타임라인 그룹화, 당일 출결 처리,
- * 및 실시간 수강료 결제일/미납 뱃지 & 원클릭 즉시 수납 연동
+ * 피아노 출결 · 수업 허브 — 일일 출결(회차권 차감·수납 연동)과 오늘 수업 일지·기록을 한 허브에서 전환합니다.
  */
 export const PianoAttendanceView: FC = () => {
-  const { setActiveTab, showToast } = useApp();
+  const { activeTab, setActiveTab, showToast } = useApp();
+  const [hubSegment, setHubSegment] = useState<AttendanceHubSegment>(() =>
+    activeTab === 'lessons' ? 'today' : 'day'
+  );
   const { t, tJosa } = useTerminology();
   const customerWord = t('customer.singular', '원생');
   const customerSubject = tJosa('customer.singular', '이/가', '원생이');
@@ -68,6 +91,7 @@ export const PianoAttendanceView: FC = () => {
     absentTarget,
     setAbsentTarget,
     pinCheckInIds,
+    activeStudentCount,
     expectedCount,
     rosterCount,
     rows,
@@ -176,14 +200,51 @@ export const PianoAttendanceView: FC = () => {
     }
   };
 
+  const hubMeta =
+    hubSegment === 'today'
+      ? {
+          title: '오늘 수업 · 일지',
+          description: '출석 체크와 오늘 레슨 피드백·보강권 발급·임시 시간 이동을 처리합니다',
+        }
+      : hubSegment === 'history'
+        ? {
+            title: '수업 기록',
+            description: `${customerWord}별 누적 레슨 일지와 진도 기록을 조회·편집합니다`,
+          }
+        : {
+            title: '출결',
+            description: `오늘 출결 현황(회차권 자동 차감 포함) 및 ${customerWord}별 등하원 기록을 관리합니다`,
+          };
+
   return (
     <div className={cn(DESKTOP_CONTAINERS.wide, 'space-y-3.5 sm:space-y-4 pb-6')}>
       <PageHeader
         density="compact"
         icon={<CheckSquare className="w-6 h-6 text-slate-800" />}
-        title="출결"
-        description={`오늘 출결 현황 체크 및 ${customerWord}별 등하원 기록을 관리합니다`}
+        title={hubMeta.title}
+        description={hubMeta.description}
+        actions={
+          <SegmentedControl
+            value={hubSegment}
+            options={ATTENDANCE_HUB_OPTIONS}
+            onChange={(next) => setHubSegment(next as AttendanceHubSegment)}
+            aria-label="출결 및 수업 보기 전환"
+            fullWidth
+            className="w-full sm:w-auto min-w-[280px]"
+          />
+        }
       />
+
+      {hubSegment === 'today' ? (
+        <Suspense fallback={<PageListSkeleton rows={4} message="오늘 수업 화면 로딩" />}>
+          <TodayLessonView embedded />
+        </Suspense>
+      ) : hubSegment === 'history' ? (
+        <Suspense fallback={<PageListSkeleton rows={4} message="수업 기록 로딩" />}>
+          <LessonRecordsView embedded />
+        </Suspense>
+      ) : (
+        <>
 
       {/* 요약 = 필터 (모바일 스와이프 칩 / 태블릿 이상 5열 그리드) */}
       <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar sm:grid sm:grid-cols-5 pb-0.5">
@@ -291,25 +352,46 @@ export const PianoAttendanceView: FC = () => {
           <EmptyState
             icon={<Users className="w-10 h-10 text-slate-400" />}
             title={
-              expectedCount === 0 && rosterCount === 0
-                ? `이 날 예정된 ${customerSubject} 없습니다`
-                : `조건에 맞는 ${customerSubject} 없습니다`
+              activeStudentCount === 0
+                ? `아직 등록된 ${customerSubject} 없습니다`
+                : expectedCount === 0 && rosterCount === 0
+                  ? `이 날 예정된 ${customerSubject} 없습니다`
+                  : `조건에 맞는 ${customerSubject} 없습니다`
             }
             description={
-              expectedCount === 0 && rosterCount === 0
-                ? `일정(시간표)에서 ${customerObject} 배치하면 출결 목록에 나타납니다.`
-                : statusFilter !== 'ALL'
-                  ? '다른 상태 칩을 눌러 보세요.'
-                  : '검색어를 바꿔 보세요.'
+              activeStudentCount === 0
+                ? `${customerObject} 등록하고 시간표에 배치하면 출결 목록에 자동으로 나타납니다.`
+                : expectedCount === 0 && rosterCount === 0
+                  ? `일정(시간표)에서 ${customerObject} 배치하면 출결 목록에 나타납니다.`
+                  : statusFilter !== 'ALL'
+                    ? '다른 상태 칩을 눌러 보세요.'
+                    : '검색어를 바꿔 보세요.'
             }
             action={
-              expectedCount === 0 && rosterCount === 0
-                ? {
-                    label: '시간표로 이동',
-                    onClick: () => setActiveTab('timetable'),
-                    icon: <Calendar className="w-4 h-4" />,
-                  }
-                : undefined
+              expectedCount === 0 && rosterCount === 0 ? (
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  {activeStudentCount === 0 && (
+                    <Button
+                      type="button"
+                      variant="primary"
+                      size="md"
+                      onClick={() => setActiveTab('students')}
+                      leftIcon={<Users className="w-4 h-4" />}
+                    >
+                      {customerWord} 등록하러 가기
+                    </Button>
+                  )}
+                  <Button
+                    type="button"
+                    variant={activeStudentCount === 0 ? 'secondary' : 'primary'}
+                    size="md"
+                    onClick={() => setActiveTab('timetable')}
+                    leftIcon={<Calendar className="w-4 h-4" />}
+                  >
+                    시간표로 이동
+                  </Button>
+                </div>
+              ) : undefined
             }
             className="border-0 shadow-none rounded-none py-12"
           />
@@ -357,6 +439,8 @@ export const PianoAttendanceView: FC = () => {
             onClose={() => setPaymentTargetStudent(null)}
           />
         </Suspense>
+      )}
+        </>
       )}
     </div>
   );

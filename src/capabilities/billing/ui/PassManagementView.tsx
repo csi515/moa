@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { todayIsoLocal } from '@/shared/utils/localDate';
 import { Ticket, Plus } from 'lucide-react';
 import { showToast } from '@/shared/feedback/uiFeedback';
+import { useWorkUi as useApp } from '@/shared/navigation/useWorkUi';
 import { useStorageRefresh } from '@/hooks';
 import { useTerminology } from '@/core/terminology';
 import { ScheduleService } from '@/core/services/scheduleService';
@@ -16,7 +17,7 @@ import {
 } from '@/core/organizations/settingsTypes';
 import { upsertLinkedIncome } from '@/capabilities/billing/finance/billingIncomeLink';
 import { getPassRemaining } from '@/core/schedules/sessionPassUtils';
-import { EmptyState, FilterTabs, Modal, PageHeader, Button, Input, Select, StatusBadge, type FilterTabItem } from '@/shared/components';
+import { AlertBanner, EmptyState, FilterTabs, Modal, PageHeader, Button, Input, Select, StatusBadge, type FilterTabItem } from '@/shared/components';
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
 import { CurrencyInput } from '@/shared/components/CurrencyInput';
 import { formatCurrency } from '@/utils/formatters';
@@ -77,6 +78,7 @@ const DEFAULT_CONFIG: Required<PassManagementConfig> = {
 
 export const PassManagementView: React.FC<PassManagementViewProps> = (props) => {
   const { config: explicitConfig, embedded = false, ...directProps } = props;
+  const { setActiveTab } = useApp();
   const { t } = useTerminology();
 
   const cfg: Required<PassManagementConfig> = useMemo(() => {
@@ -267,7 +269,27 @@ export const PassManagementView: React.FC<PassManagementViewProps> = (props) => 
       <FilterTabs tabs={FILTERS} active={filter} onChange={setFilter} activeClassName={cfg.filterActive} />
 
       {filtered.length === 0 ? (
-        <EmptyState icon={<Ticket className="w-10 h-10" />} title={cfg.emptyTitle} />
+        <EmptyState
+          icon={<Ticket className="w-10 h-10" />}
+          title={members.length === 0 ? `등록된 ${cfg.customerLabel}이(가) 없습니다` : cfg.emptyTitle}
+          description={
+            members.length === 0
+              ? `${cfg.customerLabel}을(를) 먼저 등록해야 ${cfg.passName}을 발급할 수 있습니다.`
+              : `${cfg.createLabel} 버튼을 눌러 첫 ${cfg.passName}을 발급해 보세요.`
+          }
+          action={
+            members.length === 0
+              ? {
+                  label: `${cfg.customerLabel} 등록하러 가기`,
+                  onClick: () => setActiveTab('students'),
+                }
+              : {
+                  label: cfg.createLabel,
+                  onClick: openCreate,
+                  icon: <Plus className="w-4 h-4" />,
+                }
+          }
+        />
       ) : (
         <div className="space-y-3">
           {filtered.map((pass) => {
@@ -325,22 +347,41 @@ export const PassManagementView: React.FC<PassManagementViewProps> = (props) => 
             <label className="block text-xs font-semibold text-slate-700 mb-1">
               {cfg.customerLabel} *
             </label>
-            <Select
-              selectSize="md"
-              required
-              value={memberId}
-              onChange={(e) => setMemberId(e.target.value)}
-              aria-label={cfg.customerLabel}
-              className="bg-white"
-            >
-              <option value="">선택</option>
-              {members.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.name}
-                  {m.billingMode === 'session_pass' ? ' · 회차권' : ''}
-                </option>
-              ))}
-            </Select>
+            {members.length === 0 ? (
+              <AlertBanner variant="warning">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span>재원 중인 {cfg.customerLabel}이(가) 없어 {cfg.passName}을 연결할 수 없습니다.</span>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setIsModalOpen(false);
+                      setActiveTab('students');
+                    }}
+                  >
+                    {cfg.customerLabel} 등록 이동
+                  </Button>
+                </div>
+              </AlertBanner>
+            ) : (
+              <Select
+                selectSize="md"
+                required
+                value={memberId}
+                onChange={(e) => setMemberId(e.target.value)}
+                aria-label={cfg.customerLabel}
+                className="bg-white"
+              >
+                <option value="">선택</option>
+                {members.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.name}
+                    {m.billingMode === 'session_pass' ? ' · 회차권' : ''}
+                  </option>
+                ))}
+              </Select>
+            )}
           </div>
 
           <div>

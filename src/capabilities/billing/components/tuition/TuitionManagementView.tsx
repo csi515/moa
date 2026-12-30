@@ -15,7 +15,7 @@ import { useStorageRefresh, STORAGE_REFRESH_DOMAINS } from '@/hooks';
 import { STORAGE_KEYS } from '@/services/adapters/storageKeys';
 import { StorageService } from '@/services/storage';
 import { buildYearMonthOptions, toLocalYearMonth } from '@/capabilities/billing/finance/categories';
-import { CreditCard, Building, AlertCircle, Copy, Check } from 'lucide-react';
+import { CreditCard, Building, AlertCircle, Copy, Check, Ticket } from 'lucide-react';
 import { settingsStorage } from '@/services/storage/settingsStorage';
 import { formatBankAccountText } from '@/capabilities/billing/finance/paymentMethodLabels';
 import { useClipboard } from '@/shared/hooks';
@@ -263,9 +263,9 @@ export const TuitionManagementView: React.FC<{ embedded?: boolean }> = ({ embedd
         </>
       )}
 
-      {/* 수납 계좌 슬림 인라인 뱃지 (모바일에서는 공간 절약을 위해 숨김) */}
-      <div className="hidden sm:flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 bg-slate-50 border border-slate-200/80 rounded-lg text-xs text-slate-700">
-        <div className="flex items-center gap-2 min-w-0">
+      {/* 수납 계좌 & 회차권 관리 슬림 인라인 뱃지 */}
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-slate-50 border border-slate-200/80 rounded-lg text-xs text-slate-700">
+        <div className="hidden sm:flex items-center gap-2 min-w-0">
           <Building className="w-3.5 h-3.5 text-slate-500 shrink-0" />
           <span className="font-semibold text-slate-900 shrink-0">수납 계좌:</span>
           {bankAccountText ? (
@@ -274,27 +274,39 @@ export const TuitionManagementView: React.FC<{ embedded?: boolean }> = ({ embedd
             <span className="text-amber-700 font-medium">계좌 미등록 (클릭하여 등록)</span>
           )}
         </div>
-        <div className="flex items-center gap-1.5 shrink-0 self-end sm:self-auto">
-          {bankAccountText ? (
+        <div className="flex flex-wrap items-center justify-between sm:justify-end gap-1.5 w-full sm:w-auto shrink-0">
+          <div className="hidden sm:flex items-center gap-1.5">
+            {bankAccountText ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleCopyBank}
+                className="min-h-0 h-auto px-2 py-0.5 rounded-md text-[11px] font-medium gap-1"
+              >
+                {copiedAccount ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3 text-slate-400" />}
+                <span>{copiedAccount ? '복사됨' : '복사'}</span>
+              </Button>
+            ) : null}
             <Button
               type="button"
               variant="outline"
               size="sm"
-              onClick={handleCopyBank}
-              className="min-h-0 h-auto px-2 py-0.5 rounded-md text-[11px] font-medium gap-1"
+              onClick={() => setIsBankModalOpen(true)}
+              className="min-h-0 h-auto px-2 py-0.5 rounded-md text-[11px] font-medium"
             >
-              {copiedAccount ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3 text-slate-400" />}
-              <span>{copiedAccount ? '복사됨' : '복사'}</span>
+              {bankAccountText ? '설정' : '계좌 등록'}
             </Button>
-          ) : null}
+          </div>
           <Button
             type="button"
             variant="outline"
             size="sm"
-            onClick={() => setIsBankModalOpen(true)}
-            className="min-h-0 h-auto px-2 py-0.5 rounded-md text-[11px] font-medium"
+            onClick={() => setActiveTab('passes')}
+            className="min-h-[36px] sm:min-h-0 sm:h-auto px-2.5 sm:px-2 py-1 sm:py-0.5 rounded-md text-[11px] font-bold gap-1 text-slate-700 border-slate-200 bg-white hover:bg-slate-100 ml-auto sm:ml-0"
           >
-            {bankAccountText ? '설정' : '계좌 등록'}
+            <Ticket className="w-3 h-3" />
+            <span>회차권 관리</span>
           </Button>
         </div>
       </div>
@@ -329,6 +341,7 @@ export const TuitionManagementView: React.FC<{ embedded?: boolean }> = ({ embedd
           searchQuery={searchQuery}
           onSelectStudent={handleSelectStudentFromInvoice}
           onCombinedPay={setCombinedStudentForPay}
+          onOpenStudents={() => setActiveTab('students')}
           statusFilter={combinedStatusFilter}
           onStatusFilterChange={setCombinedStatusFilter}
         />

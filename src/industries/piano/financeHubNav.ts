@@ -20,11 +20,13 @@ export const pianoFinanceHubNav: IndustryFinanceHubNav = {
     {
       id: 'books',
       label: '학원 장부',
-      hint: '수입 · 지출',
+      hint: '수입 · 지출 · 강사 정산 · 재무 요약',
       entrySegment: 'income',
       menuLabel: '학원 장부 메뉴',
       segments: [
-        { value: 'income', label: '수입·지출 장부', description: '학원 수입과 지출 내역을 한 테이블에서 통합 관리' },
+        { value: 'income', label: '수입·지출 장부', description: '학원 수입·지출 내역과 월별 마감 상태를 관리' },
+        { value: 'payroll', label: '강사 정산', description: '월별 강사 수업 실적·출근 기준 급여 확정 및 지출 등록' },
+        { value: 'overview', label: '재무 요약', description: '월별 매출·지출 추이와 순수익 요약' },
       ],
     },
   ],

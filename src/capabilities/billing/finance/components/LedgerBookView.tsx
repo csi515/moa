@@ -1,12 +1,22 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Edit,
+  Lock,
   Plus,
   Receipt,
   Search,
   Save,
   Trash2,
+  Unlock,
 } from 'lucide-react';
+import { useOrganization } from '@/core/organizations/OrganizationProvider';
+import { createTenantQueryKey } from '@/core/query/tenantQueryKeys';
+import {
+  closeMonthlyLedger,
+  fetchMonthlyLedgerClosing,
+  reopenMonthlyLedger,
+} from '../services/monthlyLedgerClosingService';
 import { todayIsoLocal, yearMonthLocal } from '@/shared/utils/localDate';
 import { showToast, openConfirmDialog } from '@/shared/feedback/uiFeedback';
 import { useEscapeKey } from '@/shared/hooks/useMoaHotkeys';
@@ -28,7 +38,7 @@ import { getTeacherPayrollSettlements } from '@/capabilities/billing/finance/tea
 import type { FinanceExpense, IncomeEntry } from '@/capabilities/billing/finance/types';
 import { CurrencyInput } from '@/shared/components/CurrencyInput';
 import { StandardDataTable, type StandardColumn } from '@/shared/components';
-import { Button, EmptyState, FilterTabs, Input, Modal, Select, StatusBadge } from '@/shared/components/ui';
+import { AlertBanner, Button, EmptyState, FilterTabs, Input, Modal, Select, StatusBadge } from '@/shared/components/ui';
 import { FinanceAccessDenied } from './FinanceAccessDenied';
 
 export type LedgerKind = 'income' | 'expense';
@@ -84,6 +94,9 @@ export const LedgerBookView: React.FC<LedgerBookViewProps> = ({
   initialKind = 'all',
 }) => {
   const { industry, isOwner } = usePermissions();
+  const { currentOrganization } = useOrganization();
+  const orgId = currentOrganization?.id;
+  const queryClient = useQueryClient();
   const refreshKey = useStorageRefresh('finance');
   const settingsRefreshKey = useStorageRefresh('settings');
 
@@ -102,6 +115,28 @@ export const LedgerBookView: React.FC<LedgerBookViewProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(15);
+  const [isClosingBusy, setIsClosingBusy] = useState(false);
+
+  const closingQueryKey = useMemo(
+    () => createTenantQueryKey(orgId, 'monthly_ledger_closing', selectedMonth),
+    [orgId, selectedMonth]
+  );
+
+  const {
+    data: monthClosing,
+    isError: isClosingError,
+    refetch: refetchClosing,
+  } = useQuery({
+    queryKey: closingQueryKey,
+    enabled: Boolean(orgId),
+    staleTime: 15_000,
+    queryFn: async () => {
+      if (!orgId) return null;
+      return fetchMonthlyLedgerClosing(orgId, selectedMonth);
+    },
+  });
+
+  const isMonthLocked = Boolean(monthClosing?.isLocked);
 
   useEffect(() => {
     setKindFilter(initialKind);
@@ -235,11 +270,16 @@ export const LedgerBookView: React.FC<LedgerBookViewProps> = ({
   }, [currentPage, totalPages]);
 
   const handleOpenCreate = (kind: LedgerKind) => {
+    if (isMonthLocked) {
+      showToast(`${selectedMonth} 월은 마감 잠금 상태입니다. 수정하려면 마감을 해제하세요.`, 'warning');
+      return;
+    }
     setEditingRow(null);
     setModalKind(kind);
     const defaultCats = kind === 'income' ? incomeCategories : expenseCategories;
+    const today = todayIsoLocal();
     setFormData({
-      date: todayIsoLocal(),
+      date: today.startsWith(selectedMonth) ? today : `${selectedMonth}-01`,
       category: defaultCats[0]?.value || 'other',
       amount: kind === 'income' ? 100000 : 50000,
       description: '',
@@ -262,6 +302,10 @@ export const LedgerBookView: React.FC<LedgerBookViewProps> = ({
   };
 
   const handleOpenEdit = (row: LedgerRow) => {
+    if (isMonthLocked) {
+      showToast(`${selectedMonth} 월은 마감 잠금 상태입니다. 먼저 마감을 해제하세요.`, 'warning');
+      return;
+    }
     if (row.isLinkedEditLocked) {
       showToast('수납 연동 수입은 수납 화면에서 수정·삭제하세요.', 'warning');
       return;
@@ -281,6 +325,10 @@ export const LedgerBookView: React.FC<LedgerBookViewProps> = ({
   };
 
   const handleDelete = (row: LedgerRow) => {
+    if (isMonthLocked) {
+      showToast(`${selectedMonth} 월은 마감 잠금 상태입니다. 먼저 마감을 해제하세요.`, 'warning');
+      return;
+    }
     if (row.kind === 'income') {
       const linked = row.isLinkedEditLocked;
       openConfirmDialog({
@@ -316,6 +364,10 @@ export const LedgerBookView: React.FC<LedgerBookViewProps> = ({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (isSubmitting) return;
+    if (isMonthLocked && formData.date.slice(0, 7) === selectedMonth) {
+      showToast(`${selectedMonth} 월은 마감 잠금 상태입니다. 먼저 마감을 해제하세요.`, 'warning');
+      return;
+    }
     if (!formData.description.trim()) {
       showToast(modalKind === 'income' ? '수입 적요를 입력해주세요.' : '지출 적요를 입력해주세요.', 'warning');
       return;
@@ -491,8 +543,14 @@ export const LedgerBookView: React.FC<LedgerBookViewProps> = ({
             type="button"
             variant="ghost"
             size="icon-md"
-            disabled={row.isLinkedEditLocked}
-            title={row.isLinkedEditLocked ? '수납 화면에서 수정하세요' : '수정'}
+            disabled={isMonthLocked || row.isLinkedEditLocked}
+            title={
+              isMonthLocked
+                ? '마감된 월은 수정할 수 없습니다'
+                : row.isLinkedEditLocked
+                  ? '수납 화면에서 수정하세요'
+                  : '수정'
+            }
             onClick={() => handleOpenEdit(row)}
             className="text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg disabled:opacity-35"
             aria-label="수정"
@@ -503,9 +561,10 @@ export const LedgerBookView: React.FC<LedgerBookViewProps> = ({
             type="button"
             variant="ghost"
             size="icon-md"
-            title="삭제"
+            disabled={isMonthLocked}
+            title={isMonthLocked ? '마감된 월은 삭제할 수 없습니다' : '삭제'}
             onClick={() => handleDelete(row)}
-            className="text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg"
+            className="text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg disabled:opacity-35"
             aria-label="삭제"
           >
             <Trash2 className="w-3.5 h-3.5" />
@@ -559,10 +618,103 @@ export const LedgerBookView: React.FC<LedgerBookViewProps> = ({
             </strong>
           </div>
         </div>
-        <span className="text-[11px] text-slate-400 font-medium">
-          전체 {monthSummary.totalCount}건 · 검색결과 {filteredRows.length}건
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-[11px] text-slate-400 font-medium">
+            전체 {monthSummary.totalCount}건 · 검색결과 {filteredRows.length}건
+          </span>
+          {orgId && (
+            <div className="flex items-center gap-1.5">
+              {isMonthLocked ? (
+                <StatusBadge status="info" size="sm">
+                  {selectedMonth} 마감 완료
+                </StatusBadge>
+              ) : (
+                <StatusBadge status="neutral" size="sm">
+                  작성 중
+                </StatusBadge>
+              )}
+              <Button
+                type="button"
+                variant={isMonthLocked ? 'outline' : 'secondary'}
+                size="sm"
+                disabled={isClosingBusy}
+                isLoading={isClosingBusy}
+                onClick={() => {
+                  if (!orgId || isClosingBusy) return;
+                  if (isMonthLocked) {
+                    openConfirmDialog({
+                      title: `${selectedMonth} 월 마감 해제`,
+                      message: '마감을 해제하면 해당 월의 수입·지출 내역을 다시 수정·삭제할 수 있습니다. 계속할까요?',
+                      confirmText: '마감 해제',
+                      cancelText: '취소',
+                      onConfirm: async () => {
+                        setIsClosingBusy(true);
+                        try {
+                          await reopenMonthlyLedger({
+                            organizationId: orgId,
+                            closingMonth: selectedMonth,
+                          });
+                          await queryClient.invalidateQueries({ queryKey: closingQueryKey });
+                          showToast(`${selectedMonth} 월 장부 마감이 해제되었습니다.`, 'info');
+                        } catch (err) {
+                          showToast.error(err, '마감 해제에 실패했습니다.');
+                        } finally {
+                          setIsClosingBusy(false);
+                        }
+                      },
+                    });
+                    return;
+                  }
+                  openConfirmDialog({
+                    title: `${selectedMonth} 월 장부 마감 확정`,
+                    message: `수입 ${formatCurrency(monthSummary.totalIncome)} · 지출 ${formatCurrency(monthSummary.totalExpense)} · 순수익 ${formatCurrency(monthSummary.netProfit)} 기준으로 마감 잠금합니다. 마감 후에는 해당 월 내역이 보호됩니다.`,
+                    confirmText: '월 마감 확정',
+                    cancelText: '취소',
+                    onConfirm: async () => {
+                      setIsClosingBusy(true);
+                      try {
+                        await closeMonthlyLedger({
+                          organizationId: orgId,
+                          closingMonth: selectedMonth,
+                          totalIncome: monthSummary.totalIncome,
+                          totalExpense: monthSummary.totalExpense,
+                        });
+                        await queryClient.invalidateQueries({ queryKey: closingQueryKey });
+                        showToast(`${selectedMonth} 월 장부가 마감 잠금되었습니다.`, 'success');
+                      } catch (err) {
+                        showToast.error(err, '월 장부 마감에 실패했습니다.');
+                      } finally {
+                        setIsClosingBusy(false);
+                      }
+                    },
+                  });
+                }}
+                leftIcon={isMonthLocked ? <Unlock className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
+                className="rounded-lg text-[11px] font-bold"
+              >
+                {isMonthLocked ? '마감 해제' : '월 마감 확정'}
+              </Button>
+            </div>
+          )}
+        </div>
       </div>
+
+      {isClosingError && (
+        <AlertBanner variant="error">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span>월별 마감 상태를 확인하지 못했습니다.</span>
+            <Button type="button" variant="outline" size="sm" onClick={() => void refetchClosing()}>
+              다시 확인
+            </Button>
+          </div>
+        </AlertBanner>
+      )}
+
+      {isMonthLocked && (
+        <AlertBanner variant="info">
+          <strong>{selectedMonth}</strong> 월 장부가 마감 잠금되어 수입·지출 등록 및 수정·삭제가 보호됩니다. 변경이 필요하면 상단「마감 해제」를 눌러 주세요.
+        </AlertBanner>
+      )}
 
       {/* 1줄 통합 필터 & CRUD 액션 툴바 */}
       <div className="bg-white p-2.5 sm:px-3.5 rounded-xl border border-slate-200/90 shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
@@ -627,6 +779,7 @@ export const LedgerBookView: React.FC<LedgerBookViewProps> = ({
             type="button"
             variant="primary"
             size="sm"
+            disabled={isMonthLocked}
             onClick={() => handleOpenCreate('income')}
             className="gap-1 rounded-lg font-bold"
           >
@@ -637,6 +790,7 @@ export const LedgerBookView: React.FC<LedgerBookViewProps> = ({
             type="button"
             variant="secondary"
             size="sm"
+            disabled={isMonthLocked}
             onClick={() => handleOpenCreate('expense')}
             className="gap-1 rounded-lg font-bold"
           >
@@ -675,17 +829,21 @@ export const LedgerBookView: React.FC<LedgerBookViewProps> = ({
                 ? '검색 또는 필터 조건에 일치하는 수입·지출 내역이 없습니다.'
                 : `${selectedMonth} 월에 기록된 수입·지출 내역이 없습니다.`
             }
-            action={{
-              label: '신규 수입 등록',
-              onClick: () => handleOpenCreate('income'),
-            }}
+            action={
+              isMonthLocked
+                ? undefined
+                : {
+                    label: '신규 수입 등록',
+                    onClick: () => handleOpenCreate('income'),
+                  }
+            }
             className="border-dashed"
           />
         }
         renderMobileCard={(row) => (
           <div
             onClick={() => {
-              if (!row.isLinkedEditLocked) handleOpenEdit(row);
+              if (!isMonthLocked && !row.isLinkedEditLocked) handleOpenEdit(row);
             }}
             className="bg-white rounded-xl border border-slate-200/90 p-3 space-y-1.5 shadow-2xs"
           >
@@ -724,7 +882,7 @@ export const LedgerBookView: React.FC<LedgerBookViewProps> = ({
                   type="button"
                   variant="ghost"
                   size="icon-md"
-                  disabled={row.isLinkedEditLocked}
+                  disabled={isMonthLocked || row.isLinkedEditLocked}
                   onClick={() => handleOpenEdit(row)}
                   aria-label="수정"
                 >
@@ -734,6 +892,7 @@ export const LedgerBookView: React.FC<LedgerBookViewProps> = ({
                   type="button"
                   variant="ghost"
                   size="icon-md"
+                  disabled={isMonthLocked}
                   onClick={() => handleDelete(row)}
                   className="text-rose-500 hover:bg-rose-50"
                   aria-label="삭제"

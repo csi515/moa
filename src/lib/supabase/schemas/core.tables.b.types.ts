@@ -3512,6 +3512,58 @@ export type CoreTablesB = {
       },
     ];
   };
+  monthly_ledger_closings: {
+    Row: {
+      id: string;
+      organization_id: string;
+      closing_month: string;
+      total_income: number;
+      total_expense: number;
+      net_profit: number;
+      is_locked: boolean;
+      locked_at: string | null;
+      locked_by: string | null;
+      note: string | null;
+      created_at: string;
+      updated_at: string;
+    };
+    Insert: {
+      id?: string;
+      organization_id: string;
+      closing_month: string;
+      total_income?: number;
+      total_expense?: number;
+      net_profit?: number;
+      is_locked?: boolean;
+      locked_at?: string | null;
+      locked_by?: string | null;
+      note?: string | null;
+      created_at?: string;
+      updated_at?: string;
+    };
+    Update: {
+      id?: string;
+      organization_id?: string;
+      closing_month?: string;
+      total_income?: number;
+      total_expense?: number;
+      net_profit?: number;
+      is_locked?: boolean;
+      locked_at?: string | null;
+      locked_by?: string | null;
+      note?: string | null;
+      created_at?: string;
+      updated_at?: string;
+    };
+    Relationships: [
+      {
+        foreignKeyName: 'monthly_ledger_closings_organization_id_fkey';
+        columns: ['organization_id'];
+        referencedRelation: 'organizations';
+        referencedColumns: ['id'];
+      },
+    ];
+  };
   kiosk_pin_attempts: {
     Row: {
       id: string;

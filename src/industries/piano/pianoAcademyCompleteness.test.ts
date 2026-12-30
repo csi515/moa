@@ -31,7 +31,12 @@ import {
   getPianoSettingsExtras,
   PIANO_CORE_SETTINGS_EXTRAS,
 } from './config/pianoSettingsExtras';
-import { PIANO_MOBILE_MAIN_TABS } from './config/nav';
+import {
+  getPianoSidebarSections,
+  PIANO_MOBILE_MAIN_TABS,
+  PIANO_MOBILE_MORE_TABS,
+} from './config/nav';
+import { pianoFinanceHubNav } from './financeHubNav';
 import { pianoPassConfig } from './config/passConfig';
 import { slotEndTime } from './components/schedule/pianoTimetablePlacement';
 import {
@@ -104,6 +109,26 @@ assert.equal(resolvePianoNavHighlightTab('tuition'), 'tuition');
 assert.equal(resolvePianoNavHighlightTab('income'), 'finance');
 assert.equal(resolvePianoNavHighlightTab('passes'), 'settings');
 assert.equal(resolvePianoNavHighlightTab('teachers'), 'teachers');
+assert.equal(resolvePianoNavHighlightTab('payroll'), 'finance');
+
+const sidebarTabs = getPianoSidebarSections({
+  customer: { singular: '원생', plural: '원생', management: '원생 관리' },
+  staff: { singular: '선생님', plural: '선생님', management: '선생님 관리' },
+  contact: { singular: '학부모', plural: '학부모', management: '학부모 관리' },
+  space: { singular: '연습실', plural: '연습실', management: '연습실 관리' },
+  lesson: { singular: '레슨', plural: '레슨', management: '레슨 관리' },
+}).flatMap((s) => s.items.map((item) => item.tab));
+assert.ok(sidebarTabs.includes('attendance'), 'sidebar must expose attendance');
+assert.ok(PIANO_MOBILE_MORE_TABS.includes('attendance'), 'mobile more must expose attendance');
+
+const booksArea = pianoFinanceHubNav.areas.find((a) => a.id === 'books');
+assert.ok(booksArea, 'piano financeHubNav books area');
+for (const seg of ['income', 'payroll', 'overview'] as const) {
+  assert.ok(
+    booksArea.segments.some((s) => s.value === seg),
+    `books segment ${seg} must be exposed`
+  );
+}
 
 const hubTabs = [
   ...PIANO_CUSTOMER_HUB_TABS,

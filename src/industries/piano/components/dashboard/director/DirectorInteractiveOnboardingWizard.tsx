@@ -85,7 +85,9 @@ export const DirectorInteractiveOnboardingWizard: React.FC<DirectorInteractiveOn
   // 4단계 상태: 첫 원생 정보
   const [student, setStudent] = useState<OnboardingStudentDraft>(DEFAULT_STUDENT_DRAFT);
   const [savedStudentId, setSavedStudentId] = useState<string | null>(null);
+  const [isSavingRooms, setIsSavingRooms] = useState(false);
   const [isSavingStudent, setIsSavingStudent] = useState(false);
+  const [isFinishing, setIsFinishing] = useState(false);
   const [isBulkImportOpen, setIsBulkImportOpen] = useState(false);
   const [isBulkScheduleModalOpen, setIsBulkScheduleModalOpen] = useState(false);
   const [importedStudents, setImportedStudents] = useState<Array<{ id: string; name: string }>>([]);
@@ -140,7 +142,8 @@ export const DirectorInteractiveOnboardingWizard: React.FC<DirectorInteractiveOn
   };
 
   // 2단계 -> 3단계(교재 등록) 이동
-  const handleStep2RoomsNext = () => {
+  const handleStep2RoomsNext = async () => {
+    if (isSavingRooms) return;
     const cleaned = rooms
       .map((r, idx) => ({
         ...r,
@@ -151,18 +154,21 @@ export const DirectorInteractiveOnboardingWizard: React.FC<DirectorInteractiveOn
       showToast('최소 1개 이상의 강의실을 입력해 주세요.', 'warning');
       return;
     }
+    setIsSavingRooms(true);
     try {
       const currentSettings = StorageService.getSettings();
       StorageService.saveSettings({
         ...currentSettings,
         rooms: cleaned,
       });
-      void roomSyncService.syncRooms(organizationId, cleaned).catch(() => {});
+      await roomSyncService.syncRooms(organizationId, cleaned);
       setRooms(cleaned);
       setTextbooks(StorageService.getTextbooks());
       setStep(3);
     } catch {
-      showToast('강의실 설정 저장 중 오류가 발생했습니다.', 'error');
+      showToast('강의실 설정 서버 동기화에 실패했습니다. 네트워크 연결 확인 후 다시 시도해 주세요.', 'error');
+    } finally {
+      setIsSavingRooms(false);
     }
   };
 
@@ -347,7 +353,9 @@ export const DirectorInteractiveOnboardingWizard: React.FC<DirectorInteractiveOn
   };
 
   // 최종 완료 및 닫기 (조직 설정 + 로컬 캐시 동시 동기화)
-  const handleFinish = () => {
+  const handleFinish = async () => {
+    if (isFinishing) return;
+    setIsFinishing(true);
     try {
       const currentSettings = StorageService.getSettings();
       if (currentSettings) {
@@ -357,23 +365,23 @@ export const DirectorInteractiveOnboardingWizard: React.FC<DirectorInteractiveOn
         } as typeof currentSettings & { onboarding_status: string });
       }
       if (isSupabaseConfigured() && organizationId) {
-        void orgService
-          .updateOrganization(organizationId, {
-            settings: {
-              ...(currentSettings || {}),
-              onboarding_status: 'completed',
-            } as Partial<NonNullable<typeof currentSettings> & { onboarding_status: string }>,
-          })
-          .catch(() => {});
+        await orgService.updateOrganization(organizationId, {
+          settings: {
+            ...(currentSettings || {}),
+            onboarding_status: 'completed',
+          } as Partial<NonNullable<typeof currentSettings> & { onboarding_status: string }>,
+        });
       } else if (!isSupabaseConfigured() && typeof window !== 'undefined' && window.localStorage) {
         const key = getOnboardingStorageKey(organizationId);
         window.localStorage.setItem(key, JSON.stringify({ completed: true, completedAt: new Date().toISOString() }));
       }
+      onCompleted?.();
+      onClose();
     } catch {
-      // ignore
+      showToast('학원 설정 완료 상태 저장에 실패했습니다. 다시 시도해 주세요.', 'error');
+    } finally {
+      setIsFinishing(false);
     }
-    onCompleted?.();
-    onClose();
   };
 
   return (
@@ -412,10 +420,12 @@ export const DirectorInteractiveOnboardingWizard: React.FC<DirectorInteractiveOn
               <Button
                 type="button"
                 variant="primary"
-                onClick={handleStep2RoomsNext}
+                disabled={isSavingRooms}
+                isLoading={isSavingRooms}
+                onClick={() => void handleStep2RoomsNext()}
                 rightIcon={<ArrowRight className="w-4 h-4" />}
               >
-                다음: 교재 등록하기
+                {isSavingRooms ? '저장 중...' : '다음: 교재 등록하기'}
               </Button>
             )}
 
@@ -457,9 +467,11 @@ export const DirectorInteractiveOnboardingWizard: React.FC<DirectorInteractiveOn
               <Button
                 type="button"
                 variant="primary"
-                onClick={handleFinish}
+                disabled={isFinishing}
+                isLoading={isFinishing}
+                onClick={() => void handleFinish()}
               >
-                우리 학원 대시보드 시작하기
+                {isFinishing ? '저장 중...' : '우리 학원 대시보드 시작하기'}
               </Button>
             )}
           </>

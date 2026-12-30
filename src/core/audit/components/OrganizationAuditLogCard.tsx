@@ -24,6 +24,8 @@ const ACTION_LABEL: Record<string, string> = {
   teacher_payroll_confirmed: '강사 급여 정산 확정',
   teacher_payroll_expensed: '강사 급여 지출 등록',
   ledger_daily_closed: '일일 시재 마감 확정',
+  ledger_monthly_closed: '월별 장부 마감 확정',
+  ledger_monthly_reopened: '월별 장부 마감 해제',
   customer_roster_excel_export: '원생 명부 엑셀 다운로드',
   attendance_records_excel_export: '출결 기록 엑셀 다운로드',
   tuition_invoices_excel_export: '수납 장부 엑셀 다운로드',

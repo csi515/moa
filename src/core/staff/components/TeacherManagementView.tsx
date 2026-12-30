@@ -30,6 +30,7 @@ import { payTypeLabel, payTypeRateUnitLabel, payTypeUsesUnitRate } from '@/share
 import {
   TeacherFormModal,
   TeacherInviteEmailModal,
+  TeacherInviteRoleModal,
   type TeacherFormState,
 } from './TeacherModals';
 import { EMPTY_STAFF_GRANTS, normalizeStaffGrants, type StaffGrants } from '@/core/staff/staffGrants';
@@ -386,13 +387,19 @@ export const TeacherManagementView: React.FC = () => {
 
   const [inviteEmailModalTarget, setInviteEmailModalTarget] = useState<Teacher | null>(null);
   const [inviteEmailInput, setInviteEmailInput] = useState('');
+  const [inviteRoleModalTarget, setInviteRoleModalTarget] = useState<Teacher | null>(null);
 
-  const submitTeacherInvite = async (teacher: Teacher, overrideEmail?: string) => {
+  const submitTeacherInvite = async (
+    teacher: Teacher,
+    overrideEmail?: string,
+    overrideRoleId?: string
+  ) => {
     if (!currentOrganization?.id) return;
 
     const email = (overrideEmail ?? teacher.email ?? '').trim();
+    const targetRoleId = overrideRoleId ?? inviteRoleId;
     const selectedRole =
-      tenantRoles.find((r) => r.id === inviteRoleId) || tenantRoles[0] || null;
+      tenantRoles.find((r) => r.id === targetRoleId) || tenantRoles[0] || null;
 
     setInvitingStaffId(teacher.id);
     try {
@@ -411,6 +418,7 @@ export const TeacherManagementView: React.FC = () => {
           expiresAt: issued.expiresAt,
           organizationName: currentOrganization.name,
         });
+        setInviteRoleModalTarget(null);
         setInviteEmailModalTarget(null);
         await loadAccountStatuses();
         return;
@@ -464,7 +472,18 @@ export const TeacherManagementView: React.FC = () => {
     }
   };
 
-  const handleInvite = (teacher: Teacher) => submitTeacherInvite(teacher);
+  const handleInvite = (teacher: Teacher) => {
+    if (isSupabaseConfigured()) {
+      if (!inviteRoleId && tenantRoles.length > 0) {
+        const preferred =
+          tenantRoles.find((r) => /전임|강사|instructor/i.test(r.name)) || tenantRoles[0];
+        setInviteRoleId(preferred.id);
+      }
+      setInviteRoleModalTarget(teacher);
+      return;
+    }
+    void submitTeacherInvite(teacher);
+  };
 
   const handleRevokeInvite = (teacher: Teacher) => {
     if (!currentOrganization?.id) return;
@@ -850,6 +869,26 @@ export const TeacherManagementView: React.FC = () => {
         onInvalidEmail={() => showToast('올바른 이메일 주소를 입력해 주세요.', 'warning')}
         onSubmitInvite={(teacher, trimmed) => {
           void submitTeacherInvite(teacher, trimmed);
+        }}
+      />
+      {/* 초대 시 직급(organization_roles) 선택 모달 */}
+      <TeacherInviteRoleModal
+        target={inviteRoleModalTarget}
+        staffLabel={labels.staff.singular}
+        roles={tenantRoles}
+        selectedRoleId={inviteRoleId}
+        isLoadingRoles={rolesList.query.isLoading}
+        rolesError={rolesList.query.isError}
+        isSubmitting={Boolean(inviteRoleModalTarget && invitingStaffId === inviteRoleModalTarget.id)}
+        onChangeRole={setInviteRoleId}
+        onRetryRoles={() => {
+          void rolesList.query.refetch();
+        }}
+        onClose={() => setInviteRoleModalTarget(null)}
+        onConfirm={() => {
+          if (inviteRoleModalTarget) {
+            void submitTeacherInvite(inviteRoleModalTarget, undefined, inviteRoleId);
+          }
         }}
       />
     </div>

@@ -1,7 +1,7 @@
 import React from 'react';
 import type { Teacher } from '@/types/teacher';
 import { Modal } from '@/shared/components/ui/Modal';
-import { Select } from '@/shared/components/ui';
+import { AlertBanner, Button, PageListSkeleton, Select } from '@/shared/components/ui';
 import { CurrencyInput } from '@/shared/components/CurrencyInput';
 
 export type TeacherPayMode = 'hourly' | 'attendance' | 'work_hours' | 'monthly' | 'none';
@@ -284,5 +284,110 @@ export const TeacherInviteEmailModal: React.FC<TeacherInviteEmailModalProps> = (
         />
       </div>
     </form>
+  </Modal>
+);
+
+export interface TeacherInviteRoleOption {
+  id: string;
+  name: string;
+}
+
+export interface TeacherInviteRoleModalProps {
+  target: Teacher | null;
+  staffLabel: string;
+  roles: readonly TeacherInviteRoleOption[];
+  selectedRoleId: string;
+  isLoadingRoles: boolean;
+  rolesError: boolean;
+  isSubmitting: boolean;
+  onChangeRole: (roleId: string) => void;
+  onRetryRoles: () => void;
+  onClose: () => void;
+  onConfirm: () => void;
+}
+
+/**
+ * 교직원(강사) 초대 시 부여할 직급(organization_roles)을 명시적으로 선택해 1회용 초대 코드를 발급하는 모달.
+ */
+export const TeacherInviteRoleModal: React.FC<TeacherInviteRoleModalProps> = ({
+  target,
+  staffLabel,
+  roles,
+  selectedRoleId,
+  isLoadingRoles,
+  rolesError,
+  isSubmitting,
+  onChangeRole,
+  onRetryRoles,
+  onClose,
+  onConfirm,
+}) => (
+  <Modal
+    isOpen={Boolean(target)}
+    onClose={onClose}
+    title={`${target?.name ?? ''} ${staffLabel} 초대 직급 선택`}
+    description="초대를 수락하는 계정에 부여할 사업장 직급을 선택하세요."
+    maxWidth="sm"
+    footer={
+      <div className="flex items-center justify-end gap-2 w-full">
+        <Button type="button" variant="secondary" size="md" onClick={onClose}>
+          취소
+        </Button>
+        <Button
+          type="button"
+          variant="primary"
+          size="md"
+          disabled={isSubmitting || isLoadingRoles || !selectedRoleId}
+          isLoading={isSubmitting}
+          onClick={onConfirm}
+        >
+          초대 코드 발급
+        </Button>
+      </div>
+    }
+  >
+    <div className="p-4 sm:p-5 space-y-3">
+      {rolesError && (
+        <AlertBanner variant="error">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span>직급 목록을 가져오지 못했습니다.</span>
+            <Button type="button" variant="outline" size="sm" onClick={onRetryRoles}>
+              다시 시도
+            </Button>
+          </div>
+        </AlertBanner>
+      )}
+      <div>
+        <label htmlFor="teacher-invite-role-select" className="block text-xs font-semibold text-slate-700 mb-1.5">
+          부여할 직급 (organization_roles) <span className="text-rose-500">*</span>
+        </label>
+        {isLoadingRoles ? (
+          <PageListSkeleton rows={1} message="직급 목록" />
+        ) : (
+          <Select
+            id="teacher-invite-role-select"
+            selectSize="md"
+            value={selectedRoleId}
+            disabled={roles.length === 0}
+            onChange={(e) => onChangeRole(e.target.value)}
+            aria-label="초대 직급 선택"
+            className="bg-white font-semibold"
+          >
+            {roles.length === 0 ? (
+              <option value="">등록된 직급 없음</option>
+            ) : (
+              roles.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.name}
+                </option>
+              ))
+            )}
+          </Select>
+        )}
+      </div>
+      <p className="text-[11px] text-slate-500 leading-relaxed">
+        선택한 직급의 권한 범위(수납·재무 열람 제한 등)가 1회용 초대 토큰에 안전하게 연결됩니다.
+      </p>
+    </div>
   </Modal>
 );

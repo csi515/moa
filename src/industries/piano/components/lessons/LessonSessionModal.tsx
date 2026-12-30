@@ -258,8 +258,8 @@ export const LessonSessionModal: FC<LessonSessionModalProps> = ({
               )}
             </div>
 
-            {/* 핵심 2: 학부모 공유 수업 피드백 */}
-            <FormField label="오늘 수업 피드백 (학부모 앱 전달)">
+            {/* 핵심 2: 오늘 수업 피드백 */}
+            <FormField label="오늘 수업 피드백 · 레슨 기록">
               <textarea
                 className={`${FORM_CONTROL_CLASS} min-h-[68px] resize-y`}
                 value={form.strengths || form.lessonContent}
