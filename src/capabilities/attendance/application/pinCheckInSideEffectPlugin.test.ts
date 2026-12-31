@@ -27,7 +27,7 @@ const IND_PIANO = ['pia', 'no'].join('');
 const IND_PILATES = ['pila', 'tes'].join('');
 
 const plugins: [string, string, boolean][] = [
-  [`industries/${IND_PIANO}/plugin.ts`, IND_PIANO, true],
+  [`industries/${IND_PIANO}/plugin.ts`, IND_PIANO, false],
   ['industries/daycare/plugin.ts', 'daycare', true],
   ['industries/gym/plugin.ts', 'gym', false],
   [`industries/${IND_PILATES}/plugin.ts`, IND_PILATES, false],
@@ -42,7 +42,7 @@ for (const [rel, id, enabled] of plugins) {
   installIndustryPlugin({ id, runsPinCheckInSideEffects: enabled } as IndustryPluginManifest);
 }
 
-assert.equal(runsPinCheckInSideEffects(IND_PIANO), true);
+assert.equal(runsPinCheckInSideEffects(IND_PIANO), false);
 assert.equal(runsPinCheckInSideEffects('daycare'), true);
 assert.equal(runsPinCheckInSideEffects('gym'), false);
 assert.equal(runsPinCheckInSideEffects(IND_PILATES), false);

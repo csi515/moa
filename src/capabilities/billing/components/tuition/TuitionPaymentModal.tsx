@@ -157,7 +157,7 @@ export const TuitionPaymentModal: React.FC<TuitionPaymentModalProps> = ({
       <form id="tuition-payment-form" onSubmit={handleFormSubmit} className="p-6 space-y-4">
         {invoice.cashReceiptRequested && (
           <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] text-amber-800 font-semibold">
-            학부모가 현금영수증 발행을 요청했습니다.
+            현금영수증 발행 요청이 표시된 청구서입니다. (현장 발행 후 아래 체크)
           </div>
         )}
 

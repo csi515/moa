@@ -138,7 +138,7 @@ export async function recordCombinedPaymentAtomic(
     p_payment_method: APP_TO_DB[req.paymentMethod] || 'cash',
     p_paid_at: req.paymentDate || todayIsoLocal(),
     p_memo: req.memo ?? null,
-    p_cash_receipt_issued: false,
+    p_cash_receipt_issued: req.cashReceiptIssued === true,
     p_command_key: command.commandKey,
   });
 

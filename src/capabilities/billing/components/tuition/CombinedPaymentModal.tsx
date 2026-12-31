@@ -13,7 +13,6 @@ import { generateTuitionReceiptText } from '@/capabilities/billing/receiptShareH
 import { usePermissions } from '@/core/auth/usePermissions';
 import { getCustomerLabel } from '@/core/industry/industryUi';
 import { useModuleLabels } from '@/core/labels';
-import { StorageService } from '@/services/storage';
 import { useAsyncLock, useClipboard } from '@/shared/hooks';
 import { Modal } from '@/shared/components/ui/Modal';
 import { Button, Input, Select } from '@/shared/components/ui';
@@ -37,7 +36,7 @@ interface CombinedPaymentModalProps {
   onClose: () => void;
 }
 
-type CatalogTextbook = ReturnType<typeof StorageService.getTextbooks>[number];
+type CatalogTextbook = ReturnType<typeof TuitionService.getTextbooks>[number];
 
 interface AddedTextbookDraft {
   tempId: string;
@@ -96,7 +95,7 @@ export const CombinedPaymentModal: React.FC<CombinedPaymentModalProps> = ({
 
   // 교재 선택 추가 상태
   const availableTextbooks = useMemo(
-    () => StorageService.getTextbooks().filter((tb) => tb.isForSale !== false),
+    () => TuitionService.getTextbooks().filter((tb) => tb.isForSale !== false),
     []
   );
   const [showTextbookPicker, setShowTextbookPicker] = useState(false);
@@ -108,7 +107,7 @@ export const CombinedPaymentModal: React.FC<CombinedPaymentModalProps> = ({
 
   // 콩쿨 · 연주회 참가비 추가 상태
   const eventFeePresets = useMemo(() => {
-    const events = StorageService.getEvents().filter(
+    const events = TuitionService.getEvents().filter(
       (ev) => ev.type === 'concert' || ev.type === 'competition'
     );
     return events.map((ev) => ({
@@ -196,7 +195,7 @@ export const CombinedPaymentModal: React.FC<CombinedPaymentModalProps> = ({
     void runWithLock(async () => {
       try {
         for (const item of addedTextbooks) {
-          await StorageService.createSale({
+          await TuitionService.createTextbookSale({
             studentId: student.id,
             textbookId: item.textbook.id,
             quantity: item.quantity,
@@ -237,9 +236,8 @@ export const CombinedPaymentModal: React.FC<CombinedPaymentModalProps> = ({
               saleAmounts,
               paymentMethod,
               paymentDate,
-              memo: cashReceiptIssued
-                ? [memo.trim(), '현금영수증 발행'].filter(Boolean).join(' · ')
-                : memo,
+              memo,
+              cashReceiptIssued,
             })
           );
         } else if (addedTextbooks.length > 0 || addedEventFees.length > 0) {

@@ -173,6 +173,19 @@ function run() {
     },
   });
   assert.equal(retryCommand.commandKey, command.commandKey);
+  const cashReceiptCommand = buildCombinedPaymentCommand({
+    organizationId: 'org-1',
+    request: {
+      studentId: 'stu-1',
+      yearMonth: '2026-09',
+      tuitionPayments: [{ invoiceId: 'inv-1', amount: 40000 }],
+      textbookPayments: [{ saleId: 'sale-1', amount: 8000 }],
+      paymentMethod: 'cash',
+      paymentDate: '2026-09-25',
+      cashReceiptIssued: true,
+    },
+  });
+  assert.notEqual(cashReceiptCommand.commandKey, command.commandKey);
 
   const here = dirname(fileURLToPath(import.meta.url));
   const sql = readFileSync(
@@ -192,6 +205,7 @@ function run() {
 
   const atomic = readFileSync(join(here, 'combinedPaymentAtomic.ts'), 'utf8');
   assert.match(atomic, /record_combined_payment/);
+  assert.match(atomic, /p_cash_receipt_issued:\s*req\.cashReceiptIssued === true/);
   assert.match(atomic, /projectIfRemoteApplied/);
   assert.match(atomic, /upsertLinkedIncome/);
   assert.match(atomic, /settleLinkedTextbookSalesOnTuitionPaid/);

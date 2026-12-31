@@ -36,6 +36,7 @@ export async function recordCombinedPaymentLocal(
         method: req.paymentMethod,
         notes: req.memo,
         paymentDate: req.paymentDate,
+        cashReceiptIssued: req.cashReceiptIssued === true,
         idempotencyKey: item.idempotencyKey,
       });
       if (!invoice) {

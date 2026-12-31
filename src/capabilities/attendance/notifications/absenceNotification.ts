@@ -18,7 +18,7 @@ export interface NotifyParentAbsenceParams {
   previousStatus?: string | null;
 }
 
-/** 결석 시 학부모 포털 알림 + 앱 푸시. non-absent→absent·당일만, 동일 이벤트 1회. */
+/** 결석 시 원내 운영 알림 이력 기록. non-absent→absent·당일만, 동일 이벤트 1회. (외부 발송/포털 푸시 미지원) */
 export function notifyParentAbsence(params: NotifyParentAbsenceParams): boolean {
   if (
     !shouldNotifyParentAbsence({

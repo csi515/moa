@@ -1187,6 +1187,41 @@ export type CoreFunctions = {
     };
     Returns: Json;
   };
+  upsert_schedule_temporary_move: {
+    Args: {
+      p_organization_id: string;
+      p_student_id: string;
+      p_student_name: string;
+      p_original_day: string;
+      p_original_start_time: string;
+      p_target_day: string;
+      p_target_start_time: string;
+      p_target_date: string;
+      p_week_start_date?: string | null;
+      p_memo?: string | null;
+      p_is_swap?: boolean | null;
+      p_handover_notes?: Json | null;
+      p_from_teacher_name?: string | null;
+      p_target_teacher_name?: string | null;
+      p_shuttle_checked?: boolean | null;
+    };
+    Returns: Json;
+  };
+  swap_schedule_temporary_moves: {
+    Args: {
+      p_organization_id: string;
+      p_target_date: string;
+      p_student_a_id: string;
+      p_student_a_name: string;
+      p_day_a: string;
+      p_start_time_a: string;
+      p_student_b_id: string;
+      p_student_b_name: string;
+      p_day_b: string;
+      p_start_time_b: string;
+    };
+    Returns: Json;
+  };
   replace_org_parent_student_links: {
     Args: {
       p_org_id: string;

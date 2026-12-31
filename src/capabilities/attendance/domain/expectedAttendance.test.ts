@@ -105,7 +105,7 @@ function run() {
     'utf8'
   );
   assert.match(hook, /getMakeupItems/);
-  assert.match(hook, /loadTemporaryMoves/);
+  assert.match(hook, /useTemporaryMoves/);
 
   console.log('pianoExpectedAttendance.test.ts: ok');
 }

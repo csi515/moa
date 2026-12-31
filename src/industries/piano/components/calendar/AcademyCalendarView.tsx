@@ -3,11 +3,11 @@ import { ArrowRightLeft, CalendarPlus, RotateCcw, Trash2, UserPlus } from 'lucid
 import { WorkplaceCalendarView, type CalendarEventTypeOption } from '@/capabilities/scheduling/calendar';
 import type { CalendarStaffMember } from '@/capabilities/scheduling/calendar/calendarMembersService';
 import {
-  deleteTemporaryMove,
+  deleteTemporaryMoveWithSync,
   loadLessonSkips,
-  loadTemporaryMoves,
   resolveWeekDateForDay,
   saveLessonSkip,
+  useTemporaryMoves,
 } from '@/capabilities/scheduling';
 import type { DayOfWeek } from '@/core/staff/workWindow';
 import type { Teacher } from '@/types/teacher';
@@ -129,6 +129,7 @@ export const AcademyCalendarView: React.FC<{ embedded?: boolean }> = ({ embedded
   );
 
   const {
+    organizationId,
     roomFilter,
     setRoomFilter,
     teachers,
@@ -195,7 +196,9 @@ export const AcademyCalendarView: React.FC<{ embedded?: boolean }> = ({ embedded
   }, [visibleClasses, roomFilter, staffFilterState, teacherById]);
 
   const slots = useMemo(() => resolveTimetableSlots(filteredClasses), [filteredClasses]);
-  const allTempMoves = useMemo(() => loadTemporaryMoves(), [tempMovesVersion, students, filteredClasses]);
+  const { allMoves: allTempMoves } = useTemporaryMoves(organizationId, {
+    version: tempMovesVersion,
+  });
   const lessonSkipSet = useMemo(() => {
     const skips = loadLessonSkips();
     return new Set(skips.map((s) => `${s.studentId}::${s.classId}::${s.date}::${s.startTime}`));
@@ -433,13 +436,19 @@ export const AcademyCalendarView: React.FC<{ embedded?: boolean }> = ({ embedded
                   size="sm"
                   leftIcon={<RotateCcw className="w-3.5 h-3.5" />}
                   onClick={() => {
-                    deleteTemporaryMove(extra.tempMoveId);
-                    setTempMovesVersion((v) => v + 1);
-                    showToast(
-                      `${extra.studentName} ${customerWord} 임시 이동을 원래 시간표로 복구했습니다.`,
-                      'info'
-                    );
-                    close();
+                    void (async () => {
+                      try {
+                        await deleteTemporaryMoveWithSync(organizationId, extra.tempMoveId);
+                        setTempMovesVersion((v) => v + 1);
+                        showToast(
+                          `${extra.studentName} ${customerWord} 임시 이동을 원래 시간표로 복구했습니다.`,
+                          'info'
+                        );
+                        close();
+                      } catch (err) {
+                        showToast.error(err, '임시 이동 복구에 실패했습니다.');
+                      }
+                    })();
                   }}
                 >
                   원래 시간표로 복구

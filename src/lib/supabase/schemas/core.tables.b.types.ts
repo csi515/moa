@@ -3564,6 +3564,85 @@ export type CoreTablesB = {
       },
     ];
   };
+  schedule_temporary_moves: {
+    Row: {
+      id: string;
+      organization_id: string;
+      student_id: string;
+      student_name: string;
+      original_day: string;
+      original_start_time: string;
+      target_day: string;
+      target_start_time: string;
+      target_date: string;
+      week_start_date: string;
+      memo: string | null;
+      is_swap: boolean;
+      handover_notes: Json | null;
+      from_teacher_name: string | null;
+      target_teacher_name: string | null;
+      shuttle_checked: boolean;
+      created_by: string | null;
+      created_at: string;
+      updated_at: string;
+    };
+    Insert: {
+      id?: string;
+      organization_id: string;
+      student_id: string;
+      student_name: string;
+      original_day: string;
+      original_start_time: string;
+      target_day: string;
+      target_start_time: string;
+      target_date: string;
+      week_start_date: string;
+      memo?: string | null;
+      is_swap?: boolean;
+      handover_notes?: Json | null;
+      from_teacher_name?: string | null;
+      target_teacher_name?: string | null;
+      shuttle_checked?: boolean;
+      created_by?: string | null;
+      created_at?: string;
+      updated_at?: string;
+    };
+    Update: {
+      id?: string;
+      organization_id?: string;
+      student_id?: string;
+      student_name?: string;
+      original_day?: string;
+      original_start_time?: string;
+      target_day?: string;
+      target_start_time?: string;
+      target_date?: string;
+      week_start_date?: string;
+      memo?: string | null;
+      is_swap?: boolean;
+      handover_notes?: Json | null;
+      from_teacher_name?: string | null;
+      target_teacher_name?: string | null;
+      shuttle_checked?: boolean;
+      created_by?: string | null;
+      created_at?: string;
+      updated_at?: string;
+    };
+    Relationships: [
+      {
+        foreignKeyName: 'schedule_temporary_moves_organization_id_fkey';
+        columns: ['organization_id'];
+        referencedRelation: 'organizations';
+        referencedColumns: ['id'];
+      },
+      {
+        foreignKeyName: 'schedule_temporary_moves_student_id_fkey';
+        columns: ['student_id'];
+        referencedRelation: 'customers';
+        referencedColumns: ['id'];
+      },
+    ];
+  };
   kiosk_pin_attempts: {
     Row: {
       id: string;

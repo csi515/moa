@@ -56,7 +56,7 @@ describe('BulkScheduleAssignModal Component', () => {
 
     // 기본값이 월수금(3일)이므로 주 3회 빈도 안내 배너 노출 검증
     assert.match(html, /주 3회/);
-    assert.match(html, /원생의 등록 수강권/);
+    assert.match(html, /등록 수강권 잔여 횟수/);
   });
 
   it('onNavigateToTimetable 콜백 prop을 전달받아도 정상 렌더링된다', () => {

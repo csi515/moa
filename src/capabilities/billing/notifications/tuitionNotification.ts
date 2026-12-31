@@ -9,7 +9,7 @@ export interface NotifyParentTuitionUnpaidParams {
   dueDate: string;
 }
 
-/** 미납 청구 시 학부모 포털 알림 + 앱 푸시 */
+/** 미납 청구 시 원내 운영 알림 이력 기록 (외부 발송/포털 푸시 미지원) */
 export function notifyParentTuitionUnpaid(params: NotifyParentTuitionUnpaidParams): void {
   publishParentAlert({
     type: 'tuition_unpaid',

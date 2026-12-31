@@ -42,7 +42,6 @@ export function publishParentAlert(params: PublishParentAlertParams): void {
     recipientCount: 1,
     scheduledDate: params.scheduledDate,
     eventKey: params.eventKey,
-    status: 'sent',
-    sentAt: new Date().toISOString(),
+    status: 'pending',
   });
 }

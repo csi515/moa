@@ -16,7 +16,7 @@ import { Modal } from '@/shared/components/ui/Modal';
 import type { DayOfWeek } from '@/core/staff/workWindow';
 import { showToast } from '@/shared/feedback/uiFeedback';
 import {
-  saveTemporaryMove,
+  saveTemporaryMoveWithSync,
   createTemporaryMoveRecord,
   type TemporaryMoveRecord,
 } from '@/capabilities/scheduling';
@@ -47,6 +47,7 @@ interface QuickTemporaryMoveModalProps {
   fromClass: MoveClassTarget | null;
   todayClasses: MoveClassTarget[];
   todayKoreanDay: DayOfWeek;
+  organizationId?: string | null;
   onMoved: (record: TemporaryMoveRecord) => void;
 }
 
@@ -76,10 +77,12 @@ export const QuickTemporaryMoveModal: React.FC<QuickTemporaryMoveModalProps> = (
   fromClass,
   todayClasses,
   todayKoreanDay,
+  organizationId,
   onMoved,
 }) => {
   const [selectedTargetTime, setSelectedTargetTime] = useState<string>('');
   const [memo, setMemo] = useState<string>('');
+  const [isSaving, setIsSaving] = useState<boolean>(false);
 
   // 엣지 1번: 셔틀 확인 체크박스
   const [shuttleConfirmed, setShuttleConfirmed] = useState<boolean>(false);
@@ -120,8 +123,8 @@ export const QuickTemporaryMoveModal: React.FC<QuickTemporaryMoveModalProps> = (
 
   const isShuttleStudent = !!student.shuttleRouteName || !!student.shuttleStopName;
 
-  const handleApplyMove = (targetTime: string) => {
-    if (!targetTime) return;
+  const handleApplyMove = async (targetTime: string) => {
+    if (!targetTime || isSaving) return;
 
     // 엣지 8번: 브레이크 타임 선택 차단
     if (BREAK_TIME_SLOTS.includes(targetTime)) {
@@ -153,9 +156,16 @@ export const QuickTemporaryMoveModal: React.FC<QuickTemporaryMoveModalProps> = (
       shuttleChecked: isShuttleStudent ? shuttleConfirmed : true,
     });
 
-    saveTemporaryMove(record);
-    onMoved(record);
-    onClose();
+    setIsSaving(true);
+    try {
+      const saved = await saveTemporaryMoveWithSync(organizationId, record);
+      onMoved(saved);
+      onClose();
+    } catch (err) {
+      showToast.error(err, '임시 수업 이동 저장에 실패했습니다.');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (
@@ -176,16 +186,16 @@ export const QuickTemporaryMoveModal: React.FC<QuickTemporaryMoveModalProps> = (
           </button>
           <button
             type="button"
-            onClick={() => handleApplyMove(selectedTargetTime)}
-            disabled={!selectedTargetTime || (isShuttleStudent && !shuttleConfirmed)}
+            onClick={() => void handleApplyMove(selectedTargetTime)}
+            disabled={isSaving || !selectedTargetTime || (isShuttleStudent && !shuttleConfirmed)}
             className={`min-h-[44px] px-6 py-2.5 rounded-xl text-white text-xs font-black shadow-md transition-all cursor-pointer flex items-center gap-1.5 ${
-              !selectedTargetTime || (isShuttleStudent && !shuttleConfirmed)
+              isSaving || !selectedTargetTime || (isShuttleStudent && !shuttleConfirmed)
                 ? 'bg-slate-300 cursor-not-allowed text-slate-500 shadow-none'
                 : 'bg-blue-500 hover:bg-blue-600 shadow-purple-600/20'
             }`}
           >
             <Check className="w-4 h-4" />
-            <span>3초 만에 변경 완료</span>
+            <span>{isSaving ? '저장 중…' : '3초 만에 변경 완료'}</span>
           </button>
         </div>
       }

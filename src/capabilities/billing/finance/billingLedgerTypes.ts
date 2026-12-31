@@ -109,6 +109,7 @@ export interface CombinedPaymentRequest {
   paymentMethod: PaymentMethod;
   paymentDate: string;
   memo?: string;
+  cashReceiptIssued?: boolean;
   commandKey?: string;
 }
 

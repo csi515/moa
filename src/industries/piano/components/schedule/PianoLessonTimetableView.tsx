@@ -26,12 +26,9 @@ import {
   summarizeDayCapacity,
 } from './pianoCapacityGaugeHelpers';
 import {
-  createTemporaryMoveRecord,
-  deleteTemporaryMove,
+  deleteTemporaryMoveWithSync,
   getWeekBoundsIso,
-  loadTemporaryMoves,
-  resolveWeekDateForDay,
-  saveTemporaryMove,
+  useTemporaryMoves,
 } from '@/capabilities/scheduling';
 
 /**
@@ -53,6 +50,7 @@ export const PianoLessonTimetableView: FC = () => {
   const [tempMovesVersion, setTempMovesVersion] = useState(0);
 
   const {
+    organizationId,
     todayDay,
     selectedDay,
     setSelectedDay,
@@ -88,13 +86,17 @@ export const PianoLessonTimetableView: FC = () => {
     placePending,
   } = usePianoLessonTimetable();
 
+  const { allMoves: dbTempMoves } = useTemporaryMoves(organizationId, {
+    version: tempMovesVersion,
+  });
+
   const weekTempMoves = useMemo(() => {
     const { start, end } = getWeekBoundsIso();
-    return loadTemporaryMoves().filter((m) => {
+    return dbTempMoves.filter((m) => {
       const d = m.targetDate || m.weekStartDate || '';
       return d >= start && d <= end;
     });
-  }, [tempMovesVersion, students, visibleClasses]);
+  }, [dbTempMoves]);
 
   const handleConfirmMoveFromModal = async ({
     placement,
@@ -242,9 +244,15 @@ export const PianoLessonTimetableView: FC = () => {
                 onClick={(e) => {
                   if (tempMoveId) {
                     e.stopPropagation();
-                    deleteTemporaryMove(tempMoveId);
-                    setTempMovesVersion((v) => v + 1);
-                    showToast(`${p.student.name} ${customerWord} 임시 이동을 원래 시간표로 복구했습니다.`, 'info');
+                    void (async () => {
+                      try {
+                        await deleteTemporaryMoveWithSync(organizationId, tempMoveId);
+                        setTempMovesVersion((v) => v + 1);
+                        showToast(`${p.student.name} ${customerWord} 임시 이동을 원래 시간표로 복구했습니다.`, 'info');
+                      } catch (err) {
+                        showToast.error(err, '임시 이동 복구에 실패했습니다.');
+                      }
+                    })();
                     return;
                   }
                   if (p.editable) {

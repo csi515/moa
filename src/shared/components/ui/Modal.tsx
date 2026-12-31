@@ -140,9 +140,7 @@ export const Modal: React.FC<ModalProps> = ({
     };
   }, [isOpen]);
 
-  if (!mounted || typeof document === 'undefined') return null;
-
-  return createPortal(
+  const content = (
     <AnimatePresence>
       {isOpen && (
         <motion.div
@@ -219,7 +217,12 @@ export const Modal: React.FC<ModalProps> = ({
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>,
-    document.body
+    </AnimatePresence>
   );
+
+  // SSR / renderToStaticMarkup 테스트 환경에서는 portal 없이 직접 마크업을 반환
+  if (typeof document === 'undefined') return content;
+  if (!mounted) return null;
+
+  return createPortal(content, document.body);
 };

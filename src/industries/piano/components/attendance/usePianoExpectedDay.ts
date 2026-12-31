@@ -3,7 +3,7 @@ import { useOptionalOrganization } from '@/core/organizations/OrganizationProvid
 import { StorageService } from '@/services/storage';
 import { StudentService } from '@/core/students';
 import { usePianoDayAttendanceMaps } from './usePianoDayAttendanceMaps';
-import { loadTemporaryMoves } from '@/capabilities/scheduling';
+import { useTemporaryMoves } from '@/capabilities/scheduling';
 import {
   formatExpectedScheduleLabel,
   getExpectedStudentsOnDate,
@@ -29,6 +29,7 @@ export type ExpectedDayStatusRow = {
 export function usePianoExpectedDay(dateIso: string) { const orgId = useOptionalOrganization()?.currentOrganization?.id ?? null; const { data: tenantClasses } = useTenantClasses(orgId);
   const { scopeStudents, scopeClasses } = useStaffScope();
   const { dayRecordMap, pinCheckInIds, refreshKey } = usePianoDayAttendanceMaps(dateIso);
+  const { moves: temporaryMoves } = useTemporaryMoves(orgId, { dateIso });
 
   const students = useMemo(
     () => scopeStudents(StudentService.getActiveStudents()),
@@ -44,9 +45,9 @@ export function usePianoExpectedDay(dateIso: string) { const orgId = useOptional
     () =>
       getExpectedStudentsOnDate(dateIso, students, classes, {
         makeups: StorageService.getMakeupItems(),
-        temporaryMoves: loadTemporaryMoves(),
+        temporaryMoves,
       }),
-    [dateIso, students, classes, refreshKey]
+    [dateIso, students, classes, temporaryMoves, refreshKey]
   );
 
   return {

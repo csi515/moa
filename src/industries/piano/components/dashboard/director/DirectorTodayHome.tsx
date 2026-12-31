@@ -1,7 +1,7 @@
 import { Suspense, lazy, useCallback, useMemo, useState, type FC } from 'react';
 import { useGetIdentity } from '@refinedev/core';
 import { useQueryClient } from '@tanstack/react-query';
-import { StorageService } from '@/services/storage';
+import { storageCore } from '@/services/storage/storageApi';
 import { formatCurrency, formatKoreanDate } from '@/utils/formatters';
 import { usePianoNavigate } from '@/industries/piano/layout/usePianoNavigate';
 import { useDirectorTodayDashboard } from './useDirectorTodayDashboard';
@@ -176,7 +176,7 @@ export const DirectorTodayHome: FC = () => {
             onCompleted={() => {
               setIsOnboardingWizardOpen(false);
               queryClient.invalidateQueries();
-              StorageService.notify('*');
+              storageCore.notify('*');
             }}
           />
         </Suspense>

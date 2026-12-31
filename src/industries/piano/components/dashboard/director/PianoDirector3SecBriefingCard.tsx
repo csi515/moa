@@ -7,7 +7,7 @@ import {
   type BriefingStudentLike,
   type BriefingInvoiceLike,
 } from './pianoTodayBriefingHelpers';
-import { Cake, CreditCard } from 'lucide-react';
+import { Cake, CalendarClock, CreditCard } from 'lucide-react';
 import type { NavTab } from '@/context/AppContext';
 import { formatCurrency } from '@/utils/formatters';
 import { DailyBriefingCard, type DailyBriefingTile } from '@/shared/components/ui';
@@ -30,6 +30,7 @@ export const PianoDirector3SecBriefingCard: React.FC<PianoDirector3SecBriefingCa
   students,
   invoices,
   todayIso,
+  makeupPendingCount,
   onNavigate,
   showFinance = true,
 }) => {
@@ -45,11 +46,11 @@ export const PianoDirector3SecBriefingCard: React.FC<PianoDirector3SecBriefingCa
 
   const careAlert: TodayCareAlertBriefing = useMemo(
     () => ({
-      makeupPendingCount: 0,
+      makeupPendingCount,
       absentCount: 0,
-      needsAttentionCount: 0,
+      needsAttentionCount: makeupPendingCount,
     }),
-    []
+    [makeupPendingCount]
   );
 
   const oneLineSummary = useMemo(
@@ -80,6 +81,22 @@ export const PianoDirector3SecBriefingCard: React.FC<PianoDirector3SecBriefingCa
       });
     }
 
+    if (makeupPendingCount > 0) {
+      list.push({
+        id: 'makeup-pending',
+        label: '보강 대기',
+        icon: <CalendarClock className="w-3.5 h-3.5 text-slate-400" strokeWidth={1.5} />,
+        value: (
+          <>
+            {makeupPendingCount}
+            <span className="text-xs font-normal text-slate-500 ml-1">건 대기</span>
+          </>
+        ),
+        caption: '보강 일정을 배정할 수 있습니다',
+        onClick: () => onNavigate('makeups'),
+      });
+    }
+
     if (showFinance) {
       list.push({
         id: 'payment',
@@ -104,7 +121,7 @@ export const PianoDirector3SecBriefingCard: React.FC<PianoDirector3SecBriefingCa
     }
 
     return list;
-  }, [birthdays, payment, showFinance, onNavigate]);
+  }, [birthdays, makeupPendingCount, payment, showFinance, onNavigate]);
 
   return <DailyBriefingCard title="오늘의 운영 현황" summary={oneLineSummary} items={items} />;
 };

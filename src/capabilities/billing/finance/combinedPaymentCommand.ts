@@ -156,6 +156,7 @@ export function buildCombinedPaymentCommand(params: {
     req.paymentMethod,
     req.paymentDate,
     req.memo ?? '',
+    `cr:${req.cashReceiptIssued === true ? '1' : '0'}`,
     `t:${tuitionCanon}`,
     `b:${textbookCanon}`,
   ].join('|');

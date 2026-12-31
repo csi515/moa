@@ -66,6 +66,7 @@ export function buildCombinedPaymentRequest(params: {
   paymentMethod: PaymentMethod;
   paymentDate: string;
   memo?: string;
+  cashReceiptIssued?: boolean;
 }): CombinedPaymentRequest | null {
   const tuitionPayments = selectedPayableLines(
     params.invoices,
@@ -88,5 +89,6 @@ export function buildCombinedPaymentRequest(params: {
     paymentMethod: params.paymentMethod,
     paymentDate: params.paymentDate,
     memo: params.memo?.trim() || undefined,
+    cashReceiptIssued: params.cashReceiptIssued === true,
   };
 }

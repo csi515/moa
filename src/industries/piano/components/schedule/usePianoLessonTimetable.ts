@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   createTemporaryMoveRecord,
   resolveWeekDateForDay,
-  saveTemporaryMove,
+  saveTemporaryMoveWithSync,
 } from '@/capabilities/scheduling';
 import { useApp } from '@/context/AppContext';
 import { weekdayFromDate } from '@/shared/utils/weekdayKo';
@@ -410,23 +410,28 @@ export function usePianoLessonTimetable() {
     const effectiveOriginalDay =
       params.originalDayOverride || ((params.placement.classItem.daysOfWeek?.[0] || '월') as DayOfWeek);
     if (params.isTemporary) {
-      saveTemporaryMove(
-        createTemporaryMoveRecord({
-          studentId: params.placement.student.id,
-          studentName: params.placement.student.name,
-          originalDay: effectiveOriginalDay,
-          originalStartTime: params.placement.classItem.startTime || '14:00',
-          targetDay: params.targetDay,
-          targetStartTime: params.targetStartTime,
-          targetDate: resolveWeekDateForDay(params.targetDay),
-          weekStartDate: resolveWeekDateForDay('월'),
-        })
-      );
-      params.onTemporaryMoved?.();
-      showToast(
-        `${params.placement.student.name} ${params.customerLabel || '원생'} 수업이 이번 주 ${params.targetDay}요일 ${params.targetStartTime}로 임시 보강 이동되었습니다.`,
-        'success'
-      );
+      try {
+        await saveTemporaryMoveWithSync(
+          orgId,
+          createTemporaryMoveRecord({
+            studentId: params.placement.student.id,
+            studentName: params.placement.student.name,
+            originalDay: effectiveOriginalDay,
+            originalStartTime: params.placement.classItem.startTime || '14:00',
+            targetDay: params.targetDay,
+            targetStartTime: params.targetStartTime,
+            targetDate: resolveWeekDateForDay(params.targetDay),
+            weekStartDate: resolveWeekDateForDay('월'),
+          })
+        );
+        params.onTemporaryMoved?.();
+        showToast(
+          `${params.placement.student.name} ${params.customerLabel || '원생'} 수업이 이번 주 ${params.targetDay}요일 ${params.targetStartTime}로 임시 보강 이동되었습니다.`,
+          'success'
+        );
+      } catch (err) {
+        showToast.error(err, '임시 보강 이동 저장에 실패했습니다.');
+      }
       return;
     }
 
@@ -524,6 +529,7 @@ export function usePianoLessonTimetable() {
   }, [pickerSlot, students, visibleClasses]);
 
   return {
+    organizationId: orgId,
     useDragGrid,
     todayDay,
     selectedDay,

@@ -11,3 +11,5 @@ export * from './domain/timelineGridEngine';
 export * from './domain/timetablePlacementEngine';
 export * from './domain/temporaryMoveHelpers';
 export * from './domain/timetableMoveHelpers';
+export * from './infrastructure/temporaryMovesService';
+export * from './hooks/useTemporaryMoves';

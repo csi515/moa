@@ -100,6 +100,21 @@ function run() {
   assert.deepEqual(built?.tuitionPayments, [{ invoiceId: 'inv-1', amount: 40000 }]);
   assert.deepEqual(built?.textbookPayments, [{ saleId: 'sale-1', amount: 8000 }]);
   assert.equal(built?.memo, '메모');
+  assert.equal(built?.cashReceiptIssued, false);
+  const builtWithCashReceipt = buildCombinedPaymentRequest({
+    studentId: 'stu-1',
+    yearMonth: '2026-09',
+    invoices,
+    sales,
+    selectedInvoiceIds: ['inv-1'],
+    selectedSaleIds: ['sale-1'],
+    invoiceAmounts: { 'inv-1': 40000 },
+    saleAmounts: { 'sale-1': 8000 },
+    paymentMethod: 'cash',
+    paymentDate: '2026-09-26',
+    cashReceiptIssued: true,
+  });
+  assert.equal(builtWithCashReceipt?.cashReceiptIssued, true);
   assert.equal(
     buildCombinedPaymentRequest({
       studentId: 'stu-1',

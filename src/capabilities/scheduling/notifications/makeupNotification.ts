@@ -1,7 +1,7 @@
 import { publishParentAlert } from '@/core/parent/services/parentAlertInfrastructure';
 import type { MakeupItem } from '@/capabilities/attendance/domain/types';
 
-/** 보강 일정 등록 시 학부모 포털 알림 + 앱 푸시 */
+/** 보강 일정 등록 시 원내 운영 알림 이력 기록 (외부 발송/포털 푸시 미지원) */
 export function notifyParentMakeupScheduled(item: MakeupItem): void {
   if (!item.makeUpDate) return;
   const slot =

@@ -96,6 +96,21 @@ export function loadTemporaryMoves(
 }
 
 /**
+ * DB 조회 결과로 테넌트 로컬 캐시를 교체한다 (오프라인/초기 렌더 캐시 미러).
+ */
+export function replaceTemporaryMovesCache(
+  records: TemporaryMoveRecord[],
+  storageKey = resolveStorageKey(STORAGE_KEY_TEMPORARY_MOVES)
+): void {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return;
+    writeResolvedJson(storageKey, records);
+  } catch {
+    // ignore cache write failure
+  }
+}
+
+/**
  * 특정 날짜에 유효한 임시 이동 목록 조회 및 만료 데이터 자동 정리 (엣지 8번, 테넌트 격리)
  */
 export function getActiveTemporaryMovesForDate(

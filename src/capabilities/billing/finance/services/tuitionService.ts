@@ -55,6 +55,14 @@ export const TuitionService = {
     return settingsStorage.getSettings();
   },
 
+  getTextbooks() {
+    return commerceStorage.getTextbooks();
+  },
+
+  createTextbookSale(params: Parameters<typeof commerceStorage.createSale>[0]) {
+    return commerceStorage.createSale(params);
+  },
+
   getTextbookSales(): TextbookSale[] {
     return commerceStorage.getTextbookSales();
   },

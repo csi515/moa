@@ -13,7 +13,6 @@ import type { PaymentMethod } from '@/capabilities/billing/finance/paymentMethod
 import type { Student } from '@/types/customer';
 import { useStorageRefresh, STORAGE_REFRESH_DOMAINS } from '@/hooks';
 import { STORAGE_KEYS } from '@/services/adapters/storageKeys';
-import { StorageService } from '@/services/storage';
 import { buildYearMonthOptions, toLocalYearMonth } from '@/capabilities/billing/finance/categories';
 import { CreditCard, Building, AlertCircle, Copy, Check, Ticket } from 'lucide-react';
 import { settingsStorage } from '@/services/storage/settingsStorage';
@@ -96,7 +95,7 @@ export const TuitionManagementView: React.FC<{ embedded?: boolean }> = ({ embedd
 
   const invoices = useMemo(() => TuitionService.getInvoices(), [refreshKey]);
   const students = useMemo(() => StudentService.getStudents(), [refreshKey]);
-  const textbookSales = useMemo(() => StorageService.getTextbookSales(), [refreshKey]);
+  const textbookSales = useMemo(() => TuitionService.getTextbookSales(), [refreshKey]);
   const incomeEntries = useMemo(() => billingStorage.getIncomeEntries(), [refreshKey]);
 
   const combinedFilteredCount = useMemo(

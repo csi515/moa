@@ -30,7 +30,7 @@ export function notifyBookingChange(params: NotifyBookingChangeParams): void {
 /** @deprecated notifyBookingChange 를 사용한다 */
 export const notifySkinBookingChange = notifyBookingChange;
 
-/** 연습실 예약 시 학부모 포털 알림 + 앱 푸시 */
+/** 연습실 예약 시 원내 운영 알림 이력 기록 (외부 발송/포털 푸시 미지원) */
 export function notifyParentPracticeRoomBooked(
   booking: Pick<
     PracticeRoomBooking,
@@ -60,7 +60,7 @@ export interface NotifyParentPracticeReviewedParams {
   songTitle: string;
 }
 
-/** 가정 연습 일지 스태프 확인 시 학부모 알림 + 앱 푸시 */
+/** 가정 연습 일지 스태프 확인 시 원내 운영 알림 이력 기록 (외부 발송/포털 푸시 미지원) */
 export function notifyParentPracticeReviewed(params: NotifyParentPracticeReviewedParams): void {
   publishParentAlert({
     type: 'practice',

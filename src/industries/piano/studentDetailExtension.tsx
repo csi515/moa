@@ -22,7 +22,7 @@ import {
   type CommerceAcademySettings,
   type CommercePaymentMethod,
 } from '@/capabilities/commerce';
-import { StorageService } from '@/services/storage';
+import { commerceStorage } from '@/capabilities/commerce/infrastructure/commerceStorage';
 import type { PaymentMethod } from '@/capabilities/billing/finance/billingLedgerTypes';
 import { TeacherDirectPassModal } from '@/industries/piano/components/songProgress';
 
@@ -81,11 +81,11 @@ function PianoStudentDetailModals({
             setActiveTab,
             getCustomers: () => tenantCustomers,
             getActiveItems: () =>
-              StorageService.getActiveTextbooks
-                ? StorageService.getActiveTextbooks()
-                : StorageService.getTextbooks().filter((t) => t.isForSale !== false),
+              commerceStorage.getActiveTextbooks
+                ? commerceStorage.getActiveTextbooks()
+                : commerceStorage.getTextbooks().filter((t) => t.isForSale !== false),
             createSale: (params) =>
-              StorageService.createSale({
+              commerceStorage.createSale({
                 ...params,
                 paymentMethod: (params.paymentMethod ?? null) as PaymentMethod | null,
               }),
@@ -108,10 +108,10 @@ function PianoStudentDetailModals({
           deps={{
             showToast,
             recordPayment: (saleId, amount, method: CommercePaymentMethod, date, memo) =>
-              StorageService.recordTextbookPayment(
+              commerceStorage.recordTextbookPayment(
                 saleId,
                 amount,
-                method as Parameters<typeof StorageService.recordTextbookPayment>[2],
+                method as Parameters<typeof commerceStorage.recordTextbookPayment>[2],
                 date,
                 memo
               ),

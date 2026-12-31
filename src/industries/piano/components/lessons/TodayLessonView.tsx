@@ -33,12 +33,10 @@ import { resolveTodayLessonSaveTeacherId } from './todayLessonSaveTeacherId';
 import type { DayOfWeek } from '@/core/staff/workWindow';
 import {
   createTemporaryMoveRecord,
-  deleteTemporaryMove,
-  getActiveTemporaryMovesForDate,
-  loadTemporaryMoves,
-  saveTemporaryMove,
-  swapTemporaryMoves,
-  type TemporaryMoveRecord,
+  deleteTemporaryMoveWithSync,
+  saveTemporaryMoveWithSync,
+  swapTemporaryMovesWithSync,
+  useTemporaryMoves,
 } from '@/capabilities/scheduling';
 import { QuickTemporaryMoveModal } from './QuickTemporaryMoveModal';
 import { IssueMakeupTokenModal } from '@/capabilities/makeup_lesson_pass/components/IssueMakeupTokenModal';
@@ -67,7 +65,6 @@ export const TodayLessonView: FC<{ compactHeader?: boolean; embedded?: boolean }
     student: Student;
     fromClass: ClassItem;
   } | null>(null);
-  const [tempMoves, setTempMoves] = useState<TemporaryMoveRecord[]>([]);
   const [issueMakeupTarget, setIssueMakeupTarget] = useState<{
     student: Student;
     originDate: string;
@@ -83,14 +80,13 @@ export const TodayLessonView: FC<{ compactHeader?: boolean; embedded?: boolean }
   const today = todayIsoLocal();
   const todayKorean = weekdayFromDate();
   const currentHm = nowHm();
+  const { moves: tempMoves, refetch: refetchTempMoves } = useTemporaryMoves(currentOrganization?.id, {
+    dateIso: today,
+  });
 
   useEffect(() => {
     if (consumeOpenUncheckedLessons()) setUncheckedOnly(true);
   }, []);
-
-  useEffect(() => {
-    setTempMoves(getActiveTemporaryMovesForDate(today));
-  }, [refreshKey, today]);
 
   const students = useMemo(
     () => scopeStudents(StudentService.getStudents()).filter((s) => s.status === 'active'),
@@ -374,25 +370,29 @@ export const TodayLessonView: FC<{ compactHeader?: boolean; embedded?: boolean }
         weekStartDate: StorageService.getCurrentWeekStart(),
         memo: '당일 타임라인 드래그 이동',
       });
-      saveTemporaryMove(record);
-
-      // 엣지 5번: 출결 완료 후 이동 시 기존 출결/레슨 기록 동시 이관
-      const recordsMigrated = migrateStudentRecords(studentId, fromClassId, targetClass);
-
-      setTempMoves(getActiveTemporaryMovesForDate(today));
-      if (recordsMigrated) {
-        showToast(
-          `${student.name} 학생의 오늘 출결/수업 기록이 ${targetClass.startTime} (${targetClass.name}) 수업으로 함께 이관되었습니다.`,
-          'success'
-        );
-      } else {
-        showToast(
-          `${student.name} 학생이 오늘 ${targetClass.startTime} (${targetClass.name}) 수업으로 3초 만에 임시 변경되었습니다.`,
-          'success'
-        );
-      }
+      void (async () => {
+        try {
+          await saveTemporaryMoveWithSync(currentOrganization?.id, record);
+          // 엣지 5번: 출결 완료 후 이동 시 기존 출결/레슨 기록 동시 이관
+          const recordsMigrated = migrateStudentRecords(studentId, fromClassId, targetClass);
+          void refetchTempMoves();
+          if (recordsMigrated) {
+            showToast(
+              `${student.name} 학생의 오늘 출결/수업 기록이 ${targetClass.startTime} (${targetClass.name}) 수업으로 함께 이관되었습니다.`,
+              'success'
+            );
+          } else {
+            showToast(
+              `${student.name} 학생이 오늘 ${targetClass.startTime} (${targetClass.name}) 수업으로 3초 만에 임시 변경되었습니다.`,
+              'success'
+            );
+          }
+        } catch (err) {
+          showToast.error(err, '임시 수업 이동 처리에 실패했습니다.');
+        }
+      })();
     },
-    [students, classes, todayKorean, today, migrateStudentRecords, showToast]
+    [students, classes, todayKorean, today, currentOrganization?.id, migrateStudentRecords, refetchTempMoves, showToast]
   );
 
   // 엣지 7번: 학생 간 시간 맞교환 (Swap)
@@ -407,42 +407,52 @@ export const TodayLessonView: FC<{ compactHeader?: boolean; embedded?: boolean }
       const sourceClass = classes.find((c) => c.id === sourceClassId);
       if (!sourceStudent || !sourceClass) return;
 
-      swapTemporaryMoves({
-        studentA: { id: sourceStudent.id, name: sourceStudent.name },
-        classA: { startTime: sourceClass.startTime, day: todayKorean as DayOfWeek },
-        studentB: { id: targetStudent.id, name: targetStudent.name },
-        classB: { startTime: targetClass.startTime, day: todayKorean as DayOfWeek },
-        targetDate: today,
-      });
-
-      migrateStudentRecords(sourceStudent.id, sourceClass.id, targetClass);
-      migrateStudentRecords(targetStudent.id, targetClass.id, sourceClass);
-
-      setTempMoves(getActiveTemporaryMovesForDate(today));
-      showToast(
-        `${sourceStudent.name} ↔ ${targetStudent.name} 학생 간 오늘 수업 시간이 맞교환되었습니다!`,
-        'success'
-      );
+      void (async () => {
+        try {
+          await swapTemporaryMovesWithSync(currentOrganization?.id, {
+            studentA: { id: sourceStudent.id, name: sourceStudent.name },
+            classA: { startTime: sourceClass.startTime, day: todayKorean as DayOfWeek },
+            studentB: { id: targetStudent.id, name: targetStudent.name },
+            classB: { startTime: targetClass.startTime, day: todayKorean as DayOfWeek },
+            targetDate: today,
+          });
+          migrateStudentRecords(sourceStudent.id, sourceClass.id, targetClass);
+          migrateStudentRecords(targetStudent.id, targetClass.id, sourceClass);
+          void refetchTempMoves();
+          showToast(
+            `${sourceStudent.name} ↔ ${targetStudent.name} 학생 간 오늘 수업 시간이 맞교환되었습니다!`,
+            'success'
+          );
+        } catch (err) {
+          showToast.error(err, '수업 시간 맞교환 저장에 실패했습니다.');
+        }
+      })();
     },
-    [students, classes, todayKorean, today, migrateStudentRecords, showToast]
+    [students, classes, todayKorean, today, currentOrganization?.id, migrateStudentRecords, refetchTempMoves, showToast]
   );
 
   // 엣지 6번: 원복 시 임시 슬롯에 작성된 출결/레슨 기록도 원래 반으로 안전 복구 (고아화 방지)
   const handleRevertMove = useCallback(
     (moveId: string) => {
       const move = tempMoves.find((m) => m.id === moveId);
-      if (move) {
-        const targetClass = classes.find((c) => c.startTime === move.targetStartTime);
-        const originalClass = classes.find((c) => c.startTime === move.originalStartTime);
-        if (targetClass && originalClass) {
-          migrateStudentRecords(move.studentId, targetClass.id, originalClass);
+      void (async () => {
+        try {
+          await deleteTemporaryMoveWithSync(currentOrganization?.id, moveId);
+          if (move) {
+            const targetClass = classes.find((c) => c.startTime === move.targetStartTime);
+            const originalClass = classes.find((c) => c.startTime === move.originalStartTime);
+            if (targetClass && originalClass) {
+              migrateStudentRecords(move.studentId, targetClass.id, originalClass);
+            }
+          }
+          void refetchTempMoves();
+          showToast('임시 이동이 취소되고 원래 시간표 및 출결 기록이 복구되었습니다.', 'info');
+        } catch (err) {
+          showToast.error(err, '임시 이동 원복에 실패했습니다.');
         }
-      }
-      deleteTemporaryMove(moveId);
-      setTempMoves(getActiveTemporaryMovesForDate(today));
-      showToast('임시 이동이 취소되고 원래 시간표 및 출결 기록이 복구되었습니다.', 'info');
+      })();
     },
-    [tempMoves, classes, today, migrateStudentRecords, showToast]
+    [tempMoves, classes, currentOrganization?.id, migrateStudentRecords, refetchTempMoves, showToast]
   );
 
   const handleOpenBilling = useCallback(
@@ -638,6 +648,7 @@ export const TodayLessonView: FC<{ compactHeader?: boolean; embedded?: boolean }
           daysOfWeek: c.daysOfWeek as DayOfWeek[],
         }))}
         todayKoreanDay={todayKorean as DayOfWeek}
+        organizationId={currentOrganization?.id}
         onClose={() => setQuickMoveTarget(null)}
         onMoved={(record) => {
           if (quickMoveTarget) {
@@ -650,7 +661,7 @@ export const TodayLessonView: FC<{ compactHeader?: boolean; embedded?: boolean }
               );
             }
           }
-          setTempMoves(getActiveTemporaryMovesForDate(today));
+          void refetchTempMoves();
           showToast(
             `${record.studentName} 학생이 오늘 ${record.targetStartTime} 수업으로 임시 변경되었습니다.`,
             'success'

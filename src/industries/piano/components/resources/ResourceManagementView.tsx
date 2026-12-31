@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useApp } from '@/context/AppContext';
 import { parentStorage } from '@/capabilities/parent/infrastructure/parentStorage';
-import { StorageService } from '@/services/storage';
+import { commerceStorage } from '@/capabilities/commerce/infrastructure/commerceStorage';
 import { storageCore } from '@/services/storage/storageApi';
 import { PageHeader, FilterBar, SearchField, Modal, Select } from '@/shared/components';
 import type { Song } from '@/core/lessons/types';
@@ -110,7 +110,7 @@ export const ResourceManagementView: React.FC = () => {
 
       const registeredTitles: string[] = Array.from(
         new Set(
-          StorageService.getTextbooks()
+          commerceStorage.getTextbooks()
             .map((t) => (typeof t.title === 'string' ? t.title.trim() : ''))
             .filter((title): title is string => title.length > 0)
         )
