@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { showToast } from '@/shared/feedback/uiFeedback';
 import { Button, Input, Modal, StandardDataTable, StatusBadge } from '@/shared/components/ui';
+import { LocalStorageNoticeBanner } from '@/shared/components';
 import {
   calculateBmi,
   calculateWorkoutVolume,
@@ -185,6 +186,7 @@ export function DietBodyLogManagementView() {
 
   return (
     <div className="max-w-6xl mx-auto space-y-6 pt-2 pb-12">
+      <LocalStorageNoticeBanner featureName="체성분·식단·운동 기록" />
       {/* 상단 회원 정보 및 핵심 체성분 헤더 */}
       <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { showToast, openConfirmDialog } from '@/shared/feedback/uiFeedback';
-import { useStorageRefresh } from '@/hooks';
+import { useStorageRefresh } from '@/hooks/useStorageRefresh';
 import { usePermissions } from '@/core/auth/usePermissions';
 import { useModuleLabels } from '@/core/labels';
 import { ScheduleService } from '@/core/services/scheduleService';

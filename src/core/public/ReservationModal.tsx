@@ -2,7 +2,7 @@ import { showToast } from '@/shared/feedback/uiFeedback';
 import { FormEvent, useEffect, useState } from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import type { BookableSchedule, ReservationRequest } from '@/core/schedules/types';
-import { reservationService } from '@/core/schedules';
+import { reservationService } from '@/core/schedules/services/reservationService';
 import { Modal } from '@/shared/components/ui/Modal';
 import { Textarea } from '@/shared/components/ui';
 

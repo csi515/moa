@@ -3,7 +3,7 @@ import React, { useCallback, useEffect, useState, useMemo } from 'react';
 import { useList, useCreate, useDelete } from '@refinedev/core';
 import type { Database } from '@/lib/supabase/database.types';
 import { useApp } from '@/context/AppContext';
-import { useStaffScope } from '@/hooks';
+import { useStaffScope } from '@/hooks/useStaffScope';
 import { PageHeader, SummaryMetricCard, FilterBar, SearchField, StandardDataTable, PaginationBar, type StandardColumn, Modal, StatusBadge, Select } from '@/shared/components';
 import type { PracticeRecord } from '@/core/lessons/types';
 import { mapPracticeRecordRow } from '@/shared/lessons/practiceRecordHelpers';

@@ -4,6 +4,7 @@ import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { useList, useCreate, useUpdate } from '@refinedev/core';
 import { showToast } from '@/shared/feedback/uiFeedback';
 import { Button, Input, Modal, Select, Textarea } from '@/shared/components/ui';
+import { LocalStorageNoticeBanner } from '@/shared/components';
 import {
   BookOpen,
   ShieldCheck,
@@ -346,6 +347,7 @@ export const WorkplacePolicyManagementView: React.FC = () => {
 
   return (
     <div className="p-6 max-w-7xl mx-auto space-y-6">
+      <LocalStorageNoticeBanner featureName="사내 규정 및 확인 서명" />
       {/* 상단 헤더 */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
         <div>

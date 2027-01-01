@@ -8,7 +8,7 @@ import { ClassManagementView, ClassScheduleHubView } from '@/capabilities/schedu
 import {
   attendanceViewEntry,
   financeViewEntries,
-} from '@/core/industry/commonViewEntries';
+} from '@/app/industry/commonViewEntries';
 import { ShuttleRideRequestView } from '@/capabilities/transport';
 
 const gymSettingsHub = () => (

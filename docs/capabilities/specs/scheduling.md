@@ -49,13 +49,15 @@
 | `availability_rules` | 요일별 가용 시간 규칙 | `organization_id` RLS |
 | `availability_overrides` | 특정 일자 휴무/단축 예외 | `organization_id` RLS (`upsertOverride`·`deactivateOverride` 조직 필터) |
 | `events` | 사업장 공용 및 개인 캘린더 일정 (`visibility`: `public` \| `private`) | `organization_id` RLS + 비공개(`private`) 일정은 `owner_user_id` 본인만 조회·수정 |
+| `schedule_temporary_moves` | 당일/특정일 임시 수업 이동 및 맞교환 (`UNIQUE(org, student, target_date)`) | `organization_id` RLS (`core.is_org_staff_actor`) + 원자적 RPC `upsert_schedule_temporary_move`, `swap_schedule_temporary_moves` (`20261231120000_schedule_temporary_moves.sql`) |
 
 ---
 
 ## 5. 검증 및 단위 테스트
-- `npm run test:calendar-layout` ([timeGridLayout.test.ts](file:///c:/Users/USER/OneDrive/문서/GitHub/Moa-v2/src/shared/components/calendar/utils/timeGridLayout.test.ts))
+- `npm run test:calendar-layout` ([timeGridLayout.test.ts](../../../src/shared/components/calendar/utils/timeGridLayout.test.ts))
 - `npx tsx src/capabilities/scheduling/domain/calendarConstraintEngine.test.ts`
 - `npx tsx src/capabilities/scheduling/domain/calendarRecurringEngine.test.ts`
 - `npx tsx src/capabilities/scheduling/domain/timelineGridEngine.test.ts`
 - `npx tsx src/capabilities/scheduling/availability/availabilityCapability.test.ts`
 - `npx tsx src/capabilities/scheduling/capacity/capacityCapability.test.ts`
+- `npx tsx src/capabilities/scheduling/infrastructure/temporaryMovesService.test.ts`

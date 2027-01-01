@@ -12,7 +12,7 @@ import {
   Ticket,
 } from 'lucide-react';
 import { WorkplaceSettingsView } from '@/core/organizations/components/WorkplaceSettingsView';
-import { accountViewEntry, attendanceViewEntry, financeViewEntries } from '@/core/industry/commonViewEntries';
+import { accountViewEntry, attendanceViewEntry, financeViewEntries } from '@/app/industry/commonViewEntries';
 import { StudentListView, StudentFormModal, rosterStorage } from '@/capabilities/roster';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { useApp } from '@/context/AppContext';

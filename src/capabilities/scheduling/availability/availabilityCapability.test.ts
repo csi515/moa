@@ -2,7 +2,7 @@
  * Availability Capability. 실행: npm run test:availability
  */
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { AvailabilityOverride, AvailabilityRule } from './types';
@@ -254,12 +254,13 @@ function run() {
   assert.match(capabilitySrc, /resolveWindowsForDate/);
   assert.doesNotMatch(capabilitySrc, new RegExp('bath|sauna|' + ['p','ia','no'].join('') + '|' + ['p','ila','tes'].join('') + '|skin|retail|daycare', 'i'));
 
-  const coreAvail = walkTs(join(root, 'src/core/availability'))
+  assert.equal(existsSync(join(root, 'src/core/availability')), false);
+  const capAvail = walkTs(join(root, 'src/capabilities/scheduling/availability'))
     .map((file) => readFileSync(file, 'utf8'))
     .join('\n');
-  assert.doesNotMatch(coreAvail, /sauna_jjimjilbang/);
-  assert.doesNotMatch(coreAvail, /EXCLUDE USING gist/);
-  assert.doesNotMatch(coreAvail, /CREATE TABLE/);
+  assert.doesNotMatch(capAvail, /sauna_jjimjilbang/);
+  assert.doesNotMatch(capAvail, /EXCLUDE USING gist/);
+  assert.doesNotMatch(capAvail, /CREATE TABLE/);
 
   const skinFacade = readSrc('src/industries/skin/staffHours.ts');
   assert.match(skinFacade, /@\/capabilities\/scheduling/);
@@ -282,17 +283,9 @@ function run() {
   assert.match(service, /staff_id/);
   assert.match(service, /AvailabilityListQuery/);
 
-  const settingsShim = readSrc('src/core/schedules/components/AvailabilitySettingsView.tsx');
-  assert.match(settingsShim, /@deprecated 신규 코드는/);
-  assert.match(settingsShim, /@\/capabilities\/scheduling/);
-
-  const materializeShim = readSrc('src/core/schedules/services/materializeAvailabilitySlots.ts');
-  assert.match(materializeShim, /@deprecated 신규 코드는/);
-  assert.match(materializeShim, /@\/capabilities\/scheduling/);
-
-  const serviceShim = readSrc('src/core/schedules/services/availabilityService.ts');
-  assert.match(serviceShim, /@deprecated 신규 코드는/);
-  assert.match(serviceShim, /@\/capabilities\/scheduling/);
+  assert.equal(existsSync(join(root, 'src/core/schedules/components/AvailabilitySettingsView.tsx')), false);
+  assert.equal(existsSync(join(root, 'src/core/schedules/services/materializeAvailabilitySlots.ts')), false);
+  assert.equal(existsSync(join(root, 'src/core/schedules/services/availabilityService.ts')), false);
 
   console.log('availabilityCapability.test.ts: ok');
 }

@@ -50,23 +50,8 @@
     "kind": "core-out"
   },
   {
-    "file": "src/core/schedules/bookingCapacity.ts",
-    "spec": "@/capabilities/scheduling/capacity/bookingCapacity",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/schedules/bookingCapacity.ts",
-    "spec": "@/capabilities/scheduling/capacity/bookingCapacity",
-    "kind": "core-out"
-  },
-  {
     "file": "src/core/schedules/classAttendanceLedger.ts",
     "spec": "@/capabilities/attendance/domain/classAttendanceLedger",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/schedules/components/AvailabilitySettingsView.tsx",
-    "spec": "@/capabilities/scheduling/availability/AvailabilitySettingsView",
     "kind": "core-out"
   },
   {
@@ -85,53 +70,13 @@
     "kind": "core-out"
   },
   {
-    "file": "src/core/schedules/index.ts",
-    "spec": "@/capabilities/scheduling/availability",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/schedules/index.ts",
-    "spec": "@/capabilities/scheduling/capacity",
-    "kind": "core-out"
-  },
-  {
     "file": "src/core/schedules/makeupScheduleAtomic.test.ts",
     "spec": "@/capabilities/scheduling/utils/scheduleConflicts",
     "kind": "core-out"
   },
   {
-    "file": "src/core/schedules/services/availabilityService.ts",
-    "spec": "@/capabilities/scheduling/availability/availabilityService",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/schedules/services/materializeAvailabilitySlots.ts",
-    "spec": "@/capabilities/scheduling/availability/materializeAvailabilitySlots",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/schedules/services/materializeAvailabilitySlots.ts",
-    "spec": "@/capabilities/scheduling/availability/materializeAvailabilitySlots",
-    "kind": "core-out"
-  },
-  {
     "file": "src/core/schedules/services/reservationService.ts",
     "spec": "@/capabilities/scheduling/capacity",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/schedules/types/availability.ts",
-    "spec": "@/capabilities/scheduling/availability/types",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/schedules/types/availability.ts",
-    "spec": "@/capabilities/scheduling/availability/types",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/schedules/types/availability.ts",
-    "spec": "@/capabilities/scheduling/availability/windows",
     "kind": "core-out"
   },
   {

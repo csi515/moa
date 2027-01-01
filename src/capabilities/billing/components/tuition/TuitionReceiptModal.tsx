@@ -6,7 +6,7 @@ import { Printer, Download, CheckCircle2 } from 'lucide-react';
 import {
   getLatestTuitionPaymentForInvoice,
 } from '@/capabilities/billing/finance/latestTuitionPayment';
-import { TuitionService } from '@/capabilities/billing/finance';
+import { TuitionService } from '@/capabilities/billing/finance/services/tuitionService';
 import { useAsyncLock } from '@/shared/hooks/useAsyncLock';
 import { generateReceiptPdfBlob } from '@/shared/components/receipt/PdfReceiptGenerator';
 import { formatIssuerLabel } from '@/shared/utils/formatIssuerLabel';

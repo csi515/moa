@@ -12,7 +12,7 @@ import {
 import {
   attendanceViewEntry,
   financeViewEntries,
-} from '@/core/industry/commonViewEntries';
+} from '@/app/industry/commonViewEntries';
 import { SettingsHubView } from '@/core/organizations/components/SettingsHubView';
 import { PilatesScheduleHubView } from './components/PilatesScheduleHubView';
 import { PilatesCustomerHubView } from './components/PilatesCustomerHubView';

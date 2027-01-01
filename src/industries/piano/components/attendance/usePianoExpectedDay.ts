@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useOptionalOrganization } from '@/core/organizations/OrganizationProvider'; import { useTenantClasses } from '@/core/query/useTenantEntities'; import { useStaffScope } from '@/hooks';
+import { useOptionalOrganization } from '@/core/organizations/OrganizationProvider'; import { useTenantClasses } from '@/core/query/useTenantEntities'; import { useStaffScope } from '@/hooks/useStaffScope';
 import { StorageService } from '@/services/storage';
 import { StudentService } from '@/core/students';
 import { usePianoDayAttendanceMaps } from './usePianoDayAttendanceMaps';

@@ -3,7 +3,7 @@ import { todayIsoLocal } from '@/shared/utils/localDate';
 import { Ticket, Plus } from 'lucide-react';
 import { showToast } from '@/shared/feedback/uiFeedback';
 import { useWorkUi as useApp } from '@/shared/navigation/useWorkUi';
-import { useStorageRefresh } from '@/hooks';
+import { useStorageRefresh } from '@/hooks/useStorageRefresh';
 import { useTerminology } from '@/core/terminology';
 import { ScheduleService } from '@/core/services/scheduleService';
 import { storageCore } from '@/services/storage/storageApi';

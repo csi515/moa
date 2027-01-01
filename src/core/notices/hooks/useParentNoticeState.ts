@@ -1,7 +1,8 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { useWorkUi as useApp } from '@/shared/navigation/useWorkUi';
 import { usePermissions } from '@/core/auth/usePermissions';
-import { useOptionalOrganization } from '@/core/organizations/OrganizationProvider'; import { useTenantClasses, useTenantCustomers, useTenantNotifications } from '@/core/query/useTenantEntities'; import { useStaffGrants, useStaffScope } from '@/hooks';
+import { useOptionalOrganization } from '@/core/organizations/OrganizationProvider'; import { useTenantClasses, useTenantCustomers, useTenantNotifications } from '@/core/query/useTenantEntities'; import { useStaffGrants } from '@/hooks/useStaffGrants';
+import { useStaffScope } from '@/hooks/useStaffScope';
 import { StorageService } from '@/services/storage';
 import { useModuleLabels } from '@/core/labels';
 import { getIndustryAccent, usesClassBasedSchedule } from '@/core/industry/industryUi';
@@ -208,7 +209,7 @@ export function useParentNoticeState() {
       return;
     }
     showToast(
-      `${labels.contact.singular} 포털에 게시되었습니다. (대상 ${payload.recipientCount}명)`,
+      `원내 공지로 게시되었습니다. (대상 ${payload.recipientCount}명)`,
       'success'
     );
     closeModal();
@@ -230,7 +231,7 @@ export function useParentNoticeState() {
       );
       return;
     }
-    showToast(`${labels.contact.singular} 포털에 게시되었습니다.`, 'success');
+    showToast('원내 공지로 게시되었습니다.', 'success');
   };
 
   const handleDelete = (item: AppNotification) => {

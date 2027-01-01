@@ -1,6 +1,7 @@
 ﻿import React, { useMemo } from 'react';
 import { useApp } from '@/context/AppContext';
-import { useStorageRefresh, useStaffScope } from '@/hooks';
+import { useStorageRefresh } from '@/hooks/useStorageRefresh';
+import { useStaffScope } from '@/hooks/useStaffScope';
 import { usePermissions } from '@/core/auth/usePermissions';
 import { useScheduleService } from '@/core/services/useScheduleService';
 import {

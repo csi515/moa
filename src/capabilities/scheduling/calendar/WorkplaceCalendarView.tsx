@@ -17,7 +17,8 @@ import { usePermissions } from '@/core/auth/usePermissions';
 import type { AcademyEvent, AcademyEventType, EventVisibility } from '@/core/events';
 import { getPlaceLabel } from '@/core/industry/industryUi';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
-import { useStaffScope, useStorageRefresh } from '@/hooks';
+import { useStaffScope } from '@/hooks/useStaffScope';
+import { useStorageRefresh } from '@/hooks/useStorageRefresh';
 import {
   Button,
   FilterTabs,

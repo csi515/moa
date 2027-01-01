@@ -7,10 +7,8 @@ import type {
   SessionPass,
   SlotRecruitment,
 } from '../types/schedule';
-import { getSlotCapacityInfo } from '@/core/schedules/bookingCapacity';
 import {
   filterBookingsByDate,
-  filterBookingsForSlotWindow,
   selectUpcomingBookings,
 } from '@/core/schedules/bookingQuery';
 import { sumRemainingSessions } from '@/core/schedules/sessionPassUtils';
@@ -133,19 +131,5 @@ export const ScheduleService = {
     maxCapacity: number
   ) {
     return StorageService.setSlotRecruitmentCapacity(serviceId, staffId, startsAt, maxCapacity);
-  },
-
-  getSlotCapacity(serviceId: string, staffId: string | null | undefined, startsAt: string) {
-    const service = this.getServiceOfferings().find((s) => s.id === serviceId);
-    if (!service) return null;
-    // 슬롯 시각·서비스만 넘겨 전체 예약 배열 스캔 비용 축소
-    const bookings = filterBookingsForSlotWindow(this.getBookings(), startsAt, serviceId);
-    return getSlotCapacityInfo({
-      service,
-      staffId,
-      startsAt,
-      bookings,
-      recruitments: this.getSlotRecruitments(),
-    });
   },
 };

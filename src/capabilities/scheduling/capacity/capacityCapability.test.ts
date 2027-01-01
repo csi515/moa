@@ -2,10 +2,10 @@
  * Capacity Capability. 실행: npm run test:capacity
  */
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { getSlotCapacityInfo } from '@/core/schedules/bookingCapacity';
+import { buildSlotOccupancyIndex, getSlotCapacityInfo } from './bookingCapacity';
 import type { Booking, ServiceOffering } from '@/core/types/schedule';
 import { capacityCapability } from './capacityCapability';
 import { canAccept, computeCapacitySnapshot, reservationCapacitySnapshot } from './capacityMath';
@@ -207,9 +207,7 @@ function run() {
   assert.match(bookingCap, /maxCapacity/);
   assert.doesNotMatch(bookingCap, new RegExp('bath|sauna|' + ['p','ia','no'].join('') + '|gym', 'i'));
 
-  const bookingCapShim = readSrc('src/core/schedules/bookingCapacity.ts');
-  assert.match(bookingCapShim, /@deprecated 신규 코드는/);
-  assert.match(bookingCapShim, /@\/capabilities\/scheduling/);
+  assert.equal(existsSync(join(root, 'src/core/schedules/bookingCapacity.ts')), false);
 
   const coreCapacity = walkTs(join(root, 'src/capabilities/scheduling/capacity'))
     .map((file) => readFileSync(file, 'utf8'))
@@ -231,6 +229,22 @@ function run() {
 
   const excludeSql = readSrc('supabase/migrations/20260907130000_practice_room_reservations.sql');
   assert.match(excludeSql, /EXCLUDE USING gist/);
+
+  const occupancyBookings: Booking[] = [
+    { id: 's1', customerId: 'c1', customerName: '회원', endsAt: '2026-09-22T10:00:00', startsAt: '2026-09-22T10:00:00', serviceId: 'svc1', staffId: 'st1', status: 'confirmed' } as Booking,
+    { id: 's2', customerId: 'c1', customerName: '회원', endsAt: '2026-09-22T10:00:00', startsAt: '2026-09-22T10:00:00', serviceId: 'svc1', staffId: 'st1', status: 'scheduled' } as Booking,
+    { id: 's3', customerId: 'c1', customerName: '회원', endsAt: '2026-09-22T10:00:00', startsAt: '2026-09-22T10:00:00', serviceId: 'svc1', staffId: 'st2', status: 'scheduled' } as Booking,
+    { id: 's4', customerId: 'c1', customerName: '회원', endsAt: '2026-09-22T11:00:00', startsAt: '2026-09-22T11:00:00', serviceId: 'svc1', staffId: 'st1', status: 'scheduled' } as Booking,
+  ];
+  const index = buildSlotOccupancyIndex(occupancyBookings);
+  assert.equal(index.get('svc1|st1|2026-09-22T10:00:00'), 2);
+  assert.equal(index.get('svc1|st2|2026-09-22T10:00:00'), 1);
+  const idxService = { id: 'svc1', name: '그룹', durationMinutes: 60, maxCapacity: 4, isActive: true } as ServiceOffering;
+  const withIndex = getSlotCapacityInfo({ service: idxService, staffId: 'st1', startsAt: '2026-09-22T10:00:00', bookings: occupancyBookings, occupancyIndex: index });
+  const withoutIndex = getSlotCapacityInfo({ service: idxService, staffId: 'st1', startsAt: '2026-09-22T10:00:00', bookings: occupancyBookings });
+  assert.equal(withIndex.occupied, 2);
+  assert.equal(withIndex.occupied, withoutIndex.occupied);
+  assert.equal(withIndex.remaining, 2);
 
   console.log('capacityCapability.test.ts: ok');
 }

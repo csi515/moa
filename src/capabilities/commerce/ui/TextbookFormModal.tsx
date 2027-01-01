@@ -113,7 +113,7 @@ export const TextbookFormModal: React.FC<TextbookFormModalProps> = ({
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="예: 피아노 기초 1권, 체르니 100번"
+              placeholder="예: 기초 과정 1권, 중급 워크북"
               className={`w-full px-3.5 py-2.5 rounded-xl border ${
                 errors.title ? 'border-rose-500 bg-rose-50/30' : 'border-slate-200 bg-white'
               } text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-blue-500 text-sm`}
@@ -129,7 +129,7 @@ export const TextbookFormModal: React.FC<TextbookFormModalProps> = ({
                 type="text"
                 value={publisher}
                 onChange={(e) => setPublisher(e.target.value)}
-                placeholder="예: 세광음악출판사"
+                placeholder="예: ○○출판사"
                 className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-blue-500"
               />
             </div>
@@ -140,7 +140,7 @@ export const TextbookFormModal: React.FC<TextbookFormModalProps> = ({
                 type="text"
                 value={author}
                 onChange={(e) => setAuthor(e.target.value)}
-                placeholder="예: C. 체르니, 음악교육연구회"
+                placeholder="예: 교육연구회"
                 className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-blue-500"
               />
             </div>
@@ -230,7 +230,7 @@ export const TextbookFormModal: React.FC<TextbookFormModalProps> = ({
               rows={2}
               value={memo}
               onChange={(e) => setMemo(e.target.value)}
-              placeholder="예: 초등 저학년 추천, 바이엘 후반 필수 진도"
+              placeholder="예: 입문자 추천, 기초 단계 필수 교재"
               className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 resize-none"
             />
           </div>

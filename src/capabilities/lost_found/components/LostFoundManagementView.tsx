@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { showToast } from '@/shared/feedback/uiFeedback';
 import { Button, Input, Modal, StatusBadge, StandardDataTable, Select, Textarea } from '@/shared/components/ui';
+import { LocalStorageNoticeBanner } from '@/shared/components';
 import { todayIsoLocal, yearMonthLocal } from '@/shared/utils/localDate';
 import {
   calculateExpiryDate,
@@ -267,6 +268,7 @@ export const LostFoundManagementView: React.FC = () => {
 
   return (
     <div className="p-6 max-w-7xl mx-auto space-y-6">
+      <LocalStorageNoticeBanner featureName="분실물·습득물 관리" />
       {/* 헤더 */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-5">
         <div>

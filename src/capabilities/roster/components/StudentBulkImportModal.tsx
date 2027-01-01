@@ -312,7 +312,7 @@ export const StudentBulkImportModal: React.FC<StudentBulkImportModalProps> = ({
                 value={pasteText}
                 onChange={handleTextareaChange}
                 onPaste={handlePasteEvent}
-                placeholder={`이름\t생년월일\t연락처\t보호자명\t과목\n김민준\t2015-03-12\t010-1111-2222\t김철수\t바이엘\n김서아\t2018-07-25\t010-1111-2222\t김철수\t유치부`}
+                placeholder={`이름\t생년월일\t연락처\t보호자명\t과정\n김민준\t2015-03-12\t010-1111-2222\t김철수\t기초반\n김서아\t2018-07-25\t010-1111-2222\t김철수\t입문반`}
                 rows={6}
                 className="w-full font-mono text-xs p-3.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 focus:border-transparent bg-slate-50/50 focus:bg-white transition-all placeholder:text-slate-400"
               />

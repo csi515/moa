@@ -1,7 +1,7 @@
 import { useMemo, type FC } from 'react';
 import { useOptionalOrganization } from '@/core/organizations/OrganizationProvider';
 import { useTenantCustomers, useTenantStaff } from '@/core/query/useTenantEntities';
-import { useStorageRefresh } from '@/hooks';
+import { useStorageRefresh } from '@/hooks/useStorageRefresh';
 import { careStorage } from './careStorage';
 import { Printer } from 'lucide-react';
 import { CHILD_RECORD_GAP_LABEL, CCTV_VIEW_STATUS_LABEL, SAFETY_CHECK_KIND_LABEL } from './types';

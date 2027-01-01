@@ -12,7 +12,7 @@ import {
 import type { DayOfWeek } from '@/core/staff/workWindow';
 import type { Teacher } from '@/types/teacher';
 import { useTerminology } from '@/core/terminology';
-import { useStaffScope } from '@/hooks';
+import { useStaffScope } from '@/hooks/useStaffScope';
 import { useApp } from '@/context/AppContext';
 import {
   Button,

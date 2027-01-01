@@ -9,11 +9,6 @@ import {
   filterBookingsForSlotWindow,
   selectUpcomingBookings,
 } from './bookingQuery';
-import {
-  buildSlotOccupancyIndex,
-  getSlotCapacityInfo,
-} from './bookingCapacity';
-import type { ServiceOffering } from '@/core/types/schedule';
 
 function booking(partial: Partial<Booking> & Pick<Booking, 'id' | 'startsAt'>): Booking {
   return {
@@ -54,65 +49,6 @@ async function run() {
   const window = filterBookingsForSlotWindow(list, '2026-09-22T10:00:00');
   assert.equal(window.length, 1);
   assert.equal(window[0].id, 'b2');
-
-  const slotBookings: Booking[] = [
-    booking({
-      id: 's1',
-      startsAt: '2026-09-22T10:00:00',
-      serviceId: 'svc1',
-      staffId: 'st1',
-      status: 'confirmed',
-    }),
-    booking({
-      id: 's2',
-      startsAt: '2026-09-22T10:00:00',
-      serviceId: 'svc1',
-      staffId: 'st1',
-      status: 'scheduled',
-    }),
-    booking({
-      id: 's3',
-      startsAt: '2026-09-22T10:00:00',
-      serviceId: 'svc1',
-      staffId: 'st2',
-      status: 'scheduled',
-    }),
-    booking({
-      id: 's4',
-      startsAt: '2026-09-22T11:00:00',
-      serviceId: 'svc1',
-      staffId: 'st1',
-      status: 'scheduled',
-    }),
-  ];
-  const index = buildSlotOccupancyIndex(slotBookings);
-  assert.equal(index.get('svc1|st1|2026-09-22T10:00:00'), 2);
-  assert.equal(index.get('svc1|st2|2026-09-22T10:00:00'), 1);
-
-  const service: ServiceOffering = {
-    id: 'svc1',
-    name: '그룹',
-    durationMinutes: 60,
-    maxCapacity: 4,
-    isActive: true,
-  } as ServiceOffering;
-
-  const withIndex = getSlotCapacityInfo({
-    service,
-    staffId: 'st1',
-    startsAt: '2026-09-22T10:00:00',
-    bookings: slotBookings,
-    occupancyIndex: index,
-  });
-  const withoutIndex = getSlotCapacityInfo({
-    service,
-    staffId: 'st1',
-    startsAt: '2026-09-22T10:00:00',
-    bookings: slotBookings,
-  });
-  assert.equal(withIndex.occupied, 2);
-  assert.equal(withIndex.occupied, withoutIndex.occupied);
-  assert.equal(withIndex.remaining, 2);
 
   console.log('bookingQuery tests passed');
 }

@@ -8,6 +8,7 @@ import {
   type MakeupSlot,
 } from '../domain/makeupLessonEngine';
 import { PageListSkeleton, Button, Input, StandardDataTable, StatusBadge } from '@/shared/components/ui';
+import { LocalStorageNoticeBanner } from '@/shared/components';
 
 export const MakeupLessonPassView: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'tokens' | 'slots' | 'issue'>('tokens');
@@ -88,7 +89,8 @@ export const MakeupLessonPassView: React.FC = () => {
   const currentDateStr = todayIsoLocal();
 
   return (
-    <div className="max-w-6xl mx-auto w-full max-w-6xl mx-auto w-full p-6">
+    <div className="max-w-6xl mx-auto w-full p-6 space-y-4">
+      <LocalStorageNoticeBanner featureName="결석 보강 티켓 & 슬롯 매칭" />
       <header style={{ marginBottom: '24px' }}>
         <h1 style={{ fontSize: '24px', fontWeight: 'bold', color: '#111827', margin: 0 }}>
           결석 보강 티켓 & 보강 슬롯 매칭

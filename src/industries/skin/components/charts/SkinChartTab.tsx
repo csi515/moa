@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useScheduleService } from '@/core/services/useScheduleService';
 import { useApp } from '@/context/AppContext';
-import { useStorageRefresh } from '@/hooks';
+import { useStorageRefresh } from '@/hooks/useStorageRefresh';
 import { EmptyState } from '@/shared/components';
 import type { Booking } from '@/core/types/schedule';
 import { BOOKING_STATUS_LABEL } from '@/core/schedules/bookingStatusLabel';

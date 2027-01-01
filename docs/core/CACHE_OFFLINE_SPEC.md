@@ -9,13 +9,13 @@
 
 ## 1. 아키텍처 개요 및 핵심 원칙
 
-MOA v2는 고성능 백오피스 관리 UI를 위한 **표준 서버 상태 캐시(TanStack Query)**와 현장 태블릿·키오스크·모바일 네이티브 환경을 위한 **오프라인 영속성 계층(StorageService)**을 결합하여 운영합니다.
+MOA v2는 고성능 백오피스 관리 UI를 위한 **표준 서버 상태 캐시(TanStack Query)**와 현장 태블릿·모바일 네이티브 환경을 위한 **오프라인 영속성 계층(StorageService)**을 결합하여 운영합니다.
 
 ```mermaid
 flowchart TD
     subgraph UI_Layer ["사용자 인터페이스 (UI Layer)"]
         RefineUI["Refine 표준 관리 화면\n(학생 CRUD, 청구서 목록 등)"]
-        IndustryUI["업종별 전문 워크스페이스\n(피아노 키오스크, 현장 출석부 등)"]
+        IndustryUI["업종별 전문 워크스페이스\n(현장 태블릿 출석부, 수업 관리 등)"]
     end
 
     subgraph Refine_Cache ["Refine / TanStack Query (Server State Cache)"]

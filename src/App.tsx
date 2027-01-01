@@ -90,7 +90,7 @@ registerCombinedPaymentModal((props) => (
   </Suspense>
 ));
 
-const Header = lazy(() => import("./components/layout/Header").then((m) => ({ default: m.Header })));
+import { Header } from "./components/layout/Header";
 const Layout = lazy(() => import("./components/layout/Layout").then((m) => ({ default: m.Layout })));
 const LoginPage = lazy(() => import("./pages/auth/LoginPage").then((m) => ({ default: m.LoginPage })));
 const AuthPage = lazy(() => import("./core/auth/AuthPage").then((m) => ({ default: m.AuthPage })));

@@ -7,7 +7,8 @@ export function healthCertDaysLeft(expiresAt?: string, now = new Date()): number
   if (!expiresAt) return null;
   const end = new Date(`${expiresAt.slice(0, 10)}T23:59:59`);
   if (Number.isNaN(end.getTime())) return null;
-  return Math.ceil((end.getTime() - now.getTime()) / DAY_MS);
+  const days = Math.ceil((end.getTime() - now.getTime()) / DAY_MS);
+  return days === 0 ? 0 : days;
 }
 
 export function isHealthCertWarning(expiresAt?: string, now = new Date()): boolean {

@@ -4,7 +4,6 @@
 - **공유 프리셋**: `apparel_store` (`isolated`), `convenience_store` (`isolated`), `pet_supplies` (`basic_ui`)
 - **확장 체크리스트**: [`docs/testing/RETAIL_CUSTOMER_PRESET_EXTENSION_CHECKLIST.md`](../../testing/RETAIL_CUSTOMER_PRESET_EXTENSION_CHECKLIST.md)
 - **연계 Capability**: `commerce` (`VERIFIED`), `credit_wallet` (`PERSISTED`), `loyalty_stamp` (`PERSISTED`), `pickup_orders` (`UI_ONLY`), `ledger_simple` (`PARTIAL`)
-- *(참고: `src/industries/retail/components/RetailPlaceholderView.tsx` 미구현 플레이스홀더 잔존)*
 
 ---
 

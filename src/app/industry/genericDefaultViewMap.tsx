@@ -1,6 +1,6 @@
 import { type ComponentType, type ReactNode, lazy, Suspense } from 'react';
 import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
-import { accountViewEntry, financeViewEntries } from '@/core/industry/commonViewEntries';
+import { accountViewEntry, financeViewEntries } from '@/app/industry/commonViewEntries';
 import { CAPABILITY_LIST_VIEWS } from './capabilityListViews';
 import { GenericDashboardView } from './GenericDashboardView';
 

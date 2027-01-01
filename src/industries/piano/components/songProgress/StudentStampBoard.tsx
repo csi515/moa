@@ -59,13 +59,6 @@ export const StudentStampBoard: FC<StudentStampBoardProps> = ({
     return () => window.clearInterval(t);
   }, [reload]);
 
-  useEffect(() => {
-    if (!organizationId || !customerId || !isSupabaseConfigured()) return;
-    return songProgressService.subscribeForCustomer(organizationId, customerId, () => {
-      void reload();
-    });
-  }, [organizationId, customerId, reload]);
-
   const stampCount = useMemo(() => songProgressService.totalStamps(rows), [rows]);
   const pendingCount = useMemo(
     () => rows.filter((r) => r.status === 'PENDING').length,

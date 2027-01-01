@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { showToast } from '@/shared/feedback/uiFeedback';
 import { Button, Modal } from '@/shared/components/ui';
+import { LocalStorageNoticeBanner } from '@/shared/components';
 import { formatCurrency } from '@/utils/formatters';
 import {
   createTableOrderTicket,
@@ -145,6 +146,7 @@ export function KitchenDisplaySystemView() {
 
   return (
     <div className="max-w-7xl mx-auto space-y-6 pt-2 pb-12">
+      <LocalStorageNoticeBanner featureName="주방 주문 표시(KDS)" />
       {/* 상단 KDS 헤더 바 */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-900 text-white p-6 rounded-2xl shadow-md">
         <div className="flex items-center gap-3">

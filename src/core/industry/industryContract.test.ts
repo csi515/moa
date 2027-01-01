@@ -266,7 +266,7 @@ function run(): void {
     }
 
     const pluginTabs = collectQuotedTabs(pluginNavSrc);
-    const commonViews = readSrc('core/industry/commonViewEntries.tsx');
+    const commonViews = readSrc('app/industry/commonViewEntries.tsx');
     for (const tab of pluginTabs) {
       const required = requiredCapForTab(tab);
       if (!required || !hasIndustryCapability(id, required)) continue;

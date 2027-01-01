@@ -1,11 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import type { Student } from '@/types/customer';
-import {
-  buildCombinedBillingWorkData,
-  findMonthlyTuitionInvoice,
-  TuitionService,
-  type MonthlyTuitionWorkFilter,
-} from '@/capabilities/billing/finance';
+import { buildCombinedBillingWorkData } from '@/capabilities/billing/finance/combinedBillingWork';
+import { findMonthlyTuitionInvoice, type MonthlyTuitionWorkFilter } from '@/capabilities/billing/finance/monthlyTuitionStatus';
+import { TuitionService } from '@/capabilities/billing/finance/services/tuitionService';
 import { formatCurrency } from '@/utils/formatters';
 import { FilterBar, FilterTabs, StandardDataTable, type StandardColumn, StatusBadge, Button, EmptyState } from '@/shared/components';
 import { UserPlus } from 'lucide-react';

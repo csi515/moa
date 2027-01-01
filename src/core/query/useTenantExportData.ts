@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { getCoreClient, isSupabaseConfigured } from '@/lib/supabase';
 import { createTenantQueryKey } from '@/core/query/tenantQueryKeys';
 import { offlineTenantFallback } from '@/services/storage/offlineTenantFallback';
-import { useStorageRefresh } from '@/hooks';
+import { useStorageRefresh } from '@/hooks/useStorageRefresh';
 import {
   consultationRowToApp,
   customerRowToStudent,

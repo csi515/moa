@@ -23,4 +23,3 @@
 - **전용 DB 스키마 (`bath.*`, 6개 테이블)**:
   - `bath.visits`, `bath.rooms`, `bath.services`, `bath.service_resources`, `bath.service_staff`, `bath.bookings`
 - **단위 테스트**: `visitTransition.test.ts`, `bookingDomain.test.ts`, `roomDomain.test.ts`, `offeredServiceDomain.test.ts`, `plugin.test.ts`
-- **미구현 영역**: `src/industries/bath/components/BathPlaceholderView.tsx` 플레이스홀더 뷰가 일부 메뉴에 잔존합니다.

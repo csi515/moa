@@ -8,6 +8,7 @@ import {
   type ContestEntry,
 } from '../domain/eventContestEngine';
 import { PageListSkeleton, Button, Input, StandardDataTable, StatusBadge } from '@/shared/components/ui';
+import { LocalStorageNoticeBanner } from '@/shared/components';
 import { formatCurrency } from '@/utils/formatters';
 
 export const EventContestHubView: React.FC = () => {
@@ -83,7 +84,8 @@ export const EventContestHubView: React.FC = () => {
   };
 
   return (
-    <div className="max-w-6xl mx-auto w-full max-w-6xl mx-auto w-full p-6">
+    <div className="max-w-6xl mx-auto w-full p-6 space-y-4">
+      <LocalStorageNoticeBanner featureName="원내 발표회·대회 참가 접수" />
       <header style={{ marginBottom: '24px' }}>
         <h1 style={{ fontSize: '24px', fontWeight: 'bold', color: '#111827', margin: 0 }}>
           원내 발표회·대회 참가 접수 & 큐시트/심사대

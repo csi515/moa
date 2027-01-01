@@ -7,7 +7,7 @@
 ---
 
 ## 1. 업무 목적
-사업장 방문·수업 출결 체크인(키오스크 PIN 포함), 출결 원장 기록, 회차권(Pass) 연동 차감 및 오프라인 출결 큐 동기화를 담당합니다.
+사업장 방문·수업 출결 체크인(키오스크 PIN 옵션 — `piano` 기본 비활성), 출결 원장 기록, 회차권(Pass) 연동 차감 및 오프라인 출결 큐 동기화를 담당합니다.
 
 ## 2. 데이터 모델 및 보안
 - **소유 테이블**: `core.attendance_sessions` / `core.attendances` 등 (테넌트 `organization_id` 격리 + RLS)
@@ -16,4 +16,4 @@
 
 ## 3. 주의사항
 - `work_attendance_payroll`(`UI_ONLY` 목업)과 혼동하지 않습니다.
-- `src/core/attendance/` 내 9개 파일은 동결된 Shim이며 오프라인 큐 1개만 Core에 잔존합니다.
+- `src/core/attendance/`에는 기존 동결 Shim이 제거되고 3개 파일(`attendanceFeatureFlag.ts`, `features.ts`, `offlineAttendanceQueue.ts`)만 잔존합니다.

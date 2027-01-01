@@ -4,7 +4,7 @@ import { useAppNavigation } from '@/shared/navigation/useAppNavigation';
 import { usePermissions } from '@/core/auth/usePermissions';
 import { useOptionalOrganization } from '@/core/organizations/OrganizationProvider';
 import { writeAuditLogSafe } from '@/core/audit';
-import { useStorageRefresh } from '@/hooks';
+import { useStorageRefresh } from '@/hooks/useStorageRefresh';
 import { billingStorage } from '@/capabilities/billing/infrastructure/billingStorage';
 import { rosterStorage } from '@/capabilities/roster/infrastructure/rosterStorage';
 import { LessonService } from '@/core/lessons';

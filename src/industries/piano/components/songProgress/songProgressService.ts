@@ -143,19 +143,6 @@ export const songProgressService = {
     return data as string;
   },
 
-  /**
-   * 학부모 미러용 Realtime (FCM 대체)
-   * 채널은 root supabase 클라이언트에 붙인다.
-   */
-  subscribeForCustomer(
-    _organizationId: string,
-    _customerId: string,
-    _onChange: (payload: { eventType: string }) => void
-  ): () => void {
-    // 수동 웹소켓 채널 구독 제거: Refine liveProvider 자동 무효화 파이프라인으로 일원화하여 메모리 누수 차단
-    return () => undefined;
-  },
-
   totalStamps(rows: SongProgressRow[]): number {
     return rows
       .filter((r) => r.status === 'APPROVED')

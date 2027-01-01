@@ -181,7 +181,7 @@
 ## 9. 다역할(Multi-Role) 권한 및 테넌트 전환 보안 (Identity & Role Switching)
 
 1. **활성 멤버십 권한 검증 (Active Role Guard)**:
-   - 사용자가 여러 사업장에서 다른 역할(예: A학원 원장, B학원 학부모)을 가질 수 있으므로, 단순 `user.role` 체크를 금지하고 반드시 현재 활성 테넌트의 권한(`canAccess` / `RoleGate`)을 기반으로 UI와 기능을 제어한다.
+   - 사용자가 여러 사업장에서 다른 역할(예: A지점 원장, B지점 강사/스태프)을 가질 수 있으므로, 단순 `user.role` 체크를 금지하고 반드시 현재 활성 테넌트의 권한(`canAccess` / `RoleGate`)을 기반으로 UI와 기능을 제어한다.
 2. **테넌트 전환 시 캐시 원자적 Flush**:
    - 상단 사업장 선택기에서 다른 사업장으로 스위칭할 때, 이전 사업장의 TanStack Query 캐시와 내부 상태 메모리를 즉각 초기화하여 타 사업장의 원생/매출 데이터 잔류를 원천 차단한다.
 
@@ -190,7 +190,7 @@
 ## 10. 오프라인 우선 큐 및 현장 네트워크 복원력 (Offline-First Resilience)
 
 1. **현장 필수 기능의 오프라인 큐화**:
-   - 로비 키오스크 출결 체크, 셔틀버스 승하차 확인 등 순간적인 통신 두절이 잦은 현장 기능은 [`attendanceOfflineQueue`](../../src/capabilities/attendance/offline/attendanceOfflineQueue.test.ts) 패턴을 적용한다.
+   - 현장 태블릿/로비 출결 체크(활성화된 업종), 셔틀버스 승하차 확인 등 순간적인 통신 두절이 잦은 현장 기능은 [`attendanceOfflineQueue`](../../src/capabilities/attendance/offline/attendanceOfflineQueue.test.ts) 패턴을 적용한다.
 2. **로컬 선저장 및 백그라운드 자동 동기화**:
    - 네트워크 단절 시에도 조작을 실패시키지 않고 로컬에 타임스탬프와 함께 선저장한 뒤, 네트워크 재연결 시 백그라운드에서 순차 전송(Auto-sync)하고 동기화 완료 토스트를 제공한다.
 

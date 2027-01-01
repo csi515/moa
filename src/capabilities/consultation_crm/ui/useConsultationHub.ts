@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useList } from '@refinedev/core';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
-import { coreScheduleService, reservationService } from '@/core/schedules';
+import { coreScheduleService } from '@/core/schedules/services/coreScheduleService';
+import { reservationService } from '@/core/schedules/services/reservationService';
 import { customerJoinService } from '@/core/customer/services/customerJoinService';
 import {
   consumeOpenConsultationInquiries,
   consumeOpenConsultationReservations,
 } from '@/core/customer/studentJoinInbox';
-import { useStaffScope } from '@/hooks';
+import { useStaffScope } from '@/hooks/useStaffScope';
 import { todayIsoLocal } from '@/shared/utils/localDate';
 import { parseChildEnrollmentMessage } from '@/core/public/childEnrollmentPayload';
 import type { CustomerJoinRequest } from '@/core/customer/joinTypes';

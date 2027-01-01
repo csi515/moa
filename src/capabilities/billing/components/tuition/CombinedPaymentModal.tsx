@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import type { PaymentMethod } from '@/capabilities/billing/finance/paymentMethod';
-import { TuitionService } from '@/capabilities/billing/finance';
+import { TuitionService } from '@/capabilities/billing/finance/services/tuitionService';
 import { billingStorage } from '@/capabilities/billing/infrastructure/billingStorage';
 import { useCombinedPaymentSubmit } from '@/capabilities/billing/finance/application/useCombinedPaymentSubmit';
 import {

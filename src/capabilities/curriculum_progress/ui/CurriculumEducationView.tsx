@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { usePermissions } from '@/core/auth/usePermissions';
 import { useTerminology } from '@/core/terminology';
-import { useStaffScope } from '@/hooks';
+import { useStaffScope } from '@/hooks/useStaffScope';
 import { useStorageRefresh } from '@/hooks/useStorageRefresh';
 import { PageHeader, FilterBar } from '@/shared/components';
 import { formatCurrency } from '@/utils/formatters';

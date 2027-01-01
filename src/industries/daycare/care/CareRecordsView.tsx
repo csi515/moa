@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type FC } from 'react';
 import { useOptionalOrganization } from '@/core/organizations/OrganizationProvider';
 import { useTenantStaff } from '@/core/query/useTenantEntities';
-import { useStorageRefresh } from '@/hooks';
+import { useStorageRefresh } from '@/hooks/useStorageRefresh';
 import { careStorage } from './careStorage';
 import { FilterTabs } from '@/shared/components/ui';
 import { ChildLegalRecordsView } from './ChildLegalRecordsView';

@@ -9,7 +9,7 @@ import { ConsultationRecordsView } from '@/capabilities/consultation';
 import {
   attendanceViewEntry,
   financeViewEntries,
-} from '@/core/industry/commonViewEntries';
+} from '@/app/industry/commonViewEntries';
 import { CareJournalView, CareRecordsView, MedicationRequestView } from './care';
 import { DaycareCareHubView } from './components/DaycareCareHubView';
 

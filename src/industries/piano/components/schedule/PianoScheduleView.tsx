@@ -1,7 +1,8 @@
 import { useEffect, useState, type FC } from 'react';
 import { Calendar, DoorOpen } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
-import { useStaffGrants, useStaffScope } from '@/hooks';
+import { useStaffGrants } from '@/hooks/useStaffGrants';
+import { useStaffScope } from '@/hooks/useStaffScope';
 import { AcademyCalendarView } from '../calendar/AcademyCalendarView';
 import { PageHeader, Modal } from '@/shared/components';
 import { MakeupManagementView } from '../makeup/MakeupManagementView';

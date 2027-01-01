@@ -10,8 +10,9 @@
 업종과 무관하게 청구서 발행, 복합 결제(현금/카드/예치금/포인트), 미수금 관리, 환불 및 정산 원장을 처리합니다.
 
 ## 2. 데이터 모델 및 보안
-- **소유 테이블**: `core.payments`, `core.invoices` (테넌트 `organization_id` 격리 + RLS 적용)
-- **원자적 RPC**: `record_combined_payment` 등 3개 원자적 RPC (`SELECT ... FOR UPDATE` 행 잠금 및 멱등 처리)
+- **소유 테이블**: `core.payments`, `core.invoices`, `core.monthly_ledger_closings` (테넌트 `organization_id` 격리 + RLS 적용)
+- **원자적 RPC**: `record_combined_payment` 등 3개 결제 RPC + `close_monthly_ledger` / `reopen_monthly_ledger` (`20261231000000_piano_monthly_ledger_closing.sql`, `SELECT ... FOR UPDATE` 행 잠금 및 멱등 처리)
+- **월 마감 서비스**: `src/capabilities/billing/finance/services/monthlyLedgerClosingService.ts`
 - **캐시 동기화**: RPC 호출 후 반드시 `crossCacheBridge` 호출
 
 ## 3. 주의사항 (중복/Alias)

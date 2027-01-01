@@ -2,7 +2,7 @@ import { useMemo, type FC } from 'react';
 import { usePermissions } from '@/core/auth/usePermissions';
 import { useOptionalOrganization } from '@/core/organizations/OrganizationProvider';
 import { useTenantStaff } from '@/core/query/useTenantEntities';
-import { useStorageRefresh } from '@/hooks';
+import { useStorageRefresh } from '@/hooks/useStorageRefresh';
 import { careStorage } from './careStorage';
 import { FORM_CONTROL_CLASS } from '@/shared/components/ui';
 import { findHealthCert, healthCertWarningLabel, isHealthCertWarning } from './complianceUtils';

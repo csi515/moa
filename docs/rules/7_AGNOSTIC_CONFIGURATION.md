@@ -1,8 +1,8 @@
 # 7. Moa-v2 범용 설정·규칙 엔진 헌법 (Agnostic Configuration Rules)
 
 > **문서 버전:** 1.0.0  
-> **상위 헌법:** [AGENTS.md](../AGENTS.md)  
-> **로드맵:** [docs/MOA_AGNOSTIC_ERP_ROADMAP.md](../MOA_AGNOSTIC_ERP_ROADMAP.md)  
+> **상위 헌법:** [AGENTS.md](../../AGENTS.md)  
+> **로드맵:** [docs/archive/agnostic-erp/MOA_AGNOSTIC_ERP_ROADMAP.md](../archive/agnostic-erp/MOA_AGNOSTIC_ERP_ROADMAP.md)  
 > **관련:** [1_ARCHITECTURE_BOUNDARIES](./1_ARCHITECTURE_BOUNDARIES.md), [2_DATA_AND_SECURITY](./2_DATA_AND_SECURITY.md), [6_PRESET_LIFECYCLE](./6_PRESET_LIFECYCLE.md)
 
 ---
@@ -47,7 +47,7 @@
 | 3 | 할당·과금·상태 정책 | 테넌트 정책 스위치가 RPC/UI에 반영 |
 | 4 | RBAC→RLS | `has_permission` 수렴 + 필드 ACL 최소치 |
 
-상세 스키마·파일 경로는 [MOA_AGNOSTIC_ERP_ROADMAP.md](../MOA_AGNOSTIC_ERP_ROADMAP.md)를 따른다.
+상세 스키마·파일 경로는 [MOA_AGNOSTIC_ERP_ROADMAP.md](../archive/agnostic-erp/MOA_AGNOSTIC_ERP_ROADMAP.md)를 따른다.
 
 ---
 

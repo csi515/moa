@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo } from 'react';
 import { showToast } from '@/shared/feedback/uiFeedback';
-import { useStorageRefresh, useStaffScope } from '@/hooks';
+import { useStorageRefresh } from '@/hooks/useStorageRefresh';
+import { useStaffScope } from '@/hooks/useStaffScope';
 import { usePermissions } from '@/core/auth/usePermissions';
 import { useModuleLabels } from '@/core/labels';
 import { resolveBookingUi } from './bookingIndustryAdapter';

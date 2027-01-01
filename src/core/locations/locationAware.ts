@@ -2,7 +2,7 @@
  * LocationAware — organization 테넌트 + 선택적 location 하위 범위.
  * 기존 organization_id 를 대체하지 않는다.
  */
-import { evaluatePermission } from '@/core/authorization';
+import { evaluatePermission } from '@/core/authorization/authorizationService';
 import { locationScope } from '@/core/authorization/scopes';
 import { businessDateInTimezone, resolveIanaTimezone } from '@/shared/utils/localDate';
 import { DEFAULT_LOCATION_CODE, type Location, type LocationAccessContext } from './types';

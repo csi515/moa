@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useStaffScope } from '@/hooks';
+import { useStaffScope } from '@/hooks/useStaffScope';
 import { todayIsoLocal } from '@/shared/utils/localDate';
 import { useOptionalOrganization } from '@/core/organizations/OrganizationProvider';
 import {

@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { todayIsoLocal } from '@/shared/utils/localDate';
 import { useWorkUi as useApp } from '@/shared/navigation/useWorkUi';
-import { useStaffScope } from '@/hooks';
+import { useStaffScope } from '@/hooks/useStaffScope';
 import { getPrimaryGuardian, studentMatchesGuardianQuery } from '@/core/parent/guardianHelpers';
 import { rosterStorage } from '@/capabilities/roster/infrastructure/rosterStorage';
 import { schedulingStorage } from '@/capabilities/scheduling/infrastructure/schedulingStorage';

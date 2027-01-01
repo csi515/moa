@@ -4,7 +4,7 @@ import { SettingsHubView } from '@/core/organizations/components/SettingsHubView
 import {
   attendanceViewEntry,
   financeViewEntries,
-} from '@/core/industry/commonViewEntries';
+} from '@/app/industry/commonViewEntries';
 import { InstructorListView } from './components/instructors/InstructorListView';
 import { MemberListView } from './components/members/MemberListView';
 import { BookingCalendarView } from '@/capabilities/booking/ui/BookingCalendarView';

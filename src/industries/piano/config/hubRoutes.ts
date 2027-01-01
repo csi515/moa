@@ -1,5 +1,5 @@
 import type { NavTab } from '@/context/AppContext';
-import { customerHubTabs } from '@/core/industry/commonViewEntries';
+import { customerHubTabs } from '@/app/industry/commonViewEntries';
 import { PIANO_ROOM_ENTRY_TABS } from './pianoScheduleRoutes';
 
 /**

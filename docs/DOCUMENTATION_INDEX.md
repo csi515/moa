@@ -13,6 +13,7 @@ AI 개발 도구와 개발자는 새로운 업종이나 기능을 추가할 때 
 | [`AGENTS.md`](../AGENTS.md) | 최상위 AI 개발 헌법 (3계층 원칙, 6단계 검증) | 최상위 규범 |
 | [`.cursorrules`](../.cursorrules) | AI 에이전트 자동 주입용 요약 규범 | `AGENTS.md`·`docs/rules/` 종속 |
 | [`docs/PRODUCT_SCOPE.md`](PRODUCT_SCOPE.md) | **Moa vs EP_Apps 제품 범위 및 오너 결정 기준** | 기업형 이관·유령 테이블·Core 분리 기준 |
+| [`DESIGN.md`](../DESIGN.md) | 디자인 방향 및 시각 스타일 가이드 | UI/토큰 설계 참고 |
 
 ---
 
@@ -36,12 +37,12 @@ AI 개발 도구와 개발자는 새로운 업종이나 기능을 추가할 때 
 
 | 문서 | 관할 영역 |
 | :--- | :--- |
-| [`docs/core/CORE_OVERVIEW.md`](core/CORE_OVERVIEW.md) | Core 3원칙, 76개 모듈 분류, 향후 Capability 분리 대상(6영역) 경계 |
-| [`docs/core/CORE_MODULE_CATALOG.md`](core/CORE_MODULE_CATALOG.md) | 76개 디렉터리 전체 카탈로그, Shim 10개, 동명 모듈 소유권 매트릭스 |
+| [`docs/core/CORE_OVERVIEW.md`](core/CORE_OVERVIEW.md) | Core 3원칙, 64개 모듈 분류, 향후 Capability 분리 대상(6영역) 경계 |
+| [`docs/core/CORE_MODULE_CATALOG.md`](core/CORE_MODULE_CATALOG.md) | 64개 디렉터리 전체 카탈로그, 동명 모듈 소유권 매트릭스 |
 | [`docs/core/AUTHENTICATION_SPEC.md`](core/AUTHENTICATION_SPEC.md) | `auth`, `account`, `accounts`, OAuth, Impersonation, PIN 인증 |
 | [`docs/core/ORGANIZATION_TENANT_SPEC.md`](core/ORGANIZATION_TENANT_SPEC.md) | `organizations`, `locations`, 부서 격리, 가입 요청, 역할 시딩 |
 | [`docs/core/AUTHORIZATION_RBAC_SPEC.md`](core/AUTHORIZATION_RBAC_SPEC.md) | `authorization`, 역할 매트릭스, 동적 Grant, Field ACL |
-| [`docs/core/DATA_SECURITY_RLS_SPEC.md`](core/DATA_SECURITY_RLS_SPEC.md) | `organization_id` 격리, RLS 패턴, Soft Delete, 223개 테이블 보안 기준 |
+| [`docs/core/DATA_SECURITY_RLS_SPEC.md`](core/DATA_SECURITY_RLS_SPEC.md) | `organization_id` 격리, RLS 패턴, Soft Delete, 217개 테이블 보안 기준 |
 | [`docs/core/PRESET_CONFIGURATION_SPEC.md`](core/PRESET_CONFIGURATION_SPEC.md) | `presets`, `industry`, `fields`, `policies`, `flags`, 용어 엔진 |
 | [`docs/core/DATA_CONSISTENCY_SPEC.md`](core/DATA_CONSISTENCY_SPEC.md) | `application` 커맨드 실행기, `idempotency`, `audit`, 원자적 RPC |
 | [`docs/core/EVENT_OUTBOX_SPEC.md`](core/EVENT_OUTBOX_SPEC.md) | `outbox`, `events`, `webhooks`, Transactional Outbox 계약 |
@@ -53,7 +54,8 @@ AI 개발 도구와 개발자는 새로운 업종이나 기능을 추가할 때 
 
 | 문서 | 관할 영역 |
 | :--- | :--- |
-| [`docs/capabilities/CAPABILITY_CATALOG.md`](capabilities/CAPABILITY_CATALOG.md) | 97개 등록 Capability 성숙도 등급표, Alias/중복, 유령 테이블·EP_Apps 제외 목록 |
+| [`docs/capabilities/CAPABILITY_CATALOG.md`](capabilities/CAPABILITY_CATALOG.md) | 97개 등록 Capability 성숙도 등급표, Alias/중복, 제외 목록 |
+| [`docs/CAPABILITY_CODE_MAP.md`](CAPABILITY_CODE_MAP.md) | 97개 Capability 코드 경로 자동 생성 지도 (`npm run docs:code-map`) |
 | [`docs/capabilities/_TEMPLATE_CAPABILITY_SPEC.md`](capabilities/_TEMPLATE_CAPABILITY_SPEC.md) | 신규/기존 Capability 기능정의서 표준 템플릿 |
 | `docs/capabilities/specs/*.md` | `VERIFIED`/`PERSISTED` 핵심 Capability 상세 스펙 (`billing`, `booking`, `attendance`, `passes`, `commerce`, `roster`, `scheduling` 등) |
 
@@ -67,7 +69,7 @@ AI 개발 도구와 개발자는 새로운 업종이나 기능을 추가할 때 
 | [`docs/industries/INDUSTRY_CATALOG.md`](industries/INDUSTRY_CATALOG.md) | 49개 프리셋 노출 경로, 전용 8 + 공유 3 + Generic 37 + 숨김 1 분류 |
 | [`docs/industries/_TEMPLATE_INDUSTRY_SPEC.md`](industries/_TEMPLATE_INDUSTRY_SPEC.md) | 업종 기능정의서 표준 템플릿 (Capability 상세 중복 금지) |
 | `docs/industries/groups/*.md` | 산업군 공통 규칙 (`INDUSTRY_GROUPS_OVERVIEW.md`) |
-| `docs/industries/specs/*.md` | 전용 모듈 및 핵심 업종별 차이점 스펙 (`piano`, `retail`, `rotation_dating`, `pilates`, `daycare`, `skin_clinic`, `sauna_jjimjilbang`, `gym_fitness`, `culture_center`) |
+| `docs/industries/specs/*.md` | 전용 모듈 및 핵심 업종별 차이점 스펙 (`piano`, `retail`, `rotation_dating`, `pilates`, `daycare`, `skin_clinic`, `sauna_jjimjilbang`, `gym_fitness`, `culture_center`, [`specialized_industries.md`](industries/specs/specialized_industries.md)) |
 
 ---
 

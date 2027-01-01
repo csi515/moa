@@ -14,7 +14,8 @@ import {
 } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
-import { useStaffScope, useStorageRefresh } from '@/hooks';
+import { useStaffScope } from '@/hooks/useStaffScope';
+import { useStorageRefresh } from '@/hooks/useStorageRefresh';
 import { EmptyState, PageHeader } from '@/shared/components';
 import { StudentService } from '@/core/students';
 import { isSupabaseConfigured } from '@/lib/supabase';

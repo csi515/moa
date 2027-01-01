@@ -1,5 +1,7 @@
 import React, { useMemo, useState } from 'react';
-import { useStorageRefresh, useStudentNavigation, useStaffScope } from '@/hooks';
+import { useStorageRefresh } from '@/hooks/useStorageRefresh';
+import { useStudentNavigation } from '@/hooks/useStudentNavigation';
+import { useStaffScope } from '@/hooks/useStaffScope';
 import {
   EmptyState,
   FilterBar,

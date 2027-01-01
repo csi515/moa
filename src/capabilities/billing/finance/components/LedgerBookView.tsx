@@ -21,7 +21,7 @@ import { todayIsoLocal, yearMonthLocal } from '@/shared/utils/localDate';
 import { showToast, openConfirmDialog } from '@/shared/feedback/uiFeedback';
 import { useEscapeKey } from '@/shared/hooks/useMoaHotkeys';
 import { usePermissions } from '@/core/auth/usePermissions';
-import { useStorageRefresh } from '@/hooks';
+import { useStorageRefresh } from '@/hooks/useStorageRefresh';
 import { billingStorage } from '@/capabilities/billing/infrastructure/billingStorage';
 import type {
   ExpenseCategory,
@@ -1010,8 +1010,8 @@ export const LedgerBookView: React.FC<LedgerBookViewProps> = ({
               onChange={(e) => setFormData((prev) => ({ ...prev, description: e.target.value }))}
               placeholder={
                 modalKind === 'income'
-                  ? '예: 특강 수강료, 연습실 대여 등'
-                  : '예: 12월 임대료, 피아노 조율비, 사무용품'
+                  ? '예: 특강 수강료, 공간 대여 등'
+                  : '예: 12월 임대료, 장비 유지비, 사무용품'
               }
             />
           </div>
@@ -1024,7 +1024,7 @@ export const LedgerBookView: React.FC<LedgerBookViewProps> = ({
               type="text"
               value={formData.counterparty}
               onChange={(e) => setFormData((prev) => ({ ...prev, counterparty: e.target.value }))}
-              placeholder={modalKind === 'income' ? '예: 김민수 학부모' : '예: ○○악기사, 건물주'}
+              placeholder={modalKind === 'income' ? '예: 김민수 회원' : '예: ○○거래처, 건물주'}
             />
           </div>
 

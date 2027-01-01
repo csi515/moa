@@ -41,14 +41,14 @@ const DEFAULT_STUDENTS: StudentItem[] = [
 ];
 
 const DEFAULT_CURRICULUM_ITEMS: CurriculumItemDefinition[] = [
-  { id: 'item-101', levelId: 'lv-music-1', title: '바이엘 1~10 (오른손 기본 음계)', sortOrder: 1, required: true },
-  { id: 'item-102', levelId: 'lv-music-1', title: '바이엘 11~20 (양손 기본 박자)', sortOrder: 2, required: true },
-  { id: 'item-103', levelId: 'lv-music-1', title: '바이엘 21~30 (화음 연습곡)', sortOrder: 3, required: false },
-  { id: 'item-104', levelId: 'lv-music-1', title: '바이엘 마스터 (작은 별 연주곡)', sortOrder: 4, required: true },
+  { id: 'item-101', levelId: 'lv-music-1', title: '입문 1단계 (기초 개념)', sortOrder: 1, required: true },
+  { id: 'item-102', levelId: 'lv-music-1', title: '입문 2단계 (기본 실습)', sortOrder: 2, required: true },
+  { id: 'item-103', levelId: 'lv-music-1', title: '입문 3단계 (응용 과제)', sortOrder: 3, required: false },
+  { id: 'item-104', levelId: 'lv-music-1', title: '입문 마스터 (기초 수료)', sortOrder: 4, required: true },
 
-  { id: 'item-201', levelId: 'lv-music-2', title: '체르니 100 No.1 (손가락 독립)', sortOrder: 1, required: true },
-  { id: 'item-202', levelId: 'lv-music-2', title: '체르니 100 No.5 (아르페지오 기초)', sortOrder: 2, required: true },
-  { id: 'item-203', levelId: 'lv-music-2', title: '체르니 100 No.10 (셈여림 표현)', sortOrder: 3, required: true },
+  { id: 'item-201', levelId: 'lv-music-2', title: '중급 1단계 (핵심 테크닉)', sortOrder: 1, required: true },
+  { id: 'item-202', levelId: 'lv-music-2', title: '중급 2단계 (유형별 연습)', sortOrder: 2, required: true },
+  { id: 'item-203', levelId: 'lv-music-2', title: '중급 3단계 (심화 표현)', sortOrder: 3, required: true },
 
   { id: 'item-301', levelId: 'lv-taekwondo-1', title: '기본 서기와 주먹 지르기', sortOrder: 1, required: true },
   { id: 'item-302', levelId: 'lv-taekwondo-1', title: '태극 1장 품새', sortOrder: 2, required: true },

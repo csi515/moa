@@ -8,7 +8,7 @@ import { filterParentNotices } from '@/core/notices';
 import { useOptionalOrganization } from '@/core/organizations/OrganizationProvider';
 import { useTenantNotifications } from '@/core/query/useTenantEntities';
 import { careStorage } from '@/industries/daycare/care/careStorage';
-import { useStorageRefresh } from '@/hooks';
+import { useStorageRefresh } from '@/hooks/useStorageRefresh';
 import { Baby, BookOpen, Megaphone, Pill } from 'lucide-react';
 import { findHealthCert, healthCertWarningLabel, isHealthCertWarning } from '@/industries/daycare/care/complianceUtils';
 import { buildTodayCareClose } from '@/industries/daycare/care/dailyClose';

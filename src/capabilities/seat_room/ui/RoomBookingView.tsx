@@ -4,7 +4,7 @@ import { useMemo, useRef, useState, useEffect, useCallback, type FC, type FormEv
 import { useSearchParams } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Plus, DoorOpen } from 'lucide-react';
 import type { ConfirmDialogOptions } from '@/shared/feedback/confirmTypes';
-import { useStorageRefresh } from '@/hooks';
+import { useStorageRefresh } from '@/hooks/useStorageRefresh';
 import { STORAGE_REFRESH_DOMAINS } from '@/hooks/useStorageRefresh';
 import { getConfiguredRooms, getPracticeRoomNames } from '@/core/organizations/utils/academyRooms';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';

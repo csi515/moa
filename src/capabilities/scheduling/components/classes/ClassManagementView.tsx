@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useWorkUi as useApp } from '@/shared/navigation/useWorkUi';
-import { useStorageRefresh } from '@/hooks';
+import { useStorageRefresh } from '@/hooks/useStorageRefresh';
 import { usePermissions } from '@/core/auth/usePermissions';
 import { getCustomerLabel, getPlaceLabel } from '@/core/industry/industryUi';
 import { useModuleLabels } from '@/core/labels';
@@ -63,7 +63,7 @@ export const ClassManagementView: React.FC = () => {
 
   const [formData, setFormData] = useState({
     name: '',
-    targetLevel: '바이엘',
+    targetLevel: '기초반',
     daysOfWeek: ['월', '수', '금'] as DayOfWeek[],
     startTime: '14:00',
     endTime: '14:50',
@@ -83,7 +83,7 @@ export const ClassManagementView: React.FC = () => {
     });
     setFormData({
       name: '',
-      targetLevel: '바이엘 하',
+      targetLevel: '입문반',
       daysOfWeek: ['월', '수', '금'],
       startTime: '15:00',
       endTime: '15:50',
@@ -520,7 +520,7 @@ export const ClassManagementView: React.FC = () => {
               placeholder={
                 textbooks.length > 0
                   ? '선택하거나 직접 입력 (여러 권은 쉼표로)'
-                  : '예: 바이엘 상권 — 교재 관리에서 미리 등록할 수 있습니다'
+                  : '예: 기초 과정 1권 — 교재 관리에서 미리 등록할 수 있습니다'
               }
               value={formData.textbook}
               onChange={(e) => setFormData({ ...formData, textbook: e.target.value })}

@@ -16,7 +16,7 @@ import { StudentDetailMemoTab } from './detail/StudentDetailMemoTab';
 import { useStudentDetailModal } from './useStudentDetailModal';
 import type { DetailTab } from './detail/types';
 import { getStudentDetailExtension } from './detail/studentDetailExtensions';
-import { useStaffGrants } from '@/hooks';
+import { useStaffGrants } from '@/hooks/useStaffGrants';
 import { usePermissions } from '@/core/auth/usePermissions';
 import { useTerminology } from '@/core/terminology';
 import { getResolvedPreset } from '@/core/presets/presetResolver';

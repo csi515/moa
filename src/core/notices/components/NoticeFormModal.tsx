@@ -194,7 +194,7 @@ export const NoticeFormModal: FC<NoticeFormModalProps> = ({
           className={`inline-flex items-center gap-2 px-5 py-2.5 min-h-[44px] rounded-xl ${accent.btn} ${accent.btnHover} text-white text-xs font-bold`}
         >
           <CheckCircle2 className="w-4 h-4" />
-          포털에 게시
+          안내 게시
         </button>
       </div>
     </form>

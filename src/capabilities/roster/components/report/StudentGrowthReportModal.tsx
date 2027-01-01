@@ -93,59 +93,75 @@ export const StudentGrowthReportModal: React.FC<StudentGrowthReportModalProps> =
                 <span className="text-xs font-bold text-slate-500 flex items-center justify-center gap-1">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> 출결률
                 </span>
-                <p className="text-xl font-black text-emerald-600 mt-1">{report.attendanceRate}%</p>
-                <span className="text-[10px] text-slate-400">총 {report.totalLessons}회 중 {report.attendedLessons}회 출석</span>
+                <p className="text-xl font-black text-emerald-600 mt-1 tabular-nums">
+                  {report.attendanceRate !== null ? `${report.attendanceRate}%` : '미집계'}
+                </p>
+                <span className="text-[10px] text-slate-400">
+                  {report.totalLessons !== null && report.attendedLessons !== null
+                    ? `총 ${report.totalLessons}회 중 ${report.attendedLessons}회 출석`
+                    : '연동된 출결 데이터 없음'}
+                </span>
               </div>
               <div className="text-center border-x border-slate-200">
                 <span className="text-xs font-bold text-slate-500 flex items-center justify-center gap-1">
-                  <Clock className="w-3.5 h-3.5 text-slate-800" /> 자율 연습 시간
+                  <Clock className="w-3.5 h-3.5 text-slate-800" /> 활동/연습 시간
                 </span>
-                <p className="text-xl font-black text-slate-800 mt-1">{report.practiceHours}시간</p>
+                <p className="text-xl font-black text-slate-800 mt-1 tabular-nums">
+                  {report.practiceHours !== null ? `${report.practiceHours}시간` : '미집계'}
+                </p>
                 <span className="text-[10px] text-slate-400">연습실/시설 이용 총계</span>
               </div>
               <div className="text-center">
                 <span className="text-xs font-bold text-slate-500 flex items-center justify-center gap-1">
-                  <BookOpen className="w-3.5 h-3.5 text-slate-800" /> 현재 레슨 진도
+                  <BookOpen className="w-3.5 h-3.5 text-slate-800" /> 현재 진도/단계
                 </span>
                 <p className="text-base sm:text-lg font-black text-slate-700 mt-1 truncate">
                   {report.currentLevel}
                 </p>
-                <span className="text-[10px] text-slate-400">맞춤 커리큘럼</span>
+                <span className="text-[10px] text-slate-400">맞춤 과정</span>
               </div>
             </section>
 
-            {/* 2. 완곡 및 연습 레퍼토리 */}
+            {/* 2. 완료 및 진행 중 항목 */}
             <section className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="border border-slate-200 rounded-2xl p-4 space-y-2.5">
                 <h4 className="text-xs font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-1.5 border-b border-slate-100 pb-2">
-                  <Award className="w-4 h-4 text-amber-500" /> 이번 달 마스터(완곡) 곡목
+                  <Award className="w-4 h-4 text-amber-500" /> 이번 달 완료 항목
                 </h4>
-                <ul className="space-y-1.5 text-xs">
-                  {report.completedSongs.map((song, i) => (
-                    <li key={i} className="flex items-center gap-2 text-slate-700">
-                      <span className="w-4 h-4 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold flex items-center justify-center shrink-0">
-                        ✓
-                      </span>
-                      <span className="font-semibold">{song}</span>
-                    </li>
-                  ))}
-                </ul>
+                {report.completedSongs.length > 0 ? (
+                  <ul className="space-y-1.5 text-xs">
+                    {report.completedSongs.map((item, i) => (
+                      <li key={i} className="flex items-center gap-2 text-slate-700">
+                        <span className="w-4 h-4 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold flex items-center justify-center shrink-0">
+                          ✓
+                        </span>
+                        <span className="font-semibold">{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-xs text-slate-400 py-2">등록된 완료 항목이 없습니다.</p>
+                )}
               </div>
 
               <div className="border border-slate-200 rounded-2xl p-4 space-y-2.5">
                 <h4 className="text-xs font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-1.5 border-b border-slate-100 pb-2">
-                  <Music className="w-4 h-4 text-slate-800" /> 현재 연습 중인 곡
+                  <Music className="w-4 h-4 text-slate-800" /> 현재 진행 중 항목
                 </h4>
-                <ul className="space-y-1.5 text-xs">
-                  {report.practicingSongs.map((song, i) => (
-                    <li key={i} className="flex items-center gap-2 text-slate-700">
-                      <span className="w-4 h-4 rounded-full bg-slate-100 text-slate-800 text-[10px] font-bold flex items-center justify-center shrink-0">
-                        {i + 1}
-                      </span>
-                      <span className="font-semibold">{song}</span>
-                    </li>
-                  ))}
-                </ul>
+                {report.practicingSongs.length > 0 ? (
+                  <ul className="space-y-1.5 text-xs">
+                    {report.practicingSongs.map((item, i) => (
+                      <li key={i} className="flex items-center gap-2 text-slate-700">
+                        <span className="w-4 h-4 rounded-full bg-slate-100 text-slate-800 text-[10px] font-bold flex items-center justify-center shrink-0">
+                          {i + 1}
+                        </span>
+                        <span className="font-semibold">{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-xs text-slate-400 py-2">등록된 진행 중 항목이 없습니다.</p>
+                )}
               </div>
             </section>
 
@@ -165,7 +181,7 @@ export const StudentGrowthReportModal: React.FC<StudentGrowthReportModalProps> =
                     leftIcon={<Edit3 className="w-3 h-3" />}
                     className="text-[11px] font-bold text-slate-800 print:hidden"
                   >
-                    총평 수정
+                    총평 작성/수정
                   </Button>
                 )}
               </div>
@@ -176,29 +192,39 @@ export const StudentGrowthReportModal: React.FC<StudentGrowthReportModalProps> =
                     value={commentDraft}
                     onChange={(e) => setCommentDraft(e.target.value)}
                     rows={4}
+                    placeholder="이번 달 학습 태도, 발전 사항, 다음 달 목표 등을 입력해 주세요."
                     className="w-full text-xs p-3 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-slate-900 leading-relaxed font-sans"
                   />
-                  <div className="flex justify-end gap-2">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setIsEditingComment(false)}
-                    >
-                      취소
-                    </Button>
-                    <Button
-                      type="button"
-                      size="sm"
-                      onClick={handleSaveComment}
-                    >
-                      저장
-                    </Button>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[10px] text-slate-400">
+                      인쇄/PDF 출력용 임시 문구이며 창을 닫으면 초기화됩니다.
+                    </span>
+                    <div className="flex gap-2">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setIsEditingComment(false)}
+                      >
+                        취소
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        onClick={handleSaveComment}
+                      >
+                        적용
+                      </Button>
+                    </div>
                   </div>
                 </div>
-              ) : (
+              ) : report.teacherComment ? (
                 <p className="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-wrap font-sans">
                   {report.teacherComment}
+                </p>
+              ) : (
+                <p className="text-xs text-slate-400 leading-relaxed">
+                  작성된 총평이 없습니다. 인쇄 전 우측의 「총평 작성/수정」 버튼으로 내용을 입력할 수 있습니다.
                 </p>
               )}
             </section>

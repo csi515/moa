@@ -41,9 +41,9 @@ Moa-v2의 최종 아키텍처는 다음 3개 계층으로 단일화되며, **"Do
 ## 3. 식별자 체계 및 포털 격리 규격
 
 1. **선언적 Capability 번들 (`BundledPresetCapabilityId`) 및 Alias 체계**:
-   - `CAPABILITY_BUNDLES`(`src/app/presets/capabilityBundles.ts`, 현행 117개 번들)와 `CAPABILITY_IDS`(`src/capabilities/_shared/capabilityTypes.ts`, 126개)로 관리되며, `CAPABILITY_ALIASES` 체계를 통해 코어/레거시 식별자는 번들로 자동 매핑된다. (상세 현황 및 Alias 정리는 [`docs/capabilities/CAPABILITY_CATALOG.md`](../capabilities/CAPABILITY_CATALOG.md) 참조).
-2. **포털 경계 엄격 격리**:
-   - 학부모 포털(`src/modules/parent`)은 사업장 관리자(Director/Staff) 전용 뷰나 리테일 내부 뷰를 직접 import할 수 없다 (`npm run test:architecture`로 자동 차단).
+   - `CAPABILITY_BUNDLES`(`src/app/presets/capabilityBundles.ts`, 현행 89개 번들)와 `CAPABILITY_IDS`(`src/capabilities/_shared/capabilityTypes.ts`, 97개)로 관리되며, `CAPABILITY_ALIASES` 체계를 통해 코어/레거시 식별자는 번들로 자동 매핑된다. (상세 현황 및 Alias 정리는 [`docs/capabilities/CAPABILITY_CATALOG.md`](../capabilities/CAPABILITY_CATALOG.md) 참조).
+2. **사업장 ERP 전용 경계 및 직원 디렉터리 격리**:
+   - 소비자/학부모 포털 로그인(`src/modules/parent`)은 제거 완료되었으며(`893a6c8`), 남은 `src/core/parent/`는 원내 직원용 보호자 연락처/관계 디렉터리 전용으로 유지된다.
 3. **프리셋-런타임 매핑 단일 진실 공급원(SSOT)**:
    - 업종별 Capability 활성화 여부(`hasIndustryCapability`)는 반드시 `presetRegistry`의 선언적 프리셋 정의(`INDUSTRY_PRESETS[id].capabilities`)를 직접 조회하여 판정한다.
 4. **Core Compatibility Shim 동결 및 신규 생성 영구 차단**:
@@ -72,7 +72,7 @@ Moa-v2의 최종 아키텍처는 다음 3개 계층으로 단일화되며, **"Do
 
 ## 5. 다업종 용어 다형성 렌더링 규칙 (Terminology Polymorphism Contract)
 
-Moa-v2는 단일 Capability 모듈로 다수 업종(현행 54개 등록 프리셋)을 지원하므로, UI 화면에서 특정 업종 용어를 하드코딩하지 않고 동적 용어 사전을 경유한다.
+Moa-v2는 단일 Capability 모듈로 다수 업종(현행 49개 등록 프리셋)을 지원하므로, UI 화면에서 특정 업종 용어를 하드코딩하지 않고 동적 용어 사전을 경유한다.
 
 1. **고객/대상 명칭 하드코딩 금지**:
    - UI 타이틀, 테이블 헤더, 안내 문구에서 '원생', '수강생', '회원', '환자' 등의 명칭을 직접 문자열로 하드코딩하지 않는다.

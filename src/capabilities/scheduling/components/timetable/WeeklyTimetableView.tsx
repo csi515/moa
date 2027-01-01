@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useWorkUi as useApp } from '@/shared/navigation/useWorkUi';
-import { useStaffScope, useIsMdUp, useStorageRefresh } from '@/hooks';
+import { useStaffScope } from '@/hooks/useStaffScope';
+import { useIsMdUp } from '@/hooks/useMediaQuery';
+import { useStorageRefresh } from '@/hooks/useStorageRefresh';
 import { schedulingStorage } from '@/capabilities/scheduling/infrastructure/schedulingStorage';
 import { Button, Modal, PageHeader, UnifiedScheduleCalendar, type CalendarEventItem } from '@/shared/components';
 import type { ClassItem } from '@/types/classItem';

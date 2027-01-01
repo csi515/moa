@@ -1,7 +1,8 @@
 import { useMemo } from 'react';
 import { useOptionalOrganization } from '@/core/organizations/OrganizationProvider';
 import { useTenantCustomers } from '@/core/query/useTenantEntities';
-import { useStaffScope, useStorageRefresh } from '@/hooks';
+import { useStaffScope } from '@/hooks/useStaffScope';
+import { useStorageRefresh } from '@/hooks/useStorageRefresh';
 import { StorageService } from '@/services/storage';
 import type { PracticeRecord } from '@/core/lessons/types';
 import { usePianoExpectedDay } from '../attendance/usePianoExpectedDay';

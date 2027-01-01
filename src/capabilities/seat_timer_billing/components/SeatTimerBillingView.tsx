@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { showToast } from '@/shared/feedback/uiFeedback';
 import { Button } from '@/shared/components/ui';
+import { LocalStorageNoticeBanner } from '@/shared/components';
 import { formatCurrency } from '@/utils/formatters';
 import {
   calculateSeatTimerBilling,
@@ -160,6 +161,7 @@ export const SeatTimerBillingView: React.FC = () => {
 
   return (
     <div className="p-6 max-w-7xl mx-auto space-y-6">
+      <LocalStorageNoticeBanner featureName="좌석 타이머·시간 과금" />
       {/* 헤더 */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-5">
         <div>

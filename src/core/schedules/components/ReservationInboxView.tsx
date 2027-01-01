@@ -2,7 +2,7 @@ import { EmptyState } from '@/shared/components';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useWorkUi as useApp } from '@/shared/navigation/useWorkUi';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
-import { reservationService } from '@/core/schedules';
+import { reservationService } from '../services/reservationService';
 import { Modal } from '@/shared/components/ui/Modal';
 import { PageListSkeleton, StatusBadge, Textarea, type StatusBadgeTone } from '@/shared/components/ui';
 import type { ReservationDetail, ReservationStatus } from '@/core/schedules/types';

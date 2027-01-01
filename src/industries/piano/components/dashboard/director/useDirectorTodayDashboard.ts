@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { StorageService } from '@/services/storage';
-import { useStorageRefresh } from '@/hooks';
+import { useStorageRefresh } from '@/hooks/useStorageRefresh';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { useOptionalOrganization } from '@/core/organizations/OrganizationProvider';
 import { useTenantCustomers, useTenantInvoices } from '@/core/query/useTenantEntities';

@@ -4,7 +4,7 @@ import { IndustryDashboardShell } from '@/core/dashboard/IndustryDashboardShell'
 import { useIndustryDashboardMetrics } from '@/core/dashboard/useIndustryDashboardMetrics';
 import { useModuleLabels } from '@/core/labels';
 import { transportStorage } from '@/capabilities/transport';
-import { useStorageRefresh } from '@/hooks';
+import { useStorageRefresh } from '@/hooks/useStorageRefresh';
 import { Dumbbell } from 'lucide-react';
 
 export const GymDashboardView: FC = () => {

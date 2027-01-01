@@ -1,7 +1,7 @@
 import React from 'react';
 import { CreditCard, Search, Users } from 'lucide-react';
 import { ViewMode } from './tuitionViewTypes';
-import type { MonthlyTuitionWorkFilter } from '@/capabilities/billing/finance';
+import type { MonthlyTuitionWorkFilter } from '@/capabilities/billing/finance/monthlyTuitionStatus';
 import { Button, Input, Select } from '@/shared/components/ui';
 
 interface MonthOption {

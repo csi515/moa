@@ -2,7 +2,7 @@ import type { SessionPass, SlotRecruitment } from '../../core/types/schedule';
 import type { AcademySettings } from '../../types';
 import { STORAGE_KEYS } from '../adapters';
 import { DEFAULT_SETTINGS, getItem, setItem } from './helpers';
-import { buildSlotKey, normalizeStaffId, UNASSIGNED_STAFF_TOKEN } from '@/core/schedules/bookingCapacity';
+import { buildSlotKey, normalizeStaffId, UNASSIGNED_STAFF_TOKEN } from '@/capabilities/scheduling/capacity/bookingCapacity';
 import { sessionPassService } from '@/core/schedules/sessionPassService';
 
 /** 슬롯 모집 상태를 settings에도 기록해 다기기 sync */

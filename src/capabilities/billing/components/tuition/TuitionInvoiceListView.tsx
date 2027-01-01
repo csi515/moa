@@ -6,7 +6,7 @@ import {
   getLatestTuitionPaymentForInvoice,
   lastTuitionPaymentSummaryText,
 } from '@/capabilities/billing/finance/latestTuitionPayment';
-import { TuitionService } from '@/capabilities/billing/finance';
+import { TuitionService } from '@/capabilities/billing/finance/services/tuitionService';
 import { Printer, MessageSquare } from 'lucide-react';
 import { TuitionInvoiceShareModal } from './TuitionInvoiceShareModal';
 import { formatBankAccountText } from '@/capabilities/billing/finance/paymentMethodLabels';

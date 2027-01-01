@@ -409,7 +409,7 @@ const DAYCARE_GUIDE: FeatureGuideSection[] = [
         id: 'journals',
         title: '알림장',
         summary: '원아별 식사·낮잠·활동·건강과 선생님 한마디를 남깁니다.',
-        howTo: '날짜를 고른 뒤 원아를 선택해 알림장을 작성합니다. 보호자 포털에서 바로 확인할 수 있습니다.',
+        howTo: '날짜를 고른 뒤 원아를 선택해 알림장을 작성하고 원내에서 기록을 확인하거나 복사해 전달합니다.',
       },
       {
         id: 'medications',

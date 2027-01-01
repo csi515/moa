@@ -2,13 +2,11 @@
 
 `src/capabilities/` 하위 **97개 등록 Capability** (`CAPABILITY_IDS` / `CAPABILITY_MANIFESTS` 97개; `finance` 제외)의 실측 성숙도, 중복/Alias 정리 및 제품 범위 SSOT입니다.
 
-> **정리 이력**: 기존 EP_Apps 전용 Capability 27종(`mbo`, `sop_risk_assessment` + 순수 기업형 25종)은 코드 및 DB에서 제거 완료되었으며, Moa 프리셋과 연결된 4종(`approval_workflow`, `quality_inspection`, `change_management`, `vendor_ap_invoice`)은 Moa 기능으로 유지됩니다.
+> **정리 이력**: 기존 EP_Apps 전용 Capability 27종(`mbo`, `sop_risk_assessment` + 순수 기업형 25종)과 `finance`·`enrollment` 중복 디렉터리는 코드 및 DB에서 제거 완료되었습니다. Moa 프리셋과 연결된 4종(`approval_workflow`, `quality_inspection`, `change_management`, `vendor_ap_invoice`)은 Moa 기능으로 유지됩니다.
 
 ---
 
-## 1. `VERIFIED` (21개) — 핵심 업무 흐름·DB·RLS·검증 확인
-
-> **주의**: 아래 목록 중 `EP_Apps` 이관 대상(5종: `approval_workflow`, `mbo`, `patent_ip_asset`, `research_project`, `sop_risk_assessment`)은 구현은 존재하나 Moa 제품 범위에서 제외(`hiddenInMoa` 대상)됩니다.
+## 1. `VERIFIED` (16개) — 핵심 업무 흐름·DB·RLS·검증 확인
 
 | Capability ID | 핵심 책임 | 비고 / 스펙 |
 | :--- | :--- | :--- |
@@ -28,36 +26,34 @@
 | `trial_funnel` | 체험/상담 리드 퍼널 (`trial_leads`, `consultations`) | Moa 학원/피트니스 |
 | `vehicle_shuttle` | 셔틀 노선·정류장·탑승 요청·로그 (`shuttle_ride_requests`, `shuttle_boarding_logs` DB 실연동) | Moa 학원/케어 |
 | `waitlist_queue` | 대기열 관리 (`booking_waitlists` DB 실연동) | Moa 예약/매장 |
-| `approval_workflow`, `mbo`, `patent_ip_asset`, `research_project`, `sop_risk_assessment` | 전자결재, MBO, 특허/IP, 연구과제, 작업표준/위험성평가 | **`EP_Apps` 이관/숨김 대상** |
 
 ---
 
-## 2. `PERSISTED` (26개) — 실 DB 테이블·RLS 존재 (운영 검증 보강 필요)
+## 2. `PERSISTED` (27개) — 실 DB 테이블·RLS 존재 (운영 검증 보강 필요)
 
-- **Moa 범위 (25개)**: `achievement_quest_badge`, `credit_wallet`, `curriculum_progress`, `daily_care_report`, `digital_guestbook`, `emergency_alert_broadcast`, `entry_pass_ticket`, `event_contest_hub`, `facility_incident_report`, `intake_assessment`, `learning_journal`, `level_assessment`, `loyalty_stamp`(`customers.metadata.loyalty_stamp` 영속화), `meal_survey`, `membership_referral_tree`, `nps_survey_collector`, `parking_validator`, `promotional_deal`, `retention_marketing`, `shuttle_dispatch`, `substitute_dispatch`, `task_pipeline`, `volunteer_activity`, `workplace_policy`
-- **`EP_Apps` 이관/숨김 대상 (4개)**: `change_management`, `office_supply_request`, `quality_inspection`, `whistleblower_grievance`
+- **Moa 범위 (24개)**: `achievement_quest_badge`, `credit_wallet`, `curriculum_progress`, `daily_care_report`, `digital_guestbook`, `emergency_alert_broadcast`, `entry_pass_ticket`, `event_contest_hub`, `facility_incident_report`, `intake_assessment`, `learning_journal`, `level_assessment`, `loyalty_stamp`(`customers.metadata.loyalty_stamp` 영속화), `meal_survey`, `membership_referral_tree`, `nps_survey_collector`, `parking_validator`, `promotional_deal`, `retention_marketing`, `shuttle_dispatch`, `substitute_dispatch`, `task_pipeline`, `volunteer_activity`, `workplace_policy`
+- **Moa 유지 4종 중 DB 보유 (3개)**: `approval_workflow`, `change_management`, `quality_inspection`
 
 ---
 
-## 3. `PARTIAL` (49개) — 유령 DB 테이블 및 로컬/제네릭 의존 (비활성/제거 우선 대상)
+## 3. `PARTIAL` (30개) — 유령 DB 테이블 및 로컬/제네릭 의존
 
-> **오너 결정 반영 (`docs/PRODUCT_SCOPE.md` 결정 3)**: Refine이 호출하는 **43개 리소스 테이블이 `supabase/migrations/`에 미존재**합니다. 해당 기능들은 미완성 비활성/제거 대상이며, AI 도구는 이를 정상 DB 연동 기능으로 오인해 사용하지 말아야 합니다.
+> **오너 결정 반영 (`docs/PRODUCT_SCOPE.md` 결정 3)**: Refine이 호출하는 일부 리소스 테이블이 `supabase/migrations/`에 미존재합니다. 해당 기능들은 미완성/로컬 전용 상태를 명시해 관리하며, AI 도구는 이를 정상 DB 연동 기능으로 오인해 사용하지 말아야 합니다.
 
-- **Refine 유령 테이블 (42개 `PARTIAL`)**:
-  - **Moa 성격 (21개 — DB 미구현 비활성/제거 대상)**: `certificate_issuance`, `coatroom_baggage`, `consumable_dispenser`, `custom_order_craft`, `customer_blacklist_guard`, `daily_pos_reconciliation`, `digital_contract`, `exhibition_art_curation`, `inventory`(`inventory_items` 미존재, `commerce`로 대체), `key_access_control`, `locker_emergency_override`, `lost_card_rfid`, `mentor_mentee_match`, `petty_cash_expense`, `service_warranty_claim`, `shift_schedule`, `simple_pl_cashflow`, `sound_broadcast_schedule`, `study_group_study_hall`, `uniform_safety_gear`, `valet_key_custody`, `vip_concierge_preference`
-  - **`EP_Apps` 이관/숨김 대상 (20개)**: `budget_ceiling_quota`, `calibration_metering`, `energy_utility_meter`, `fefo_lot_tracker`, `field_audit_trail`, `fixed_asset_depreciation`, `franchise_supervision`, `hazardous_waste_log`, `leave_management`(`staff_leave_*` 미존재), `media_asset_dam`, `nda_privacy_audit`, `onboarding_checklist`, `prepaid_tax_withholding`, `procurement_3way_match`, `royalty_profit_share`, `safety_work_permit`, `skills_matrix_cert`, `sublease_space_contract`, `vehicle_mileage_log`, `vendor_scorecard`
+- **Refine 유령 테이블 (`PARTIAL`)**:
+  - `certificate_issuance`, `coatroom_baggage`, `consumable_dispenser`, `custom_order_craft`, `customer_blacklist_guard`, `daily_pos_reconciliation`, `digital_contract`, `exhibition_art_curation`, `inventory`(`inventory_items` 미존재, `commerce`로 대체), `key_access_control`, `locker_emergency_override`, `lost_card_rfid`, `mentor_mentee_match`, `petty_cash_expense`, `service_warranty_claim`, `shift_schedule`, `simple_pl_cashflow`, `sound_broadcast_schedule`, `study_group_study_hall`, `uniform_safety_gear`, `valet_key_custody`, `vip_concierge_preference`
 - **`localStorage` / 제네릭 저장소 / 부분 서비스 (7개)**:
   - `ledger_simple`, `table_order_kds`, `treatment_chart`, `recipe_bom` (`useGenericEntityRecords`), `safety_consent` (`opsPersistenceService`), `parent` (`services/storage`), `consultation` (순수 UI/로직)
+- **Moa 유지 4종 중 UI/부분 연동 (1개)**: `vendor_ap_invoice`
 
 ---
 
-## 4. `UI_ONLY` (26개) · `ISOLATED` (1개) · `DEPRECATED` (4개)
+## 4. `UI_ONLY` (19개) · `ISOLATED` (1개) · `DEPRECATED` (3개)
 
-- **`UI_ONLY` (26개 — 인메모리 `useState` 목업, DB 영속화 없음)**:
-  - Moa 성격 (21개): `commission_payroll`, `deposit_escrow`, `diet_body_log`, `enrollment`(테스트 0), `equipment_lifecycle`, `exam_grade_analytics`, `feedbacks`, `hygiene_haccp_log`, `instructor_match`, `kiosk_staff_call`, `lost_found`, `package_split_billing`, `pickup_orders`, `rental_equipment`, `seat_room`, `seat_timer_billing`, `treatment_portfolio`, `waitlist_turn_queue`, `work_attendance_payroll`, `work_order_kanban`(19줄 스텁)
-  - `EP_Apps` 이관/숨김 대상 (3개): `electronic_lab_notebook`, `hazardous_substance_msds`, `vendor_ap_invoice`
+- **`UI_ONLY` (19개 — 인메모리 `useState` 또는 로컬 전용, DB 영속화 없음)**:
+  - `commission_payroll`, `deposit_escrow`, `diet_body_log`, `equipment_lifecycle`, `exam_grade_analytics`, `feedbacks`, `hygiene_haccp_log`, `instructor_match`, `kiosk_staff_call`, `lost_found`, `package_split_billing`, `pickup_orders`, `rental_equipment`, `seat_room`, `seat_timer_billing`, `treatment_portfolio`, `waitlist_turn_queue`, `work_attendance_payroll`, `work_order_kanban`(19줄 스텁)
 - **`ISOLATED` (1개)**: `baby_food_coop` (`baby_food_coop` 단일 업종 전용 인메모리 UI)
-- **`DEPRECATED` (4개 — 통합/제거 대상)**: `finance`(`billing` 통합), `transport`(`vehicle_shuttle`로 Alias), `consultation_crm`(UI 0 스텁), `billing_invoicing`(`localStorage` 전용)
+- **`DEPRECATED` (3개 — 통합/제거 대상)**: `transport`(`vehicle_shuttle`로 Alias), `consultation_crm`(UI 0 스텁), `billing_invoicing`(`localStorage` 전용)
 
 ---
 

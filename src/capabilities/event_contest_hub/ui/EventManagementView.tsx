@@ -1,7 +1,10 @@
 import { Button } from '@/shared/components/ui/Button';
 import { Input } from '@/shared/components/ui/Input';
 import React, { useMemo, useState } from 'react';
-import { useStorageRefresh, useStudentNavigation, useStaffScope, useStaffGrants } from '@/hooks';
+import { useStorageRefresh } from '@/hooks/useStorageRefresh';
+import { useStudentNavigation } from '@/hooks/useStudentNavigation';
+import { useStaffScope } from '@/hooks/useStaffScope';
+import { useStaffGrants } from '@/hooks/useStaffGrants';
 import { studentMatchesGuardianQuery } from '@/core/parent/guardianHelpers';
 import type { AcademyEvent, EventParticipantSummary } from '@/core/events';
 import type { PerformanceVideo } from '@/core/lessons/types';

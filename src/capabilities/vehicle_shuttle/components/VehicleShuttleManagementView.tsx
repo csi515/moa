@@ -161,7 +161,7 @@ export function VehicleShuttleManagementView() {
       setDispatchDone(false);
       setCurrentStopIndex(0);
       setElapsedMinutes(0);
-      showToast(`${currentRoute.vehicleName} 운행이 시작되었습니다. 학부모 포털에 운행 중 상태가 노출됩니다.`, 'info');
+      showToast(`${currentRoute.vehicleName} 운행이 시작되었습니다. (운행 상태는 원내 화면에만 기록됩니다)`, 'info');
     } else {
       setIsDriving(false);
       setDispatchDone(true);

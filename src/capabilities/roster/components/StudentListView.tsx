@@ -11,7 +11,8 @@ import {
 } from '@/core/industry/industryUi';
 import { useTerminology } from '@/core/terminology';
 import { studentUsesShuttleService } from '@/capabilities/transport';
-import { useStaffScope, useStorageRefresh } from '@/hooks';
+import { useStaffScope } from '@/hooks/useStaffScope';
+import { useStorageRefresh } from '@/hooks/useStorageRefresh';
 import { STORAGE_REFRESH_DOMAINS } from '@/hooks/useStorageRefresh';
 import { getPrimaryGuardian, studentMatchesGuardianQuery } from '@/core/parent/guardianHelpers';
 import { rosterStorage } from '@/capabilities/roster/infrastructure/rosterStorage';

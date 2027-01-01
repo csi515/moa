@@ -25,7 +25,8 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { useApp } from '@/context/AppContext';
 import { useOptionalOrganization } from '@/core/organizations/OrganizationProvider';
 import { useTenantStaff } from '@/core/query/useTenantEntities';
-import { useStaffScope, useStorageRefresh } from '@/hooks';
+import { useStaffScope } from '@/hooks/useStaffScope';
+import { useStorageRefresh } from '@/hooks/useStorageRefresh';
 import { StudentService } from '@/core/students';
 import { LessonService } from '@/core/lessons';
 import {

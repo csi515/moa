@@ -7,7 +7,7 @@ import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { useTenantCustomers } from '@/core/query/useTenantEntities';
 import { useStorageRefresh } from '@/hooks/useStorageRefresh';
 import { STORAGE_KEYS } from '@/services/adapters/storageKeys';
-import { formatGuardianRelationship, searchParents } from '@/core/parent';
+import { formatGuardianRelationship, searchParents } from '../guardianHelpers';
 import type { GuardianRelationship } from '@/core/parent/types';
 import { StorageService } from '@/services/storage';
 import { formatPhone, getLevelColor } from '@/utils/formatters';

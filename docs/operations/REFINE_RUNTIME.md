@@ -47,7 +47,7 @@ Moa v2는 Refine의 표준적인 애플리케이션 도구 상자와 MOA의 검�
    - 수강권 차감 + 출석 상태 갱신 원자적 처리 (`attendance_status_with_pass_atomic`).
    - 포인트 적립 및 차감 동시성 보장 (`create_sale` RPC).
 2. **다중 사업장(Tenant) 및 역할 격리**:
-   - `OrganizationProvider`: 활성 사업장 선택, 멤버십 검증, 오너/직원/학부모 포털 분기.
+   - `OrganizationProvider`: 활성 사업장 선택, 멤버십 검증, 오너/원장/강사/직원 역할 분기.
    - `SupabaseRoleSync`: 브라우저 로컬 저장소 및 런타임 액터(`StorageService.setActiveUser`) 동기화.
 3. **권한 판정 엔진**:
    - `createAuthorizationApi` 및 `evaluatePermission`: RLS의 `core.has_permission`과 1:1로 일치하는 역할, 스코프(지점/고객), 권한 부여(extraGrants) 판정.

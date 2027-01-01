@@ -25,9 +25,10 @@ describe('StudentGrowthReportModal Component (Capability Level)', () => {
       })
     );
 
-    assert.match(html, /종합 성장 리포트/);
+    assert.match(html, /종합 역량 성장 리포트/);
     assert.match(html, /김민준/);
     assert.match(html, /체르니 100번/);
+    assert.match(html, /미집계/);
     assert.match(html, /A4 인쇄 \/ PDF 저장/);
   });
 });

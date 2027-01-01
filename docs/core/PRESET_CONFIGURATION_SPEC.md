@@ -1,6 +1,6 @@
 # 범용 설정·프리셋·정책·용어 엔진 스펙 (`PRESET_CONFIGURATION_SPEC`)
 
-- **관할 모듈**: `src/core/presets/`, `src/core/industry/`, `src/core/capabilities/`, `src/core/fields/`, `src/core/metadata/`, `src/core/flags/`, `src/core/policies/`, `src/core/terminology/`, `src/core/i18n/`, `src/core/labels/`, `src/core/terms/`
+- **관할 모듈**: `src/core/presets/`, `src/core/industry/`, `src/core/capabilities/`, `src/core/fields/`, `src/core/metadata/`, `src/core/flags/`, `src/core/policies/`, `src/core/terminology/`, `src/core/i18n/`, `src/core/labels/`
 - **상위 규칙**: [`docs/rules/6_PRESET_LIFECYCLE.md`](../rules/6_PRESET_LIFECYCLE.md), [`docs/rules/7_AGNOSTIC_CONFIGURATION.md`](../rules/7_AGNOSTIC_CONFIGURATION.md)
 
 ---
@@ -8,7 +8,7 @@
 ## 1. 프리셋 & 업종 메타엔진 (`presets`, `industry`, `capabilities`)
 
 1. **런타임 SSOT (`src/app/presets/presetRegistry.ts`)**:
-   - `INDUSTRY_PRESETS` (TS 53 + JSON 1 `craft_workshop_data` = **54개**), `PRESET_ALIASES` (20개), `CAPABILITY_BUNDLES` (**117개**)가 런타임 프리셋 해석의 SSOT입니다.
+   - `INDUSTRY_PRESETS` (TS 48 + JSON 1 `craft_workshop_data` = **49개**), `PRESET_ALIASES` (17개), `CAPABILITY_BUNDLES` (**89개**)가 런타임 프리셋 해석의 SSOT입니다.
 2. **Core 측 조립/의존성 (`src/core/presets/`, `src/core/capabilities/`)**:
    - `capabilityDependency.ts`, `opsCapabilityReadiness.ts`, `presetAssembler.ts`, `presetResolver.ts`가 의존성 그래프와 런타임 준비도를 계산합니다.
 3. **레거시 카탈로그 공존 주의**:

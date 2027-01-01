@@ -81,6 +81,6 @@ if (errorCount > 0) {
   process.exit(1);
 }
 
-console.log(`✓ 52개 전체 업종 프리셋 및 Capability 구성이 docs/PRESET_CAPABILITY_MATRIX.md와 100% 일치합니다.`);
+console.log(`✓ ${registryData.length}개 전체 업종 프리셋이 docs/PRESET_CAPABILITY_MATRIX.md에 등록되어 있습니다.`);
 console.log('=== [PASS] check-preset-capability-parity 검증 완료 ===\n');
 process.exit(0);

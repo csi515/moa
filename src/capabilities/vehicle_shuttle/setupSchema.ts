@@ -26,7 +26,7 @@ export const vehicleShuttleSetupSchema: CapabilitySetupSchema = {
     },
     {
       id: 'allowParentRideRequest',
-      label: '학부모 포털에서 셔틀 승하차 변경/신청 허용',
+      label: '셔틀 승하차 변경/신청 메모 기능 사용 (원내 관리용)',
       type: 'boolean',
       defaultValue: true,
     },

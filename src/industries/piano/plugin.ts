@@ -89,7 +89,7 @@ export const pianoPluginManifest: IndustryPluginManifest = {
     'consultations',
     /** 상담 가능시간 설정 (설정 → 부가) */
     'bookings',
-    // resources: UI 숨김(nav) — VIEW_MAP·ResourceManagementView·SONGS 데이터는 유지
+    // resources: 설정 부가 메뉴(pianoSettingsExtras.ts)를 통해 진입 — VIEW_MAP·ResourceManagementView·SONGS 데이터 유지
     'finance',
     'income',
     'expenses',

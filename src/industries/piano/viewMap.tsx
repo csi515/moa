@@ -1,5 +1,5 @@
 import { type ReactNode, lazy, Suspense } from 'react';
-import { financeViewEntries, hubViewAliases } from '@/core/industry/commonViewEntries';
+import { financeViewEntries, hubViewAliases } from '@/app/industry/commonViewEntries';
 import { PianoAttendanceView } from './components/attendance/PianoAttendanceView';
 import { CustomerHubView } from '@/core/customer';
 import { SettingsHubView } from '@/core/organizations/components/SettingsHubView';

@@ -1,27 +1,27 @@
 # Capability Code Map (자동 생성)
 
 > `npm run docs:code-map` (`scripts/generate-capability-code-map.mjs`)으로 생성됩니다.
-> 총 **99개** Capability 디렉터리의 UI · 도메인/서비스 · 테스트 진입점을 1-hop으로 안내합니다. (경로 접두어: `src/capabilities/<id>/`)
+> 총 **97개** Capability 디렉터리의 UI · 도메인/서비스 · 테스트 진입점을 1-hop으로 안내합니다. (경로 접두어: `src/capabilities/<id>/`)
 
 | Capability ID | 표시명 | 주요 UI (`ui/` · `components/`) | 도메인 · 서비스 | 테스트 |
 | :--- | :--- | :--- | :--- | :--- |
 | `achievement_quest_badge` | 성취 퀘스트 & 0원 W3C SVG 디지털 뱃지 수여 엔진 | `ui/AchievementQuestBadgeView.tsx` | `domain/achievementQuestEngine.ts` | `domain/achievementQuestEngine.test.ts` |
 | `approval_workflow` | 전사 범용 전자결재 및 기안 승인 워크플로 | `ui/ApprovalDraftModal.tsx`, `ui/ApprovalLinePicker.tsx` (+3) | `domain/approvalEngine.ts`, `domain/approvalLine.ts` (+2) | `domain/approvalEngine.test.ts`, `domain/approvalLine.test.ts` (+1) |
-| `attendance` | 출결 | `ui/AttendanceFeatureToggle.tsx`, `ui/AttendanceKioskPage.tsx` (+5) | `application/attendanceEventPublisher.ts`, `application/attendanceService.ts` (+14) | `application/attendanceService.test.ts`, `application/pinCheckInSideEffectPlugin.test.ts` (+11) |
-| `baby_food_coop` | 이유식품앗이·정산 | `ui/babyFoodCoopCopy.ts`, `ui/BabyFoodCoopManagementView.tsx` (+4) | - | `ui/babyFoodCoop.test.ts` |
-| `billing` | 수납 | `components/index.ts`, `components/tuition/CombinedPaymentModal.tsx` (+24) | `finance/application/combinedPaymentSelection.ts`, `finance/application/combinedPaymentSubmit.ts` (+7) | `components/tuition/TuitionInvoiceShareModal.test.ts`, `finance/application/combinedPaymentSelection.test.ts` (+22) |
-| `billing_invoicing` | 정기청구·미수원장 | `ui/BillingInvoicingView.tsx` | `domain/billingInvoicingEngine.ts` | `domain/billingInvoicingEngine.test.ts` |
-| `booking` | 예약 | `pages/MemberBookingView.tsx`, `pages/ScheduleCalendarPage.tsx` (+16) | `domain/bookingLogic.ts`, `domain/bookingRooms.ts` (+7) | `domain/bookingLogic.test.ts`, `domain/bookingRooms.test.ts` (+9) |
+| `attendance` | 출결 | `ui/AttendanceFeatureToggle.tsx`, `ui/AttendanceKioskPage.tsx` (+5) | `application/attendanceEventPublisher.ts`, `application/attendanceService.ts` (+16) | `application/attendanceService.test.ts`, `application/pinCheckInSideEffectPlugin.test.ts` (+13) |
+| `baby_food_coop` | 이유식품앗이·정산 | `ui/BabyFoodCoopManagementView.tsx`, `ui/BabyProfileCard.tsx` (+4) | - | `ui/babyFoodCoop.test.ts` |
+| `billing` | 수납 | `components/index.ts`, `components/tuition/CombinedPaymentModal.tsx` (+25) | `finance/application/combinedPaymentSelection.ts`, `finance/application/combinedPaymentSubmit.ts` (+8) | `components/tuition/TuitionInvoiceShareModal.test.ts`, `finance/application/combinedPaymentSelection.test.ts` (+23) |
+| `billing_invoicing` | 정기청구·미수원장 | `ui/BillingInvoicingView.tsx`, `ui/FamilyBundleBillingView.tsx` (+3) | `domain/billingInvoicingEngine.ts` | `domain/billingInvoicingEngine.test.ts`, `ui/familyBundleDomain.test.ts` |
+| `booking` | 예약 | `pages/ScheduleCalendarPage.tsx`, `ui/BookingCalendarView.tsx` (+15) | `domain/bookingLogic.ts`, `domain/bookingRooms.ts` (+7) | `domain/bookingLogic.test.ts`, `domain/bookingRooms.test.ts` (+9) |
 | `certificate_issuance` | 증명서·수료증 채번 및 위변조 검증 대장 | `components/CertificateListPage.tsx` | `domain/certificateEngine.ts` | `domain/certificateEngine.test.ts` |
 | `change_management` | 공정/사양 4M 변경관리 (ECN/ECO) | `ui/ChangeManagementView.tsx` | `domain/changeManagementEngine.ts` | `domain/changeManagementEngine.test.ts` |
 | `coatroom_baggage` | 외투 및 단기 수하물 보관 번호표 대장 | `components/CoatroomListPage.tsx` | `domain/coatroomEngine.ts` | `domain/coatroomEngine.test.ts` |
-| `commerce` | 판매 | - | `infrastructure/commerceStorage.ts` | `catalog/productBulkImportEngine.test.ts`, `facade/commerceBarrel.test.ts` (+9) |
+| `commerce` | 판매 | `ui/CommerceCatalogSalesView.tsx`, `ui/NewSaleModal.tsx` (+13) | `infrastructure/commerceStorage.ts` | `catalog/productBulkImportEngine.test.ts`, `facade/commerceBarrel.test.ts` (+9) |
 | `commission_payroll` | 프리랜서·인센티브 정산 | `components/CommissionPayrollManagementView.tsx`, `ui/InstructorCommissionSettlementView.tsx` (+1) | `domain/commissionPayrollEngine.ts` | `domain/commissionPayrollEngine.test.ts` |
 | `consultation` | 상담 | `components/ConsultationRecordModal.tsx`, `components/ConsultationRecordsView.tsx` | - | `utils/consultationStudentMapper.test.ts` |
-| `consultation_crm` | 상담일지·고객CRM | - | `domain/consultationCrmEngine.ts` | `domain/consultationCrmEngine.test.ts` |
+| `consultation_crm` | 상담일지·고객CRM | `ui/ConsultationHubView.tsx`, `ui/ConsultationTodaySection.tsx` (+4) | `domain/consultationCrmEngine.ts` | `domain/consultationCrmEngine.test.ts` |
 | `consumable_dispenser` | 사내 소모품 자율 불출 및 부서별 비용 배부 | `components/ConsumableDispenserListPage.tsx` | `domain/consumableDispenserEngine.ts` | `domain/consumableDispenserEngine.test.ts` |
 | `credit_wallet` | 선불충전·포인트 | - | `domain/creditWalletEngine.ts`, `infrastructure/creditWalletStorage.ts` (+1) | `domain/creditWalletEngine.test.ts`, `services/creditWalletIdempotency.local.test.ts` (+1) |
-| `curriculum_progress` | 학습진도·성장리포트 | `components/CurriculumProgressManagementView.tsx` | `domain/curriculumProgressEngine.ts` | `domain/curriculumProgressEngine.test.ts` |
+| `curriculum_progress` | 학습진도·성장리포트 | `components/CurriculumProgressManagementView.tsx`, `ui/CurriculumEducationView.tsx` | `domain/curriculumProgressEngine.ts` | `domain/curriculumProgressEngine.test.ts` |
 | `custom_order_craft` | 주문 제작 맞춤 사양서 및 단계별 공정 트래커 | `components/CustomOrderListPage.tsx` | `domain/customOrderEngine.ts` | `domain/customOrderEngine.test.ts` |
 | `customer_blacklist_guard` | 악성 민원 및 출입제한 통제 | `components/BlacklistGuardListPage.tsx` | `domain/blacklistGuardEngine.ts` | `domain/blacklistGuardEngine.test.ts` |
 | `daily_care_report` | 돌봄/활동 일일 알림장 & 타임라인 피드 | `ui/DailyCareReportView.tsx` | `domain/dailyCareReportEngine.ts` | `domain/dailyCareReportEngine.test.ts` |
@@ -31,16 +31,14 @@
 | `digital_contract` | 전자계약·환불동의 | `components/DigitalContractManagementView.tsx` | `domain/digitalContractEngine.ts` | `domain/digitalContractEngine.test.ts` |
 | `digital_guestbook` | 오프라인 내방객 전자 방명록 & 마케팅 동의기 | `ui/DigitalGuestbookView.tsx` | `domain/digitalGuestbookEngine.ts` | `domain/digitalGuestbookEngine.test.ts` |
 | `emergency_alert_broadcast` | 긴급 휴원·재난 공지 & 모바일 수신확인 대장 | `ui/EmergencyAlertBroadcastView.tsx` | `domain/emergencyAlertEngine.ts` | `domain/emergencyAlertEngine.test.ts` |
-| `enrollment` | 등록 | `components/GuardianEnrollmentRequestCard.tsx`, `components/GuardianEnrollmentRequestsView.tsx` (+1) | - | - |
 | `entry_pass_ticket` | 모바일 일일 입장권 & 0원 W3C SVG QR 티켓 검표기 | `ui/EntryPassTicketView.tsx` | `domain/entryPassTicketEngine.ts` | `domain/entryPassTicketEngine.test.ts` |
 | `equipment_lifecycle` | 장비수명·유지보수 | `components/EquipmentLifecycleManagementView.tsx` | `domain/equipmentLifecycleEngine.ts` | `domain/equipmentLifecycleEngine.test.ts` |
-| `event_contest_hub` | 원내 발표회·대회 참가 접수 및 큐시트/심사 엔진 | `ui/EventContestHubView.tsx` | `domain/eventContestEngine.ts` | `domain/eventContestEngine.test.ts` |
+| `event_contest_hub` | 원내 발표회·대회 참가 접수 및 큐시트/심사 엔진 | `ui/EventContestHubView.tsx`, `ui/EventManagementView.tsx` (+3) | `domain/eventContestEngine.ts` | `domain/eventContestEngine.test.ts`, `ui/eventQuickBoardHelpers.test.ts` |
 | `exam_grade_analytics` | 단원평가·성적분석 | `components/ExamGradeAnalyticsManagementView.tsx` | `domain/examGradeAnalyticsEngine.ts` | `domain/examGradeAnalyticsEngine.test.ts` |
 | `exhibition_art_curation` | 원내 작품 전시·아트 렌탈 및 캡션 대장 | `components/ExhibitionCurationListPage.tsx` | `domain/exhibitionCurationEngine.ts` | `domain/exhibitionCurationEngine.test.ts` |
 | `facility_incident_report` | 시설 안전사고·파손 경위서 & 보험 대장 | `ui/FacilityIncidentReportView.tsx` | `domain/incidentReportEngine.ts` | `domain/incidentReportEngine.test.ts` |
 | `feedbacks` | 현장 소통 및 인수인계 | `ui/FeedbacksAndHandoverView.tsx` | `domain/handoverEngine.ts` | `domain/handoverEngine.test.ts` |
 | `field_dispatch` | 출장 및 방문 파견 관리 | `components/DispatchListPage.tsx` | `domain/dispatchEngine.ts` | `domain/dispatchEngine.test.ts` |
-| `finance` | finance | `components/ExpenseManagementView.tsx`, `components/FinanceHubView.tsx` (+8) | `application/combinedPaymentSelection.ts`, `application/combinedPaymentSubmit.ts` (+6) | - |
 | `hygiene_haccp_log` | 주방위생·보건증 | `components/HygieneHaccpLogView.tsx` | `domain/hygieneHaccpLogEngine.ts` | `domain/hygieneHaccpLogEngine.test.ts` |
 | `instructor_match` | 강사·담당자 배정 | `ui/InstructorMatchManagementView.tsx`, `ui/InstructorPrintableLeaflet.tsx` (+1) | `domain/instructorMatchEngine.ts` | `domain/instructorMatchEngine.test.ts` |
 | `intake_assessment` | 사전 문진표 & 첫 방문 고객 맞춤 진단서 | `ui/IntakeAssessmentView.tsx` | `domain/intakeAssessmentEngine.ts` | `domain/intakeAssessmentEngine.test.ts` |
@@ -48,7 +46,7 @@
 | `key_access_control` | 물리 열쇠 대여 및 도어락 비밀번호 교체 대장 | `components/KeyAccessListPage.tsx` | `domain/keyAccessEngine.ts` | `domain/keyAccessEngine.test.ts` |
 | `kiosk_staff_call` | 스마트호출·벨보드 | `components/KioskStaffCallView.tsx` | `domain/kioskStaffCallEngine.ts` | `domain/kioskStaffCallEngine.test.ts` |
 | `learning_journal` | 수업 일지 및 성장 알림장 | `ui/LearningJournalFeedView.tsx` | `domain/learningJournalEngine.ts` | `domain/learningJournalEngine.test.ts` |
-| `ledger_simple` | 간이장부·시재마감 | `ui/LedgerClosingView.tsx` | `domain/ledgerSimpleEngine.ts` | `domain/ledgerSimpleEngine.test.ts` |
+| `ledger_simple` | 간이장부·시재마감 | `ui/LedgerClosingView.tsx` | `domain/ledgerSimpleEngine.ts`, `infrastructure/ledgerClosingRepository.ts` | `domain/ledgerSimpleEngine.test.ts` |
 | `level_assessment` | 정기 승급 심사 및 모바일 합격증 | `ui/LevelAssessmentView.tsx` | `domain/levelAssessmentEngine.ts` | `domain/levelAssessmentEngine.test.ts` |
 | `locker` | 락커·사물함 | `ui/LockerManagementView.tsx` | `domain/lockerEngine.ts`, `services/lockerService.ts` | `domain/lockerEngine.test.ts`, `services/lockerService.test.ts` |
 | `locker_emergency_override` | 사물함 비상 개방 입회 서약 및 감사 로그 | `components/LockerOverrideListPage.tsx` | `domain/lockerOverrideEngine.ts` | `domain/lockerOverrideEngine.test.ts` |
@@ -56,15 +54,15 @@
 | `lost_found` | 시설 분실물 보관 | `components/LostFoundManagementView.tsx` | `domain/lostFoundEngine.ts` | `domain/lostFoundEngine.test.ts` |
 | `loyalty_stamp` | 전자스탬프·칭찬도장 | `components/LoyaltyStampView.tsx` | `domain/loyaltyStampEngine.ts`, `domain/loyaltyStampTemplate.ts` | `domain/loyaltyStampEngine.test.ts`, `domain/loyaltyStampTemplate.test.ts` |
 | `maintenance_checklist` | 시설점검·루틴 | `ui/MaintenanceChecklistManagementView.tsx` | `domain/maintenanceChecklistEngine.ts` | `domain/maintenanceChecklistEngine.test.ts` |
-| `makeup_lesson_pass` | 결석 보강 티켓 & 보강 슬롯 매칭 엔진 | `components/IssueMakeupTokenModal.tsx`, `ui/MakeupLessonPassView.tsx` | `domain/makeupLessonEngine.ts`, `infrastructure/makeupLessonStorage.ts` | `components/IssueMakeupTokenModal.test.ts`, `domain/makeupLessonEngine.test.ts` (+1) |
+| `makeup_lesson_pass` | 결석 보강 티켓 & 보강 슬롯 매칭 엔진 | `components/IssueMakeupTokenModal.tsx`, `ui/MakeupLessonPassView.tsx` (+1) | `domain/makeupLessonEngine.ts`, `infrastructure/makeupLessonStorage.ts` | `components/IssueMakeupTokenModal.test.ts`, `domain/makeupLessonEngine.test.ts` (+1) |
 | `meal_survey` | 식수인원 조사 | `ui/MealSurveyAccessGate.tsx`, `ui/MealSurveyManagePage.tsx` (+2) | `domain/mealSurveyEngine.ts` | `domain/mealSurveyEngine.test.ts` |
 | `membership_referral_tree` | 패밀리·형제할인 | `components/MembershipReferralTreeView.tsx` | `domain/membershipReferralTreeEngine.ts`, `services/membershipReferralService.ts` | `domain/membershipReferralTreeEngine.test.ts` |
 | `mentor_mentee_match` | 수강생 선후배 멘토링 매칭 및 활동 평가 대장 | `components/MentorMenteeListPage.tsx` | `domain/mentorMenteeEngine.ts` | `domain/mentorMenteeEngine.test.ts` |
 | `nps_survey_collector` | 모바일 만족도·NPS 설문 조사 및 피드백 분석기 | `ui/NpsSurveyCollectorView.tsx` | `domain/npsSurveyEngine.ts` | `domain/npsSurveyEngine.test.ts` |
 | `package_split_billing` | 복합패키지·선수금 | `components/PackageSplitBillingManagementView.tsx` | `domain/packageSplitBillingEngine.ts` | `domain/packageSplitBillingEngine.test.ts` |
-| `parent` | 보호자 포털 | - | `infrastructure/parentStorage.ts` | `parentIndustryAdapter.test.ts` |
+| `parent` | 보호자 포털 | - | `infrastructure/parentStorage.ts` | - |
 | `parking_validator` | 고객 무료 주차 등록 & 상가 주차권 정산기 | `ui/ParkingValidatorView.tsx` | `domain/parkingValidatorEngine.ts` | `domain/parkingValidatorEngine.test.ts` |
-| `passes` | 수강권·회원권 | `ui/PassesManagementView.tsx` | `domain/familyPassSharing.ts`, `domain/passesEngine.ts` (+3) | `domain/familyPassSharing.test.ts`, `domain/passesEngine.test.ts` (+6) |
+| `passes` | 수강권·회원권 | `ui/PassesManagementView.tsx` | `domain/familyPassSharing.ts`, `domain/passHoldingEngine.ts` (+3) | `domain/familyPassSharing.test.ts`, `domain/passHoldingEngine.test.ts` (+6) |
 | `petty_cash_expense` | 소액 현금 지출 증빙 및 영수증 실사 대장 | `components/PettyCashListPage.tsx` | `domain/pettyCashEngine.ts` | `domain/pettyCashEngine.test.ts` |
 | `pickup_orders` | 사전예약·픽업칸반 | `components/PickupOrdersKanbanView.tsx` | `domain/pickupOrdersEngine.ts` | `domain/pickupOrdersEngine.test.ts` |
 | `promotional_deal` | 기간 한정 특가 & 이벤트 스케줄러 | `components/PromotionFormModal.tsx`, `components/PromotionListPage.tsx` | `domain/promoEngine.ts`, `services/promotionalDealService.ts` | `domain/promoEngine.test.ts` |
@@ -73,10 +71,10 @@
 | `rental_equipment` | 기구·비품 대여 | `ui/RentalEquipmentManagementView.tsx` | `domain/rentalEquipmentEngine.ts` | `domain/rentalEquipmentEngine.test.ts` |
 | `resources` | 자원 | `ui/ResourceApprovalInboxView.tsx`, `ui/ResourceMasterSettingsModal.tsx` (+3) | `domain/equipmentLogbookEngine.ts`, `infrastructure/resourcesStorage.ts` | `domain/equipmentLogbookEngine.test.ts`, `resourceCapability.test.ts` (+2) |
 | `retention_marketing` | 자동리텐션마케팅 | `components/RetentionMarketingView.tsx` | `domain/retentionMarketingEngine.ts`, `services/retentionMarketingService.ts` | `domain/retentionMarketingEngine.test.ts` |
-| `roster` | 명부 | `components/detail/student360Helpers.ts`, `components/detail/StudentDetailAttendanceTab.tsx` (+37) | `infrastructure/rosterStorage.ts` | `components/detail/ContextualStudentDetail.test.ts`, `components/detail/student360Helpers.test.ts` (+16) |
-| `safety_consent` | 전자동의·안전서약 | `ui/ConsentSignatureModal.tsx`, `ui/SafetyConsentManagementView.tsx` | `domain/safetyConsentEngine.ts` | `domain/safetyConsentEngine.test.ts` |
-| `scheduling` | 일정 | `availability/AvailabilitySettingsView.tsx`, `calendar/WorkplaceCalendarView.tsx` (+6) | `calendar/services/publicHolidayService.ts`, `domain/calendarConstraintEngine.ts` (+4) | `availability/availabilityCapability.test.ts`, `capacity/capacityCapability.test.ts` (+4) |
-| `seat_room` | 공간·좌석 점유 | `ui/SeatRoomManagementView.tsx` | `domain/seatRoomEngine.ts` | `domain/seatRoomEngine.test.ts` |
+| `roster` | 명부 | `components/StudentBulkImportModal.tsx`, `components/StudentDetailModal.tsx` (+37) | `infrastructure/rosterStorage.ts` | `components/detail/ContextualStudentDetail.test.ts`, `components/detail/student360Helpers.test.ts` (+15) |
+| `safety_consent` | 전자동의·안전서약 | `ui/SafetyConsentManagementView.tsx` | `domain/safetyConsentEngine.ts` | `domain/safetyConsentEngine.test.ts` |
+| `scheduling` | 일정 | `availability/AvailabilitySettingsView.tsx`, `calendar/WorkplaceCalendarView.tsx` (+6) | `calendar/services/publicHolidayService.ts`, `domain/calendarConstraintEngine.ts` (+7) | `availability/availabilityCapability.test.ts`, `capacity/capacityCapability.test.ts` (+7) |
+| `seat_room` | 공간·좌석 점유 | `ui/RoomBookingView.tsx`, `ui/RoomCalendarPanel.tsx` (+6) | `domain/seatRoomEngine.ts` | `domain/seatRoomEngine.test.ts`, `ui/roomLiveUtils.test.ts` |
 | `seat_timer_billing` | 좌석타이머·초과과금 | `components/SeatTimerBillingView.tsx` | `domain/seatTimerBillingEngine.ts` | `domain/seatTimerBillingEngine.test.ts` |
 | `service_warranty_claim` | 시술·서비스 하자 무상보증(A/S) 및 리터치 대장 | `components/WarrantyClaimListPage.tsx` | `domain/warrantyClaimEngine.ts` | `domain/warrantyClaimEngine.test.ts` |
 | `shift_schedule` | 근무표·알바정산 | `ui/ShiftScheduleManagementView.tsx` | `domain/shiftScheduleEngine.ts` | `domain/shiftScheduleEngine.test.ts` |

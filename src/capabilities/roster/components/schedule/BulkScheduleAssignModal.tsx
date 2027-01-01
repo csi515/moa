@@ -239,7 +239,7 @@ export const BulkScheduleAssignModal: React.FC<BulkScheduleAssignModalProps> = (
             const dayEnd = calculateEndTime(dayStart, durationMinutes);
             const dayName = customClassName.trim()
               ? `${customClassName.trim()} (${d} ${dayStart})`
-              : `${d} ${dayStart} 피아노`;
+              : `${d} ${dayStart} 수업`;
 
             const newClass = rosterStorage.saveClass({
               name: dayName,

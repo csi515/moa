@@ -1,6 +1,6 @@
 # DB 마이그레이션 및 롤백 운영 가이드 (`DB_MIGRATION_AND_ROLLBACK_GUIDE`)
 
-- **대상 경로**: `supabase/migrations/` (현행 241개 SQL 파일)
+- **대상 경로**: `supabase/migrations/` (현행 271개 SQL 파일)
 - **주의**: 로컬 마이그레이션 파일의 존재가 원격 운영 DB 적용을 보장하지 않습니다.
 
 ---
@@ -23,5 +23,5 @@
 ## 2. 롤백(`_down.sql`) 및 아카이브 운영 원칙
 
 - **절대 금지**: `supabase/migrations/` 내부에 `_down.sql` 파일을 함께 두지 않습니다. Supabase CLI는 타임스탬프 알파벳 순으로 모든 `.sql`을 정방향 실행합니다.
-- **알려진 현행 위험**: `supabase/migrations/20261024100000_separate_rank_and_feature_permissions_down.sql`가 `migrations/` 내부에 혼입되어 있으며, `core.permission_key_aliases` 테이블에 `ENABLE ROW LEVEL SECURITY`가 누락되어 있습니다(별도 코드/DB 핫픽스 단계에서 조치 필요).
+- **이력 참고**: 과거 혼입됐던 `20261024100000_separate_rank_and_feature_permissions_down.sql`과 `core.permission_key_aliases` RLS 누락은 해소 완료되었습니다.
 - **롤백 원칙**: 운영 DB에 이미 적용된 마이그레이션은 기존 파일을 수정·삭제하지 말고, **새로운 정방향 타임스탬프 마이그레이션(역연산 SQL)**으로 복구합니다.
