@@ -24,6 +24,10 @@ import type {
 // ─── Events ───────────────────────────────────────────────────────
 
 export function eventToPianoRow(event: AcademyEvent, organizationId: string) {
+  const baseMeta =
+    event.metadata && typeof event.metadata === 'object' && !Array.isArray(event.metadata)
+      ? event.metadata
+      : {};
   return {
     id: event.id,
     organization_id: organizationId,
@@ -34,6 +38,7 @@ export function eventToPianoRow(event: AcademyEvent, organizationId: string) {
     description: event.description || null,
     color: event.color || null,
     metadata: {
+      ...baseMeta,
       participantIds: event.participantIds || [],
       participationFee: event.participationFee || 0,
     } as Json,
@@ -50,10 +55,14 @@ export function pianoRowToEvent(row: {
   color: string | null;
   metadata?: Json;
 }): AcademyEvent {
-  const meta = (row.metadata || {}) as {
-    participantIds?: string[];
-    participationFee?: number;
-  };
+  const metaObj =
+    row.metadata && typeof row.metadata === 'object' && !Array.isArray(row.metadata)
+      ? (row.metadata as Record<string, unknown>)
+      : {};
+  const participantIds = Array.isArray(metaObj.participantIds)
+    ? metaObj.participantIds.map(String)
+    : [];
+  const rawFee = Number(metaObj.participationFee);
   return {
     id: row.id,
     title: row.title,
@@ -62,8 +71,9 @@ export function pianoRowToEvent(row: {
     type: row.event_type as AcademyEvent['type'],
     description: row.description || undefined,
     color: row.color || undefined,
-    participantIds: meta.participantIds || [],
-    participationFee: meta.participationFee || undefined,
+    participantIds,
+    participationFee: Number.isFinite(rawFee) && rawFee > 0 ? rawFee : undefined,
+    metadata: Object.keys(metaObj).length > 0 ? { ...metaObj } : undefined,
   };
 }
 

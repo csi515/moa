@@ -158,7 +158,7 @@ export const EventContestHubView: React.FC = () => {
           원내 발표회·대회 참가 접수 & 큐시트/심사대
         </h1>
         <p className="text-sm text-slate-600 mt-1.5">
-          연주회·콩쿠르·전시회 등 행사 참가자 등번호 채번, 무대 큐시트 및 W3C SVG 전자 상장 (`core.event_contests` DB 연동)
+          연주회·콩쿠르·전시회 등 행사 참가자 등번호 채번, 무대 큐시트 및 전자 상장 관리
         </p>
       </header>
 

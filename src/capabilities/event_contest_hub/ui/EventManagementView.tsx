@@ -73,12 +73,6 @@ import {
 
 type EventFilter = 'upcoming' | 'past' | 'all';
 
-const FILTER_TABS: FilterTabItem<EventFilter>[] = [
-  { id: 'upcoming', label: '예정' },
-  { id: 'past', label: '지난 행사' },
-  { id: 'all', label: '전체' },
-];
-
 export interface EventCustomerSummary {
   id: string;
   name: string;
@@ -108,6 +102,8 @@ export interface EventManagementDeps {
   getExportedAchievementKeys?: (eventId: string) => ReadonlySet<string>;
   /** Optional Phase 3: idempotent achievement export callback */
   exportAchievements?: (items: EventAchievementExportItem[]) => EventAchievementExportResult;
+  /** Optional Phase 2 (2-2): IncomeEntry ledger-verified paid student IDs for an event */
+  getLedgerPaidStudentIds?: (eventId: string) => ReadonlySet<string>;
 }
 
 export interface EventManagementViewProps {
@@ -137,6 +133,7 @@ export const EventManagementView: React.FC<EventManagementViewProps> = ({
     getRepertoireOptions,
     getExportedAchievementKeys,
     exportAchievements,
+    getLedgerPaidStudentIds,
   } = deps;
   const { currentOrganization } = useOrganization();
   const organizationId = currentOrganization?.id ?? null;
@@ -183,6 +180,30 @@ export const EventManagementView: React.FC<EventManagementViewProps> = ({
     [allStudents, getEvents, scopeRecitalEvents, refreshKey]
   );
 
+  const eventCounts = useMemo(() => {
+    const upcoming = events.filter((ev) => ev.startDate >= today).length;
+    const past = events.length - upcoming;
+    return { upcoming, past, all: events.length };
+  }, [events, today]);
+
+  const filterTabItems = useMemo<FilterTabItem<EventFilter>[]>(
+    () => [
+      { id: 'upcoming', label: `예정 (${eventCounts.upcoming})` },
+      { id: 'past', label: `지난 행사 (${eventCounts.past})` },
+      { id: 'all', label: `전체 (${eventCounts.all})` },
+    ],
+    [eventCounts]
+  );
+
+  const autoSwitchedPastRef = React.useRef(false);
+  React.useEffect(() => {
+    if (autoSwitchedPastRef.current) return;
+    if (filter === 'upcoming' && eventCounts.upcoming === 0 && eventCounts.past > 0) {
+      autoSwitchedPastRef.current = true;
+      setFilter('past');
+    }
+  }, [filter, eventCounts.upcoming, eventCounts.past]);
+
   const filteredEvents = useMemo(() => {
     return events.filter((ev) => {
       if (filter === 'upcoming' && ev.startDate < today) return false;
@@ -217,6 +238,13 @@ export const EventManagementView: React.FC<EventManagementViewProps> = ({
         ? getExportedAchievementKeys(selectedEvent.id)
         : undefined,
     [selectedEvent, getExportedAchievementKeys, refreshKey]
+  );
+  const ledgerPaidStudentIds = useMemo(
+    () =>
+      selectedEvent && getLedgerPaidStudentIds
+        ? getLedgerPaidStudentIds(selectedEvent.id)
+        : undefined,
+    [selectedEvent, getLedgerPaidStudentIds, refreshKey]
   );
 
   const stats = useMemo(() => {
@@ -479,7 +507,7 @@ export const EventManagementView: React.FC<EventManagementViewProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
         <div className="lg:col-span-2 space-y-3">
           <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs space-y-3">
-            <FilterTabs tabs={FILTER_TABS} active={filter} onChange={setFilter} />
+            <FilterTabs tabs={filterTabItems} active={filter} onChange={setFilter} />
             <SearchField
               value={searchQuery}
               onChange={setSearchQuery}
@@ -683,9 +711,13 @@ export const EventManagementView: React.FC<EventManagementViewProps> = ({
                         organizationId={organizationId}
                         venueName={venueName}
                         students={students}
+                        scopedCustomerIds={isScoped ? students.map((s) => s.id) : undefined}
+                        isScoped={isScoped}
+                        ledgerPaidStudentIds={ledgerPaidStudentIds}
                         repertoireOptions={repertoireOptions}
                         videoStudentIds={videoStudentIds}
                         exportedEntryKeys={exportedEntryKeys}
+                        onNotify={showToast}
                         onSyncParticipants={handleSyncBoardParticipants}
                         onCopyCueSheet={handleCopyCueSheet}
                         onCopyPendingNotice={handleCopyPendingNotice}

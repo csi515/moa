@@ -29,6 +29,7 @@ export const RecitalManagementView: React.FC = () => {
       getRepertoireOptions: () => RecitalService.getRepertoireOptions(),
       getExportedAchievementKeys: (eventId) => RecitalService.getExportedAchievementKeys(eventId),
       exportAchievements: (items) => RecitalService.exportAchievements(items),
+      getLedgerPaidStudentIds: (eventId) => RecitalService.getLedgerPaidStudentIds(eventId),
     }),
     [showToast, openConfirmDialog]
   );

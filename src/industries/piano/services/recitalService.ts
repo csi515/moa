@@ -1,5 +1,6 @@
 import { parentStorage } from '@/capabilities/parent/infrastructure/parentStorage';
 import { rosterStorage } from '@/capabilities/roster/infrastructure/rosterStorage';
+import { billingStorage } from '@/capabilities/billing/infrastructure/billingStorage';
 import type { AcademyEvent, EventParticipantSummary } from '@/core/events';
 import type { PerformanceVideo } from '@/core/lessons/types';
 import {
@@ -53,6 +54,23 @@ export const RecitalService = {
 
   removeParticipant(eventId: string, studentId: string): AcademyEvent | null {
     return parentStorage.removeEventParticipant(eventId, studentId);
+  },
+
+  /**
+   * 실제 수납 원장(IncomeEntry)에서 sourceType='recital', sourceId='<eventId>:<studentId>' 확인
+   */
+  getLedgerPaidStudentIds(eventId: string): ReadonlySet<string> {
+    const paidIds = new Set<string>();
+    const prefix = `${eventId}:`;
+    const entries = billingStorage.getIncomeEntries() || [];
+    for (const entry of entries) {
+      if (entry.sourceType !== 'recital' || !entry.sourceId) continue;
+      if (entry.sourceId.startsWith(prefix)) {
+        const studentId = entry.sourceId.slice(prefix.length);
+        if (studentId) paidIds.add(studentId);
+      }
+    }
+    return paidIds;
   },
 
   getRepertoireOptions(): EventRepertoireOption[] {

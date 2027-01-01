@@ -1222,6 +1222,63 @@ export type CoreFunctions = {
     };
     Returns: Json;
   };
+  ensure_event_contest_for_event: {
+    Args: {
+      p_organization_id: string;
+      p_source_event_id: string;
+      p_venue_name?: string | null;
+      p_event_category?: string | null;
+      p_entry_fee?: number | null;
+      p_registration_deadline?: string | null;
+      p_rubric_criteria?: Json | null;
+    };
+    Returns: Json;
+  };
+  upsert_event_contest_entry: {
+    Args: {
+      p_organization_id: string;
+      p_contest_id: string;
+      p_participant_id: string | null;
+      p_participant_name: string;
+      p_status?: string | null;
+      p_performance_piece?: string | null;
+      p_fee_paid_manual?: boolean | null;
+      p_fee_note?: string | null;
+      p_participation_memo?: string | null;
+      p_score_details?: Json | null;
+      p_final_score?: number | null;
+      p_award_title?: string | null;
+      p_certificate_issued?: boolean | null;
+      p_entry_order?: number | null;
+    };
+    Returns: Json;
+  };
+  sync_event_contest_participants: {
+    Args: {
+      p_organization_id: string;
+      p_source_event_id: string;
+      p_participating_customer_ids: string[];
+      p_scoped_customer_ids?: string[] | null;
+    };
+    Returns: Json;
+  };
+  reorder_event_contest_entries: {
+    Args: {
+      p_organization_id: string;
+      p_contest_id: string;
+      p_ordered_entry_ids: string[];
+    };
+    Returns: Json;
+  };
+  import_local_recital_board_entries: {
+    Args: {
+      p_organization_id: string;
+      p_source_event_id: string;
+      p_entries: Json;
+      p_overwrite?: boolean | null;
+    };
+    Returns: Json;
+  };
   replace_org_parent_student_links: {
     Args: {
       p_org_id: string;

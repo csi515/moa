@@ -28,6 +28,8 @@ export interface AcademyEvent {
   participationFee?: number;
   ownerUserId?: string | null;
   visibility?: EventVisibility;
+  /** core.events.metadata 원본 보존 (startTime/endTime/isAllDay 등 유실 방지) */
+  metadata?: Record<string, unknown>;
 }
 
 export interface EventParticipantSummary {

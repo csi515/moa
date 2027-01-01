@@ -1879,6 +1879,7 @@ export type CoreTablesB = {
     Row: {
       id: string;
       organization_id: string;
+      source_event_id: string | null;
       title: string;
       event_category: string;
       event_date: string;
@@ -1893,6 +1894,7 @@ export type CoreTablesB = {
     Insert: {
       id?: string;
       organization_id: string;
+      source_event_id?: string | null;
       title: string;
       event_category?: string;
       event_date: string;
@@ -1912,6 +1914,12 @@ export type CoreTablesB = {
         referencedRelation: 'organizations';
         referencedColumns: ['id'];
       },
+      {
+        foreignKeyName: 'event_contests_source_event_id_fkey';
+        columns: ['source_event_id'];
+        referencedRelation: 'events';
+        referencedColumns: ['id'];
+      },
     ];
   };
   event_contest_entries: {
@@ -1928,7 +1936,11 @@ export type CoreTablesB = {
       award_title: string | null;
       certificate_issued: boolean;
       status: string;
+      fee_paid_manual: boolean;
+      fee_note: string | null;
+      participation_memo: string | null;
       created_at: string;
+      updated_at: string;
     };
     Insert: {
       id?: string;
@@ -1943,7 +1955,11 @@ export type CoreTablesB = {
       award_title?: string | null;
       certificate_issued?: boolean;
       status?: string;
+      fee_paid_manual?: boolean;
+      fee_note?: string | null;
+      participation_memo?: string | null;
       created_at?: string;
+      updated_at?: string;
     };
     Update: Partial<Database['core']['Tables']['event_contest_entries']['Insert']>;
     Relationships: [
@@ -1951,6 +1967,18 @@ export type CoreTablesB = {
         foreignKeyName: 'event_contest_entries_organization_id_fkey';
         columns: ['organization_id'];
         referencedRelation: 'organizations';
+        referencedColumns: ['id'];
+      },
+      {
+        foreignKeyName: 'event_contest_entries_contest_id_fkey';
+        columns: ['contest_id'];
+        referencedRelation: 'event_contests';
+        referencedColumns: ['id'];
+      },
+      {
+        foreignKeyName: 'event_contest_entries_participant_id_fkey';
+        columns: ['participant_id'];
+        referencedRelation: 'customers';
         referencedColumns: ['id'];
       },
     ];
