@@ -1,6 +1,7 @@
-﻿import { productService } from '@/capabilities/commerce';
+import { productService } from '@/capabilities/commerce';
 import { inventoryService } from '@/capabilities/commerce';
-import { saleService, saleReturnService } from '@/capabilities/commerce';
+import { saleService } from '@/capabilities/commerce/saleLedger/saleService';
+import { saleReturnService } from '@/capabilities/commerce/saleLedger/saleReturnService';
 import type { SalePaymentMethod, SaleReturnWithItems } from '@/capabilities/commerce';
 import { customerLinkService } from '@/core/customer/services/customerLinkService';
 import type { CustomerSearchResult } from '@/core/customer/services/customerLinkService';

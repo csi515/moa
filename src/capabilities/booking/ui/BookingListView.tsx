@@ -1,7 +1,7 @@
 import React from 'react';
 import { ScheduleService } from '@/core/services/scheduleService';
 import { BOOKING_STATUS_LABEL } from '@/core/schedules/bookingStatusLabel';
-import { confirmBookingDeposit } from '@/core/schedules/confirmBookingDeposit';
+import { confirmBookingDeposit } from '../domain/confirmBookingDeposit';
 import type { Booking, BookingStatus, ServiceOffering, SlotRecruitment } from '@/core/types/schedule';
 import { showToast } from '@/shared/feedback/uiFeedback';
 import { Button, EmptyState, Input } from '@/shared/components';

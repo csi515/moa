@@ -2,13 +2,10 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Edit,
-  Lock,
   Plus,
   Receipt,
   Search,
-  Save,
   Trash2,
-  Unlock,
 } from 'lucide-react';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { createTenantQueryKey } from '@/core/query/tenantQueryKeys';
@@ -36,10 +33,11 @@ import {
 } from '@/capabilities/billing/finance/categories';
 import { getTeacherPayrollSettlements } from '@/capabilities/billing/finance/teacherPayroll';
 import type { FinanceExpense, IncomeEntry } from '@/capabilities/billing/finance/types';
-import { CurrencyInput } from '@/shared/components/CurrencyInput';
 import { StandardDataTable, type StandardColumn } from '@/shared/components';
-import { AlertBanner, Button, EmptyState, FilterTabs, Input, Modal, Select, StatusBadge } from '@/shared/components/ui';
+import { AlertBanner, Button, EmptyState, FilterTabs, Input, Select, StatusBadge } from '@/shared/components/ui';
 import { FinanceAccessDenied } from './FinanceAccessDenied';
+import { LedgerEntryModal, type LedgerEntryFormData } from './ledgerBook/LedgerEntryModal';
+import { LedgerSummaryStrip } from './ledgerBook/LedgerSummaryStrip';
 
 export type LedgerKind = 'income' | 'expense';
 export type LedgerKindFilter = 'all' | LedgerKind;
@@ -148,13 +146,13 @@ export const LedgerBookView: React.FC<LedgerBookViewProps> = ({
   const [modalKind, setModalKind] = useState<LedgerKind>('income');
   const [editingRow, setEditingRow] = useState<LedgerRow | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<LedgerEntryFormData>({
     date: todayIsoLocal(),
     category: incomeCategories[0]?.value || 'other',
     amount: 100000,
     description: '',
     counterparty: '',
-    paymentMethod: 'transfer' as PaymentMethod,
+    paymentMethod: 'transfer',
     memo: '',
   });
 
@@ -590,114 +588,67 @@ export const LedgerBookView: React.FC<LedgerBookViewProps> = ({
         </div>
       )}
 
-      {/* 1줄 컴팩트 요약 스트립 */}
-      <div className="bg-white rounded-xl border border-slate-200/90 px-4 py-2.5 shadow-2xs flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-xs tabular-nums">
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
-          <div className="flex items-center gap-1.5">
-            <span className="text-slate-500 font-medium">{selectedMonth} 수입</span>
-            <strong className="text-emerald-600 font-bold text-sm">
-              +{formatCurrency(monthSummary.totalIncome)}
-            </strong>
-          </div>
-          <span className="text-slate-200 hidden sm:inline">|</span>
-          <div className="flex items-center gap-1.5">
-            <span className="text-slate-500 font-medium">지출</span>
-            <strong className="text-rose-600 font-bold text-sm">
-              -{formatCurrency(monthSummary.totalExpense)}
-            </strong>
-          </div>
-          <span className="text-slate-200 hidden sm:inline">|</span>
-          <div className="flex items-center gap-1.5">
-            <span className="text-slate-500 font-medium">순수익</span>
-            <strong
-              className={`font-extrabold text-sm ${
-                monthSummary.netProfit >= 0 ? 'text-slate-900' : 'text-rose-600'
-              }`}
-            >
-              {formatCurrency(monthSummary.netProfit)}
-            </strong>
-          </div>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[11px] text-slate-400 font-medium">
-            전체 {monthSummary.totalCount}건 · 검색결과 {filteredRows.length}건
-          </span>
-          {orgId && (
-            <div className="flex items-center gap-1.5">
-              {isMonthLocked ? (
-                <StatusBadge status="info" size="sm">
-                  {selectedMonth} 마감 완료
-                </StatusBadge>
-              ) : (
-                <StatusBadge status="neutral" size="sm">
-                  작성 중
-                </StatusBadge>
-              )}
-              <Button
-                type="button"
-                variant={isMonthLocked ? 'outline' : 'secondary'}
-                size="sm"
-                disabled={isClosingBusy}
-                isLoading={isClosingBusy}
-                onClick={() => {
-                  if (!orgId || isClosingBusy) return;
-                  if (isMonthLocked) {
-                    openConfirmDialog({
-                      title: `${selectedMonth} 월 마감 해제`,
-                      message: '마감을 해제하면 해당 월의 수입·지출 내역을 다시 수정·삭제할 수 있습니다. 계속할까요?',
-                      confirmText: '마감 해제',
-                      cancelText: '취소',
-                      onConfirm: async () => {
-                        setIsClosingBusy(true);
-                        try {
-                          await reopenMonthlyLedger({
-                            organizationId: orgId,
-                            closingMonth: selectedMonth,
-                          });
-                          await queryClient.invalidateQueries({ queryKey: closingQueryKey });
-                          showToast(`${selectedMonth} 월 장부 마감이 해제되었습니다.`, 'info');
-                        } catch (err) {
-                          showToast.error(err, '마감 해제에 실패했습니다.');
-                        } finally {
-                          setIsClosingBusy(false);
-                        }
-                      },
-                    });
-                    return;
-                  }
-                  openConfirmDialog({
-                    title: `${selectedMonth} 월 장부 마감 확정`,
-                    message: `수입 ${formatCurrency(monthSummary.totalIncome)} · 지출 ${formatCurrency(monthSummary.totalExpense)} · 순수익 ${formatCurrency(monthSummary.netProfit)} 기준으로 마감 잠금합니다. 마감 후에는 해당 월 내역이 보호됩니다.`,
-                    confirmText: '월 마감 확정',
-                    cancelText: '취소',
-                    onConfirm: async () => {
-                      setIsClosingBusy(true);
-                      try {
-                        await closeMonthlyLedger({
-                          organizationId: orgId,
-                          closingMonth: selectedMonth,
-                          totalIncome: monthSummary.totalIncome,
-                          totalExpense: monthSummary.totalExpense,
-                        });
-                        await queryClient.invalidateQueries({ queryKey: closingQueryKey });
-                        showToast(`${selectedMonth} 월 장부가 마감 잠금되었습니다.`, 'success');
-                      } catch (err) {
-                        showToast.error(err, '월 장부 마감에 실패했습니다.');
-                      } finally {
-                        setIsClosingBusy(false);
-                      }
-                    },
+      <LedgerSummaryStrip
+        selectedMonth={selectedMonth}
+        totalIncome={monthSummary.totalIncome}
+        totalExpense={monthSummary.totalExpense}
+        netProfit={monthSummary.netProfit}
+        totalCount={monthSummary.totalCount}
+        filteredCount={filteredRows.length}
+        orgId={orgId}
+        isMonthLocked={isMonthLocked}
+        isClosingBusy={isClosingBusy}
+        onToggleMonthClosing={() => {
+          if (!orgId || isClosingBusy) return;
+          if (isMonthLocked) {
+            openConfirmDialog({
+              title: `${selectedMonth} 월 마감 해제`,
+              message: '마감을 해제하면 해당 월의 수입·지출 내역을 다시 수정·삭제할 수 있습니다. 계속할까요?',
+              confirmText: '마감 해제',
+              cancelText: '취소',
+              onConfirm: async () => {
+                setIsClosingBusy(true);
+                try {
+                  await reopenMonthlyLedger({
+                    organizationId: orgId,
+                    closingMonth: selectedMonth,
                   });
-                }}
-                leftIcon={isMonthLocked ? <Unlock className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
-                className="rounded-lg text-[11px] font-bold"
-              >
-                {isMonthLocked ? '마감 해제' : '월 마감 확정'}
-              </Button>
-            </div>
-          )}
-        </div>
-      </div>
+                  await queryClient.invalidateQueries({ queryKey: closingQueryKey });
+                  showToast(`${selectedMonth} 월 장부 마감이 해제되었습니다.`, 'info');
+                } catch (err) {
+                  showToast.error(err, '마감 해제에 실패했습니다.');
+                } finally {
+                  setIsClosingBusy(false);
+                }
+              },
+            });
+            return;
+          }
+          openConfirmDialog({
+            title: `${selectedMonth} 월 장부 마감 확정`,
+            message: `수입 ${formatCurrency(monthSummary.totalIncome)} · 지출 ${formatCurrency(monthSummary.totalExpense)} · 순수익 ${formatCurrency(monthSummary.netProfit)} 기준으로 마감 잠금합니다. 마감 후에는 해당 월 내역이 보호됩니다.`,
+            confirmText: '월 마감 확정',
+            cancelText: '취소',
+            onConfirm: async () => {
+              setIsClosingBusy(true);
+              try {
+                await closeMonthlyLedger({
+                  organizationId: orgId,
+                  closingMonth: selectedMonth,
+                  totalIncome: monthSummary.totalIncome,
+                  totalExpense: monthSummary.totalExpense,
+                });
+                await queryClient.invalidateQueries({ queryKey: closingQueryKey });
+                showToast(`${selectedMonth} 월 장부가 마감 잠금되었습니다.`, 'success');
+              } catch (err) {
+                showToast.error(err, '월 장부 마감에 실패했습니다.');
+              } finally {
+                setIsClosingBusy(false);
+              }
+            },
+          });
+        }}
+      />
 
       {isClosingError && (
         <AlertBanner variant="error">
@@ -905,161 +856,18 @@ export const LedgerBookView: React.FC<LedgerBookViewProps> = ({
         )}
       />
 
-      {/* 통합 수입·지출 등록/수정 모달 */}
-      <Modal
+      <LedgerEntryModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        title={
-          editingRow
-            ? modalKind === 'income'
-              ? '수입 내역 수정'
-              : '지출 내역 수정'
-            : modalKind === 'income'
-              ? '신규 수입 등록'
-              : '신규 지출 등록'
-        }
-        maxWidth="lg"
-        intent="form"
-      >
-        <form onSubmit={handleSubmit} className="p-5 sm:p-6 space-y-4">
-          {!editingRow && (
-            <div className="grid grid-cols-2 gap-2">
-              <Button
-                type="button"
-                variant={modalKind === 'income' ? 'primary' : 'secondary'}
-                onClick={() => handleModalKindChange('income')}
-                className="rounded-xl font-bold"
-              >
-                수입
-              </Button>
-              <Button
-                type="button"
-                variant={modalKind === 'expense' ? 'primary' : 'secondary'}
-                onClick={() => handleModalKindChange('expense')}
-                className="rounded-xl font-bold"
-              >
-                지출
-              </Button>
-            </div>
-          )}
-
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                {modalKind === 'income' ? '수입 일자 *' : '지출 일자 *'}
-              </label>
-              <Input
-                type="date"
-                required
-                value={formData.date}
-                onChange={(e) => setFormData((prev) => ({ ...prev, date: e.target.value }))}
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">항목 분류 *</label>
-              <Select
-                selectSize="sm"
-                value={formData.category}
-                onChange={(e) => setFormData((prev) => ({ ...prev, category: e.target.value }))}
-              >
-                {modalCategories.map((c) => (
-                  <option key={c.value} value={c.value}>
-                    {c.label}
-                  </option>
-                ))}
-              </Select>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">금액 *</label>
-              <CurrencyInput
-                value={formData.amount}
-                onChange={(val) => setFormData((prev) => ({ ...prev, amount: val }))}
-                placeholder="금액 입력"
-                className="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">결제 수단</label>
-              <Select
-                selectSize="sm"
-                value={formData.paymentMethod}
-                onChange={(e) =>
-                  setFormData((prev) => ({
-                    ...prev,
-                    paymentMethod: e.target.value as PaymentMethod,
-                  }))
-                }
-              >
-                <option value="card">카드</option>
-                <option value="transfer">계좌이체</option>
-                <option value="cash">현금</option>
-                <option value="other">기타</option>
-              </Select>
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">적요 *</label>
-            <Input
-              type="text"
-              required
-              value={formData.description}
-              onChange={(e) => setFormData((prev) => ({ ...prev, description: e.target.value }))}
-              placeholder={
-                modalKind === 'income'
-                  ? '예: 특강 수강료, 공간 대여 등'
-                  : '예: 12월 임대료, 장비 유지비, 사무용품'
-              }
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              {modalKind === 'income' ? '입금처 (선택)' : '결제처 / 수령인 (선택)'}
-            </label>
-            <Input
-              type="text"
-              value={formData.counterparty}
-              onChange={(e) => setFormData((prev) => ({ ...prev, counterparty: e.target.value }))}
-              placeholder={modalKind === 'income' ? '예: 김민수 회원' : '예: ○○거래처, 건물주'}
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">메모 (선택)</label>
-            <Input
-              type="text"
-              value={formData.memo}
-              onChange={(e) => setFormData((prev) => ({ ...prev, memo: e.target.value }))}
-              placeholder="상세 비고 사항"
-            />
-          </div>
-
-          <div className="flex items-center justify-end gap-2 pt-4 border-t border-slate-100">
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() => setIsModalOpen(false)}
-              className="rounded-xl"
-            >
-              취소
-            </Button>
-            <Button
-              type="submit"
-              variant="primary"
-              disabled={isSubmitting}
-              isLoading={isSubmitting}
-              className="rounded-xl gap-1.5"
-            >
-              <Save className="w-4 h-4" />
-              {editingRow ? '수정 저장' : modalKind === 'income' ? '수입 등록' : '지출 등록'}
-            </Button>
-          </div>
-        </form>
-      </Modal>
+        isEditing={Boolean(editingRow)}
+        modalKind={modalKind}
+        onModalKindChange={handleModalKindChange}
+        formData={formData}
+        setFormData={setFormData}
+        modalCategories={modalCategories}
+        isSubmitting={isSubmitting}
+        onSubmit={handleSubmit}
+      />
     </div>
   );
 };

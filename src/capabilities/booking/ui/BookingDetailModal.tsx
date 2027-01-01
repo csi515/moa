@@ -1,7 +1,7 @@
 import React from 'react';
 import { ShieldAlert } from 'lucide-react';
 import { BOOKING_STATUS_LABEL } from '@/core/schedules/bookingStatusLabel';
-import { confirmBookingDeposit } from '@/core/schedules/confirmBookingDeposit';
+import { confirmBookingDeposit } from '../domain/confirmBookingDeposit';
 import type { Booking, BookingStatus } from '@/core/types/schedule';
 import { showToast } from '@/shared/feedback/uiFeedback';
 import { Button, Modal } from '@/shared/components';

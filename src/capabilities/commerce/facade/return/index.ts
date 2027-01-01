@@ -8,11 +8,11 @@ export type {
   SaleReturnCreateInput,
   SaleReturnItem,
   SaleReturnWithItems,
-} from '@/capabilities/commerce/saleLedger';
+} from '@/capabilities/commerce/saleLedger/types';
+export { computeReturnLineAmount } from '@/capabilities/commerce/saleLedger/types';
+export { saleReturnService } from '@/capabilities/commerce/saleLedger/saleReturnService';
 export {
-  saleReturnService,
-  computeReturnLineAmount,
   aggregateReturnRequestLines,
   assertReturnQuantitiesAllowed,
   mapCreateSaleReturnRpcError,
-} from '@/capabilities/commerce/saleLedger';
+} from '@/capabilities/commerce/saleLedger/saleReturnPlan';

@@ -1,7 +1,8 @@
 import { productService } from '@/capabilities/commerce';
 import { inventoryService, TEXTBOOK_SALE_MOVEMENT_REF } from '@/capabilities/commerce';
 import type { StockMovement } from '@/capabilities/commerce';
-import { saleService, saleReturnService } from '@/capabilities/commerce';
+import { saleService } from '@/capabilities/commerce/saleLedger/saleService';
+import { saleReturnService } from '@/capabilities/commerce/saleLedger/saleReturnService';
 import type { SalePaymentMethod, SaleReturnWithItems, SaleWithItems } from '@/capabilities/commerce';
 import { getOrganizationId } from '@/services/adapters/storageContext';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';

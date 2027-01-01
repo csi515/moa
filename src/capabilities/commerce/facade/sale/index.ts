@@ -9,14 +9,14 @@ export type {
   SaleItem,
   SaleStatus,
   SaleWithItems,
-} from '@/capabilities/commerce/saleLedger';
+} from '@/capabilities/commerce/saleLedger/types';
 export {
   SALE_STATUSES,
   SALE_STATUS_LABELS,
   buildProductNameSnapshot,
-  saleService,
-  mapCreateSaleRpcError,
-} from '@/capabilities/commerce/saleLedger';
+} from '@/capabilities/commerce/saleLedger/types';
+export { saleService } from '@/capabilities/commerce/saleLedger/saleService';
+export { mapCreateSaleRpcError } from '@/capabilities/commerce/saleLedger/mapCreateSaleRpcError';
 
 export type { SalePaymentMethod } from '../payment';
 export { SALE_PAYMENT_METHODS, SALE_PAYMENT_METHOD_LABELS } from '../payment';

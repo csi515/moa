@@ -1,4 +1,3 @@
-import { capacityCapability } from '@/capabilities/scheduling/capacity';
 import { getCoreClient } from '@/lib/supabase';
 import type {
   MyReservationRpcRow,
@@ -92,8 +91,6 @@ function mapMyReservation(row: MyReservationRpcRow): MyReservation {
  * 슬롯 점유 status는 reservations만 바꾼다. 방문/출석 원장을 만들지 않는다.
  */
 export const reservationService = {
-  capacitySnapshot: capacityCapability.reservationSnapshot,
-
   /**
    * 예약 신청 (고객)
    */

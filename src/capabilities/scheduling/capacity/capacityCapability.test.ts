@@ -220,11 +220,11 @@ function run() {
   assert.match(studioValidate, /getSlotCapacityInfo/);
 
   const reservationSvc = readSrc('src/core/schedules/services/reservationService.ts');
-  assert.match(reservationSvc, /capacityCapability/);
+  assert.doesNotMatch(reservationSvc, /capacityCapability/);
   assert.match(reservationSvc, /request_reservation/);
   assert.match(reservationSvc, /confirm_reservation/);
 
-  const resourceCap = readSrc('src/core/resources/resourceCapability.ts');
+  const resourceCap = readSrc('src/capabilities/resources/resourceCapability.ts');
   assert.match(resourceCap, /capacitySnapshot/);
 
   const excludeSql = readSrc('supabase/migrations/20260907130000_practice_room_reservations.sql');

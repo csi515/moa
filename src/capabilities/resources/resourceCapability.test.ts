@@ -91,7 +91,7 @@ function run() {
     '이미 예약된 시간대입니다.'
   );
 
-  const catalog = readSrc('src/core/resources/resourceCapability.ts');
+  const catalog = readSrc('src/capabilities/resources/resourceCapability.ts');
   assert.match(catalog, /listResources|list:/);
   assert.match(catalog, /setActive/);
   assert.match(catalog, /availabilityWindows/);
@@ -124,7 +124,7 @@ function run() {
   assert.match(facadeLegacy, /resourceReservationCapability/);
   assert.match(facadeLegacy, /PRACTICE_ROOM_RESOURCE_KIND/);
 
-  const reservationCap = readSrc('src/core/resources/resourceReservationCapability.ts');
+  const reservationCap = readSrc('src/capabilities/resources/resourceReservationCapability.ts');
   assert.match(reservationCap, /resourceCapability/);
   assert.match(reservationCap, /listBookable|upsert/);
 

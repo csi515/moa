@@ -31,10 +31,12 @@ import { setupStorageToQueryBridge } from "@/core/query/crossCacheBridge";
 import { getStoredOrganizationId } from "@/core/organizations/services/organizationService";
 import { isProductionEnvMisconfigured } from "@/lib/supabase/client";
 
+import { hasPendingOfflineAttendance } from "@/capabilities/attendance/offline/attendanceOfflineQueue";
+import { billingStorage } from "@/capabilities/billing/infrastructure/billingStorage";
+import { defaultDueDateForMonth } from "@/capabilities/billing/components/tuition/tuitionUtils";
+
 registerOfflineAttendancePendingChecker(() =>
-  import("@/capabilities/attendance/offline/attendanceOfflineQueue").then((m) =>
-    m.hasPendingOfflineAttendance(),
-  ),
+  Promise.resolve(hasPendingOfflineAttendance()),
 );
 
 import { authProvider } from "./providers/authProvider";
@@ -55,28 +57,33 @@ const FinanceRouteGate = lazy(() =>
 );
 import { registerCombinedPaymentModal } from "@/shared/billing/combinedPaymentPort";
 import { registerStudentInvoiceDueDateSync } from "@/shared/billing/tuitionDueDatePort";
+import { registerBookingDepositIncomePort } from "@/shared/billing/bookingIncomePort";
+import {
+  findIncomeByPaymentSource,
+  upsertLinkedIncome,
+} from "@/capabilities/billing/finance/billingIncomeLink";
 import { yearMonthLocal } from "@/shared/utils/localDate";
 import { stashOAuthCallbackErrorFromLocation } from "@/core/auth/oauthCallbackError";
 
+registerBookingDepositIncomePort({
+  findExisting: (sourceType, paymentId) => findIncomeByPaymentSource(sourceType, paymentId) ?? null,
+  upsert: (input) => upsertLinkedIncome(input),
+});
+
 registerStudentInvoiceDueDateSync((studentId, paymentDay) => {
-  void Promise.all([
-    import("@/capabilities/billing/infrastructure/billingStorage"),
-    import("@/capabilities/billing/components/tuition/tuitionUtils"),
-  ]).then(([{ billingStorage }, { defaultDueDateForMonth }]) => {
-    const currentYm = yearMonthLocal();
-    const invoices = billingStorage.getInvoices();
-    const target = invoices.find(
-      (inv) =>
-        inv.studentId === studentId &&
-        inv.yearMonth === currentYm &&
-        inv.status === "unpaid" &&
-        (inv.paidAmount || 0) <= 0,
-    );
-    if (!target) return;
-    const nextDueDate = defaultDueDateForMonth(currentYm, paymentDay);
-    if (target.dueDate === nextDueDate) return;
-    billingStorage.saveInvoice({ ...target, dueDate: nextDueDate });
-  });
+  const currentYm = yearMonthLocal();
+  const invoices = billingStorage.getInvoices();
+  const target = invoices.find(
+    (inv) =>
+      inv.studentId === studentId &&
+      inv.yearMonth === currentYm &&
+      inv.status === "unpaid" &&
+      (inv.paidAmount || 0) <= 0,
+  );
+  if (!target) return;
+  const nextDueDate = defaultDueDateForMonth(currentYm, paymentDay);
+  if (target.dueDate === nextDueDate) return;
+  billingStorage.saveInvoice({ ...target, dueDate: nextDueDate });
 });
 const DynamicRoleSettingsPage = lazy(() => import("@/pages/settings/DynamicRoleSettingsPage").then((m) => ({ default: m.DynamicRoleSettingsPage })));
 const LazyCombinedPaymentModal = lazy(() =>

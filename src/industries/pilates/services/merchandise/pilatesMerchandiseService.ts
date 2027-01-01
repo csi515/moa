@@ -1,6 +1,6 @@
 import { productService } from '@/capabilities/commerce';
 import { inventoryService } from '@/capabilities/commerce';
-import { saleService } from '@/capabilities/commerce';
+import { saleService } from '@/capabilities/commerce/saleLedger/saleService';
 import { customerLinkService } from '@/core/customer/services/customerLinkService';
 import {
   PILATES_MERCHANDISE_DOMAIN,

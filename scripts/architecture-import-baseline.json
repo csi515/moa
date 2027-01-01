@@ -30,38 +30,8 @@
     "kind": "core-out"
   },
   {
-    "file": "src/core/resources/resourceCapability.ts",
-    "spec": "@/capabilities/scheduling/availability/windows",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/resources/resourceCapability.ts",
-    "spec": "@/capabilities/scheduling/capacity",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/resources/resourcePolicy.ts",
-    "spec": "@/capabilities/scheduling/availability/windows",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/schedules/attendancePassAtomic.ts",
-    "spec": "@/capabilities/attendance/domain/types",
-    "kind": "core-out"
-  },
-  {
     "file": "src/core/schedules/classAttendanceLedger.ts",
     "spec": "@/capabilities/attendance/domain/classAttendanceLedger",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/schedules/confirmBookingDeposit.ts",
-    "spec": "@/capabilities/billing/finance/types",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/schedules/confirmBookingDeposit.ts",
-    "spec": "@/capabilities/billing/finance/billingIncomeLink",
     "kind": "core-out"
   },
   {
@@ -72,11 +42,6 @@
   {
     "file": "src/core/schedules/makeupScheduleAtomic.test.ts",
     "spec": "@/capabilities/scheduling/utils/scheduleConflicts",
-    "kind": "core-out"
-  },
-  {
-    "file": "src/core/schedules/services/reservationService.ts",
-    "spec": "@/capabilities/scheduling/capacity",
     "kind": "core-out"
   },
   {

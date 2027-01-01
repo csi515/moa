@@ -92,7 +92,7 @@ function run() {
   assert.doesNotMatch(facadeLegacy, /getCoreClient/);
   assert.doesNotMatch(facadeLegacy, /\.rpc\(/);
 
-  const capability = readSrc('src/core/resources/resourceReservationCapability.ts');
+  const capability = readSrc('src/capabilities/resources/resourceReservationCapability.ts');
   assert.match(capability, /create_staff_room_reservation|createStaffResourceReservation/);
   assert.doesNotMatch(capability, /sauna_jjimjilbang/);
   assert.doesNotMatch(capability, /from '@\/modules\//);

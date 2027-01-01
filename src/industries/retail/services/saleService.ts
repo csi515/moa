@@ -1,4 +1,4 @@
-import { saleService as commerceSaleService } from '@/capabilities/commerce';
+import { saleService as commerceSaleService } from '@/capabilities/commerce/saleLedger/saleService';
 import type { SaleCreateInput, SaleWithItems } from '@/capabilities/commerce';
 import type { StockShortfall } from '@/capabilities/commerce';
 import { pointEarnService } from '@/capabilities/commerce';
