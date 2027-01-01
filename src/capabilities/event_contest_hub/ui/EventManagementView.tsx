@@ -25,17 +25,21 @@ import {
 import { formatCurrency, formatPhone } from '@/utils/formatters';
 import { getYouTubeWatchUrl } from '@/utils/youtube';
 import { todayIsoLocal } from '@/shared/utils/localDate';
+import { useClipboard } from '@/shared/hooks/useClipboard';
 import {
   Award,
   Calendar,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Copy,
+  Download,
   ExternalLink,
   Music2,
   Pencil,
   Phone,
   Plus,
+  Printer,
   Trash2,
   UserPlus,
   Users,
@@ -46,12 +50,26 @@ import { EventQuickBoard } from './EventQuickBoard';
 import {
   calculateEventDDay,
   mergeScopedParticipantIds,
+  type RecitalQuickEntry,
 } from './eventQuickBoardHelpers';
 import {
   renderContestSvgAward,
   type ContestEntry,
   type EventContest,
 } from '../domain/eventContestEngine';
+import {
+  buildAchievementExportItems,
+  buildAwardCongratsNoticeText,
+  buildPendingFollowUpNoticeText,
+  buildRecruitmentNoticeText,
+  buildRehearsalOrderNoticeText,
+  downloadContestSvgAward,
+  printContestSvgAwards,
+  type EventAchievementExportItem,
+  type EventAchievementExportResult,
+  type EventNoticeTemplateId,
+  type EventRepertoireOption,
+} from '../domain/eventNoticeAndAwardHelpers';
 
 type EventFilter = 'upcoming' | 'past' | 'all';
 
@@ -84,6 +102,12 @@ export interface EventManagementDeps {
   deleteEvent: (eventId: string) => boolean;
   addParticipant: (eventId: string, customerId: string) => AcademyEvent | null;
   removeParticipant: (eventId: string, customerId: string) => AcademyEvent | null;
+  /** Optional Phase 3: industry-agnostic repertoire autocomplete options */
+  getRepertoireOptions?: () => EventRepertoireOption[];
+  /** Optional Phase 3: already-exported achievement keys (`${eventId}:${entryId}`) */
+  getExportedAchievementKeys?: (eventId: string) => ReadonlySet<string>;
+  /** Optional Phase 3: idempotent achievement export callback */
+  exportAchievements?: (items: EventAchievementExportItem[]) => EventAchievementExportResult;
 }
 
 export interface EventManagementViewProps {
@@ -110,6 +134,9 @@ export const EventManagementView: React.FC<EventManagementViewProps> = ({
     deleteEvent,
     addParticipant,
     removeParticipant,
+    getRepertoireOptions,
+    getExportedAchievementKeys,
+    exportAchievements,
   } = deps;
   const { currentOrganization } = useOrganization();
   const organizationId = currentOrganization?.id ?? null;
@@ -119,6 +146,7 @@ export const EventManagementView: React.FC<EventManagementViewProps> = ({
   const { allow } = useStaffGrants();
   const canManageRecitals = allow('recitals');
   const { scopeRecitalEvents, scopeStudents, getMyStudentIds, isScoped } = useStaffScope();
+  const { copy: copyText } = useClipboard();
 
   const [filter, setFilter] = useState<EventFilter>('upcoming');
   const [searchQuery, setSearchQuery] = useState('');
@@ -130,6 +158,12 @@ export const EventManagementView: React.FC<EventManagementViewProps> = ({
   const [previewAward, setPreviewAward] = useState<{
     contest: EventContest;
     entry: ContestEntry;
+  } | null>(null);
+  const [noticeModal, setNoticeModal] = useState<{
+    contest: EventContest;
+    entries: ContestEntry[];
+    template: Exclude<EventNoticeTemplateId, 'pending'>;
+    text: string;
   } | null>(null);
 
   const [formTitle, setFormTitle] = useState('');
@@ -169,6 +203,21 @@ export const EventManagementView: React.FC<EventManagementViewProps> = ({
     return raw.filter((p) => ids.has(p.studentId));
   }, [selectedEvent, isScoped, getMyStudentIds, allStudents, refreshKey]);
   const eventVideos = selectedEvent ? getVideosByEventId(selectedEvent.id) : [];
+  const videoStudentIds = useMemo(
+    () => new Set(eventVideos.map((v) => v.studentId).filter(Boolean)),
+    [eventVideos]
+  );
+  const repertoireOptions = useMemo(
+    () => (getRepertoireOptions ? getRepertoireOptions() : []),
+    [getRepertoireOptions, refreshKey]
+  );
+  const exportedEntryKeys = useMemo(
+    () =>
+      selectedEvent && getExportedAchievementKeys
+        ? getExportedAchievementKeys(selectedEvent.id)
+        : undefined,
+    [selectedEvent, getExportedAchievementKeys, refreshKey]
+  );
 
   const stats = useMemo(() => {
     const upcoming = events.filter((e) => e.startDate >= today).length;
@@ -275,14 +324,103 @@ export const EventManagementView: React.FC<EventManagementViewProps> = ({
   };
 
   const handleCopyCueSheet = (text: string) => {
-    if (typeof navigator === 'undefined' || !navigator.clipboard?.writeText) {
-      showToast('클립보드 복사를 지원하지 않는 환경입니다.', 'warning');
+    void copyText(text).then((ok) => {
+      if (ok) {
+        showToast('무대 큐시트가 클립보드에 복사되었습니다.', 'success');
+      } else {
+        showToast('큐시트 복사에 실패했습니다. 브라우저 권한을 확인해 주세요.', 'error');
+      }
+    });
+  };
+
+  const buildNoticeTextForTemplate = (
+    event: AcademyEvent,
+    contest: EventContest,
+    contestEntries: readonly ContestEntry[],
+    template: Exclude<EventNoticeTemplateId, 'pending'>
+  ): string => {
+    if (template === 'rehearsal') {
+      return buildRehearsalOrderNoticeText({ contest, entries: contestEntries });
+    }
+    if (template === 'congrats') {
+      return buildAwardCongratsNoticeText({ event, venueName, entries: contestEntries });
+    }
+    return buildRecruitmentNoticeText({ event, venueName });
+  };
+
+  const handleOpenNoticeModal = (contest: EventContest, contestEntries: ContestEntry[]) => {
+    if (!selectedEvent) return;
+    const defaultTemplate: Exclude<EventNoticeTemplateId, 'pending'> =
+      selectedEvent.startDate < today ? 'congrats' : 'recruitment';
+    setNoticeModal({
+      contest,
+      entries: contestEntries,
+      template: defaultTemplate,
+      text: buildNoticeTextForTemplate(selectedEvent, contest, contestEntries, defaultTemplate),
+    });
+  };
+
+  const handleSwitchNoticeTemplate = (template: Exclude<EventNoticeTemplateId, 'pending'>) => {
+    if (!selectedEvent || !noticeModal) return;
+    setNoticeModal({
+      ...noticeModal,
+      template,
+      text: buildNoticeTextForTemplate(
+        selectedEvent,
+        noticeModal.contest,
+        noticeModal.entries,
+        template
+      ),
+    });
+  };
+
+  const handleCopyPendingNotice = (entry: RecitalQuickEntry) => {
+    if (!selectedEvent) return;
+    const text = buildPendingFollowUpNoticeText({
+      event: selectedEvent,
+      venueName,
+      participantName: entry.studentName,
+      pieceTitle: entry.pieceTitle,
+    });
+    void copyText(text).then((ok) => {
+      if (ok) {
+        showToast(`${entry.studentName} 참가 확인 안내문이 복사되었습니다.`, 'success');
+      } else {
+        showToast('안내문 복사에 실패했습니다. 권한을 확인해 주세요.', 'error');
+      }
+    });
+  };
+
+  const handleBatchPrintAwards = (contest: EventContest, contestEntries: ContestEntry[]) => {
+    if (contestEntries.length === 0) {
+      showToast('인쇄할 참가 확정자가 없습니다.', 'warning');
       return;
     }
-    navigator.clipboard
-      .writeText(text)
-      .then(() => showToast('무대 큐시트가 클립보드에 복사되었습니다.', 'success'))
-      .catch(() => showToast('큐시트 복사에 실패했습니다. 권한을 확인해 주세요.', 'error'));
+    const ok = printContestSvgAwards(contest, contestEntries);
+    if (!ok) {
+      showToast('팝업이 차단되어 인쇄 창을 열 수 없습니다. 브라우저 팝업 허용을 확인해 주세요.', 'warning');
+    }
+  };
+
+  const handleExportAchievements = (boardEntries: RecitalQuickEntry[]) => {
+    if (!selectedEvent || !exportAchievements) return;
+    const items = buildAchievementExportItems(selectedEvent, boardEntries);
+    if (items.length === 0) {
+      showToast('성취도 이력으로 내보낼 참가 확정자가 없습니다.', 'warning');
+      return;
+    }
+    openConfirmDialog({
+      title: '성취도 이력 내보내기',
+      message: `참가 확정 ${items.length}명의 '${selectedEvent.title}' 기록을 성취도 이력으로 내보내시겠습니까?\n이미 내보낸 항목은 중복 생성되지 않습니다.`,
+      confirmText: '내보내기',
+      onConfirm: () => {
+        const result = exportAchievements(items);
+        showToast(
+          `성취도 내보내기 완료: 신규 ${result.createdCount}건 반영 · 중복 ${result.skippedCount}건 건너뜀`,
+          result.createdCount > 0 ? 'success' : 'info'
+        );
+      },
+    });
   };
 
   const handleAddParticipant = (studentId: string) => {
@@ -545,9 +683,16 @@ export const EventManagementView: React.FC<EventManagementViewProps> = ({
                         organizationId={organizationId}
                         venueName={venueName}
                         students={students}
+                        repertoireOptions={repertoireOptions}
+                        videoStudentIds={videoStudentIds}
+                        exportedEntryKeys={exportedEntryKeys}
                         onSyncParticipants={handleSyncBoardParticipants}
                         onCopyCueSheet={handleCopyCueSheet}
+                        onCopyPendingNotice={handleCopyPendingNotice}
+                        onOpenNoticeModal={handleOpenNoticeModal}
                         onPreviewAward={(contest, entry) => setPreviewAward({ contest, entry })}
+                        onBatchPrintAwards={handleBatchPrintAwards}
+                        onExportAchievements={exportAchievements ? handleExportAchievements : undefined}
                       />
                     </div>
                   ) : (
@@ -789,9 +934,100 @@ export const EventManagementView: React.FC<EventManagementViewProps> = ({
                 __html: renderContestSvgAward(previewAward.contest, previewAward.entry),
               }}
             />
-            <div className="flex justify-end">
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                leftIcon={<Download className="w-4 h-4" />}
+                onClick={() => {
+                  const ok = downloadContestSvgAward(previewAward.contest, previewAward.entry);
+                  if (ok) {
+                    showToast('SVG 상장 파일이 다운로드되었습니다.', 'success');
+                  } else {
+                    showToast('파일 다운로드를 지원하지 않는 환경입니다.', 'warning');
+                  }
+                }}
+              >
+                SVG 다운로드
+              </Button>
+              <Button
+                type="button"
+                variant="primary"
+                leftIcon={<Printer className="w-4 h-4" />}
+                onClick={() => {
+                  const ok = printContestSvgAwards(previewAward.contest, [previewAward.entry]);
+                  if (!ok) {
+                    showToast('팝업이 차단되어 인쇄 창을 열 수 없습니다.', 'warning');
+                  }
+                }}
+              >
+                인쇄
+              </Button>
               <Button type="button" variant="secondary" onClick={() => setPreviewAward(null)}>
                 닫기
+              </Button>
+            </div>
+          </div>
+        )}
+      </Modal>
+
+      <Modal
+        isOpen={Boolean(noticeModal)}
+        onClose={() => setNoticeModal(null)}
+        title="안내문 복사 도우미"
+        maxWidth="lg"
+      >
+        {noticeModal && (
+          <div className="p-5 space-y-4">
+            <div className="flex flex-wrap gap-2">
+              {(
+                [
+                  { id: 'recruitment', label: '모집/신청 안내' },
+                  { id: 'rehearsal', label: '리허설·순서 안내' },
+                  { id: 'congrats', label: '마무리·축하 인사' },
+                ] as const
+              ).map((tab) => (
+                <Button
+                  key={tab.id}
+                  type="button"
+                  size="sm"
+                  variant={noticeModal.template === tab.id ? 'primary' : 'outline'}
+                  onClick={() => handleSwitchNoticeTemplate(tab.id)}
+                >
+                  {tab.label}
+                </Button>
+              ))}
+            </div>
+            <p className="text-xs text-slate-500">
+              외부 알림톡 발송 없이 무료로 복사해 카카오톡·문자에 바로 붙여넣을 수 있습니다. 필요에 맞게 문구를 수정하세요.
+            </p>
+            <Textarea
+              value={noticeModal.text}
+              onChange={(e) =>
+                setNoticeModal((prev) => (prev ? { ...prev, text: e.target.value } : null))
+              }
+              rows={11}
+              className="font-sans text-xs leading-relaxed"
+            />
+            <div className="flex items-center justify-end gap-2">
+              <Button type="button" variant="secondary" onClick={() => setNoticeModal(null)}>
+                닫기
+              </Button>
+              <Button
+                type="button"
+                variant="primary"
+                leftIcon={<Copy className="w-4 h-4" />}
+                onClick={() => {
+                  void copyText(noticeModal.text).then((ok) => {
+                    if (ok) {
+                      showToast('안내문이 클립보드에 복사되었습니다.', 'success');
+                    } else {
+                      showToast('안내문 복사에 실패했습니다. 권한을 확인해 주세요.', 'error');
+                    }
+                  });
+                }}
+              >
+                문구 복사
               </Button>
             </div>
           </div>

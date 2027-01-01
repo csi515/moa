@@ -19,6 +19,10 @@ import {
   type ContestEntry,
   type EventContest,
 } from '../domain/eventContestEngine';
+import {
+  buildAchievementExportKey,
+  type EventRepertoireOption,
+} from '../domain/eventNoticeAndAwardHelpers';
 import type { AcademyEvent } from '@/core/events';
 import { useTerminology } from '@/core/terminology';
 import {
@@ -33,6 +37,10 @@ import {
   Music,
   ClipboardCopy,
   Award,
+  Printer,
+  MessageSquareText,
+  Send,
+  Video,
 } from 'lucide-react';
 
 export interface EventQuickBoardProps {
@@ -40,9 +48,16 @@ export interface EventQuickBoardProps {
   organizationId?: string | null;
   venueName?: string;
   students: Array<{ id: string; name: string; grade?: string; level?: string }>;
+  repertoireOptions?: EventRepertoireOption[];
+  videoStudentIds?: ReadonlySet<string>;
+  exportedEntryKeys?: ReadonlySet<string>;
   onSyncParticipants: (studentIds: string[]) => void;
   onCopyCueSheet?: (text: string) => void;
+  onCopyPendingNotice?: (entry: RecitalQuickEntry) => void;
+  onOpenNoticeModal?: (contest: EventContest, entries: ContestEntry[]) => void;
   onPreviewAward?: (contest: EventContest, entry: ContestEntry) => void;
+  onBatchPrintAwards?: (contest: EventContest, entries: ContestEntry[]) => void;
+  onExportAchievements?: (entries: RecitalQuickEntry[]) => void;
   className?: string;
 }
 
@@ -51,9 +66,16 @@ export const EventQuickBoard: React.FC<EventQuickBoardProps> = ({
   organizationId,
   venueName,
   students,
+  repertoireOptions,
+  videoStudentIds,
+  exportedEntryKeys,
   onSyncParticipants,
   onCopyCueSheet,
+  onCopyPendingNotice,
+  onOpenNoticeModal,
   onPreviewAward,
+  onBatchPrintAwards,
+  onExportAchievements,
   className = '',
 }) => {
   const [entries, setEntries] = useState<RecitalQuickEntry[]>([]);
@@ -62,6 +84,7 @@ export const EventQuickBoard: React.FC<EventQuickBoardProps> = ({
   const [filter, setFilter] = useState<'all' | RecitalStatus>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [hasUnsyncedChanges, setHasUnsyncedChanges] = useState(false);
+  const repertoireListId = `repertoire-options-${event.id}`;
 
   const participantIdsKey = (event.participantIds || []).slice().sort().join(',');
   const studentIdsKey = students.map((s) => s.id).sort().join(',');
@@ -190,6 +213,18 @@ export const EventQuickBoard: React.FC<EventQuickBoardProps> = ({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            {onOpenNoticeModal && (
+              <Button
+                variant="outline"
+                type="button"
+                size="sm"
+                onClick={() => onOpenNoticeModal(contestModel, contestEntries)}
+                leftIcon={<MessageSquareText className="w-3.5 h-3.5" />}
+                className="min-h-[40px] rounded-xl text-xs font-bold"
+              >
+                안내문 복사
+              </Button>
+            )}
             {onCopyCueSheet && contestEntries.length > 0 && (
               <Button
                 variant="outline"
@@ -200,6 +235,30 @@ export const EventQuickBoard: React.FC<EventQuickBoardProps> = ({
                 className="min-h-[40px] rounded-xl text-xs font-bold"
               >
                 큐시트 복사
+              </Button>
+            )}
+            {onBatchPrintAwards && contestEntries.length > 0 && (
+              <Button
+                variant="outline"
+                type="button"
+                size="sm"
+                onClick={() => onBatchPrintAwards(contestModel, contestEntries)}
+                leftIcon={<Printer className="w-3.5 h-3.5" />}
+                className="min-h-[40px] rounded-xl text-xs font-bold"
+              >
+                상장 일괄 인쇄
+              </Button>
+            )}
+            {onExportAchievements && stats.participatingCount > 0 && (
+              <Button
+                variant="outline"
+                type="button"
+                size="sm"
+                onClick={() => onExportAchievements(entries)}
+                leftIcon={<Send className="w-3.5 h-3.5" />}
+                className="min-h-[40px] rounded-xl text-xs font-bold"
+              >
+                성취도 내보내기
               </Button>
             )}
             <Button
@@ -350,6 +409,20 @@ export const EventQuickBoard: React.FC<EventQuickBoardProps> = ({
         </div>
       </div>
 
+      {/* 곡/레퍼토리 자동완성 목록 (자유 입력 허용) */}
+      {repertoireOptions && repertoireOptions.length > 0 && (
+        <datalist id={repertoireListId}>
+          {repertoireOptions.map((opt) => (
+            <option
+              key={opt.id}
+              value={opt.subtitle ? `${opt.subtitle} - ${opt.title}` : opt.title}
+            >
+              {opt.category ? `[${opt.category}]` : ''}
+            </option>
+          ))}
+        </datalist>
+      )}
+
       {/* 고객 취합 리스트 */}
       <div className="divide-y divide-slate-100 max-h-[460px] overflow-y-auto">
         {filtered.length === 0 ? (
@@ -362,6 +435,13 @@ export const EventQuickBoard: React.FC<EventQuickBoardProps> = ({
             const contestEntry = isParticipating
               ? contestEntries.find((c) => c.participantId === entry.studentId)
               : undefined;
+            const hasVideo = videoStudentIds?.has(entry.studentId) ?? false;
+            const isExported =
+              isParticipating &&
+              (exportedEntryKeys?.has(
+                buildAchievementExportKey(event.id, `${event.id}_${entry.studentId}`)
+              ) ??
+                false);
             return (
               <div
                 key={entry.studentId}
@@ -382,6 +462,23 @@ export const EventQuickBoard: React.FC<EventQuickBoardProps> = ({
                         {entry.level && (
                           <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-50 text-slate-800 border border-slate-200 font-medium">
                             {entry.level}
+                          </span>
+                        )}
+                        {isParticipating && videoStudentIds && (
+                          <span
+                            className={`inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded font-semibold border ${
+                              hasVideo
+                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                : 'bg-slate-50 text-slate-500 border-slate-200'
+                            }`}
+                          >
+                            <Video className="w-3 h-3" />
+                            {hasVideo ? '영상 등록' : '영상 미등록'}
+                          </span>
+                        )}
+                        {isExported && (
+                          <span className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded font-semibold border bg-blue-50 text-blue-700 border-blue-200">
+                            이력 반영
                           </span>
                         )}
                       </div>
@@ -440,16 +537,33 @@ export const EventQuickBoard: React.FC<EventQuickBoardProps> = ({
                     <Music className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
                     <Input
                       type="text"
+                      list={repertoireOptions && repertoireOptions.length > 0 ? repertoireListId : undefined}
                       value={entry.pieceTitle}
                       onChange={(e) => handlePieceChange(entry.studentId, e.target.value)}
                       placeholder={
-                        isParticipating ? '연주곡명 입력 (예: 쇼팽 녹턴 9-2)' : '희망곡 또는 비고'
+                        isParticipating
+                          ? repertoireOptions && repertoireOptions.length > 0
+                            ? '연주곡명 선택 또는 직접 입력'
+                            : '연주곡명 입력 (예: 쇼팽 녹턴 9-2)'
+                          : '희망곡 또는 비고'
                       }
                       className="w-full pl-7 pr-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg text-slate-800 placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
                     />
                   </div>
 
                   <div className="flex items-center gap-1.5 shrink-0">
+                    {entry.status === 'pending' && onCopyPendingNotice && (
+                      <Button
+                        variant="outline"
+                        type="button"
+                        size="sm"
+                        onClick={() => onCopyPendingNotice(entry)}
+                        leftIcon={<MessageSquareText className="w-3.5 h-3.5" />}
+                        className="min-h-[32px] rounded-lg text-xs font-bold"
+                      >
+                        안내 복사
+                      </Button>
+                    )}
                     {onPreviewAward && contestEntry && (
                       <Button
                         variant="outline"

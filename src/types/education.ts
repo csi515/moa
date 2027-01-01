@@ -76,6 +76,7 @@ export interface Achievement {
   certificateUrl?: string;
   staffId?: string;
   memo?: string;
+  metadata?: Record<string, unknown>;
 }
 
 export type LearningReportStatus = 'draft' | 'published' | 'archived';

@@ -267,6 +267,10 @@ export function rowToAchievement(row: AchievementRow): Achievement {
     certificateUrl: row.certificate_url || undefined,
     staffId: row.staff_id || undefined,
     memo: row.memo || undefined,
+    metadata:
+      row.metadata && typeof row.metadata === 'object' && !Array.isArray(row.metadata)
+        ? (row.metadata as Record<string, unknown>)
+        : undefined,
   };
 }
 
@@ -284,7 +288,7 @@ export function achievementToRow(ach: Achievement, orgId: string) {
     certificate_url: ach.certificateUrl || null,
     staff_id: ach.staffId || null,
     memo: ach.memo || null,
-    metadata: {} as Json,
+    metadata: (ach.metadata ?? {}) as Json,
   };
 }
 

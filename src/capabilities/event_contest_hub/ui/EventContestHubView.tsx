@@ -2,12 +2,18 @@ import React, { useMemo, useState } from 'react';
 import { useList, useCreate } from '@refinedev/core';
 import { todayIsoLocal } from '@/shared/utils/localDate';
 import { showToast } from '@/shared/feedback/uiFeedback';
+import { useClipboard } from '@/shared/hooks/useClipboard';
+import { Download, Printer } from 'lucide-react';
 import {
   assembleContestCueSheet,
   renderContestSvgAward,
   type EventContest,
   type ContestEntry,
 } from '../domain/eventContestEngine';
+import {
+  downloadContestSvgAward,
+  printContestSvgAwards,
+} from '../domain/eventNoticeAndAwardHelpers';
 import {
   PageListSkeleton,
   Button,
@@ -68,6 +74,7 @@ export const EventContestHubView: React.FC = () => {
   const [entryFee, setEntryFee] = useState(0);
   const [cueSheetText, setCueSheetText] = useState<string | null>(null);
   const [previewAward, setPreviewAward] = useState<{ contest: EventContest; entry: ContestEntry } | null>(null);
+  const { copy: copyText } = useClipboard();
 
   // 1. 행사 목록 조회 (core.event_contests — snake_case/camelCase 안전 매핑)
   const { query: contestQuery } = useList<RawRecord>({
@@ -135,12 +142,13 @@ export const EventContestHubView: React.FC = () => {
     const contestEntries = entries.filter((e) => e.contestId === contest.id);
     const text = assembleContestCueSheet(contest, contestEntries);
     setCueSheetText(text);
-    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
-      navigator.clipboard
-        .writeText(text)
-        .then(() => showToast('무대 큐시트가 클립보드에 복사되었습니다.', 'success'))
-        .catch(() => showToast('클립보드 복사에 실패했습니다.', 'warning'));
-    }
+    void copyText(text).then((ok) => {
+      if (ok) {
+        showToast('무대 큐시트가 클립보드에 복사되었습니다.', 'success');
+      } else {
+        showToast('클립보드 복사에 실패했습니다. 미리보기에서 복사해 주세요.', 'warning');
+      }
+    });
   };
 
   return (
@@ -192,7 +200,35 @@ export const EventContestHubView: React.FC = () => {
                 __html: renderContestSvgAward(previewAward.contest, previewAward.entry),
               }}
             />
-            <div className="flex justify-end">
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                leftIcon={<Download className="w-4 h-4" />}
+                onClick={() => {
+                  const ok = downloadContestSvgAward(previewAward.contest, previewAward.entry);
+                  if (ok) {
+                    showToast('SVG 상장 파일이 다운로드되었습니다.', 'success');
+                  } else {
+                    showToast('파일 다운로드를 지원하지 않는 환경입니다.', 'warning');
+                  }
+                }}
+              >
+                SVG 다운로드
+              </Button>
+              <Button
+                type="button"
+                variant="primary"
+                leftIcon={<Printer className="w-4 h-4" />}
+                onClick={() => {
+                  const ok = printContestSvgAwards(previewAward.contest, [previewAward.entry]);
+                  if (!ok) {
+                    showToast('팝업이 차단되어 인쇄 창을 열 수 없습니다.', 'warning');
+                  }
+                }}
+              >
+                인쇄
+              </Button>
               <Button type="button" variant="secondary" onClick={() => setPreviewAward(null)}>
                 닫기
               </Button>

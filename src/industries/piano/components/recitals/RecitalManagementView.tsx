@@ -26,6 +26,9 @@ export const RecitalManagementView: React.FC = () => {
       deleteEvent: (id) => RecitalService.deleteEvent(id),
       addParticipant: (eventId, studentId) => RecitalService.addParticipant(eventId, studentId),
       removeParticipant: (eventId, studentId) => RecitalService.removeParticipant(eventId, studentId),
+      getRepertoireOptions: () => RecitalService.getRepertoireOptions(),
+      getExportedAchievementKeys: (eventId) => RecitalService.getExportedAchievementKeys(eventId),
+      exportAchievements: (items) => RecitalService.exportAchievements(items),
     }),
     [showToast, openConfirmDialog]
   );
