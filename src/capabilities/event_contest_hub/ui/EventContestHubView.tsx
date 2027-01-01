@@ -1,39 +1,94 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useList, useCreate } from '@refinedev/core';
 import { todayIsoLocal } from '@/shared/utils/localDate';
+import { showToast } from '@/shared/feedback/uiFeedback';
 import {
   assembleContestCueSheet,
   renderContestSvgAward,
   type EventContest,
   type ContestEntry,
 } from '../domain/eventContestEngine';
-import { PageListSkeleton, Button, Input, StandardDataTable, StatusBadge } from '@/shared/components/ui';
-import { LocalStorageNoticeBanner } from '@/shared/components';
+import {
+  PageListSkeleton,
+  Button,
+  Input,
+  Modal,
+  Select,
+  StandardDataTable,
+  StatusBadge,
+} from '@/shared/components/ui';
 import { formatCurrency } from '@/utils/formatters';
+
+type RawRecord = Record<string, unknown>;
+
+function mapContestRow(row: RawRecord): EventContest {
+  return {
+    id: String(row.id ?? ''),
+    organizationId: String(row.organizationId ?? row.organization_id ?? ''),
+    title: String(row.title ?? ''),
+    eventCategory: ((row.eventCategory ?? row.event_category ?? 'concert') as EventContest['eventCategory']),
+    eventDate: String(row.eventDate ?? row.event_date ?? ''),
+    venueName: String(row.venueName ?? row.venue_name ?? ''),
+    entryFee: Number(row.entryFee ?? row.entry_fee ?? 0),
+    registrationDeadline: String(row.registrationDeadline ?? row.registration_deadline ?? ''),
+    status: ((row.status ?? 'open') as EventContest['status']),
+  };
+}
+
+function mapEntryRow(row: RawRecord): ContestEntry {
+  return {
+    id: String(row.id ?? ''),
+    organizationId: String(row.organizationId ?? row.organization_id ?? ''),
+    contestId: String(row.contestId ?? row.contest_id ?? ''),
+    participantId: (row.participantId ?? row.participant_id ?? null) as string | null,
+    participantName: String(row.participantName ?? row.participant_name ?? ''),
+    performancePiece: String(row.performancePiece ?? row.performance_piece ?? ''),
+    entryOrder: Number(row.entryOrder ?? row.entry_order ?? 0),
+    scoreDetails: ((row.scoreDetails ?? row.score_details ?? {}) as Record<string, number>),
+    finalScore: Number(row.finalScore ?? row.final_score ?? 0),
+    awardTitle: (row.awardTitle ?? row.award_title ?? null) as string | null,
+    certificateIssued: Boolean(row.certificateIssued ?? row.certificate_issued ?? false),
+    status: ((row.status ?? 'registered') as ContestEntry['status']),
+  };
+}
+
+const EVENT_CATEGORY_LABEL: Record<EventContest['eventCategory'], string> = {
+  concert: '연주회/발표회',
+  contest: '콩쿠르/대회',
+  exhibition: '전시회',
+  tournament: '토너먼트',
+};
 
 export const EventContestHubView: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'contests' | 'entries' | 'create'>('contests');
   const [title, setTitle] = useState('');
+  const [eventCategory, setEventCategory] = useState<'concert' | 'contest'>('concert');
   const [eventDate, setEventDate] = useState(todayIsoLocal());
-  const [venueName, setVenueName] = useState('본원 그랜드 아트홀');
-  const [entryFee, setEntryFee] = useState(30000);
+  const [venueName, setVenueName] = useState('');
+  const [entryFee, setEntryFee] = useState(0);
   const [cueSheetText, setCueSheetText] = useState<string | null>(null);
   const [previewAward, setPreviewAward] = useState<{ contest: EventContest; entry: ContestEntry } | null>(null);
 
-  // 1. 행사 목록 조회 (Refine v5)
-  const { query: contestQuery } = useList<EventContest>({
+  // 1. 행사 목록 조회 (core.event_contests — snake_case/camelCase 안전 매핑)
+  const { query: contestQuery } = useList<RawRecord>({
     resource: 'event_contests',
     pagination: { pageSize: 20 },
   });
-  const contests = contestQuery?.data?.data ?? [];
+  const contests = useMemo(
+    () => (contestQuery?.data?.data ?? []).map(mapContestRow),
+    [contestQuery?.data?.data]
+  );
   const isLoading = contestQuery?.isLoading;
 
-  // 2. 참가자 목록 조회
-  const { query: entryQuery } = useList<ContestEntry>({
+  // 2. 참가자 목록 조회 (core.event_contest_entries)
+  const { query: entryQuery } = useList<RawRecord>({
     resource: 'event_contest_entries',
     pagination: { pageSize: 50 },
   });
-  const entries = entryQuery?.data?.data ?? [];
+  const entries = useMemo(
+    () => (entryQuery?.data?.data ?? []).map(mapEntryRow),
+    [entryQuery?.data?.data]
+  );
 
   // 3. 신규 행사 등록 뮤테이션
   const { mutate: createContest } = useCreate();
@@ -48,11 +103,11 @@ export const EventContestHubView: React.FC = () => {
       {
         resource: 'event_contests',
         values: {
-          title,
-          event_category: 'concert',
+          title: title.trim(),
+          event_category: eventCategory,
           event_date: eventDate,
-          venue_name: venueName,
-          entry_fee: entryFee,
+          venue_name: venueName.trim(),
+          entry_fee: Math.max(0, Number(entryFee) || 0),
           registration_deadline: eventDate,
           rubric_criteria: [
             { id: 'technique', name: '기교 및 완성도', maxScore: 100 },
@@ -66,9 +121,11 @@ export const EventContestHubView: React.FC = () => {
           setIsCreating(false);
           setTitle('');
           setActiveTab('contests');
+          showToast('행사가 개설되었습니다.', 'success');
         },
-        onError: () => {
+        onError: (err) => {
           setIsCreating(false);
+          showToast.error(err, '행사 개설에 실패했습니다.');
         },
       }
     );
@@ -78,46 +135,38 @@ export const EventContestHubView: React.FC = () => {
     const contestEntries = entries.filter((e) => e.contestId === contest.id);
     const text = assembleContestCueSheet(contest, contestEntries);
     setCueSheetText(text);
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(text);
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      navigator.clipboard
+        .writeText(text)
+        .then(() => showToast('무대 큐시트가 클립보드에 복사되었습니다.', 'success'))
+        .catch(() => showToast('클립보드 복사에 실패했습니다.', 'warning'));
     }
   };
 
   return (
-    <div className="max-w-6xl mx-auto w-full p-6 space-y-4">
-      <LocalStorageNoticeBanner featureName="원내 발표회·대회 참가 접수" />
-      <header style={{ marginBottom: '24px' }}>
-        <h1 style={{ fontSize: '24px', fontWeight: 'bold', color: '#111827', margin: 0 }}>
+    <div className="max-w-6xl mx-auto w-full p-6 space-y-5">
+      <header>
+        <h1 className="text-2xl font-bold text-slate-900">
           원내 발표회·대회 참가 접수 & 큐시트/심사대
         </h1>
-        <p style={{ color: '#4B5563', fontSize: '14px', marginTop: '6px' }}>
-          음악 연주회·태권도 콩쿠르·전시회 등 행사 참가자 등번호 채번, 무대 큐시트 및 0원 W3C SVG 전자 상장
+        <p className="text-sm text-slate-600 mt-1.5">
+          연주회·콩쿠르·전시회 등 행사 참가자 등번호 채번, 무대 큐시트 및 W3C SVG 전자 상장 (`core.event_contests` DB 연동)
         </p>
       </header>
 
-      {/* 큐시트 복사 알림창 */}
+      {/* 큐시트 복사 미리보기 */}
       {cueSheetText && (
-        <div
-          style={{
-            backgroundColor: '#1E293B',
-            color: '#F8FAFC',
-            padding: '16px',
-            borderRadius: '8px',
-            marginBottom: '20px',
-            fontFamily: 'monospace',
-            whiteSpace: 'pre-wrap',
-            fontSize: '13px',
-          }}
-        >
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-            <span style={{ color: '#38BDF8', fontWeight: 'bold' }}>✓ 무대 큐시트가 클립보드에 복사되었습니다</span>
+        <div className="bg-slate-900 text-slate-50 p-4 rounded-xl font-mono whitespace-pre-wrap text-xs space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="text-sky-400 font-bold">무대 큐시트 미리보기</span>
             <Button
               type="button"
               variant="ghost"
               size="sm"
+              className="text-slate-300 hover:text-white"
               onClick={() => setCueSheetText(null)}
             >
-              닫기 ✕
+              닫기
             </Button>
           </div>
           {cueSheetText}
@@ -125,39 +174,35 @@ export const EventContestHubView: React.FC = () => {
       )}
 
       {/* SVG 상장 미리보기 모달 */}
-      {previewAward && (
-        <div
-          style={{
-            backgroundColor: '#FFFFFF',
-            border: '1px solid #CBD5E1',
-            borderRadius: '12px',
-            padding: '20px',
-            marginBottom: '24px',
-            boxShadow: '0 4px 6px rgba(0,0,0,0.05)',
-          }}
-        >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-            <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 'bold', color: '#B45309' }}>
-              🏆 [{previewAward.entry.participantName}] 모바일 W3C SVG 공식 상장
-            </h3>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => setPreviewAward(null)}
-            >
-              ✕
-            </Button>
+      <Modal
+        isOpen={Boolean(previewAward)}
+        onClose={() => setPreviewAward(null)}
+        title={
+          previewAward
+            ? `${previewAward.entry.participantName} · 모바일 SVG 상장`
+            : '모바일 SVG 상장'
+        }
+        maxWidth="lg"
+      >
+        {previewAward && (
+          <div className="p-5 space-y-3">
+            <div
+              className="max-w-md mx-auto border border-slate-200 rounded-xl overflow-hidden bg-white"
+              dangerouslySetInnerHTML={{
+                __html: renderContestSvgAward(previewAward.contest, previewAward.entry),
+              }}
+            />
+            <div className="flex justify-end">
+              <Button type="button" variant="secondary" onClick={() => setPreviewAward(null)}>
+                닫기
+              </Button>
+            </div>
           </div>
-          <div
-            style={{ maxWidth: '480px', margin: '0 auto' }}
-            dangerouslySetInnerHTML={{ __html: renderContestSvgAward(previewAward.contest, previewAward.entry) }}
-          />
-        </div>
-      )}
+        )}
+      </Modal>
 
       {/* 탭 네비게이션 */}
-      <div className="flex gap-2 border-b border-slate-200 mb-5 pb-2">
+      <div className="flex gap-2 border-b border-slate-200 pb-2">
         <Button
           type="button"
           variant={activeTab === 'contests' ? 'primary' : 'ghost'}
@@ -189,63 +234,38 @@ export const EventContestHubView: React.FC = () => {
           {isLoading ? (
             <PageListSkeleton rows={4} message="행사 목록 로딩" />
           ) : contests.length === 0 ? (
-            <div
-              style={{
-                padding: '48px',
-                textAlign: 'center',
-                backgroundColor: '#F9FAFB',
-                borderRadius: '8px',
-                color: '#6B7280',
-              }}
-            >
+            <div className="p-12 text-center bg-slate-50 rounded-xl text-sm text-slate-500 border border-slate-200">
               예정된 발표회 또는 대회가 없습니다.
             </div>
           ) : (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(360px, 1fr))', gap: '16px' }}>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {contests.map((c) => (
                 <div
                   key={c.id}
-                  style={{
-                    backgroundColor: '#FFFFFF',
-                    border: '1px solid #E5E7EB',
-                    borderRadius: '8px',
-                    padding: '16px',
-                    boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
-                  }}
+                  className="bg-white border border-slate-200 rounded-xl p-4 shadow-2xs flex flex-col justify-between gap-4"
                 >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span style={{ fontSize: '16px', fontWeight: 'bold', color: '#111827' }}>{c.title}</span>
-                    <span
-                      style={{
-                        padding: '2px 8px',
-                        borderRadius: '9999px',
-                        fontSize: '12px',
-                        fontWeight: 600,
-                        backgroundColor: '#DEF7EC',
-                        color: '#03543F',
-                      }}
-                    >
-                      접수 중
-                    </span>
+                  <div>
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="text-base font-bold text-slate-900">{c.title}</span>
+                      <StatusBadge status="success" size="sm">
+                        {EVENT_CATEGORY_LABEL[c.eventCategory] || '행사'}
+                      </StatusBadge>
+                    </div>
+                    <div className="mt-3 text-xs text-slate-600 space-y-1 tabular-nums">
+                      <div>일시: {c.eventDate || '-'}</div>
+                      <div>장소: {c.venueName || '-'}</div>
+                      <div>참가비: {formatCurrency(c.entryFee)}</div>
+                    </div>
                   </div>
-
-                  <div style={{ marginTop: '12px', fontSize: '13px', color: '#4B5563', display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                    <div>📅 일시: {c.eventDate}</div>
-                    <div>📍 장소: {c.venueName}</div>
-                    <div>💰 참가비: {formatCurrency(Number(c.entryFee))}</div>
-                  </div>
-
-                  <div style={{ marginTop: '16px', paddingTop: '12px', borderTop: '1px solid #F3F4F6' }}>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handleCopyCueSheet(c)}
-                      className="w-full"
-                    >
-                      📋 무대 큐시트 조립 및 복사
-                    </Button>
-                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => handleCopyCueSheet(c)}
+                    className="w-full"
+                  >
+                    무대 큐시트 조립 및 복사
+                  </Button>
                 </div>
               ))}
             </div>
@@ -256,7 +276,7 @@ export const EventContestHubView: React.FC = () => {
       {activeTab === 'entries' && (
         <div>
           {entries.length === 0 ? (
-            <div style={{ padding: '48px', textAlign: 'center', backgroundColor: '#F9FAFB', borderRadius: '8px', color: '#6B7280' }}>
+            <div className="p-12 text-center bg-slate-50 rounded-xl text-sm text-slate-500 border border-slate-200">
               접수된 참가자가 없습니다.
             </div>
           ) : (
@@ -318,17 +338,20 @@ export const EventContestHubView: React.FC = () => {
                   key: 'actions',
                   header: '액션',
                   className: 'whitespace-nowrap',
-                  render: (ent) =>
-                    contests.length > 0 ? (
+                  render: (ent) => {
+                    const matchedContest = contests.find((c) => c.id === ent.contestId);
+                    if (!matchedContest) return null;
+                    return (
                       <Button
                         type="button"
                         variant="outline"
                         size="sm"
-                        onClick={() => setPreviewAward({ contest: contests[0], entry: ent })}
+                        onClick={() => setPreviewAward({ contest: matchedContest, entry: ent })}
                       >
-                        🏆 상장 보기
+                        상장 보기
                       </Button>
-                    ) : null,
+                    );
+                  },
                 },
               ]}
             />
@@ -339,37 +362,36 @@ export const EventContestHubView: React.FC = () => {
       {activeTab === 'create' && (
         <form
           onSubmit={handleCreateContest}
-          style={{
-            maxWidth: '520px',
-            backgroundColor: '#FFFFFF',
-            border: '1px solid #E5E7EB',
-            borderRadius: '8px',
-            padding: '24px',
-          }}
+          className="max-w-lg bg-white border border-slate-200 rounded-xl p-6 space-y-4"
         >
-          <h2 style={{ fontSize: '16px', fontWeight: 'bold', marginBottom: '16px', color: '#111827' }}>
-            새 발표회 / 콩쿠르 개설
-          </h2>
+          <h2 className="text-base font-bold text-slate-900">새 발표회 / 콩쿠르 개설</h2>
 
-          <div style={{ marginBottom: '16px' }}>
-            <label style={{ display: 'block', fontSize: '14px', fontWeight: 500, color: '#374151', marginBottom: '6px' }}>
-              행사명
-            </label>
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">행사명 *</label>
             <Input
               type="text"
               inputSize="sm"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="예: 2026 모아 가을 피아노 정기 연주회"
+              placeholder="예: 가을 정기 연주회 / 원내 콩쿠르"
               required
             />
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label style={{ display: 'block', fontSize: '14px', fontWeight: 500, color: '#374151', marginBottom: '6px' }}>
-                행사 일자
-              </label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">유형 *</label>
+              <Select
+                selectSize="sm"
+                value={eventCategory}
+                onChange={(e) => setEventCategory(e.target.value as 'concert' | 'contest')}
+              >
+                <option value="concert">연주회/발표회</option>
+                <option value="contest">콩쿠르/대회</option>
+              </Select>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">행사 일자 *</label>
               <Input
                 type="date"
                 inputSize="sm"
@@ -378,34 +400,31 @@ export const EventContestHubView: React.FC = () => {
                 required
               />
             </div>
+          </div>
 
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label style={{ display: 'block', fontSize: '14px', fontWeight: 500, color: '#374151', marginBottom: '6px' }}>
-                참가비 (원)
-              </label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">참가비 (원)</label>
               <Input
                 type="number"
                 inputSize="sm"
                 value={entryFee}
-                onChange={(e) => setEntryFee(Number(e.target.value))}
+                onChange={(e) => setEntryFee(Math.max(0, Number(e.target.value) || 0))}
                 min={0}
                 step={5000}
               />
             </div>
-          </div>
-
-          <div style={{ marginBottom: '20px' }}>
-            <label style={{ display: 'block', fontSize: '14px', fontWeight: 500, color: '#374151', marginBottom: '6px' }}>
-              개최 장소
-            </label>
-            <Input
-              type="text"
-              inputSize="sm"
-              value={venueName}
-              onChange={(e) => setVenueName(e.target.value)}
-              placeholder="예: 본원 드림아트홀"
-              required
-            />
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">개최 장소 *</label>
+              <Input
+                type="text"
+                inputSize="sm"
+                value={venueName}
+                onChange={(e) => setVenueName(e.target.value)}
+                placeholder="예: 본원 홀"
+                required
+              />
+            </div>
           </div>
 
           <Button
@@ -413,6 +432,7 @@ export const EventContestHubView: React.FC = () => {
             variant="primary"
             size="md"
             disabled={isCreating}
+            isLoading={isCreating}
             className="w-full"
           >
             {isCreating ? '개설 처리 중...' : '행사 개설 및 참가 접수 시작'}

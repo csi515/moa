@@ -52,7 +52,7 @@ export interface IncomeEntry {
   description: string;
   payer?: string;
   memo?: string;
-  sourceType?: 'manual' | 'tuition' | 'textbook' | 'booking' | 'retail' | 'session_pass';
+  sourceType?: 'manual' | 'tuition' | 'textbook' | 'booking' | 'retail' | 'session_pass' | 'recital';
   sourceId?: string;
 }
 

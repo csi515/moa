@@ -3,7 +3,11 @@
  *
  * 정기 연주회 및 콩쿠르 신청 기간에 고객별 참가 상태(참가/고민중/불참),
  * 참가곡명, 참가비 납부 여부를 실시간으로 1터치 취합하는 도메인 헬퍼.
+ *
+ * 테넌트 격리: localStorage 키에 organizationId를 반드시 포함한다.
  */
+import type { AcademyEvent } from '@/core/events';
+import type { ContestEntry, EventContest } from '../domain/eventContestEngine';
 
 export type RecitalStatus = 'participating' | 'pending' | 'declined';
 
@@ -51,6 +55,93 @@ export const RECITAL_STATUS_LABELS: Record<
 export const STORAGE_KEY_RECITAL_BOARD_PREFIX = 'moa_piano_recital_quick_board_';
 
 /**
+ * 테넌트 격리된 취합 보드 localStorage 키 생성.
+ * organizationId가 없는 경우 'unscoped' 네임스페이스로 격리한다.
+ */
+export function buildOrgScopedRecitalBoardKey(
+  eventId: string,
+  organizationId?: string | null,
+  prefix = STORAGE_KEY_RECITAL_BOARD_PREFIX
+): string {
+  const safeOrg = (organizationId || 'unscoped').trim() || 'unscoped';
+  return `${prefix}${safeOrg}_${eventId}`;
+}
+
+/**
+ * 강사 스코프 동기화 시 타 강사 소속 기존 참가자를 보존하며 병합한다.
+ */
+export function mergeScopedParticipantIds(params: {
+  existingParticipantIds: readonly string[];
+  scopedCustomerIds: readonly string[];
+  nextScopedParticipatingIds: readonly string[];
+  isScoped: boolean;
+}): string[] {
+  const dedupedNext = Array.from(new Set(params.nextScopedParticipatingIds));
+  if (!params.isScoped) {
+    return dedupedNext;
+  }
+  const scopedSet = new Set(params.scopedCustomerIds);
+  const preservedOthers = params.existingParticipantIds.filter((id) => !scopedSet.has(id));
+  return Array.from(new Set([...preservedOthers, ...dedupedNext]));
+}
+
+/**
+ * YYYY-MM-DD 날짜 문자열 간 D-day 일수 계산 (UTC 기준 결정론적 연산)
+ */
+export function calculateEventDDay(startDate: string, todayYmd: string): number {
+  const [ty, tm, td] = todayYmd.split('-').map(Number);
+  const [ey, em, ed] = startDate.split('-').map(Number);
+  if ([ty, tm, td, ey, em, ed].some((n) => !Number.isFinite(n))) return 0;
+  return Math.round((Date.UTC(ey, em - 1, ed) - Date.UTC(ty, tm - 1, td)) / 86_400_000);
+}
+
+/**
+ * core.events(AcademyEvent) → eventContestEngine EventContest 어댑터 (Option B 순수 연계)
+ */
+export function buildContestFromAcademyEvent(
+  event: AcademyEvent,
+  organizationId?: string | null,
+  venueFallback = '모아 음악학원'
+): EventContest {
+  return {
+    id: event.id,
+    organizationId: organizationId || 'local',
+    title: event.title,
+    eventCategory: event.type === 'competition' ? 'contest' : 'concert',
+    eventDate: event.startDate,
+    venueName: venueFallback,
+    entryFee: Number(event.participationFee ?? 0),
+    registrationDeadline: event.startDate,
+    status: 'open',
+  };
+}
+
+/**
+ * 취합 보드의 참가 확정 항목 → 큐시트/전자상장용 ContestEntry[] 어댑터
+ */
+export function buildContestEntriesFromQuickEntries(
+  event: AcademyEvent,
+  entries: readonly RecitalQuickEntry[],
+  organizationId?: string | null
+): ContestEntry[] {
+  const participating = entries.filter((e) => e.status === 'participating');
+  return participating.map((entry, idx) => ({
+    id: `${event.id}_${entry.studentId}`,
+    organizationId: organizationId || 'local',
+    contestId: event.id,
+    participantId: entry.studentId,
+    participantName: entry.studentName,
+    performancePiece: entry.pieceTitle.trim() || '곡명 미정',
+    entryOrder: idx + 1,
+    scoreDetails: {},
+    finalScore: 0,
+    awardTitle: event.type === 'competition' ? '참가상' : '연주 참가증',
+    certificateIssued: false,
+    status: 'confirmed',
+  }));
+}
+
+/**
  * 실시간 참가율 및 통계 집계
  */
 export function calculateRecitalBoardStats(entries: RecitalQuickEntry[]): RecitalBoardStats {
@@ -95,15 +186,17 @@ export function calculateRecitalBoardStats(entries: RecitalQuickEntry[]): Recita
 }
 
 /**
- * 로컬스토리지에서 특정 행사의 고객 취합 엔트리 맵 로드
+ * 로컬스토리지에서 특정 조직/행사의 고객 취합 엔트리 맵 로드
  */
 export function loadRecitalStoredMap(
   eventId: string,
-  prefix = STORAGE_KEY_RECITAL_BOARD_PREFIX
+  prefix = STORAGE_KEY_RECITAL_BOARD_PREFIX,
+  organizationId?: string | null
 ): Record<string, Partial<RecitalQuickEntry>> {
   try {
     if (typeof window === 'undefined' || !window.localStorage) return {};
-    const raw = window.localStorage.getItem(`${prefix}${eventId}`);
+    const key = buildOrgScopedRecitalBoardKey(eventId, organizationId, prefix);
+    const raw = window.localStorage.getItem(key);
     if (!raw) return {};
     const parsed = JSON.parse(raw);
     return typeof parsed === 'object' && parsed !== null ? parsed : {};
@@ -113,15 +206,16 @@ export function loadRecitalStoredMap(
 }
 
 /**
- * 전체 재고객 목록과 행사 참가자 ID를 조합하여 일괄 취합 엔트리 리스트 생성
+ * 전체 재원 고객 목록과 행사 참가자 ID를 조합하여 일괄 취합 엔트리 리스트 생성
  */
 export function buildRecitalQuickEntries(
   eventId: string,
   students: Array<{ id: string; name: string; grade?: string; level?: string }>,
   knownParticipantIds: string[] = [],
-  prefix = STORAGE_KEY_RECITAL_BOARD_PREFIX
+  prefix = STORAGE_KEY_RECITAL_BOARD_PREFIX,
+  organizationId?: string | null
 ): RecitalQuickEntry[] {
-  const stored = loadRecitalStoredMap(eventId, prefix);
+  const stored = loadRecitalStoredMap(eventId, prefix, organizationId);
   const knownSet = new Set(knownParticipantIds);
 
   return students.map((s) => {
@@ -148,24 +242,26 @@ export function buildRecitalQuickEntries(
 }
 
 /**
- * 단일 고객의 상태/곡명/참가비 변경 사항 저장
+ * 단일 고객의 상태/곡명/참가비 변경 사항 저장 (조직 스코프 키 격리)
  */
 export function saveRecitalQuickEntry(
   eventId: string,
   entry: RecitalQuickEntry,
-  prefix = STORAGE_KEY_RECITAL_BOARD_PREFIX
+  prefix = STORAGE_KEY_RECITAL_BOARD_PREFIX,
+  organizationId?: string | null,
+  updatedAt?: string
 ): void {
   try {
     if (typeof window === 'undefined' || !window.localStorage) return;
-    const key = `${prefix}${eventId}`;
-    const stored = loadRecitalStoredMap(eventId, prefix);
+    const key = buildOrgScopedRecitalBoardKey(eventId, organizationId, prefix);
+    const stored = loadRecitalStoredMap(eventId, prefix, organizationId);
     stored[entry.studentId] = {
       ...entry,
-      updatedAt: new Date().toISOString(),
+      updatedAt: updatedAt ?? new Date().toISOString(),
     };
     window.localStorage.setItem(key, JSON.stringify(stored));
   } catch {
-    // ignore
+    // ignore storage quota errors
   }
 }
 

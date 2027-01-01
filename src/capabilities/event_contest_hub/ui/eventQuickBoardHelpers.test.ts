@@ -3,12 +3,22 @@ import test from 'node:test';
 import {
   calculateRecitalBoardStats,
   buildRecitalQuickEntries,
+  buildOrgScopedRecitalBoardKey,
+  mergeScopedParticipantIds,
+  calculateEventDDay,
+  buildContestFromAcademyEvent,
+  buildContestEntriesFromQuickEntries,
   filterRecitalEntries,
   saveRecitalQuickEntry,
   loadRecitalStoredMap,
   RecitalQuickEntry,
   STORAGE_KEY_RECITAL_BOARD_PREFIX,
 } from './eventQuickBoardHelpers';
+import {
+  assembleContestCueSheet,
+  renderContestSvgAward,
+} from '../domain/eventContestEngine';
+import type { AcademyEvent } from '@/core/events';
 
 // Node 환경에서 window.localStorage mock
 const mockStorage: Record<string, string> = {};
@@ -137,3 +147,88 @@ test('filterRecitalEntries: 상태 및 검색어 필터링', () => {
   assert.equal(filterCombined.length, 1);
   assert.equal(filterCombined[0].studentName, '김지민');
 });
+
+test('buildOrgScopedRecitalBoardKey: 동일 eventId라도 조직 간 데이터 격리', () => {
+  const eventId = 'shared-event-1';
+  assert.notEqual(
+    buildOrgScopedRecitalBoardKey(eventId, 'org-A'),
+    buildOrgScopedRecitalBoardKey(eventId, 'org-B')
+  );
+
+  saveRecitalQuickEntry(
+    eventId,
+    {
+      studentId: 's1',
+      studentName: 'A원생',
+      status: 'participating',
+      pieceTitle: 'A곡',
+      feePaid: true,
+    },
+    STORAGE_KEY_RECITAL_BOARD_PREFIX,
+    'org-A',
+    '2027-01-01T00:00:00.000Z'
+  );
+
+  assert.equal(loadRecitalStoredMap(eventId, STORAGE_KEY_RECITAL_BOARD_PREFIX, 'org-A')['s1']?.pieceTitle, 'A곡');
+  assert.equal(loadRecitalStoredMap(eventId, STORAGE_KEY_RECITAL_BOARD_PREFIX, 'org-B')['s1'], undefined);
+});
+
+test('mergeScopedParticipantIds: 강사 스코프 동기화 시 타 강사 참가자 보존', () => {
+  const merged = mergeScopedParticipantIds({
+    existingParticipantIds: ['other-1', 'my-1', 'other-2'],
+    scopedCustomerIds: ['my-1', 'my-2'],
+    nextScopedParticipatingIds: ['my-2'],
+    isScoped: true,
+  });
+  assert.deepEqual(merged, ['other-1', 'other-2', 'my-2']);
+
+  const unscoped = mergeScopedParticipantIds({
+    existingParticipantIds: ['other-1', 'my-1'],
+    scopedCustomerIds: ['my-1'],
+    nextScopedParticipatingIds: ['my-2'],
+    isScoped: false,
+  });
+  assert.deepEqual(unscoped, ['my-2']);
+});
+
+test('calculateEventDDay: UTC 기준 결정론적 일수 계산', () => {
+  assert.equal(calculateEventDDay('2027-03-10', '2027-03-10'), 0);
+  assert.equal(calculateEventDDay('2027-03-15', '2027-03-10'), 5);
+  assert.equal(calculateEventDDay('2027-03-08', '2027-03-10'), -2);
+  assert.equal(calculateEventDDay('bad', '2027-03-10'), 0);
+});
+
+test('eventContestEngine 순수 연계: core.events → 큐시트 & SVG 상장 생성', () => {
+  const event: AcademyEvent = {
+    id: 'ev-comp-1',
+    title: '제1회 원내 콩쿠르',
+    startDate: '2027-05-20',
+    type: 'competition',
+    participationFee: 40000,
+    participantIds: ['s1', 's2'],
+  };
+  const entries: RecitalQuickEntry[] = [
+    { studentId: 's1', studentName: '김민수', status: 'participating', pieceTitle: '쇼팽 왈츠 Op.64-2', feePaid: true },
+    { studentId: 's2', studentName: '이서연', status: 'participating', pieceTitle: '', feePaid: false },
+    { studentId: 's3', studentName: '박지후', status: 'declined', pieceTitle: '불참곡', feePaid: false },
+  ];
+
+  const contest = buildContestFromAcademyEvent(event, 'org-1', '모아 피아노');
+  const contestEntries = buildContestEntriesFromQuickEntries(event, entries, 'org-1');
+
+  assert.equal(contest.eventCategory, 'contest');
+  assert.equal(contest.entryFee, 40000);
+  assert.equal(contestEntries.length, 2);
+  assert.equal(contestEntries[1].performancePiece, '곡명 미정');
+
+  const cueSheet = assembleContestCueSheet(contest, contestEntries);
+  assert.match(cueSheet, /No\.01 \| 김민수 \| 쇼팽 왈츠 Op\.64-2/);
+  assert.match(cueSheet, /No\.02 \| 이서연 \| 곡명 미정/);
+  assert.doesNotMatch(cueSheet, /박지후/);
+
+  const svg = renderContestSvgAward(contest, contestEntries[0]);
+  assert.match(svg, /<svg/);
+  assert.match(svg, /김민수/);
+  assert.match(svg, /제1회 원내 콩쿠르/);
+});
+

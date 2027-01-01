@@ -219,7 +219,10 @@ export function useStaffScope(): StaffScopeState {
       (events: AcademyEvent[], students: Student[]): AcademyEvent[] => {
         if (!isScoped) return events;
         const ids = getMyStudentIds(students);
-        return events.filter((ev) => (ev.participantIds || []).some((pid) => ids.has(pid)));
+        return events.filter((ev) => {
+          const participantIds = ev.participantIds || [];
+          return participantIds.length === 0 || participantIds.some((pid) => ids.has(pid));
+        });
       },
     [isScoped, getMyStudentIds]
   );

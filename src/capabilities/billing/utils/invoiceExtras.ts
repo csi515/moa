@@ -26,12 +26,30 @@ export function collectPendingTextbookSales(
   );
 }
 
-/** 해당 월·원생의 연주회/콩쿠르 참가비 (이미 청구된 행사 제외) */
+/** 이미 재무 원장에 납부 기록된 행사 참가비 eventId 집합 추출 */
+export function collectPaidRecitalEventIds(
+  incomeEntries: ReadonlyArray<{ sourceType?: string; sourceId?: string }>,
+  studentId: string
+): Set<string> {
+  const paidIds = new Set<string>();
+  const suffix = `:${studentId}`;
+  for (const entry of incomeEntries) {
+    if (entry.sourceType !== 'recital' || !entry.sourceId) continue;
+    if (entry.sourceId.endsWith(suffix)) {
+      const eventId = entry.sourceId.slice(0, -suffix.length);
+      if (eventId) paidIds.add(eventId);
+    }
+  }
+  return paidIds;
+}
+
+/** 해당 월·원생의 연주회/콩쿠르 참가비 (이미 청구되거나 개별 납부된 행사 제외) */
 export function collectPendingRecitalFees(params: {
   events: AcademyEvent[];
   studentId: string;
   yearMonth: string;
   existingInvoices: TuitionInvoice[];
+  paidEventIds?: ReadonlySet<string>;
 }): InvoiceExtraItem[] {
   const billedEventIds = new Set<string>();
   for (const inv of params.existingInvoices) {
@@ -49,6 +67,7 @@ export function collectPendingRecitalFees(params: {
     if (!(event.participantIds || []).includes(params.studentId)) continue;
     if (!event.startDate.startsWith(params.yearMonth)) continue;
     if (billedEventIds.has(event.id)) continue;
+    if (params.paidEventIds?.has(event.id)) continue;
     items.push({
       id: event.id,
       label: event.title,

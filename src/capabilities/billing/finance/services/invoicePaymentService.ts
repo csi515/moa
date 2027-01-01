@@ -8,6 +8,7 @@ import { isMonthlyBillingStudent } from '../../utils/billingMode';
 import { todayIsoLocal, yearMonthLocal } from '@/shared/utils/localDate';
 import {
   buildInvoiceNotes,
+  collectPaidRecitalEventIds,
   collectPendingRecitalFees,
   collectPendingTextbookSales,
   computeInvoiceTotal,
@@ -236,6 +237,7 @@ export function createInvoicePaymentService(api: StorageApi) {
           studentId: student.id,
           yearMonth: ym,
           existingInvoices: store.getInvoices(),
+          paidEventIds: collectPaidRecitalEventIds(store.getIncomeEntries(), student.id),
         });
         linkedExtraItems = recitalItems;
         extraFee += recitalItems.reduce((sum, item) => sum + item.amount, 0);

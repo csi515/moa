@@ -48,6 +48,7 @@ interface AddedTextbookDraft {
 
 interface AddedEventFeeDraft {
   tempId: string;
+  eventId?: string;
   title: string;
   amount: number;
 }
@@ -113,13 +114,13 @@ export const CombinedPaymentModal: React.FC<CombinedPaymentModalProps> = ({
     return events.map((ev) => ({
       id: ev.id,
       title: ev.title,
-      amount: Number(ev.participationFee ?? 0) || 50000,
+      amount: Math.max(0, Number(ev.participationFee ?? 0)),
     }));
   }, []);
   const [showFeePicker, setShowFeePicker] = useState(false);
   const [feePresetId, setFeePresetId] = useState<string>('custom');
   const [feeTitle, setFeeTitle] = useState<string>('콩쿨 참가비');
-  const [feeAmount, setFeeAmount] = useState<number>(50000);
+  const [feeAmount, setFeeAmount] = useState<number>(0);
   const [addedEventFees, setAddedEventFees] = useState<AddedEventFeeDraft[]>([]);
 
   const selectedInvoiceTotal = sumSelectedPayable(unpaidInvoices, selectedInvoiceIds, invoiceAmounts);
@@ -137,6 +138,7 @@ export const CombinedPaymentModal: React.FC<CombinedPaymentModalProps> = ({
       ...prev,
       {
         tempId: `fee_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        eventId: feePresetId !== 'custom' ? feePresetId : undefined,
         title: trimmed,
         amount,
       },
@@ -216,7 +218,8 @@ export const CombinedPaymentModal: React.FC<CombinedPaymentModalProps> = ({
             payer: student.name,
             paymentMethod,
             memo: memo.trim(),
-            sourceType: 'manual',
+            sourceType: fee.eventId ? 'recital' : 'manual',
+            sourceId: fee.eventId ? `${fee.eventId}:${student.id}` : undefined,
           });
         }
 
