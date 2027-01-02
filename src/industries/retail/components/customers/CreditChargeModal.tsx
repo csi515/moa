@@ -1,11 +1,14 @@
 import { useEffect, useMemo, useState, type FC, type FormEvent } from 'react';
 import { Wallet, Sparkles, CheckCircle2 } from 'lucide-react';
 import {
+  AlertBanner,
   FormModal,
   FormField,
   FORM_CONTROL_CLASS,
   Button,
 } from '@/shared/components/ui';
+import { useAsyncLock } from '@/shared/hooks';
+import { useDirtyFormGuard } from '@/shared/hooks/useDirtyFormGuard';
 import { formatCurrency } from '@/utils/formatters';
 import { formatPhoneNumber } from '@/shared/components/ui/SmartInput';
 import { idempotencyCapability } from '@/core/idempotency';
@@ -38,9 +41,10 @@ export const CreditChargeModal: FC<Props> = ({
   const [bonusInput, setBonusInput] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<'cash' | 'card' | 'transfer'>('cash');
   const [memo, setMemo] = useState('');
-  const [currentBalance, setCurrentBalance] = useState(0);
+  const [currentBalance, setCurrentBalance] = useState<number | null>(null);
+  const [balanceLoadError, setBalanceLoadError] = useState<string | null>(null);
   const [loadingBalance, setLoadingBalance] = useState(false);
-  const [saving, setSaving] = useState(false);
+  const { withLock, isLocked: saving } = useAsyncLock();
 
   useEffect(() => {
     if (isOpen) {
@@ -49,22 +53,30 @@ export const CreditChargeModal: FC<Props> = ({
       setBonusInput('');
       setPaymentMethod('cash');
       setMemo('');
+      setBalanceLoadError(null);
     }
   }, [isOpen, initialCustomer]);
 
   useEffect(() => {
     if (!isOpen || !organizationId || !customer) {
-      setCurrentBalance(0);
+      setCurrentBalance(null);
+      setBalanceLoadError(null);
       return;
     }
     let cancelled = false;
     setLoadingBalance(true);
+    setBalanceLoadError(null);
     void (async () => {
       try {
         const wallet = await creditWalletService.getWallet(organizationId, customer.id);
         if (!cancelled) setCurrentBalance(wallet.totalBalance);
-      } catch {
-        if (!cancelled) setCurrentBalance(0);
+      } catch (err) {
+        if (!cancelled) {
+          setCurrentBalance(null);
+          setBalanceLoadError(
+            err instanceof Error ? err.message : '현재 예치금 잔액을 불러오지 못했습니다.'
+          );
+        }
       } finally {
         if (!cancelled) setLoadingBalance(false);
       }
@@ -85,7 +97,14 @@ export const CreditChargeModal: FC<Props> = ({
   }, [bonusInput]);
 
   const totalCreditAmount = chargeAmount + bonusAmount;
-  const expectedBalance = currentBalance + totalCreditAmount;
+  const expectedBalance = (currentBalance ?? 0) + totalCreditAmount;
+
+  const isDirty = isOpen && (amountInput !== '' || bonusInput !== '' || memo.trim() !== '');
+  const { handleModalConfirmClose } = useDirtyFormGuard({
+    isDirty,
+    confirmTitle: '예치금 충전 중단 확인',
+    confirmMessage: '입력한 충전 정보를 버리고 창을 닫으시겠습니까?',
+  });
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -100,36 +119,35 @@ export const CreditChargeModal: FC<Props> = ({
       return;
     }
 
-    setSaving(true);
-    try {
-      const idempotencyKey = idempotencyCapability.newKey();
-      const methodLabel =
-        paymentMethod === 'card' ? '카드' : paymentMethod === 'transfer' ? '계좌이체' : '현금';
-      const description = memo.trim()
-        ? `${memo.trim()} (${methodLabel})`
-        : `예치금 충전 (${methodLabel})`;
+    await withLock(async () => {
+      try {
+        const idempotencyKey = idempotencyCapability.newKey();
+        const methodLabel =
+          paymentMethod === 'card' ? '카드' : paymentMethod === 'transfer' ? '계좌이체' : '현금';
+        const description = memo.trim()
+          ? `${memo.trim()} (${methodLabel})`
+          : `예치금 충전 (${methodLabel})`;
 
-      const result = await creditWalletService.chargeCredit({
-        organizationId,
-        customerId: customer.id,
-        amount: chargeAmount,
-        bonusAmount: bonusAmount > 0 ? bonusAmount : undefined,
-        description,
-        idempotencyKey,
-      });
+        const result = await creditWalletService.chargeCredit({
+          organizationId,
+          customerId: customer.id,
+          amount: chargeAmount,
+          bonusAmount: bonusAmount > 0 ? bonusAmount : undefined,
+          description,
+          idempotencyKey,
+        });
 
-      if (!result.success) {
-        onError(result.error || '예치금 충전에 실패했습니다.');
-        return;
+        if (!result.success) {
+          onError(result.error || '예치금 충전에 실패했습니다.');
+          return;
+        }
+
+        onCompleted();
+        onClose();
+      } catch (err) {
+        onError(err instanceof Error ? err.message : '예치금 충전에 실패했습니다.');
       }
-
-      onCompleted();
-      onClose();
-    } catch (err) {
-      onError(err instanceof Error ? err.message : '예치금 충전에 실패했습니다.');
-    } finally {
-      setSaving(false);
-    }
+    });
   };
 
   return (
@@ -147,6 +165,8 @@ export const CreditChargeModal: FC<Props> = ({
       submitDisabled={!customer || chargeAmount <= 0}
       maxWidth="md"
       intent="form"
+      dirty={isDirty}
+      confirmClose={handleModalConfirmClose}
       footerExtra={
         <span className="inline-flex items-center gap-1 text-teal-700 text-xs font-bold">
           <CheckCircle2 className="w-3.5 h-3.5" aria-hidden />
@@ -165,19 +185,30 @@ export const CreditChargeModal: FC<Props> = ({
       </div>
 
       {customer ? (
-        <div className="rounded-xl border border-teal-200 bg-teal-50/50 p-3.5 flex items-center justify-between gap-2">
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <Wallet className="w-4 h-4 text-teal-600 shrink-0" />
-              <span className="text-xs font-bold text-teal-900 truncate">
-                {customer.name} · {formatPhoneNumber(customer.phone ?? '') || COPY.phoneNone}
-              </span>
+        <div className="space-y-2">
+          {balanceLoadError && (
+            <AlertBanner variant="warning" title="잔액 조회 오류">
+              {balanceLoadError}
+            </AlertBanner>
+          )}
+          <div className="rounded-xl border border-teal-200 bg-teal-50/50 p-3.5 flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <Wallet className="w-4 h-4 text-teal-600 shrink-0" />
+                <span className="text-xs font-bold text-teal-900 truncate">
+                  {customer.name} · {formatPhoneNumber(customer.phone ?? '') || COPY.phoneNone}
+                </span>
+              </div>
+              <p className="text-[11px] text-teal-800 mt-1">현재 보유 예치금</p>
             </div>
-            <p className="text-[11px] text-teal-800 mt-1">현재 보유 예치금</p>
+            <span className="text-base font-black tabular-nums text-teal-700 shrink-0">
+              {loadingBalance
+                ? '조회 중…'
+                : currentBalance == null
+                  ? '조회 실패'
+                  : formatCurrency(currentBalance)}
+            </span>
           </div>
-          <span className="text-base font-black tabular-nums text-teal-700 shrink-0">
-            {loadingBalance ? '조회 중…' : formatCurrency(currentBalance)}
-          </span>
         </div>
       ) : null}
 

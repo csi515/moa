@@ -49,6 +49,13 @@ export const SALE_PAYMENT_METHOD_LABELS: Record<SalePaymentMethod, string> = {
   onsite_card: '현장카드',
 };
 
+export interface SalePaymentBreakdown {
+  cash?: number;
+  card?: number;
+  transfer?: number;
+  deposit?: number;
+}
+
 export interface Sale {
   id: string;
   organizationId: string;
@@ -56,6 +63,7 @@ export interface Sale {
   totalAmount: number;
   pointsUsed: number;
   paymentMethod: SalePaymentMethod;
+  paymentBreakdown?: SalePaymentBreakdown | null;
   status: SaleStatus;
   createdAt: string;
 }
@@ -74,6 +82,8 @@ export interface SaleItem {
 
 export interface SaleWithItems extends Sale {
   items: SaleItem[];
+  /** 후처리 포인트 적립 실패 시 운영자 안내용 경고 메시지 */
+  pointEarnWarning?: string;
 }
 
 export interface SaleCatalogItem {
@@ -90,6 +100,8 @@ export interface SaleCreateInput {
   organizationId: string;
   customerId?: string | null;
   paymentMethod: SalePaymentMethod;
+  /** 복합결제(현금+카드 등) 세부 금액. core.sales.payment_breakdown에 저장 */
+  paymentBreakdown?: SalePaymentBreakdown | null;
   /** DB 컬럼만 기록. 포인트 ledger는 loyalty Module에서 별도 호출 */
   pointsUsed?: number;
   /** 네트워크 지연 및 다중 클릭 방지를 위한 클라이언트 멱등성 키 */

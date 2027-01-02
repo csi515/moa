@@ -19,10 +19,11 @@ import {
   Button,
   FilterBar,
   FilterTabs,
-  FORM_CONTROL_CLASS,
   SearchField,
+  Select,
   StandardDataTable,
 } from '@/shared/components/ui';
+import { useAsyncLock } from '@/shared/hooks';
 import {
   stockLocationService,
   type StockLocation,
@@ -86,6 +87,7 @@ export const InventoryListView: FC = () => {
   const [transferInitial, setTransferInitial] = useState<InventoryStockRow | null>(null);
   const [stocktakeOpen, setStocktakeOpen] = useState(false);
   const [savingSafetyId, setSavingSafetyId] = useState<string | null>(null);
+  const { withLock: withSafetyLock } = useAsyncLock();
 
   const loadLocations = useCallback(async () => {
     if (!orgId || !isSupabaseConfigured()) {
@@ -175,18 +177,20 @@ export const InventoryListView: FC = () => {
 
   const saveSafetyStock = async (productId: string, next: number) => {
     if (!orgId || savingSafetyId) return;
-    setSavingSafetyId(productId);
-    try {
-      const saved = await productService.updateSafetyStock(orgId, productId, next);
-      setRows((prev) =>
-        prev.map((row) => (row.productId === productId ? { ...row, safetyStock: saved } : row))
-      );
-      showToast(COPY.safetySaved, 'success');
-    } catch (err) {
-      showToast.error(err, COPY.safetyError);
-    } finally {
-      setSavingSafetyId(null);
-    }
+    await withSafetyLock(async () => {
+      setSavingSafetyId(productId);
+      try {
+        const saved = await productService.updateSafetyStock(orgId, productId, next);
+        setRows((prev) =>
+          prev.map((row) => (row.productId === productId ? { ...row, safetyStock: saved } : row))
+        );
+        showToast(COPY.safetySaved, 'success');
+      } catch (err) {
+        showToast.error(err, COPY.safetyError);
+      } finally {
+        setSavingSafetyId(null);
+      }
+    });
   };
 
   const openAdjust = (row?: InventoryStockRow) => {
@@ -280,17 +284,17 @@ export const InventoryListView: FC = () => {
       <FilterBar>
         <label className="flex flex-col gap-1 w-full sm:w-auto sm:min-w-[180px]">
           <span className="text-[11px] font-bold text-slate-500">{COPY.locationLabel}</span>
-          <select
+          <Select
             value={selectedLocationId ?? ''}
             onChange={(e) => setSelectedLocationId(e.target.value || null)}
-            className={`${FORM_CONTROL_CLASS} min-h-[44px]`}
+            aria-label={COPY.locationLabel}
           >
             {locations.map((loc) => (
               <option key={loc.id} value={loc.id}>
                 {loc.name}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
         {canMutate && (
           <Button

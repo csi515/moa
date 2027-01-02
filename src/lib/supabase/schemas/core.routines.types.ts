@@ -102,6 +102,7 @@ export type CoreFunctions = {
       p_payment_method?: Json;
       p_points_used?: number;
       p_items?: Json;
+      p_payment_breakdown?: Json;
     };
     Returns: Json;
   };

@@ -26,9 +26,12 @@ import {
   FORM_CONTROL_CLASS,
   FilterBar,
   FilterTabs,
+  Select,
   StandardDataTable,
   SearchField,
+  StatusBadge,
 } from '@/shared/components/ui';
+import { ProductListMobileCards } from './ProductListMobileCards';
 import { DESKTOP_CONTAINERS } from '@/shared/styles/density';
 import { cn } from '@/shared/lib/utils';
 import { formatCurrency } from '@/utils/formatters';
@@ -505,39 +508,41 @@ export const ProductListView: FC = () => {
             <span className="text-[11px] font-bold text-slate-500 shrink-0 min-w-[44px] sm:min-w-0">
               {COPY.categoryLabel}
             </span>
-            <select
-              value={categoryFilter}
-              onChange={(e) => setCategoryFilter(e.target.value as CategoryFilter)}
-              className={`${FORM_CONTROL_CLASS} flex-1 sm:flex-none sm:w-auto`}
-              aria-label={COPY.categoryLabel}
-            >
-              <option value="ALL">{COPY.categoryAll}</option>
-              <option value="NONE">{COPY.categoryNone}</option>
-              {categories.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
+            <div className="flex-1 sm:flex-none sm:min-w-[160px]">
+              <Select
+                value={categoryFilter}
+                onChange={(e) => setCategoryFilter(e.target.value as CategoryFilter)}
+                aria-label={COPY.categoryLabel}
+              >
+                <option value="ALL">{COPY.categoryAll}</option>
+                <option value="NONE">{COPY.categoryNone}</option>
+                {categories.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </Select>
+            </div>
           </div>
           <div className="flex items-center gap-2 sm:pl-2 sm:border-l sm:border-slate-200">
             <span className="text-[11px] font-bold text-slate-500 shrink-0 min-w-[44px] sm:min-w-0">
               {COPY.locationLabel}
             </span>
-            <select
-              value={locationFilter ?? ''}
-              onChange={(e) => setLocationFilter(e.target.value as LocationFilter)}
-              disabled={locationFilter == null}
-              className={`${FORM_CONTROL_CLASS} flex-1 sm:flex-none sm:w-auto`}
-              aria-label={COPY.locationLabel}
-            >
-              <option value="ALL">{COPY.locationAll}</option>
-              {locations.map((loc) => (
-                <option key={loc.id} value={loc.id}>
-                  {loc.configured ? loc.name : `${loc.name} (이름 미설정)`}
-                </option>
-              ))}
-            </select>
+            <div className="flex-1 sm:flex-none sm:min-w-[160px]">
+              <Select
+                value={locationFilter ?? ''}
+                onChange={(e) => setLocationFilter(e.target.value as LocationFilter)}
+                disabled={locationFilter == null}
+                aria-label={COPY.locationLabel}
+              >
+                <option value="ALL">{COPY.locationAll}</option>
+                {locations.map((loc) => (
+                  <option key={loc.id} value={loc.id}>
+                    {loc.configured ? loc.name : `${loc.name} (이름 미설정)`}
+                  </option>
+                ))}
+              </Select>
+            </div>
           </div>
         </div>
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full">
@@ -669,48 +674,12 @@ export const ProductListView: FC = () => {
         />
       ) : (
         <>
-          <ul className="space-y-2.5 md:hidden">
-            {filtered.map((item) => (
-              <li
-                key={item.id}
-                className="bg-white rounded-2xl border border-slate-200 p-3.5 space-y-2 shadow-2xs"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <p className="font-bold text-slate-900 text-sm truncate">{item.name}</p>
-                    {item.spec ? (
-                      <p className="text-xs text-slate-500 mt-0.5 truncate">{item.spec}</p>
-                    ) : null}
-                    <p className="text-xs text-slate-500 mt-0.5 truncate">
-                      {item.categoryName ? `${item.categoryName} · ` : ''}
-                      {COPY.optionBadge(item.variantCount)}
-                    </p>
-                  </div>
-                  <span
-                    className={`shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-full ${
-                      item.isActive
-                        ? 'bg-teal-50 text-teal-700'
-                        : 'bg-slate-100 text-slate-500'
-                    }`}
-                  >
-                    {item.isActive ? COPY.statusActive : COPY.statusInactive}
-                  </span>
-                </div>
-
-                <div className="flex items-center justify-between pt-2 border-t border-slate-100 gap-2">
-                  <div className="flex items-center gap-2 flex-wrap min-w-0">
-                    <span className="font-black tabular-nums text-teal-700 text-base">
-                      {formatCurrency(item.price)}
-                    </span>
-                    <span className="text-slate-200">|</span>
-                    {renderStockStatus(item)}
-                  </div>
-                </div>
-
-                {canMutate ? <div className="pt-1">{mobileRowActions(item)}</div> : null}
-              </li>
-            ))}
-          </ul>
+          <ProductListMobileCards
+            items={filtered}
+            canMutate={canMutate}
+            renderStockStatus={renderStockStatus}
+            renderActions={mobileRowActions}
+          />
 
           <div className="hidden md:block">
             <StandardDataTable
@@ -822,15 +791,9 @@ export const ProductListView: FC = () => {
                   header: COPY.activeLabel,
                   align: 'center',
                   render: (item) => (
-                    <span
-                      className={`inline-block text-xs font-bold px-2 py-0.5 rounded-full ${
-                        item.isActive
-                          ? 'bg-teal-50 text-teal-700'
-                          : 'bg-slate-100 text-slate-500'
-                      }`}
-                    >
+                    <StatusBadge status={item.isActive ? 'success' : 'neutral'} size="sm">
                       {item.isActive ? COPY.statusActive : COPY.statusInactive}
-                    </span>
+                    </StatusBadge>
                   ),
                 },
                 ...(canMutate

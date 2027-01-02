@@ -116,6 +116,9 @@ export const SaleReturnModal: FC<Props> = ({
           })),
         });
         onCompleted(result.totalAmount);
+        if (result.pointReverseWarning) {
+          onError(result.pointReverseWarning);
+        }
         onClose();
       } catch (err) {
         onError(err instanceof Error ? err.message : COPY.returnError);

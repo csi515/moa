@@ -2805,6 +2805,7 @@ export type CoreTablesA = {
       total_amount: number;
       points_used: number;
       payment_method: PaymentMethod;
+      payment_breakdown?: Json | null;
       status: SaleStatus;
       created_at: string;
     };
@@ -2815,6 +2816,7 @@ export type CoreTablesA = {
       total_amount?: number;
       points_used?: number;
       payment_method?: PaymentMethod;
+      payment_breakdown?: Json | null;
       status?: SaleStatus;
       created_at?: string;
     };

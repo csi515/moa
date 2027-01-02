@@ -40,7 +40,9 @@ export const saleReturnService = {
     return returns;
   },
 
-  async createReturn(input: SaleReturnCreateInput): Promise<SaleReturnWithItems> {
+  async createReturn(
+    input: SaleReturnCreateInput
+  ): Promise<SaleReturnWithItems & { pointReverseWarning?: string }> {
     const result = await commerceSaleReturnService.createReturn(input);
 
     try {
@@ -57,6 +59,11 @@ export const saleReturnService = {
         '[retail.saleReturnService.createReturn] point reverse failed; return kept',
         { returnId: result.id, saleId: result.saleId, err }
       );
+      return {
+        ...result,
+        pointReverseWarning:
+          '반품은 완료되었으나 포인트 회수 처리에 실패했습니다. 반품 내역을 다시 열면 자동 재시도됩니다.',
+      };
     }
 
     return result;

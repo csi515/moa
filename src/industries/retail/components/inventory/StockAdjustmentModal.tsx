@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState, type FormEvent, type FC } from 'react';
 import { Modal } from '@/shared/components';
-import { FormField, FORM_CONTROL_CLASS } from '@/shared/components/ui';
+import { FormField, FORM_CONTROL_CLASS, Select } from '@/shared/components/ui';
 import { useAsyncLock } from '@/shared/hooks';
+import { useDirtyFormGuard } from '@/shared/hooks/useDirtyFormGuard';
 import { inventoryService } from '../../services/inventoryService';
 import {
   STOCK_ADJUSTMENT_REASONS,
@@ -174,46 +175,59 @@ export const StockAdjustmentModal: FC<Props> = ({
     });
   };
 
+  const isDirty =
+    isOpen &&
+    (quantity.trim() !== '' || reasonPreset !== '' || reasonOther.trim() !== '');
+  const { handleModalConfirmClose } = useDirtyFormGuard({
+    isDirty,
+    confirmTitle: '재고 조정 중단 확인',
+    confirmMessage: '입력한 조정 내역을 버리고 창을 닫으시겠습니까?',
+  });
+
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title={COPY.adjustTitle} maxWidth="md">
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title={COPY.adjustTitle}
+      maxWidth="md"
+      intent="form"
+      dirty={isDirty}
+      confirmClose={handleModalConfirmClose}
+    >
       <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4">
         <p className="text-xs text-slate-500">{COPY.adjustHint}</p>
 
         <FormField label={COPY.adjustProduct} required>
-          <select
+          <Select
             required
             value={productId}
             onChange={(e) => setProductId(e.target.value)}
-            className={`${FORM_CONTROL_CLASS} min-h-[44px]`}
+            aria-label={COPY.adjustProduct}
+            placeholder={COPY.adjustSelectProduct}
           >
-            <option value="" disabled>
-              {COPY.adjustSelectProduct}
-            </option>
             {products.map((p) => (
               <option key={p.productId} value={p.productId}>
                 {p.productName}
               </option>
             ))}
-          </select>
+          </Select>
         </FormField>
 
         {needsVariant && (
           <FormField label={COPY.adjustVariant} required>
-            <select
+            <Select
               required
               value={variantId}
               onChange={(e) => setVariantId(e.target.value)}
-              className={`${FORM_CONTROL_CLASS} min-h-[44px]`}
+              aria-label={COPY.adjustVariant}
+              placeholder={COPY.adjustSelectVariant}
             >
-              <option value="" disabled>
-                {COPY.adjustSelectVariant}
-              </option>
               {selectedProduct?.variants.map((v) => (
                 <option key={v.variantId} value={v.variantId}>
                   {v.variantName}
                 </option>
               ))}
-            </select>
+            </Select>
           </FormField>
         )}
 
@@ -252,23 +266,21 @@ export const StockAdjustmentModal: FC<Props> = ({
         </FormField>
 
         <FormField label={COPY.adjustReason} required>
-          <select
+          <Select
             required
             value={reasonPreset}
             onChange={(e) =>
               setReasonPreset(e.target.value as StockAdjustmentReasonPreset | '')
             }
-            className={`${FORM_CONTROL_CLASS} min-h-[44px]`}
+            aria-label={COPY.adjustReason}
+            placeholder={COPY.adjustReasonSelect}
           >
-            <option value="" disabled>
-              {COPY.adjustReasonSelect}
-            </option>
             {STOCK_ADJUSTMENT_REASONS.map((r) => (
               <option key={r} value={r}>
                 {r}
               </option>
             ))}
-          </select>
+          </Select>
         </FormField>
 
         {reasonPreset === '기타' && (

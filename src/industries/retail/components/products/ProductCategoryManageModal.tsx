@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent, type FC } from 'react';
 import { FolderOpen, Pencil, Plus } from 'lucide-react';
 import { EmptyState, Modal } from '@/shared/components';
-import { Button, FORM_ACTION_BUTTON_CLASS, FormField, FORM_CONTROL_CLASS, PageListSkeleton } from '@/shared/components/ui';
+import { Button, FORM_ACTION_BUTTON_CLASS, FormField, FORM_CONTROL_CLASS, PageListSkeleton, Select } from '@/shared/components/ui';
 import { productService } from '../../services/productService';
 import type { ProductCategory } from '../../types/product';
 import { PRODUCT_LIST_COPY as COPY } from './productListCopy';
@@ -148,10 +148,10 @@ export const ProductCategoryEditor: FC<EditorProps> = ({
               />
             </FormField>
             <FormField label={COPY.categoryParentLabel} className="sm:w-48">
-              <select
+              <Select
                 value={newParentId}
                 onChange={(e) => setNewParentId(e.target.value)}
-                className={`${FORM_CONTROL_CLASS} min-h-[44px]`}
+                aria-label={COPY.categoryParentLabel}
               >
                 <option value="">{COPY.categoryParentNone}</option>
                 {rootCategories.map((c) => (
@@ -159,7 +159,7 @@ export const ProductCategoryEditor: FC<EditorProps> = ({
                     {c.name}
                   </option>
                 ))}
-              </select>
+              </Select>
             </FormField>
             <Button
               type="submit"
@@ -198,10 +198,10 @@ export const ProductCategoryEditor: FC<EditorProps> = ({
                       className={`${FORM_CONTROL_CLASS} min-h-[44px]`}
                       autoFocus
                     />
-                    <select
+                    <Select
                       value={editParentId}
                       onChange={(e) => setEditParentId(e.target.value)}
-                      className={`${FORM_CONTROL_CLASS} min-h-[44px]`}
+                      aria-label={COPY.categoryParentLabel}
                     >
                       <option value="">{COPY.categoryParentNone}</option>
                       {rootCategories
@@ -211,7 +211,7 @@ export const ProductCategoryEditor: FC<EditorProps> = ({
                             {c.name}
                           </option>
                         ))}
-                    </select>
+                    </Select>
                     <div className="flex flex-wrap items-center gap-2">
                       <Button type="button" variant="outline" size="default" onClick={cancelEdit}>
                         {COPY.cancel}

@@ -3,11 +3,12 @@ import { ArrowLeft, Coins, Save } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { usePermissions } from '@/core/auth/usePermissions';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
-import * as orgService from '@/core/organizations/services/organizationService';
+import { getCoreClient, isSupabaseConfigured } from '@/lib/supabase';
 import { settingsStorage } from '@/services/storage/settingsStorage';
 import { PageHeader } from '@/shared/components';
 import { DESKTOP_CONTAINERS } from '@/shared/styles/density';
 import { cn } from '@/shared/lib/utils';
+import { useAsyncLock } from '@/shared/hooks';
 import {
   Button,
   FORM_ACTION_BUTTON_CLASS,
@@ -42,7 +43,7 @@ export const RetailPointsSettingsView: FC<Props> = ({ onBack }) => {
   const [enabled, setEnabled] = useState(initial.enabled);
   const [earnEnabled, setEarnEnabled] = useState(initial.earnEnabled);
   const [rateText, setRateText] = useState(String(initial.earnRatePercent));
-  const [saving, setSaving] = useState(false);
+  const { withLock, isLocked: saving } = useAsyncLock();
 
   useEffect(() => {
     const next = getRetailPointsSettings(settingsStorage.getSettings());
@@ -76,34 +77,52 @@ export const RetailPointsSettingsView: FC<Props> = ({ onBack }) => {
       return;
     }
 
-    setSaving(true);
-    const previous = settingsStorage.getSettings();
-    const next = withRetailPointsSettings(previous, {
-      enabled: draft.enabled,
-      earnEnabled: draft.earnEnabled,
-      earnRatePercent: draft.earnRatePercent,
+    const orgId = org.currentOrganization.id;
+    await withLock(async () => {
+      try {
+        if (!isSupabaseConfigured()) {
+          throw new Error('Supabase 연결이 필요합니다.');
+        }
+        const { data, error: rpcError } = await getCoreClient().rpc(
+          'update_org_points_policy_settings',
+          {
+            p_organization_id: orgId,
+            p_enabled: draft.enabled,
+            p_earn_enabled: draft.earnEnabled,
+            p_earn_rate_percent: draft.earnRatePercent,
+          }
+        );
+        if (rpcError) throw rpcError;
+
+        const savedObj =
+          data && typeof data === 'object' && !Array.isArray(data)
+            ? (data as Record<string, unknown>)
+            : {};
+        const confirmed = {
+          enabled: typeof savedObj.enabled === 'boolean' ? savedObj.enabled : draft.enabled,
+          earnEnabled:
+            typeof savedObj.earnEnabled === 'boolean'
+              ? savedObj.earnEnabled
+              : draft.earnEnabled,
+          earnRatePercent:
+            savedObj.earnRatePercent != null
+              ? Number(savedObj.earnRatePercent)
+              : draft.earnRatePercent,
+        };
+
+        // 서버 원자적 RPC 성공 후에만 로컬 캐시 동기화 (이중 소스 오염 방지)
+        const next = withRetailPointsSettings(settingsStorage.getSettings(), confirmed);
+        settingsStorage.saveSettings(next);
+
+        setEnabled(confirmed.enabled);
+        setEarnEnabled(confirmed.earnEnabled);
+        setRateText(String(confirmed.earnRatePercent));
+        triggerRefresh();
+        showToast(COPY.saved, 'success');
+      } catch (err) {
+        showToast.error(err, COPY.saveError);
+      }
     });
-    try {
-      settingsStorage.saveSettings(next);
-      await orgService.updateOrganization(org.currentOrganization.id, {
-        settings: { features: next.features },
-      });
-      const saved = getRetailPointsSettings(next);
-      setEnabled(saved.enabled);
-      setEarnEnabled(saved.earnEnabled);
-      setRateText(String(saved.earnRatePercent));
-      triggerRefresh();
-      showToast(COPY.saved, 'success');
-    } catch (err) {
-      settingsStorage.saveSettings(previous);
-      const rolled = getRetailPointsSettings(previous);
-      setEnabled(rolled.enabled);
-      setEarnEnabled(rolled.earnEnabled);
-      setRateText(String(rolled.earnRatePercent));
-      showToast.error(err, COPY.saveError);
-    } finally {
-      setSaving(false);
-    }
   };
 
   return (

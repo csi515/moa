@@ -1,15 +1,14 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import {
-  CheckCircle2,
-  AlertTriangle,
-  RotateCcw,
-  ArrowRight,
   Plus,
   Minus,
   Save,
   Search,
 } from 'lucide-react';
 import { Modal } from '@/shared/components';
+import { AlertBanner, Button, SummaryMetricCard } from '@/shared/components/ui';
+import { useAsyncLock } from '@/shared/hooks';
+import { useDirtyFormGuard } from '@/shared/hooks/useDirtyFormGuard';
 import { useBarcodeScanner, playScannerSound } from '@/capabilities/inventory';
 import { inventoryService } from '../../services/inventoryService';
 import type { InventoryStockRow } from '../../types/inventory';
@@ -36,6 +35,11 @@ interface StocktakeItem {
   isCounted: boolean;
 }
 
+interface StocktakeApplyReport {
+  succeeded: number;
+  failed: Array<{ key: string; name: string; error: string }>;
+}
+
 export const StocktakeAuditModal: React.FC<Props> = ({
   isOpen,
   organizationId,
@@ -49,8 +53,10 @@ export const StocktakeAuditModal: React.FC<Props> = ({
   const [search, setSearch] = useState('');
   const [lastScannedKey, setLastScannedKey] = useState<string | null>(null);
   const [lastScannedName, setLastScannedName] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
+  const { withLock, isLocked: saving } = useAsyncLock();
   const [onlyDiffFilter, setOnlyDiffFilter] = useState(false);
+  const [appliedKeys, setAppliedKeys] = useState<Set<string>>(() => new Set());
+  const [applyReport, setApplyReport] = useState<StocktakeApplyReport | null>(null);
 
   // 모달 오픈 시 초기화: stockRows를 기반으로 실사 목록 생성
   useEffect(() => {
@@ -74,6 +80,8 @@ export const StocktakeAuditModal: React.FC<Props> = ({
     setLastScannedKey(null);
     setLastScannedName(null);
     setOnlyDiffFilter(false);
+    setAppliedKeys(new Set());
+    setApplyReport(null);
   }, [isOpen, stockRows]);
 
   // 바코드 스캔 처리 (HID 키웨지)
@@ -199,45 +207,102 @@ export const StocktakeAuditModal: React.FC<Props> = ({
     });
   }, [items, search, onlyDiffFilter]);
 
-  // 실사 결과 일괄 적용
-  const handleApplyStocktake = async () => {
-    if (saving) return;
-    // 차이가 있고 실사가 완료된 항목만 추출
-    const diffItems = items.filter(
-      (item) => item.isCounted && item.countedQty !== item.systemQty
-    );
+  const isDirty = isOpen && stats.countedCount > 0 && stats.diffCount > 0;
+  const { confirmDiscard, handleModalConfirmClose } = useDirtyFormGuard({
+    isDirty,
+    confirmTitle: '재고 실사 중단 확인',
+    confirmMessage: '미반영된 실사 수량이 있습니다. 창을 닫으시겠습니까?',
+  });
 
-    if (diffItems.length === 0) {
-      onError('전산 재고와 차이가 있는 실사 항목이 없습니다.');
-      return;
-    }
-
-    setSaving(true);
-    let successCount = 0;
-    try {
-      for (const item of diffItems) {
-        const delta = item.countedQty - item.systemQty;
-        await inventoryService.applyAdjustment({
-          organizationId,
-          productId: item.productId,
-          variantId: item.variantId,
-          quantity: delta,
-          reason: '정기 재고 실사 차이 조정',
-          stockLocationId: stockLocationId ?? null,
-        });
-        successCount += 1;
-      }
-      onCompleted(successCount);
+  const handleSafeClose = async () => {
+    if (await confirmDiscard()) {
       onClose();
-    } catch (err) {
-      onError(err instanceof Error ? err.message : '재고 실사 반영 중 오류가 발생했습니다.');
-    } finally {
-      setSaving(false);
     }
   };
 
+  // 실사 결과 일괄 적용 (부분 실패 시 이미 반영된 항목 재조정 방지)
+  const handleApplyStocktake = async () => {
+    if (saving) return;
+    const diffItems = items.filter(
+      (item) =>
+        item.isCounted &&
+        item.countedQty !== item.systemQty &&
+        !appliedKeys.has(item.key)
+    );
+
+    if (diffItems.length === 0) {
+      onError('전산 재고와 차이가 있는 미반영 실사 항목이 없습니다.');
+      return;
+    }
+
+    await withLock(async () => {
+      let successCount = 0;
+      const newlyApplied = new Set<string>();
+      const failed: Array<{ key: string; name: string; error: string }> = [];
+
+      for (const item of diffItems) {
+        const delta = item.countedQty - item.systemQty;
+        try {
+          await inventoryService.applyAdjustment({
+            organizationId,
+            productId: item.productId,
+            variantId: item.variantId,
+            quantity: delta,
+            reason: '정기 재고 실사 차이 조정',
+            stockLocationId: stockLocationId ?? null,
+          });
+          successCount += 1;
+          newlyApplied.add(item.key);
+        } catch (err) {
+          failed.push({
+            key: item.key,
+            name: item.variantName
+              ? `${item.productName} (${item.variantName})`
+              : item.productName,
+            error: err instanceof Error ? err.message : '반영 오류',
+          });
+        }
+      }
+
+      if (newlyApplied.size > 0) {
+        setAppliedKeys((prev) => {
+          const next = new Set(prev);
+          newlyApplied.forEach((k) => next.add(k));
+          return next;
+        });
+        setItems((prev) =>
+          prev.map((item) =>
+            newlyApplied.has(item.key)
+              ? { ...item, systemQty: item.countedQty }
+              : item
+          )
+        );
+      }
+
+      if (failed.length === 0) {
+        setApplyReport(null);
+        onCompleted(successCount);
+        onClose();
+        return;
+      }
+
+      setApplyReport({ succeeded: successCount, failed });
+      onError(
+        `일부 반영 실패: 성공 ${successCount}건, 실패 ${failed.length}건. 실패 항목만 다시 시도하세요.`
+      );
+    });
+  };
+
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="재고 실사" maxWidth="2xl">
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="재고 실사"
+      maxWidth="2xl"
+      intent="form"
+      dirty={isDirty}
+      confirmClose={handleModalConfirmClose}
+    >
       <div className="flex flex-col max-h-[88vh]">
         {/* 상단 스캔 상태 & 통계 안내 */}
         <div className="p-4 sm:p-5 border-b border-slate-200 bg-slate-50 space-y-3">
@@ -245,32 +310,42 @@ export const StocktakeAuditModal: React.FC<Props> = ({
             <p className="text-xs font-bold text-teal-700">방금 반영: {lastScannedName}</p>
           )}
 
-          {/* 실사 통계 요약 카드 */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-            <div className="bg-white p-2.5 rounded-xl border border-slate-200">
-              <p className="text-slate-400 font-bold">전체 품목</p>
-              <p className="text-base font-black text-slate-800 mt-0.5 tabular-nums">
-                {items.length}개
+          {applyReport && (
+            <AlertBanner
+              variant="warning"
+              title={`일부 반영 완료 (성공 ${applyReport.succeeded}건 · 실패 ${applyReport.failed.length}건)`}
+            >
+              <p className="text-xs mb-1">
+                이미 반영된 품목은 전산 재고가 갱신되어 재시도 시 중복 조정되지 않습니다.
               </p>
-            </div>
-            <div className="bg-white p-2.5 rounded-xl border border-slate-200">
-              <p className="text-slate-400 font-bold">실사 진행</p>
-              <p className="text-base font-black text-teal-700 mt-0.5 tabular-nums">
-                {stats.countedCount} / {items.length}
-              </p>
-            </div>
-            <div className="bg-white p-2.5 rounded-xl border border-slate-200">
-              <p className="text-slate-400 font-bold">오차 발생 품목</p>
-              <p className={`text-base font-black mt-0.5 tabular-nums ${stats.diffCount > 0 ? 'text-rose-600' : 'text-slate-700'}`}>
-                {stats.diffCount}개 품목
-              </p>
-            </div>
-            <div className="bg-white p-2.5 rounded-xl border border-slate-200">
-              <p className="text-slate-400 font-bold">로스(부족) 수량</p>
-              <p className={`text-base font-black mt-0.5 tabular-nums ${stats.totalLoss > 0 ? 'text-rose-600' : 'text-slate-700'}`}>
-                -{stats.totalLoss}개
-              </p>
-            </div>
+              <ul className="list-disc pl-4 space-y-0.5 text-xs">
+                {applyReport.failed.map((f) => (
+                  <li key={f.key}>
+                    <span className="font-bold">{f.name}</span>: {f.error}
+                  </li>
+                ))}
+              </ul>
+            </AlertBanner>
+          )}
+
+          {/* 실사 통계 요약 카드 (공통 SummaryMetricCard) */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <SummaryMetricCard label="전체 품목" value={`${items.length}개`} />
+            <SummaryMetricCard
+              label="실사 진행"
+              value={`${stats.countedCount} / ${items.length}`}
+              variant="teal"
+            />
+            <SummaryMetricCard
+              label="오차 발생 품목"
+              value={`${stats.diffCount}개`}
+              variant={stats.diffCount > 0 ? 'rose' : 'default'}
+            />
+            <SummaryMetricCard
+              label="로스(부족) 수량"
+              value={`-${stats.totalLoss}개`}
+              variant={stats.totalLoss > 0 ? 'rose' : 'default'}
+            />
           </div>
 
           {/* 필터 및 검색 바 */}
@@ -302,7 +377,7 @@ export const StocktakeAuditModal: React.FC<Props> = ({
               className="px-3 py-2 rounded-lg text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shrink-0 cursor-pointer"
               title="미실사 상품들의 수량을 전산 재고와 똑같이 맞춥니다"
             >
-              미실사 $\rightarrow$ 전산동일
+              미실사 → 전산동일
             </button>
           </div>
         </div>
@@ -317,6 +392,7 @@ export const StocktakeAuditModal: React.FC<Props> = ({
             filteredItems.map((item) => {
               const diff = item.isCounted ? item.countedQty - item.systemQty : 0;
               const isHighlight = lastScannedKey === item.key;
+              const isApplied = appliedKeys.has(item.key) && diff === 0;
 
               return (
                 <div
@@ -336,6 +412,11 @@ export const StocktakeAuditModal: React.FC<Props> = ({
                       {item.variantName && (
                         <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">
                           {item.variantName}
+                        </span>
+                      )}
+                      {isApplied && (
+                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-teal-100 text-teal-800 font-bold">
+                          반영됨
                         </span>
                       )}
                     </div>
@@ -403,27 +484,29 @@ export const StocktakeAuditModal: React.FC<Props> = ({
 
         {/* 하단 실행 액션바 */}
         <div className="p-4 bg-white border-t border-slate-200 flex items-center justify-between gap-3">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
-          >
+          <Button type="button" variant="outline" size="default" onClick={handleSafeClose}>
             닫기
-          </button>
+          </Button>
 
           <div className="flex items-center gap-2">
             <span className="text-xs text-slate-500 font-medium hidden sm:inline">
               오차 {stats.diffCount}개 품목의 재고가 실재고로 조정됩니다.
             </span>
-            <button
+            <Button
               type="button"
+              variant="primary"
+              size="default"
               disabled={saving || stats.diffCount === 0}
-              onClick={handleApplyStocktake}
-              className="px-5 py-2.5 rounded-xl bg-teal-600 text-white text-xs font-bold hover:bg-teal-700 disabled:opacity-40 flex items-center gap-1.5 shadow-xs cursor-pointer"
+              isLoading={saving}
+              onClick={() => void handleApplyStocktake()}
+              leftIcon={<Save className="w-4 h-4" />}
             >
-              <Save className="w-4 h-4" />
-              <span>{saving ? '재고 조정 반영 중…' : `실사 결과 반영하기 (${stats.diffCount}건 조정)`}</span>
-            </button>
+              {saving
+                ? '재고 조정 반영 중…'
+                : applyReport
+                  ? `실패 항목 재시도 (${stats.diffCount}건)`
+                  : `실사 결과 반영하기 (${stats.diffCount}건 조정)`}
+            </Button>
           </div>
         </div>
       </div>

@@ -1,4 +1,5 @@
 import { getCoreClient, isSupabaseConfigured } from '@/lib/supabase';
+import type { Json } from '@/lib/supabase/schemas/shared.types';
 import { notifyStorageFromRefineResource } from '@/core/query/crossCacheBridge';
 import { invalidateTenantQueries } from '@/core/query/tenantQueryKeys';
 import { stockSaleOps, type SaleStockDeductLine, type StockShortfall } from '@/capabilities/commerce/stock';
@@ -9,10 +10,35 @@ import {
   type SaleCatalogItem,
   type SaleCreateInput,
   type SaleItem,
+  type SalePaymentBreakdown,
   type SalePaymentMethod,
   type SaleStatus,
   type SaleWithItems,
 } from './types';
+
+function parsePaymentBreakdown(raw: unknown): SalePaymentBreakdown | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const obj = raw as Record<string, unknown>;
+  const out: SalePaymentBreakdown = {};
+  for (const key of ['cash', 'card', 'transfer', 'deposit'] as const) {
+    if (obj[key] != null) {
+      const n = Number(obj[key]);
+      if (Number.isFinite(n)) out[key] = n;
+    }
+  }
+  return Object.keys(out).length > 0 ? out : null;
+}
+
+function toPaymentBreakdownJson(b?: SalePaymentBreakdown | null): Json | undefined {
+  if (!b) return undefined;
+  const obj: { [key: string]: Json } = {};
+  for (const key of ['cash', 'card', 'transfer', 'deposit'] as const) {
+    if (typeof b[key] === 'number' && Number.isFinite(b[key])) {
+      obj[key] = b[key];
+    }
+  }
+  return Object.keys(obj).length > 0 ? obj : undefined;
+}
 
 type SaleRow = {
   id: string;
@@ -21,6 +47,7 @@ type SaleRow = {
   total_amount: number | string;
   points_used?: number | string | null;
   payment_method: SalePaymentMethod;
+  payment_breakdown?: Json | null;
   status: SaleStatus;
   created_at: string;
 };
@@ -60,6 +87,7 @@ type CreateSaleRpcResult = {
   total_amount: number | string;
   points_used?: number | string | null;
   payment_method: SalePaymentMethod;
+  payment_breakdown?: Json | null;
   status: SaleStatus;
   created_at: string;
   items: SaleItemRow[];
@@ -86,6 +114,7 @@ function mapSale(row: SaleRow): Sale {
     totalAmount: toNumber(row.total_amount),
     pointsUsed: toNumber(row.points_used),
     paymentMethod: row.payment_method,
+    paymentBreakdown: parsePaymentBreakdown(row.payment_breakdown),
     status: row.status,
     createdAt: row.created_at,
   };
@@ -268,12 +297,14 @@ export const saleService = {
       throw new Error(`재고가 부족합니다: ${detail}`);
     }
 
+    const breakdownJson = toPaymentBreakdownJson(input.paymentBreakdown);
     const { data, error } = await client.rpc('create_sale', {
       p_organization_id: input.organizationId,
       p_customer_id: input.customerId || null,
       p_payment_method: input.paymentMethod,
       p_points_used: pointsUsed,
       p_items: rpcItems,
+      ...(breakdownJson ? { p_payment_breakdown: breakdownJson } : {}),
     });
 
     if (error) {

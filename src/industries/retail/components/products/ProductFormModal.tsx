@@ -1,7 +1,9 @@
 import { useEffect, useState, type FormEvent, type FC } from 'react';
-import { Plus, Trash2, Settings, SlidersHorizontal } from 'lucide-react';
+import { Settings, SlidersHorizontal } from 'lucide-react';
 import { Modal } from '@/shared/components';
-import { Button, FORM_ACTION_BUTTON_CLASS, FormField, FORM_CONTROL_CLASS, SegmentedControl } from '@/shared/components/ui';
+import { Button, FORM_ACTION_BUTTON_CLASS, FormField, FORM_CONTROL_CLASS, SegmentedControl, Select } from '@/shared/components/ui';
+import { useDirtyFormGuard } from '@/shared/hooks/useDirtyFormGuard';
+import { ProductVariantListEditor } from './ProductVariantListEditor';
 import { useApp } from '@/context/AppContext';
 import { usePermissions } from '@/core/auth/usePermissions';
 import {
@@ -346,6 +348,25 @@ export const ProductFormModal: FC<Props> = ({
     }
   };
 
+  const isDirty =
+    isOpen &&
+    (editing
+      ? name !== editing.name ||
+        price !== String(editing.price) ||
+        spec !== (editing.spec ?? '')
+      : name.trim() !== '' || price.trim() !== '' || spec.trim() !== '');
+  const { confirmDiscard, handleModalConfirmClose } = useDirtyFormGuard({
+    isDirty,
+    confirmTitle: editing ? '상품 수정 중단 확인' : '상품 등록 중단 확인',
+    confirmMessage: '저장하지 않은 상품 정보가 있습니다. 창을 닫으시겠습니까?',
+  });
+
+  const handleSafeClose = async () => {
+    if (await confirmDiscard()) {
+      onClose();
+    }
+  };
+
   const footer = (
     <div className="flex items-center justify-end gap-2 w-full">
       <Button
@@ -353,7 +374,7 @@ export const ProductFormModal: FC<Props> = ({
         variant="outline"
         size="default"
         className={FORM_ACTION_BUTTON_CLASS}
-        onClick={onClose}
+        onClick={() => void handleSafeClose()}
       >
         {COPY.cancel}
       </Button>
@@ -377,6 +398,9 @@ export const ProductFormModal: FC<Props> = ({
       onClose={onClose}
       title={editing ? COPY.editTitle : COPY.createTitle}
       maxWidth="lg"
+      intent="form"
+      dirty={isDirty}
+      confirmClose={handleModalConfirmClose}
       footer={footer}
     >
       <form id="retail-product-form" onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4">
@@ -443,10 +467,10 @@ export const ProductFormModal: FC<Props> = ({
           </div>
         ) : (
           <FormField label={COPY.categoryLabel} hint={COPY.categoryFormHint}>
-            <select
+            <Select
               value={categoryId}
               onChange={(e) => setCategoryId(e.target.value)}
-              className={`${FORM_CONTROL_CLASS} min-h-[44px]`}
+              aria-label={COPY.categoryLabel}
             >
               <option value="">{COPY.categoryNone}</option>
               {selectableCategories.map((c) => (
@@ -454,7 +478,7 @@ export const ProductFormModal: FC<Props> = ({
                   {c.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </FormField>
         )}
 
@@ -498,111 +522,19 @@ export const ProductFormModal: FC<Props> = ({
         </div>
 
         {optionMode === 'yes' && (
-          <div className="space-y-3">
-            {variants.map((row, index) => (
-              <div
-                key={row.key}
-                className="rounded-2xl border border-slate-200 bg-slate-50/60 p-3 space-y-3"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <p className="text-xs font-bold text-slate-500">옵션 {index + 1}</p>
-                  {variants.length > 1 && (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="default"
-                      onClick={() => setVariants((prev) => prev.filter((v) => v.key !== row.key))}
-                      leftIcon={<Trash2 className="w-4 h-4" />}
-                      className="text-rose-600 hover:bg-rose-50"
-                    >
-                      {COPY.removeOption}
-                    </Button>
-                  )}
-                </div>
-
-                <FormField label={COPY.optionNameLabel} required>
-                  <input
-                    required={optionMode === 'yes'}
-                    value={row.name}
-                    onChange={(e) => updateVariant(row.key, { name: e.target.value })}
-                    className={`${FORM_CONTROL_CLASS} min-h-[44px]`}
-                    placeholder="예: 빨강 / L"
-                  />
-                </FormField>
-
-                <FormField label={COPY.optionSkuLabel}>
-                  <input
-                    value={row.sku}
-                    onChange={(e) => updateVariant(row.key, { sku: e.target.value })}
-                    className={`${FORM_CONTROL_CLASS} min-h-[44px]`}
-                  />
-                </FormField>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <FormField label={COPY.optionPriceLabel}>
-                    <input
-                      type="number"
-                      min={0}
-                      step={1}
-                      value={row.price}
-                      onChange={(e) => updateVariant(row.key, { price: e.target.value })}
-                      className={`${FORM_CONTROL_CLASS} min-h-[44px]`}
-                      placeholder={price || '기본가'}
-                    />
-                  </FormField>
-                  <FormField label={COPY.optionCostLabel}>
-                    <input
-                      type="number"
-                      min={0}
-                      step={1}
-                      value={row.cost}
-                      onChange={(e) => updateVariant(row.key, { cost: e.target.value })}
-                      className={`${FORM_CONTROL_CLASS} min-h-[44px]`}
-                    />
-                  </FormField>
-                </div>
-
-                {!editing && (
-                  <FormField label={COPY.initialStockLabel} hint={COPY.initialStockHint}>
-                    <input
-                      type="number"
-                      min={0}
-                      step={1}
-                      value={row.initialStock || ''}
-                      onChange={(e) => updateVariant(row.key, { initialStock: e.target.value })}
-                      className={`${FORM_CONTROL_CLASS} min-h-[44px] tabular-nums text-teal-700 bg-teal-50/30 border-teal-200`}
-                      placeholder="0"
-                    />
-                  </FormField>
-                )}
-
-                <label className="flex items-center gap-2 min-h-[44px] text-sm font-semibold text-slate-700">
-                  <input
-                    type="checkbox"
-                    checked={row.isActive}
-                    onChange={(e) => updateVariant(row.key, { isActive: e.target.checked })}
-                    className="w-4 h-4 rounded border-slate-300 text-teal-600 focus:ring-teal-500"
-                  />
-                  {COPY.optionActiveLabel}
-                </label>
-              </div>
-            ))}
-
-            <Button
-              type="button"
-              variant="outline"
-              size="default"
-              onClick={() =>
-                setVariants((prev) => [
-                  ...prev,
-                  emptyVariant({ price: Number(price) || undefined }),
-                ])
-              }
-              leftIcon={<Plus className="w-4 h-4" />}
-            >
-              {COPY.addOption}
-            </Button>
-          </div>
+          <ProductVariantListEditor
+            variants={variants}
+            editing={Boolean(editing)}
+            defaultPrice={price}
+            onUpdateVariant={updateVariant}
+            onRemoveVariant={(key) => setVariants((prev) => prev.filter((v) => v.key !== key))}
+            onAddVariant={() =>
+              setVariants((prev) => [
+                ...prev,
+                emptyVariant({ price: Number(price) || undefined }),
+              ])
+            }
+          />
         )}
 
         {customFieldsDef.length > 0 ? (

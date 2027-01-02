@@ -93,47 +93,69 @@ export const RetailCustomerHubView: FC = () => {
       if (!orgId) return;
       setDetailLoading(true);
       try {
-        const [profile, txs, balMap, purchaseSummary, wallet, creditTxs, masked] =
-          await Promise.all([
-            customerLinkService.getCustomerProfile(orgId, customerId),
-            pointQueryService.listPointTransactions(orgId, customerId, {
-              limit: DETAIL_RECENT_TXS,
-            }),
-            pointQueryService.getPointBalances(orgId, [customerId]),
-            customerPurchaseService.getCustomerPurchaseSummary({
-              organizationId: orgId,
-              customerId,
-              recentLimit: DETAIL_RECENT_SALES,
-            }),
-            creditWalletService
-              .getWallet(orgId, customerId)
-              .catch(() => ({
-                totalBalance: 0,
-                cashBalance: 0,
-                bonusBalance: 0,
-                customerId,
-                id: '',
-                lastUpdatedAt: '',
-              })),
-            creditWalletService.listTransactions(orgId, customerId).catch(() => []),
-            getCustomerMasked(orgId, customerId).catch(() => null),
-          ]);
+        const [
+          profile,
+          txs,
+          balMap,
+          purchaseSummary,
+          walletRes,
+          creditTxsRes,
+          maskedRes,
+        ] = await Promise.all([
+          customerLinkService.getCustomerProfile(orgId, customerId),
+          pointQueryService.listPointTransactions(orgId, customerId, {
+            limit: DETAIL_RECENT_TXS,
+          }),
+          pointQueryService.getPointBalances(orgId, [customerId]),
+          customerPurchaseService.getCustomerPurchaseSummary({
+            organizationId: orgId,
+            customerId,
+            recentLimit: DETAIL_RECENT_SALES,
+          }),
+          creditWalletService
+            .getWallet(orgId, customerId)
+            .then((data) => ({ ok: true as const, data }))
+            .catch((err) => ({ ok: false as const, err })),
+          creditWalletService
+            .listTransactions(orgId, customerId)
+            .then((data) => ({ ok: true as const, data }))
+            .catch((err) => ({ ok: false as const, err })),
+          getCustomerMasked(orgId, customerId)
+            .then((data) => ({ ok: true as const, data }))
+            .catch((err) => ({ ok: false as const, err })),
+        ]);
         if (!profile) throw new Error('고객을 찾을 수 없습니다.');
+
+        // Fail-closed: 마스킹 RPC가 실패하면 원본 연락처/이메일을 노출하지 않는다.
         const displayProfile =
-          masked?.pii_masked === true
-            ? {
+          maskedRes.ok && maskedRes.data
+            ? maskedRes.data.pii_masked === true
+              ? {
+                  ...profile,
+                  phone: maskedRes.data.phone,
+                  email: maskedRes.data.email,
+                }
+              : profile
+            : {
                 ...profile,
-                phone: masked.phone,
-                email: masked.email,
-              }
-            : profile;
+                phone: profile.phone ? '조회 제한(재시도 필요)' : null,
+                email: profile.email ? '조회 제한(재시도 필요)' : null,
+              };
+
+        const creditLoadError = !walletRes.ok
+          ? '예치금 잔액을 불러오지 못했습니다.'
+          : !creditTxsRes.ok
+            ? '예치금 변동 내역을 불러오지 못했습니다.'
+            : null;
+
         setDetailData({
           profile: displayProfile,
           recentTransactions: txs,
           recentSales: purchaseSummary.recentSales,
           balance: balMap.get(customerId) ?? 0,
-          creditBalance: wallet.totalBalance ?? 0,
-          recentCreditTransactions: creditTxs.slice(0, 5),
+          creditBalance: walletRes.ok ? (walletRes.data.totalBalance ?? 0) : null,
+          creditLoadError,
+          recentCreditTransactions: creditTxsRes.ok ? creditTxsRes.data.slice(0, 5) : [],
           purchaseCount: purchaseSummary.totalCount,
           latestAmount: purchaseSummary.latestAmount,
         });

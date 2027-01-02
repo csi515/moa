@@ -8,7 +8,7 @@ import {
   type PointTransaction,
 } from '@/capabilities/commerce';
 import type { WalletTransaction } from '@/capabilities/credit_wallet';
-import { Button } from '@/shared/components/ui';
+import { AlertBanner, Button } from '@/shared/components/ui';
 import { formatCurrency } from '@/utils/formatters';
 import { formatPhoneNumber } from '@/shared/components/ui/SmartInput';
 import {
@@ -25,7 +25,8 @@ import {
 export type RetailCustomerDetailData = {
   profile: CustomerProfile;
   balance: number;
-  creditBalance: number;
+  creditBalance: number | null;
+  creditLoadError?: string | null;
   purchaseCount: number;
   latestAmount: number;
   recentSales: SaleListItem[];
@@ -226,13 +227,20 @@ export const RetailCustomerDetailPanel: FC<Props> = ({
               </Button>
             )}
           </div>
+          {data.creditLoadError && (
+            <AlertBanner variant="warning" title="예치금 조회 오류">
+              {data.creditLoadError}
+            </AlertBanner>
+          )}
           <div className="rounded-xl border border-teal-100 bg-teal-50/70 p-4 flex items-center justify-between">
             <div>
               <p className="text-xs font-bold text-teal-800">
                 {COPY.creditLabel}
               </p>
               <p className="mt-1 text-2xl font-black tabular-nums text-teal-900">
-                {formatCurrency(data.creditBalance ?? 0)}
+                {data.creditBalance == null
+                  ? '조회 실패'
+                  : formatCurrency(data.creditBalance)}
               </p>
             </div>
             {onOpenChargeCredit && (

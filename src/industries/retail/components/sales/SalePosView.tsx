@@ -5,19 +5,13 @@ import { DESKTOP_CONTAINERS } from '@/shared/styles/density';
 import {
   ShoppingCart,
   Sparkles,
-  PauseCircle,
   PlayCircle,
   Trash2,
-  Tag,
   Clock,
   Check,
   Flame,
   Calculator,
-  PlusCircle,
-  Package,
   RotateCcw,
-  ChevronDown,
-  ChevronUp,
 } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
@@ -52,11 +46,12 @@ import {
   type SaleCatalogItem,
 } from '../../types/sale';
 import { SALE_POS_COPY as COPY } from './salePosCopy';
-import { SaleCartLineRow } from './SaleCartLineRow';
 import { SaleCheckoutModal } from './SaleCheckoutModal';
 import { SaleQuickReturnModal } from './SaleQuickReturnModal';
 import { SaleReceiptPrintModal, type ReceiptData } from './SaleReceiptPrintModal';
 import { matchCatalogItem } from './saleCatalogMatch';
+import { SalePosQuickTouchBar } from './SalePosQuickTouchBar';
+import { SalePosDesktopCart, SalePosMobileCartBar } from './SalePosCartPanels';
 
 interface HeldCart {
   id: string;
@@ -487,73 +482,12 @@ export const SalePosView: FC = () => {
           className="w-full"
         />
 
-        {/* [자주 찾는 품목] 간편 터치 매대 (Quick Touch Goods Bar) */}
-        {noBarcodeItems.length > 0 && (
-          <div className="bg-slate-50 border border-slate-200/90 rounded-2xl p-2.5 space-y-1.5 shadow-2xs">
-            <div className="flex items-center justify-between px-1">
-              <span className="text-[11px] font-bold text-slate-700 flex items-center gap-1.5">
-                <Package className="w-3.5 h-3.5 text-teal-600" />
-                자주 찾는 품목 빠른 터치 매대
-                <span className="text-[10px] font-normal text-slate-400">({noBarcodeItems.length}종)</span>
-              </span>
-              {noBarcodeItems.length > 3 && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setQuickTouchExpanded((prev) => !prev)}
-                  rightIcon={quickTouchExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-                >
-                  {quickTouchExpanded ? '접기' : '펼치기'}
-                </Button>
-              )}
-            </div>
-
-            {quickTouchExpanded ? (
-              <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-2 pt-1 animate-in fade-in duration-150">
-                {noBarcodeItems.map((item) => (
-                  <button
-                    key={item.key}
-                    type="button"
-                    onClick={() => addToCart(item)}
-                    className="p-2.5 rounded-xl bg-white border border-slate-200 hover:border-teal-400 hover:bg-teal-50/50 text-left transition-all shadow-2xs cursor-pointer flex flex-col justify-between min-h-[58px]"
-                  >
-                    <p className="text-xs font-bold text-slate-900 line-clamp-1">
-                      {item.productName}
-                    </p>
-                    <div className="flex items-center justify-between mt-1">
-                      <span className="text-xs font-bold text-teal-700 tabular-nums">
-                        {formatCurrency(item.unitPrice)}
-                      </span>
-                      <PlusCircle className="w-3.5 h-3.5 text-teal-600" />
-                    </div>
-                  </button>
-                ))}
-              </div>
-            ) : (
-              <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-thin">
-                {noBarcodeItems.map((item) => (
-                  <button
-                    key={item.key}
-                    type="button"
-                    onClick={() => addToCart(item)}
-                    className="shrink-0 px-3 py-2 rounded-xl bg-white border border-slate-200 hover:border-teal-400 hover:bg-teal-50/40 text-left transition-all shadow-2xs cursor-pointer flex items-center gap-2"
-                  >
-                    <div className="min-w-0">
-                      <p className="text-xs font-bold text-slate-900 truncate max-w-[130px]">
-                        {item.productName}
-                      </p>
-                      <p className="text-[11px] font-bold text-teal-700 tabular-nums">
-                        {formatCurrency(item.unitPrice)}
-                      </p>
-                    </div>
-                    <PlusCircle className="w-4 h-4 text-teal-600 shrink-0" />
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
+        <SalePosQuickTouchBar
+          items={noBarcodeItems}
+          expanded={quickTouchExpanded}
+          onToggleExpanded={() => setQuickTouchExpanded((prev) => !prev)}
+          onAddToCart={addToCart}
+        />
 
         <div className="min-h-0 flex-1 flex flex-col lg:grid lg:grid-cols-12 lg:gap-4 lg:items-start">
           <div className="min-h-0 flex-1 lg:col-span-7">
@@ -628,151 +562,39 @@ export const SalePosView: FC = () => {
         )}
         </div>
 
-        {/* 데스크톱 장바구니 패널 */}
-        <section className="hidden md:block lg:col-span-5 shrink-0 bg-white rounded-2xl border border-slate-200 p-4 space-y-3 lg:sticky lg:top-0">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <h2 className="font-bold text-slate-900">{COPY.cartTitle}</h2>
-              <span className="text-xs font-bold text-slate-500">
-                {COPY.cartCount(cart.length)}
-              </span>
-            </div>
-            {cart.length > 0 && (
-              <div className="flex flex-wrap items-center justify-end gap-1.5">
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => setTotalDiscountModalOpen(true)}
-                  leftIcon={<Tag className="w-3 h-3" />}
-                >
-                  전체 할인
-                </Button>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  onClick={handleHoldCart}
-                  leftIcon={<PauseCircle className="w-3 h-3" />}
-                >
-                  주문 보류
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setCart([])}
-                  leftIcon={<Trash2 className="w-3 h-3" />}
-                >
-                  비우기
-                </Button>
-              </div>
-            )}
-          </div>
-
-          {cart.length === 0 ? (
-            <p className="text-sm text-slate-400 py-4 text-center">{COPY.cartEmpty}</p>
-          ) : (
-            <ul className="divide-y divide-slate-100 max-h-[360px] overflow-y-auto">
-              {cart.map((line) => (
-                <li key={line.key}>
-                  <SaleCartLineRow
-                    line={line}
-                    onDecrease={() => setQty(line.key, line.quantity - 1)}
-                    onIncrease={() => setQty(line.key, line.quantity + 1)}
-                    onRemove={() => setQty(line.key, 0)}
-                    onApplyDiscount={(discount) => handleApplyLineDiscount(line.key, discount)}
-                  />
-                </li>
-              ))}
-            </ul>
-          )}
-
-          <div className="flex items-center justify-between pt-2 border-t border-slate-100">
-            <span className="font-bold text-slate-700">{COPY.totalLabel}</span>
-            <div className="text-right">
-              <span className="text-xl font-bold tabular-nums text-teal-700">
-                {formatCurrency(
-                  taxPolicy.rate > 0 && taxPolicy.mode === 'exclusive' ? taxed.gross : total
-                )}
-              </span>
-              {taxPolicy.rate > 0 && (
-                <p className="text-[11px] text-slate-500 tabular-nums">
-                  세액 {formatCurrency(taxed.tax)} (
-                  {taxPolicy.mode === 'inclusive' ? '내세' : '외세'}{' '}
-                  {Math.round(taxPolicy.rate * 1000) / 10}%)
-                </p>
-              )}
-            </div>
-          </div>
-          <div className="pt-1">
-            <Button
-              type="button"
-              variant="primary"
-              size="touch"
-              className="w-full justify-center font-bold"
-              disabled={cart.length === 0}
-              onClick={() => setCheckoutOpen(true)}
-            >
-              {COPY.checkout}
-            </Button>
-          </div>
-        </section>
+        <SalePosDesktopCart
+          cart={cart}
+          total={total}
+          taxRate={taxPolicy.rate}
+          taxMode={taxPolicy.mode}
+          taxGross={taxed.gross}
+          taxAmount={taxed.tax}
+          checkoutOpen={checkoutOpen}
+          onSetQty={setQty}
+          onApplyLineDiscount={handleApplyLineDiscount}
+          onOpenTotalDiscount={() => setTotalDiscountModalOpen(true)}
+          onHoldCart={handleHoldCart}
+          onClearCart={() => setCart([])}
+          onCheckout={() => setCheckoutOpen(true)}
+        />
         </div>
       </div>
 
-      {/* 모바일 하단 플로팅 장바구니 바 */}
-      <div className={cn(
-        'md:hidden fixed left-0 right-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 backdrop-blur-sm shadow-[0_-4px_20px_rgba(15,23,42,0.08)]',
-        checkoutOpen ? 'hidden' : ''
-      )}>
-        {cart.length > 0 && (
-          <div className="max-h-[35vh] overflow-y-auto px-4 pt-3 space-y-2 border-b border-slate-100">
-            <div className="flex items-center justify-between pb-1">
-              <span className="text-xs font-bold text-slate-600">장바구니 품목</span>
-              <div className="flex items-center gap-1">
-                <Button type="button" variant="ghost" size="default" onClick={() => setTotalDiscountModalOpen(true)}>
-                  전체할인
-                </Button>
-                <Button type="button" variant="ghost" size="default" onClick={handleHoldCart}>
-                  보류
-                </Button>
-              </div>
-            </div>
-            {cart.map((line) => (
-              <div key={line.key}>
-                <SaleCartLineRow
-                  line={line}
-                  compact
-                  onDecrease={() => setQty(line.key, line.quantity - 1)}
-                  onIncrease={() => setQty(line.key, line.quantity + 1)}
-                  onRemove={() => setQty(line.key, 0)}
-                  onApplyDiscount={(discount) => handleApplyLineDiscount(line.key, discount)}
-                />
-              </div>
-            ))}
-          </div>
-        )}
-        <div className="flex items-center gap-3 px-4 py-3">
-          <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-bold text-slate-500">
-              {cart.length === 0 ? COPY.cartEmpty : COPY.cartCount(cart.length)}
-            </p>
-            <p className="text-lg font-bold tabular-nums text-slate-900 truncate">
-              {formatCurrency(total)}
-            </p>
-          </div>
-          <Button
-            type="button"
-            variant="primary"
-            size="touch"
-            disabled={cart.length === 0}
-            onClick={() => setCheckoutOpen(true)}
-          >
-            {COPY.checkout}
-          </Button>
-        </div>
-      </div>
+      <SalePosMobileCartBar
+        cart={cart}
+        total={total}
+        taxRate={taxPolicy.rate}
+        taxMode={taxPolicy.mode}
+        taxGross={taxed.gross}
+        taxAmount={taxed.tax}
+        checkoutOpen={checkoutOpen}
+        onSetQty={setQty}
+        onApplyLineDiscount={handleApplyLineDiscount}
+        onOpenTotalDiscount={() => setTotalDiscountModalOpen(true)}
+        onHoldCart={handleHoldCart}
+        onClearCart={() => setCart([])}
+        onCheckout={() => setCheckoutOpen(true)}
+      />
 
       {/* 결제 모달 */}
       <SaleCheckoutModal
@@ -789,6 +611,9 @@ export const SalePosView: FC = () => {
             msg += ` (거스름돈: ${formatCurrency(changeInfo.change)})`;
           }
           showToast(msg, 'success');
+          if (sale?.pointEarnWarning) {
+            showToast(sale.pointEarnWarning, 'warning');
+          }
           if (sale) {
             setCompletedReceipt({
               id: sale.id,

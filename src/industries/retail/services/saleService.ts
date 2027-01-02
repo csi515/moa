@@ -34,6 +34,11 @@ export const saleService = {
     } catch (earnError) {
       // 판매·redeem은 이미 확정. 적립만 실패 — 재시도 시 sale_id 멱등으로 중복 방지
       console.error('[saleService.createSale] point earn failed', earnError);
+      return {
+        ...sale,
+        pointEarnWarning:
+          '판매는 정상 완료되었으나 포인트 자동 적립에 실패했습니다. 고객 상세에서 적립 내역을 확인해 주세요.',
+      };
     }
 
     return sale;

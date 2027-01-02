@@ -4,7 +4,7 @@ import { useList } from '@refinedev/core';
 import { useApp } from '@/context/AppContext';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { PageHeader, EmptyState } from '@/shared/components';
-import { Button, FormField, FORM_CONTROL_CLASS, PageListSkeleton } from '@/shared/components/ui';
+import { Button, FormField, FORM_CONTROL_CLASS, PageListSkeleton, Select } from '@/shared/components/ui';
 import { DESKTOP_CONTAINERS } from '@/shared/styles/density';
 import { cn } from '@/shared/lib/utils';
 import { stockLocationService, type StockLocation } from '@/capabilities/commerce/stock';
@@ -140,10 +140,10 @@ export const RetailWarehouseSettingsView: FC<Props> = ({ onBack }) => {
             </FormField>
             {departments.length > 0 ? (
               <FormField label={COPY.addDeptLocationDept}>
-                <select
+                <Select
                   value={departmentId}
                   onChange={(e) => setDepartmentId(e.target.value)}
-                  className={`${FORM_CONTROL_CLASS} min-h-[44px] text-base`}
+                  aria-label={COPY.addDeptLocationDept}
                 >
                   <option value="">부서 없이 매장 창고</option>
                   {departments.map((dept) => (
@@ -151,7 +151,7 @@ export const RetailWarehouseSettingsView: FC<Props> = ({ onBack }) => {
                       {dept.name}
                     </option>
                   ))}
-                </select>
+                </Select>
               </FormField>
             ) : null}
             <Button

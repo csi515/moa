@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState, useCallback, type FormEvent, type FC } from 'react';
 import { Modal } from '@/shared/components';
-import { FormField, FORM_CONTROL_CLASS } from '@/shared/components/ui';
+import { FormField, FORM_CONTROL_CLASS, Select } from '@/shared/components/ui';
 import { useAsyncLock } from '@/shared/hooks';
+import { useDirtyFormGuard } from '@/shared/hooks/useDirtyFormGuard';
 import { useBarcodeScanner, playScannerSound } from '@/capabilities/inventory';
 import { formatCurrency } from '@/utils/formatters';
 import { inventoryService } from '../../services/inventoryService';
@@ -199,44 +200,60 @@ export const StockInboundModal: FC<Props> = ({
     });
   };
 
+  const isDirty =
+    isOpen &&
+    (quantity.trim() !== '' ||
+      unitCost.trim() !== '' ||
+      vendorName.trim() !== '' ||
+      memo.trim() !== '');
+  const { handleModalConfirmClose } = useDirtyFormGuard({
+    isDirty,
+    confirmTitle: '입고 등록 중단 확인',
+    confirmMessage: '입력한 입고 정보를 버리고 창을 닫으시겠습니까?',
+  });
+
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title={COPY.inboundTitle} maxWidth="md">
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title={COPY.inboundTitle}
+      maxWidth="md"
+      intent="form"
+      dirty={isDirty}
+      confirmClose={handleModalConfirmClose}
+    >
       <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4">
         <FormField label={COPY.inboundProduct} required>
-          <select
+          <Select
             required
             value={productId}
             onChange={(e) => setProductId(e.target.value)}
-            className={`${FORM_CONTROL_CLASS} min-h-[44px]`}
+            aria-label={COPY.inboundProduct}
+            placeholder={COPY.inboundSelectProduct}
           >
-            <option value="" disabled>
-              {COPY.inboundSelectProduct}
-            </option>
             {products.map((p) => (
               <option key={p.productId} value={p.productId}>
                 {p.productName}
               </option>
             ))}
-          </select>
+          </Select>
         </FormField>
 
         {needsVariant && (
           <FormField label={COPY.inboundVariant} required>
-            <select
+            <Select
               required
               value={variantId}
               onChange={(e) => setVariantId(e.target.value)}
-              className={`${FORM_CONTROL_CLASS} min-h-[44px]`}
+              aria-label={COPY.inboundVariant}
+              placeholder={COPY.inboundSelectVariant}
             >
-              <option value="" disabled>
-                {COPY.inboundSelectVariant}
-              </option>
               {selectedProduct?.variants.map((v) => (
                 <option key={v.variantId} value={v.variantId}>
                   {v.variantName}
                 </option>
               ))}
-            </select>
+            </Select>
           </FormField>
         )}
 
