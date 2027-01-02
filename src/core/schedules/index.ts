@@ -22,7 +22,6 @@ export {
   SESSION_LEDGER,
   SLOT_RESERVATION_HOLDING_STATUSES,
 } from './domainRoles';
-export { CLASS_ATTENDANCE_LEDGER } from './classAttendanceLedger';
 export { coreScheduleService } from './services/coreScheduleService';
 export {
   applyReservationCommand,

@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import { useTenantStorage } from '@/shared/storage';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { useOptionalOrganization } from '@/core/organizations/OrganizationProvider';
 import {
   Hourglass,
   Clock,
@@ -22,8 +22,7 @@ import {
   type SeatTimerSlot,
   type SeatTimerStatus,
 } from '../domain/seatTimerBillingEngine';
-
-const STORAGE_KEY_SEAT_TIMERS = 'moa_seat_timer_slots_data';
+import { listSeatTimerSlots, saveSeatTimerSlot } from '../services/seatTimerStorage';
 
 const DEFAULT_SLOTS: SeatTimerSlot[] = [
   {
@@ -89,9 +88,35 @@ const DEFAULT_SLOTS: SeatTimerSlot[] = [
 ];
 
 export const SeatTimerBillingView: React.FC = () => {
-  const [slots, setSlots] = useTenantStorage<SeatTimerSlot[]>('seat_timer_slots_data', DEFAULT_SLOTS);
+  const orgContext = useOptionalOrganization();
+  const orgId = orgContext?.currentOrganization?.id ?? null;
 
+  const [slots, setSlots] = useState<SeatTimerSlot[]>(DEFAULT_SLOTS);
+  const [syncedToServer, setSyncedToServer] = useState(false);
   const [currentTimeStr, setCurrentTimeStr] = useState<string>(() => new Date().toISOString());
+
+  const loadSlots = useCallback(async () => {
+    if (!orgId) {
+      setSyncedToServer(false);
+      return;
+    }
+    try {
+      const res = await listSeatTimerSlots(orgId);
+      if (res.slots.length > 0) {
+        setSlots(res.slots);
+        setSyncedToServer(res.syncedToServer);
+      } else {
+        setSyncedToServer(false);
+      }
+    } catch (err) {
+      setSyncedToServer(false);
+      showToast.error(err, '좌석 타이머 정보를 불러오지 못했습니다.');
+    }
+  }, [orgId]);
+
+  useEffect(() => {
+    void loadSlots();
+  }, [loadSlots]);
 
   // 1초마다 시계 갱신
   useEffect(() => {
@@ -101,6 +126,21 @@ export const SeatTimerBillingView: React.FC = () => {
     return () => clearInterval(timer);
   }, []);
 
+  const persistSlotUpdate = async (updated: SeatTimerSlot, onSuccessMsg: string, kind: 'success' | 'info' = 'success') => {
+    if (!orgId) {
+      setSlots((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
+      showToast(onSuccessMsg, kind);
+      return;
+    }
+    try {
+      const res = await saveSeatTimerSlot(orgId, updated);
+      setSlots((prev) => prev.map((s) => (s.id === res.slot.id ? res.slot : s)));
+      setSyncedToServer(res.syncedToServer);
+      showToast(onSuccessMsg, kind);
+    } catch (err) {
+      showToast.error(err, '좌석 상태 저장에 실패했습니다.');
+    }
+  };
 
   const summary = useMemo(() => {
     return summarizeSeatTimerBoard(slots, currentTimeStr);
@@ -108,60 +148,47 @@ export const SeatTimerBillingView: React.FC = () => {
 
   const handleCheckOut = (slot: SeatTimerSlot) => {
     const billing = calculateSeatTimerBilling(slot, currentTimeStr);
-    setSlots((prev) =>
-      prev.map((s) => {
-        if (s.id === slot.id) {
-          return {
-            ...s,
-            status: 'CLEANING',
-            assignedUser: undefined,
-            startTime: undefined,
-          };
-        }
-        return s;
-      })
-    );
-    showToast(
+    const updated: SeatTimerSlot = {
+      ...slot,
+      status: 'CLEANING',
+      assignedUser: undefined,
+      startTime: undefined,
+    };
+    void persistSlotUpdate(
+      updated,
       `[${slot.slotNumber}] 퇴실 정산 완료: 총 이용요금 ${formatCurrency(billing.totalFee)} (초과과금 ${formatCurrency(billing.overdueFee)} 포함)`,
       'success'
     );
   };
 
   const handleFinishCleaning = (slotId: string) => {
-    setSlots((prev) =>
-      prev.map((s) => {
-        if (s.id === slotId) {
-          return { ...s, status: 'AVAILABLE' };
-        }
-        return s;
-      })
+    const target = slots.find((s) => s.id === slotId);
+    if (!target) return;
+    void persistSlotUpdate(
+      { ...target, status: 'AVAILABLE' },
+      '청소/소독 완료! 즉시 입실 가능 상태로 전환되었습니다.',
+      'info'
     );
-    showToast('청소/소독 완료! 즉시 입실 가능 상태로 전환되었습니다.', 'info');
   };
 
   const handleQuickCheckIn = (slot: SeatTimerSlot) => {
     const name = '방문 고객';
-    showToast('방문 고객 입실 처리가 완료되었습니다.', 'success');
-
-    setSlots((prev) =>
-      prev.map((s) => {
-        if (s.id === slot.id) {
-          return {
-            ...s,
-            status: 'OCCUPIED',
-            assignedUser: { name, phone: '010-0000-0000' },
-            startTime: new Date().toISOString(),
-          };
-        }
-        return s;
-      })
+    const updated: SeatTimerSlot = {
+      ...slot,
+      status: 'OCCUPIED',
+      assignedUser: { name, phone: '010-0000-0000' },
+      startTime: new Date().toISOString(),
+    };
+    void persistSlotUpdate(
+      updated,
+      `[${slot.slotNumber}] ${name}님 입실 체크인 되었습니다. 타이머가 시작됩니다.`,
+      'success'
     );
-    showToast(`[${slot.slotNumber}] ${name}님 입실 체크인 되었습니다. 타이머가 시작됩니다.`, 'success');
   };
 
   return (
     <div className="p-6 max-w-7xl mx-auto space-y-6">
-      <LocalStorageNoticeBanner featureName="좌석 타이머·시간 과금" />
+      {!syncedToServer && <LocalStorageNoticeBanner featureName="좌석 타이머·시간 과금" />}
       {/* 헤더 */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-5">
         <div>

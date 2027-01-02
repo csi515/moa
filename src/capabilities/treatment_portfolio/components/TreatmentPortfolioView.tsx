@@ -1,5 +1,5 @@
-import { useTenantStorage } from '@/shared/storage';
 import React, { useState, useEffect, useMemo } from 'react';
+import { useOptionalOrganization } from '@/core/organizations/OrganizationProvider';
 import {
   Sparkles,
   Search,
@@ -26,8 +26,7 @@ import {
   type StyleCategory,
   type UpsellOption,
 } from '../domain/treatmentPortfolioEngine';
-
-const STORAGE_KEY_PORTFOLIO = 'moa_treatment_portfolio_items_data';
+import { listPortfolioStyles } from '../services/treatmentPortfolioStorage';
 
 const DEFAULT_STYLES: PortfolioStyleItem[] = [
   {
@@ -102,7 +101,37 @@ const DEFAULT_STYLES: PortfolioStyleItem[] = [
 ];
 
 export const TreatmentPortfolioView: React.FC = () => {
-  const [styles, setStyles] = useTenantStorage<PortfolioStyleItem[]>('treatment_portfolio_styles', DEFAULT_STYLES);
+  const orgContext = useOptionalOrganization();
+  const orgId = orgContext?.currentOrganization?.id ?? null;
+
+  const [styles, setStyles] = useState<PortfolioStyleItem[]>(DEFAULT_STYLES);
+  const [syncedToServer, setSyncedToServer] = useState(false);
+
+  useEffect(() => {
+    if (!orgId) {
+      setSyncedToServer(false);
+      return;
+    }
+    let cancelled = false;
+    void listPortfolioStyles(orgId)
+      .then((res) => {
+        if (cancelled) return;
+        if (res.styles.length > 0) {
+          setStyles(res.styles);
+          setSyncedToServer(res.syncedToServer);
+        } else {
+          setSyncedToServer(false);
+        }
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setSyncedToServer(false);
+        showToast.error(err, '시술 포트폴리오를 불러오지 못했습니다.');
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [orgId]);
 
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
@@ -139,7 +168,7 @@ export const TreatmentPortfolioView: React.FC = () => {
 
   return (
     <div className="p-6 max-w-7xl mx-auto space-y-6">
-      <LocalStorageNoticeBanner featureName="시술·스타일 포트폴리오" />
+      {!syncedToServer && <LocalStorageNoticeBanner featureName="시술·스타일 포트폴리오" />}
       {/* 헤더 */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-5">
         <div>

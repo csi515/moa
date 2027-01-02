@@ -30,13 +30,13 @@
     "kind": "core-out"
   },
   {
-    "file": "src/core/schedules/classAttendanceLedger.ts",
-    "spec": "@/capabilities/attendance/domain/classAttendanceLedger",
+    "file": "src/core/schedules/domainRoles.test.ts",
+    "spec": "@/capabilities/scheduling/capacity/types",
     "kind": "core-out"
   },
   {
     "file": "src/core/schedules/domainRoles.test.ts",
-    "spec": "@/capabilities/scheduling/capacity/types",
+    "spec": "@/capabilities/attendance/domain/classAttendanceLedger",
     "kind": "core-out"
   },
   {
@@ -205,11 +205,6 @@
     "kind": "capability-cross"
   },
   {
-    "file": "src/capabilities/commerce/textbookTypes.ts",
-    "spec": "@/capabilities/billing/finance/paymentMethod",
-    "kind": "capability-cross"
-  },
-  {
     "file": "src/capabilities/commission_payroll/ui/InstructorContractModal.tsx",
     "spec": "@/capabilities/digital_contract",
     "kind": "capability-cross"
@@ -260,6 +255,26 @@
     "kind": "capability-cross"
   },
   {
+    "file": "src/capabilities/roster/components/StudentFormModal.tsx",
+    "spec": "@/capabilities/transport",
+    "kind": "capability-cross"
+  },
+  {
+    "file": "src/capabilities/roster/components/StudentListView.tsx",
+    "spec": "@/capabilities/transport",
+    "kind": "capability-cross"
+  },
+  {
+    "file": "src/capabilities/roster/components/StudentListView.tsx",
+    "spec": "@/capabilities/attendance/infrastructure/attendanceStorage",
+    "kind": "capability-cross"
+  },
+  {
+    "file": "src/capabilities/roster/components/StudentListView.tsx",
+    "spec": "@/capabilities/commerce/infrastructure/commerceStorage",
+    "kind": "capability-cross"
+  },
+  {
     "file": "src/capabilities/roster/components/detail/StudentDetailAttendanceTab.tsx",
     "spec": "@/capabilities/attendance",
     "kind": "capability-cross"
@@ -267,16 +282,6 @@
   {
     "file": "src/capabilities/roster/components/detail/StudentDetailConsultationsTab.tsx",
     "spec": "@/capabilities/consultation/types",
-    "kind": "capability-cross"
-  },
-  {
-    "file": "src/capabilities/roster/components/detail/studentDetailExtensions.ts",
-    "spec": "@/capabilities/attendance",
-    "kind": "capability-cross"
-  },
-  {
-    "file": "src/capabilities/roster/components/detail/studentDetailExtensions.ts",
-    "spec": "@/capabilities/commerce/textbookTypes",
     "kind": "capability-cross"
   },
   {
@@ -310,6 +315,16 @@
     "kind": "capability-cross"
   },
   {
+    "file": "src/capabilities/roster/components/detail/studentDetailExtensions.ts",
+    "spec": "@/capabilities/attendance",
+    "kind": "capability-cross"
+  },
+  {
+    "file": "src/capabilities/roster/components/detail/studentDetailExtensions.ts",
+    "spec": "@/capabilities/commerce/textbookTypes",
+    "kind": "capability-cross"
+  },
+  {
     "file": "src/capabilities/roster/components/detail/studentManualAttendanceClass.test.ts",
     "spec": "@/capabilities/attendance/dayAttendance",
     "kind": "capability-cross"
@@ -317,6 +332,16 @@
   {
     "file": "src/capabilities/roster/components/detail/studentManualAttendanceClass.ts",
     "spec": "@/capabilities/attendance/dayAttendance",
+    "kind": "capability-cross"
+  },
+  {
+    "file": "src/capabilities/roster/components/form/StudentPickupSection.tsx",
+    "spec": "@/capabilities/transport/types",
+    "kind": "capability-cross"
+  },
+  {
+    "file": "src/capabilities/roster/components/form/StudentPickupSection.tsx",
+    "spec": "@/capabilities/transport/types",
     "kind": "capability-cross"
   },
   {
@@ -330,21 +355,6 @@
     "kind": "capability-cross"
   },
   {
-    "file": "src/capabilities/roster/components/form/StudentPickupSection.tsx",
-    "spec": "@/capabilities/transport/types",
-    "kind": "capability-cross"
-  },
-  {
-    "file": "src/capabilities/roster/components/form/StudentPickupSection.tsx",
-    "spec": "@/capabilities/transport/types",
-    "kind": "capability-cross"
-  },
-  {
-    "file": "src/capabilities/roster/components/StudentFormModal.tsx",
-    "spec": "@/capabilities/transport",
-    "kind": "capability-cross"
-  },
-  {
     "file": "src/capabilities/roster/components/studentListHelpers.ts",
     "spec": "@/capabilities/attendance",
     "kind": "capability-cross"
@@ -352,21 +362,6 @@
   {
     "file": "src/capabilities/roster/components/studentListHelpers.ts",
     "spec": "@/capabilities/billing/finance/billingLedgerTypes",
-    "kind": "capability-cross"
-  },
-  {
-    "file": "src/capabilities/roster/components/StudentListView.tsx",
-    "spec": "@/capabilities/transport",
-    "kind": "capability-cross"
-  },
-  {
-    "file": "src/capabilities/roster/components/StudentListView.tsx",
-    "spec": "@/capabilities/attendance/infrastructure/attendanceStorage",
-    "kind": "capability-cross"
-  },
-  {
-    "file": "src/capabilities/roster/components/StudentListView.tsx",
-    "spec": "@/capabilities/commerce/infrastructure/commerceStorage",
     "kind": "capability-cross"
   },
   {

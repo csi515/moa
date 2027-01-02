@@ -1,4 +1,4 @@
-import type { PaymentMethod } from '@/capabilities/billing/finance/paymentMethod';
+import type { PaymentMethod } from '@/core/types/payment';
 
 export interface Textbook {
   id: string;
