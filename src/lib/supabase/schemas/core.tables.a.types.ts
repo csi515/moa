@@ -15,6 +15,9 @@ export type CoreTablesA = {
       approved_at: string | null;
       confirmed_at: string | null;
       checked_in_at: string | null;
+      cancel_reason: string | null;
+      cancelled_at: string | null;
+      refund_status: string;
       created_at: string;
       updated_at: string;
     };
@@ -30,6 +33,9 @@ export type CoreTablesA = {
       approved_at?: string | null;
       confirmed_at?: string | null;
       checked_in_at?: string | null;
+      cancel_reason?: string | null;
+      cancelled_at?: string | null;
+      refund_status?: string;
       created_at?: string;
       updated_at?: string;
     };
@@ -70,8 +76,10 @@ export type CoreTablesA = {
       blocked_keywords: string[];
       verify_doc_url: string | null;
       verify_status: string;
+      verify_note: string | null;
       noshow_count: number;
       is_blacklisted: boolean;
+      blacklist_reason: string | null;
       created_at: string;
       updated_at: string;
     };
@@ -88,8 +96,10 @@ export type CoreTablesA = {
       blocked_keywords?: string[];
       verify_doc_url?: string | null;
       verify_status?: string;
+      verify_note?: string | null;
       noshow_count?: number;
       is_blacklisted?: boolean;
+      blacklist_reason?: string | null;
       created_at?: string;
       updated_at?: string;
     };

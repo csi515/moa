@@ -6,6 +6,10 @@
  */
 import type { AcademyEvent } from '@/core/events';
 import {
+  formatKoreanWonLabel,
+  renderNoticeLines,
+} from '@/shared/notice/noticeTemplateEngine';
+import {
   renderContestSvgAward,
   type ContestEntry,
   type EventContest,
@@ -100,9 +104,7 @@ export function partitionAchievementExportItems(
 }
 
 function formatKoreanWon(amount?: number): string {
-  const safe = Math.max(0, Math.round(Number(amount ?? 0)));
-  if (safe === 0) return '무료';
-  return `${safe.toLocaleString('ko-KR')}원`;
+  return formatKoreanWonLabel(amount);
 }
 
 /**
@@ -113,22 +115,29 @@ export function buildRecruitmentNoticeText(params: {
   venueName: string;
 }): string {
   const { event, venueName } = params;
-  const lines = [
-    `[${venueName}] ${event.title} 참가 안내`,
-    '',
-    `안녕하세요. ${venueName}입니다.`,
-    `다가오는 '${event.title}' 일정을 아래와 같이 안내드립니다.`,
-    '',
-    `- 일시: ${event.startDate}`,
-    `- 장소: ${venueName}`,
-    `- 참가비: ${formatKoreanWon(event.participationFee)}`,
-  ];
-  if (event.description?.trim()) {
-    lines.push(`- 안내: ${event.description.trim()}`);
-  }
-  lines.push('', '참가 희망 여부와 연주곡을 회신해 주시면 순번 및 준비 일정을 안내드리겠습니다.');
-  lines.push('감사합니다.');
-  return lines.join('\n');
+  return renderNoticeLines(
+    [
+      '[{{venue}}] {{title}} 참가 안내',
+      '',
+      '안녕하세요. {{venue}}입니다.',
+      "다가오는 '{{title}}' 일정을 아래와 같이 안내드립니다.",
+      '',
+      '- 일시: {{date}}',
+      '- 장소: {{venue}}',
+      '- 참가비: {{fee}}',
+      Boolean(event.description?.trim()) && '- 안내: {{description}}',
+      '',
+      '참가 희망 여부와 연주곡을 회신해 주시면 순번 및 준비 일정을 안내드리겠습니다.',
+      '감사합니다.',
+    ],
+    {
+      venue: venueName,
+      title: event.title,
+      date: event.startDate,
+      fee: formatKoreanWon(event.participationFee),
+      description: event.description?.trim(),
+    }
+  );
 }
 
 /**
@@ -141,21 +150,25 @@ export function buildPendingFollowUpNoticeText(params: {
   pieceTitle?: string;
 }): string {
   const { event, venueName, participantName, pieceTitle } = params;
-  const lines = [
-    `[${venueName}] ${participantName} ${event.title} 참가 확인 안내`,
-    '',
-    `안녕하세요. ${venueName}입니다.`,
-    `'${event.title}' (${event.startDate}) 참가 여부를 확인드리고자 연락드립니다.`,
-  ];
-  if (pieceTitle?.trim()) {
-    lines.push(`현재 준비/희망 곡은 '${pieceTitle.trim()}'으로 메모되어 있습니다.`);
-  }
-  lines.push(
-    '',
-    '편하신 시간에 참가 여부(참가/보류/불참)를 회신해 주시면 무대 순서 편성에 반영하겠습니다.',
-    '궁금하신 점이 있으시면 언제든 문의해 주세요. 감사합니다.'
+  return renderNoticeLines(
+    [
+      '[{{venue}}] {{participant}} {{title}} 참가 확인 안내',
+      '',
+      '안녕하세요. {{venue}}입니다.',
+      "'{{title}}' ({{date}}) 참가 여부를 확인드리고자 연락드립니다.",
+      Boolean(pieceTitle?.trim()) && "현재 준비/희망 곡은 '{{pieceTitle}}'으로 메모되어 있습니다.",
+      '',
+      '편하신 시간에 참가 여부(참가/보류/불참)를 회신해 주시면 무대 순서 편성에 반영하겠습니다.',
+      '궁금하신 점이 있으시면 언제든 문의해 주세요. 감사합니다.',
+    ],
+    {
+      venue: venueName,
+      participant: participantName,
+      title: event.title,
+      date: event.startDate,
+      pieceTitle: pieceTitle?.trim(),
+    }
   );
-  return lines.join('\n');
 }
 
 /**
@@ -167,23 +180,30 @@ export function buildRehearsalOrderNoticeText(params: {
 }): string {
   const { contest, entries } = params;
   const sorted = [...entries].sort((a, b) => a.entryOrder - b.entryOrder);
-  const lines = [
-    `[${contest.venueName}] ${contest.title} 순서 안내`,
-    '',
-    `안녕하세요. ${contest.venueName}입니다.`,
-    `행사 당일 무대 순서를 안내드립니다. (일시: ${contest.eventDate})`,
-    '',
-  ];
-  if (sorted.length === 0) {
-    lines.push('아직 확정된 참가 순서가 없습니다.');
-  } else {
-    for (const item of sorted) {
-      const padOrder = String(item.entryOrder).padStart(2, '0');
-      lines.push(`No.${padOrder} ${item.participantName} — ${item.performancePiece}`);
+  const bodyLines =
+    sorted.length === 0
+      ? ['아직 확정된 참가 순서가 없습니다.']
+      : sorted.map(
+          (item) =>
+            `No.${String(item.entryOrder).padStart(2, '0')} ${item.participantName} — ${item.performancePiece}`
+        );
+  return renderNoticeLines(
+    [
+      '[{{venue}}] {{title}} 순서 안내',
+      '',
+      '안녕하세요. {{venue}}입니다.',
+      '행사 당일 무대 순서를 안내드립니다. (일시: {{date}})',
+      '',
+      ...bodyLines,
+      '',
+      '리허설 및 복장 안내는 원내 공지를 확인해 주세요. 많은 응원 부탁드립니다!',
+    ],
+    {
+      venue: contest.venueName,
+      title: contest.title,
+      date: contest.eventDate,
     }
-  }
-  lines.push('', '리허설 및 복장 안내는 원내 공지를 확인해 주세요. 많은 응원 부탁드립니다!');
-  return lines.join('\n');
+  );
 }
 
 /**
@@ -195,22 +215,34 @@ export function buildAwardCongratsNoticeText(params: {
   entries: readonly ContestEntry[];
 }): string {
   const { event, venueName, entries } = params;
-  const lines = [
-    `[${venueName}] ${event.title} 마무리 및 감사 인사`,
-    '',
-    `안녕하세요. ${venueName}입니다.`,
-    `많은 분들의 응원 속에 '${event.title}' (${event.startDate})를 무사히 마쳤습니다.`,
-    '무대를 빛내준 모든 참가자들과 응원해 주신 학부모님께 진심으로 감사드립니다.',
-  ];
-  if (entries.length > 0) {
-    lines.push('', `[참가자 ${entries.length}명]`);
-    for (const item of entries) {
-      const award = item.awardTitle ? ` · ${item.awardTitle}` : '';
-      lines.push(`- ${item.participantName} (${item.performancePiece}${award})`);
+  const summaryLines =
+    entries.length > 0
+      ? [
+          '',
+          `[참가자 ${entries.length}명]`,
+          ...entries.map((item) => {
+            const award = item.awardTitle ? ` · ${item.awardTitle}` : '';
+            return `- ${item.participantName} (${item.performancePiece}${award})`;
+          }),
+        ]
+      : [];
+  return renderNoticeLines(
+    [
+      '[{{venue}}] {{title}} 마무리 및 감사 인사',
+      '',
+      '안녕하세요. {{venue}}입니다.',
+      "많은 분들의 응원 속에 '{{title}}' ({{date}})를 무사히 마쳤습니다.",
+      '무대를 빛내준 모든 참가자들과 응원해 주신 학부모님께 진심으로 감사드립니다.',
+      ...summaryLines,
+      '',
+      '소중한 경험이 다음 성장으로 이어질 수 있도록 계속 함께하겠습니다. 감사합니다.',
+    ],
+    {
+      venue: venueName,
+      title: event.title,
+      date: event.startDate,
     }
-  }
-  lines.push('', '소중한 경험이 다음 성장으로 이어질 수 있도록 계속 함께하겠습니다. 감사합니다.');
-  return lines.join('\n');
+  );
 }
 
 /**

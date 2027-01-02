@@ -1144,6 +1144,49 @@ export type CoreFunctions = {
     };
     Returns: Json;
   };
+  update_dating_org_settings: {
+    Args: {
+      p_organization_id: string;
+      p_noshow_threshold: number;
+      p_doc_retention_days: number;
+    };
+    Returns: Json;
+  };
+  set_dating_customer_verification: {
+    Args: {
+      p_organization_id: string;
+      p_customer_id: string;
+      p_verify_status: string;
+      p_verify_note?: string | null;
+    };
+    Returns: Json;
+  };
+  mark_dating_noshow_and_blacklist: {
+    Args: {
+      p_organization_id: string;
+      p_customer_id: string;
+      p_action: string;
+      p_reason?: string | null;
+      p_threshold?: number | null;
+    };
+    Returns: Json;
+  };
+  cancel_dating_application_atomic: {
+    Args: {
+      p_organization_id: string;
+      p_application_id: string;
+      p_refund_status?: string;
+      p_reason?: string | null;
+    };
+    Returns: Json;
+  };
+  list_dating_match_results_admin: {
+    Args: {
+      p_organization_id: string;
+      p_event_id: string;
+    };
+    Returns: Json;
+  };
   fn_book_event_plan_with_turnaround_atomic: {
     Args: {
       p_organization_id: string;
