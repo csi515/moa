@@ -1,22 +1,29 @@
-import { getTenantStorageKey } from '@/shared/utils/tenantStorage';
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  Clock,
   FileText,
+  Palette,
   Plus,
   Search,
-  Calendar,
-  Sparkles,
-  AlertCircle,
-  Clock,
-  Palette,
-  X,
-  User,
-  CheckCircle2,
+  Trash2,
 } from 'lucide-react';
+import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { showToast } from '@/shared/feedback/uiFeedback';
 import { LocalStorageNoticeBanner } from '@/shared/components';
-import { Button, EmptyState, Input, Modal } from '@/shared/components/ui';
+import {
+  AlertBanner,
+  Button,
+  EmptyState,
+  FormField,
+  FormModal,
+  FORM_CONTROL_CLASS,
+  Input,
+  PageListSkeleton,
+  Select,
+} from '@/shared/components/ui';
 import { StatusBadge } from '@/shared/components/ui/StatusBadge';
+import { useAsyncLock } from '@/shared/hooks';
+import { useDirtyFormGuard } from '@/shared/hooks/useDirtyFormGuard';
 import { formatCurrency } from '@/utils/formatters';
 import { todayIsoLocal } from '@/shared/utils/localDate';
 import {
@@ -25,35 +32,88 @@ import {
   type NormalizedTreatmentEntry,
   type RawTreatmentInput,
 } from '../domain/treatmentChartEngine';
+import {
+  deleteTreatmentChartEntry,
+  listTreatmentChartEntries,
+  saveTreatmentChartEntry,
+} from '../services/treatmentChartStorage';
 
-const STORAGE_KEY_CHARTS = 'moa_treatment_chart_entries';
+const TREATMENT_CATEGORIES = [
+  '피부 재생 케어',
+  '수분 진정 케어',
+  '윤곽 · 리프팅',
+  '헤어 염색 & 케어',
+  '헤어 펌 & 커트',
+  '젤네일 아트',
+  '속눈썹 & 왁싱',
+  '타투 & 반영구',
+  '반려동물 위생 미용',
+] as const;
 
 export const TreatmentChartManagementView: React.FC = () => {
+  const { currentOrganization } = useOrganization();
+  const orgId = currentOrganization?.id;
+
   const [entries, setEntries] = useState<NormalizedTreatmentEntry[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [syncedToServer, setSyncedToServer] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const { withLock, isLocked: busy } = useAsyncLock();
+
+  const loadEntries = useCallback(async () => {
+    if (!orgId) {
+      setEntries([]);
+      setSyncedToServer(false);
+      return;
+    }
+    setLoading(true);
+    setLoadError(null);
+    try {
+      const res = await listTreatmentChartEntries(orgId);
+      setEntries(res.entries);
+      setSyncedToServer(res.syncedToServer);
+    } catch (err) {
+      setLoadError(err instanceof Error ? err.message : '시술 차트를 불러오지 못했습니다.');
+    } finally {
+      setLoading(false);
+    }
+  }, [orgId]);
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(getTenantStorageKey(STORAGE_KEY_CHARTS));
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        setEntries(Array.isArray(parsed) ? parsed : []);
-      } else {
-        setEntries([]);
-      }
-    } catch {
-      setEntries([]);
-    }
-  }, []);
+    void loadEntries();
+  }, [loadEntries]);
 
-  const saveEntries = (next: NormalizedTreatmentEntry[]) => {
-    setEntries(next);
-    try {
-      localStorage.setItem(getTenantStorageKey(STORAGE_KEY_CHARTS), JSON.stringify(next));
-    } catch {
-      // 무시
+  const handleCreated = async (newEntry: NormalizedTreatmentEntry) => {
+    if (!orgId) {
+      showToast('사업장 정보를 찾을 수 없습니다.', 'error');
+      return;
     }
+    await withLock(async () => {
+      try {
+        const res = await saveTreatmentChartEntry(orgId, newEntry);
+        setEntries((prev) => [res.entry, ...prev.filter((item) => item.id !== res.entry.id)]);
+        setSyncedToServer(res.syncedToServer);
+        setIsModalOpen(false);
+        showToast('시술 차트가 저장되었습니다.', 'success');
+      } catch (err) {
+        showToast.error(err, '시술 차트 저장에 실패했습니다.');
+      }
+    });
+  };
+
+  const handleDelete = async (entryId: string) => {
+    if (!orgId) return;
+    await withLock(async () => {
+      try {
+        await deleteTreatmentChartEntry(orgId, entryId);
+        setEntries((prev) => prev.filter((item) => item.id !== entryId));
+        showToast('시술 차트가 삭제되었습니다.', 'success');
+      } catch (err) {
+        showToast.error(err, '시술 차트 삭제에 실패했습니다.');
+      }
+    });
   };
 
   const filteredEntries = useMemo(() => {
@@ -70,19 +130,20 @@ export const TreatmentChartManagementView: React.FC = () => {
 
   return (
     <div className="max-w-6xl mx-auto space-y-6 pt-2 pb-12">
-      {/* 헤더 */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-2 mb-1.5">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-pink-50 text-pink-700 rounded-full text-xs font-semibold">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-rose-50 text-rose-700 rounded-full text-xs font-semibold">
               <Palette className="w-3.5 h-3.5" />
               <span>고객 맞춤 시술 이력</span>
             </div>
-            <StatusBadge status="warning" size="sm">로컬 기록 전용</StatusBadge>
+            <StatusBadge status={syncedToServer ? 'success' : 'warning'} size="sm">
+              {syncedToServer ? '서버 동기화' : '로컬 기록 전용'}
+            </StatusBadge>
           </div>
           <h1 className="text-2xl font-black text-slate-900 tracking-tight">시술·관리 차트</h1>
           <p className="text-xs text-slate-500 mt-1">
-            헤어 약재 배합, 네일 컬러 번호, 피부 케어 로그 및 재방문 주기를 관리합니다.
+            피부 케어 로그, 약재 배합, 네일 컬러 번호 및 재방문 주기를 관리합니다.
           </p>
         </div>
 
@@ -90,16 +151,22 @@ export const TreatmentChartManagementView: React.FC = () => {
           type="button"
           variant="primary"
           size="md"
+          disabled={!orgId}
+          leftIcon={<Plus className="w-4 h-4" />}
           onClick={() => setIsModalOpen(true)}
         >
-          <Plus className="w-4 h-4" />
-          <span>신규 시술 차트 기록</span>
+          신규 시술 차트 기록
         </Button>
       </div>
 
-      <LocalStorageNoticeBanner featureName="시술·관리 차트" />
+      {!syncedToServer && <LocalStorageNoticeBanner featureName="시술·관리 차트" />}
 
-      {/* 검색 & 통계 바 */}
+      {loadError && (
+        <AlertBanner variant="error" title="시술 차트 조회 실패">
+          {loadError}
+        </AlertBanner>
+      )}
+
       <div className="flex items-center justify-between gap-4 bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs">
         <div className="relative flex-1 max-w-sm">
           <Input
@@ -111,13 +178,14 @@ export const TreatmentChartManagementView: React.FC = () => {
             placeholder="고객명, 시술 카테고리, 약재 배합 검색"
           />
         </div>
-        <div className="text-xs text-slate-400 font-semibold">
-          누적 차트 <span className="text-pink-600 font-bold">{entries.length}</span>건
+        <div className="text-xs text-slate-400 font-semibold tabular-nums">
+          누적 차트 <span className="text-rose-600 font-bold">{entries.length}</span>건
         </div>
       </div>
 
-      {/* 차트 카드 그리드 */}
-      {filteredEntries.length === 0 ? (
+      {loading ? (
+        <PageListSkeleton rows={3} />
+      ) : filteredEntries.length === 0 ? (
         <EmptyState
           icon={<FileText className="w-8 h-8" />}
           title={searchTerm.trim() ? '검색된 시술 차트가 없습니다' : '등록된 시술 차트가 없습니다'}
@@ -129,137 +197,184 @@ export const TreatmentChartManagementView: React.FC = () => {
           action={
             searchTerm.trim()
               ? { label: '검색 초기화', onClick: () => setSearchTerm('') }
-              : { label: '신규 시술 차트 기록', onClick: () => setIsModalOpen(true), icon: <Plus className="w-4 h-4" /> }
+              : orgId
+                ? {
+                    label: '신규 시술 차트 기록',
+                    onClick: () => setIsModalOpen(true),
+                    icon: <Plus className="w-4 h-4" />,
+                  }
+                : undefined
           }
         />
       ) : (
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {filteredEntries.map((entry) => {
-          // 재방문 예측 (기본 4주 주기)
-          const prediction = predictNextVisitDate({
-            lastPerformedDate: entry.performedDate,
-            cycleWeeks: 4,
-            currentDate: todayIsoLocal(),
-          });
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {filteredEntries.map((entry) => {
+            const prediction = predictNextVisitDate({
+              lastPerformedDate: entry.performedDate,
+              cycleWeeks: 4,
+              currentDate: todayIsoLocal(),
+            });
 
-          return (
-            <div
-              key={entry.id}
-              className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3.5 shadow-xs hover:shadow-md transition-shadow flex flex-col justify-between"
-            >
-              <div className="space-y-2.5">
-                {/* 상단: 고객명 & 카테고리 & 재방문 상태 */}
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <span className="text-xs font-extrabold text-slate-900 block">
-                      {entry.customerId.replace('cust-', '')} 고객님
-                    </span>
-                    <span className="text-[11px] text-slate-400">{entry.practitionerId}</span>
-                  </div>
-                  <span className="px-2 py-0.5 rounded-md bg-pink-50 text-pink-700 text-[10px] font-bold">
-                    {entry.category}
-                  </span>
-                </div>
-
-                {/* 약재 배합 & 시술 레시피 */}
-                <div className="bg-slate-50 rounded-xl p-3 border border-slate-100 space-y-1.5">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
-                    시술 레시피 / 배합 특이사항
-                  </span>
-                  <p className="text-xs text-slate-700 leading-relaxed font-medium">
-                    {entry.formulaSummary}
-                  </p>
-                </div>
-
-                {/* 컬러 코드 배지 (있을 경우) */}
-                {entry.colorCodes.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5 items-center">
-                    <span className="text-[10px] text-slate-400 font-semibold mr-1">사용 컬러:</span>
-                    {entry.colorCodes.map((code, idx) => (
-                      <span
-                        key={idx}
-                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-mono font-bold"
-                      >
-                        {code.startsWith('#') && (
-                          <span
-                            className="w-2.5 h-2.5 rounded-full border border-black/10 inline-block"
-                            style={{ backgroundColor: code }}
-                          />
-                        )}
-                        {code}
+            return (
+              <div
+                key={entry.id}
+                className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3.5 shadow-xs hover:shadow-md transition-shadow flex flex-col justify-between"
+              >
+                <div className="space-y-2.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <span className="text-xs font-extrabold text-slate-900 block truncate">
+                        {entry.customerId.replace('cust-', '')} 고객님
                       </span>
-                    ))}
+                      <span className="text-[11px] text-slate-400">{entry.practitionerId}</span>
+                    </div>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <StatusBadge status="info" size="sm">
+                        {entry.category}
+                      </StatusBadge>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-md"
+                        disabled={busy}
+                        aria-label="시술 차트 삭제"
+                        onClick={() => void handleDelete(entry.id)}
+                        className="text-slate-400 hover:text-rose-600"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </Button>
+                    </div>
                   </div>
-                )}
-              </div>
 
-              {/* 하단: 시술일 & 재방문 주기 & 금액 */}
-              <div className="pt-3 border-t border-slate-100 space-y-2 text-xs">
-                <div className="flex items-center justify-between text-slate-500">
-                  <span>시술 일자</span>
-                  <span className="font-semibold text-slate-700">{entry.performedDate}</span>
+                  <div className="bg-slate-50 rounded-xl p-3 border border-slate-100 space-y-1.5">
+                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                      시술 레시피 / 배합 특이사항
+                    </span>
+                    <p className="text-xs text-slate-700 leading-relaxed font-medium">
+                      {entry.formulaSummary}
+                    </p>
+                  </div>
+
+                  {entry.colorCodes.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5 items-center">
+                      <span className="text-[10px] text-slate-400 font-semibold mr-1">
+                        사용 컬러/코드:
+                      </span>
+                      {entry.colorCodes.map((code, idx) => (
+                        <span
+                          key={idx}
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-mono font-bold"
+                        >
+                          {code.startsWith('#') && (
+                            <span
+                              className="w-2.5 h-2.5 rounded-full border border-black/10 inline-block"
+                              style={{ backgroundColor: code }}
+                            />
+                          )}
+                          {code}
+                        </span>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
-                <div className="flex items-center justify-between">
-                  <span className="text-slate-500">재방문 예정</span>
-                  <span
-                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold ${
-                      prediction.isOverdue
-                        ? 'bg-rose-50 text-rose-600'
+                <div className="pt-3 border-t border-slate-100 space-y-2 text-xs">
+                  <div className="flex items-center justify-between text-slate-500">
+                    <span>시술 일자</span>
+                    <span className="font-semibold text-slate-700 tabular-nums">
+                      {entry.performedDate}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between">
+                    <span className="text-slate-500">재방문 예정</span>
+                    <StatusBadge
+                      status={
+                        prediction.isOverdue
+                          ? 'danger'
+                          : prediction.isDue
+                            ? 'warning'
+                            : 'success'
+                      }
+                      size="sm"
+                      icon={<Clock className="w-2.5 h-2.5" />}
+                    >
+                      {prediction.isOverdue
+                        ? `방문 시기 초과 (${Math.abs(prediction.daysRemaining)}일)`
                         : prediction.isDue
-                        ? 'bg-amber-50 text-amber-700'
-                        : 'bg-emerald-50 text-emerald-700'
-                    }`}
-                  >
-                    <Clock className="w-2.5 h-2.5" />
-                    {prediction.isOverdue
-                      ? `방문 시기 초과 (${Math.abs(prediction.daysRemaining)}일 지남)`
-                      : prediction.isDue
-                      ? `방문 도래 (${prediction.daysRemaining}일 남음)`
-                      : `${prediction.targetVisitDate} (${prediction.daysRemaining}일 후)`}
-                  </span>
-                </div>
+                          ? `방문 도래 (${prediction.daysRemaining}일 남음)`
+                          : `${prediction.targetVisitDate} (${prediction.daysRemaining}일 후)`}
+                    </StatusBadge>
+                  </div>
 
-                <div className="flex items-center justify-between pt-1">
-                  <span className="text-slate-400 text-[11px]">결제 금액</span>
-                  <span className="font-bold text-slate-900 tabular-nums">{formatCurrency(entry.price)}</span>
+                  <div className="flex items-center justify-between pt-1">
+                    <span className="text-slate-400 text-[11px]">결제 금액</span>
+                    <span className="font-bold text-slate-900 tabular-nums">
+                      {formatCurrency(entry.price)}
+                    </span>
+                  </div>
                 </div>
               </div>
-            </div>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
       )}
 
-      {/* 신규 시술 차트 모달 */}
-      {isModalOpen && (
-        <NewTreatmentModal
-          onClose={() => setIsModalOpen(false)}
-          onCreated={(newEntry) => {
-            saveEntries([newEntry, ...entries]);
-            setIsModalOpen(false);
-            showToast('시술 차트가 성공적으로 등록되었습니다.', 'success');
-          }}
-        />
-      )}
+      <NewTreatmentModal
+        isOpen={isModalOpen}
+        submitting={busy}
+        onClose={() => setIsModalOpen(false)}
+        onCreated={handleCreated}
+      />
     </div>
   );
 };
 
 interface NewModalProps {
+  isOpen: boolean;
+  submitting: boolean;
   onClose: () => void;
-  onCreated: (entry: NormalizedTreatmentEntry) => void;
+  onCreated: (entry: NormalizedTreatmentEntry) => Promise<void>;
 }
 
-const NewTreatmentModal: React.FC<NewModalProps> = ({ onClose, onCreated }) => {
+const NewTreatmentModal: React.FC<NewModalProps> = ({
+  isOpen,
+  submitting,
+  onClose,
+  onCreated,
+}) => {
   const [customerName, setCustomerName] = useState('');
   const [practitionerName, setPractitionerName] = useState('');
-  const [category, setCategory] = useState('헤어 염색 & 케어');
+  const [category, setCategory] = useState<string>(TREATMENT_CATEGORIES[0]);
   const [formulaNotes, setFormulaNotes] = useState('');
   const [colorCodes, setColorCodes] = useState('');
   const [price, setPrice] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  useEffect(() => {
+    if (!isOpen) return;
+    setCustomerName('');
+    setPractitionerName('');
+    setCategory(TREATMENT_CATEGORIES[0]);
+    setFormulaNotes('');
+    setColorCodes('');
+    setPrice('');
+  }, [isOpen]);
+
+  const isDirty =
+    isOpen &&
+    (customerName.trim() !== '' ||
+      practitionerName.trim() !== '' ||
+      formulaNotes.trim() !== '' ||
+      colorCodes.trim() !== '' ||
+      price.trim() !== '');
+
+  const { handleModalConfirmClose } = useDirtyFormGuard({
+    isDirty,
+    confirmTitle: '시술 차트 작성 중단',
+    confirmMessage: '작성 중인 시술 차트가 있습니다. 창을 닫으시겠습니까?',
+  });
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!customerName.trim() || !formulaNotes.trim()) {
       showToast('고객명과 시술 내용을 입력해주세요.', 'warning');
@@ -279,112 +394,94 @@ const NewTreatmentModal: React.FC<NewModalProps> = ({ onClose, onCreated }) => {
       performedAt: new Date().toISOString(),
     };
 
-    const normalized = normalizeTreatmentEntry(`tc-${Date.now()}`, raw);
-    onCreated(normalized);
+    const id =
+      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : `tc-${Date.now()}`;
+    const normalized = normalizeTreatmentEntry(id, raw);
+    await onCreated(normalized);
   };
 
   return (
-    <Modal
-      isOpen={true}
+    <FormModal
+      isOpen={isOpen}
       onClose={onClose}
       title="신규 시술 차트 기록"
+      onSubmit={handleSubmit}
+      submitLabel="차트 저장"
+      isSubmitting={submitting}
+      submitDisabled={!customerName.trim() || !formulaNotes.trim()}
       maxWidth="md"
+      dirty={isDirty}
+      confirmClose={handleModalConfirmClose}
     >
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1.5">고객명</label>
-            <Input
-              type="text"
-              inputSize="sm"
-              value={customerName}
-              onChange={(e) => setCustomerName(e.target.value)}
-              placeholder="예: 김서연"
-              required
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1.5">담당 시술자</label>
-            <Input
-              type="text"
-              inputSize="sm"
-              value={practitionerName}
-              onChange={(e) => setPractitionerName(e.target.value)}
-              placeholder="예: 민지 디자이너"
-            />
-          </div>
-        </div>
-
-        <div>
-          <label className="block text-xs font-bold text-slate-700 mb-1.5">시술 카테고리</label>
-          <select
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-            className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 font-semibold focus:outline-none focus:ring-2 focus:ring-pink-500"
-          >
-            <option value="헤어 염색 & 케어">헤어 염색 & 케어</option>
-            <option value="헤어 펌 & 커트">헤어 펌 & 커트</option>
-            <option value="젤네일 아트">젤네일 아트</option>
-            <option value="피부 재생 케어">피부 재생 케어</option>
-            <option value="속눈썹 & 왁싱">속눈썹 & 왁싱</option>
-            <option value="타투 & 반영구">타투 & 반영구</option>
-            <option value="반려동물 위생 미용">반려동물 위생 미용</option>
-          </select>
-        </div>
-
-        <div>
-          <label className="block text-xs font-bold text-slate-700 mb-1.5">약재 배합 / 레시피 메모</label>
-          <textarea
-            rows={3}
-            value={formulaNotes}
-            onChange={(e) => setFormulaNotes(e.target.value)}
-            placeholder="예: 밀본 올디브 7-45 + 산화제 6% (1:1), 앰플 5ml 혼합"
-            className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-500"
+      <div className="grid grid-cols-2 gap-3">
+        <FormField label="고객명" required>
+          <Input
+            type="text"
+            inputSize="sm"
+            value={customerName}
+            onChange={(e) => setCustomerName(e.target.value)}
+            placeholder="예: 김서연"
             required
           />
-        </div>
+        </FormField>
+        <FormField label="담당 시술자">
+          <Input
+            type="text"
+            inputSize="sm"
+            value={practitionerName}
+            onChange={(e) => setPractitionerName(e.target.value)}
+            placeholder="예: 민지 관리사"
+          />
+        </FormField>
+      </div>
 
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1.5">컬러 번호 (쉼표 구분)</label>
-            <Input
-              type="text"
-              inputSize="sm"
-              value={colorCodes}
-              onChange={(e) => setColorCodes(e.target.value)}
-              placeholder="#991b1b, 7-45"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1.5">시술 금액</label>
-            <Input
-              type="number"
-              inputSize="sm"
-              value={price}
-              onChange={(e) => setPrice(e.target.value)}
-              placeholder="130000"
-            />
-          </div>
-        </div>
+      <FormField label="시술 카테고리">
+        <Select
+          value={category}
+          onChange={(e) => setCategory(e.target.value)}
+          aria-label="시술 카테고리"
+        >
+          {TREATMENT_CATEGORIES.map((item) => (
+            <option key={item} value={item}>
+              {item}
+            </option>
+          ))}
+        </Select>
+      </FormField>
 
-        <div className="flex justify-end gap-2.5 pt-2">
-          <Button
-            type="button"
-            variant="ghost"
-            size="md"
-            onClick={onClose}
-          >
-            취소
-          </Button>
-          <Button
-            type="submit"
-            variant="primary"
-            size="md"
-          >
-            차트 저장
-          </Button>
-        </div>
-      </form>
-    </Modal>
+      <FormField label="약재 배합 / 레시피 메모" required>
+        <textarea
+          rows={3}
+          value={formulaNotes}
+          onChange={(e) => setFormulaNotes(e.target.value)}
+          placeholder="예: 진정 앰플 5ml + LED 15분, 민감 부위 쿨링 팩"
+          className={`${FORM_CONTROL_CLASS} min-h-[88px]`}
+          required
+        />
+      </FormField>
+
+      <div className="grid grid-cols-2 gap-3">
+        <FormField label="컬러/기기 코드 (쉼표 구분)">
+          <Input
+            type="text"
+            inputSize="sm"
+            value={colorCodes}
+            onChange={(e) => setColorCodes(e.target.value)}
+            placeholder="#991b1b, LDM-3MHz"
+          />
+        </FormField>
+        <FormField label="시술 금액">
+          <Input
+            type="number"
+            inputSize="sm"
+            value={price}
+            onChange={(e) => setPrice(e.target.value)}
+            placeholder="130000"
+          />
+        </FormField>
+      </div>
+    </FormModal>
   );
 };

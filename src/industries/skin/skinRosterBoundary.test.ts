@@ -37,11 +37,11 @@ assert.match(
   /export \{ TeacherManagementView as InstructorListView \} from '@\/core\/staff\/components\/TeacherManagementView'/
 );
 
-const app = readFileSync(join(root, 'SkinAppContent.tsx'), 'utf8');
-assert.match(app, /from '\.\/components\/members\/MemberListView'/);
-assert.match(app, /from '\.\/components\/instructors\/InstructorListView'/);
-assert.match(app, /membersView=\{MemberListView\}/);
-assert.match(app, /staffView=\{InstructorListView\}/);
+const viewMap = readFileSync(join(root, 'viewMap.tsx'), 'utf8');
+assert.match(viewMap, /from '\.\/components\/members\/MemberListView'/);
+assert.match(viewMap, /from '\.\/components\/instructors\/InstructorListView'/);
+assert.match(viewMap, /membersView=\{MemberListView\}/);
+assert.match(viewMap, /staffView=\{InstructorListView\}/);
 
 const pilatesMembers = readFileSync(
   join(root, '../pilates/components/members/MemberListView.tsx'),

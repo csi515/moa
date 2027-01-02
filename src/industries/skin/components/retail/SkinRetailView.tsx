@@ -1,9 +1,19 @@
 import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { ShoppingBag } from 'lucide-react';
+import { History, Plus, ShoppingBag } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
-import { EmptyState, Modal, PageHeader } from '@/shared/components';
+import { EmptyState, PageHeader } from '@/shared/components';
+import {
+  Button,
+  FormField,
+  FormModal,
+  FORM_CONTROL_CLASS,
+  SearchField,
+  Select,
+} from '@/shared/components/ui';
+import { useAsyncLock } from '@/shared/hooks';
+import { useDirtyFormGuard } from '@/shared/hooks/useDirtyFormGuard';
 import { formatCurrency } from '@/utils/formatters';
 import type { PaymentMethod } from '@/capabilities/billing/finance/billingLedgerTypes';
 import type { CustomerSearchResult } from '@/core/customer/services/customerLinkService';
@@ -11,6 +21,7 @@ import {
   skinRetailService,
   type SkinRetailItem,
 } from '../../services/skinRetailService';
+import { SkinRetailReturnModal } from './SkinRetailReturnModal';
 
 export function SkinRetailView() {
   const { showToast } = useApp();
@@ -19,9 +30,11 @@ export function SkinRetailView() {
 
   const [catalog, setCatalog] = useState<SkinRetailItem[]>([]);
   const [customers, setCustomers] = useState<CustomerSearchResult[]>([]);
+  const [customerSearch, setCustomerSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [isProductOpen, setIsProductOpen] = useState(false);
   const [isSaleOpen, setIsSaleOpen] = useState(false);
+  const [isReturnOpen, setIsReturnOpen] = useState(false);
   const [editing, setEditing] = useState<SkinRetailItem | null>(null);
   const [name, setName] = useState('');
   const [price, setPrice] = useState(30000);
@@ -30,7 +43,7 @@ export function SkinRetailView() {
   const [saleQty, setSaleQty] = useState(1);
   const [customerId, setCustomerId] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('card');
-  const [saving, setSaving] = useState(false);
+  const { withLock, isLocked: saving } = useAsyncLock();
 
   const reload = useCallback(async () => {
     if (!orgId) {
@@ -43,7 +56,7 @@ export function SkinRetailView() {
     try {
       const [items, customerRows] = await Promise.all([
         skinRetailService.listItems(orgId),
-        skinRetailService.listCustomers(orgId),
+        skinRetailService.listCustomers(orgId, customerSearch),
       ]);
       setCatalog(items);
       setCustomers(customerRows);
@@ -52,11 +65,29 @@ export function SkinRetailView() {
     } finally {
       setLoading(false);
     }
-  }, [orgId, showToast]);
+  }, [orgId, customerSearch, showToast]);
 
   useEffect(() => {
     void reload();
   }, [reload]);
+
+  const productDirty =
+    isProductOpen &&
+    (editing
+      ? name !== editing.name || price !== editing.price || stock !== editing.stock
+      : name.trim() !== '' || price !== 30000 || stock !== 0);
+  const { handleModalConfirmClose: confirmProductClose } = useDirtyFormGuard({
+    isDirty: productDirty,
+    confirmTitle: editing ? '상품 수정 중단' : '상품 등록 중단',
+    confirmMessage: '저장하지 않은 상품 정보가 있습니다. 창을 닫으시겠습니까?',
+  });
+
+  const saleDirty = isSaleOpen && (saleQty !== 1 || customerId !== '' || paymentMethod !== 'card');
+  const { handleModalConfirmClose: confirmSaleClose } = useDirtyFormGuard({
+    isDirty: saleDirty,
+    confirmTitle: '판매 등록 중단',
+    confirmMessage: '입력한 판매 정보를 버리고 창을 닫으시겠습니까?',
+  });
 
   const openCreate = () => {
     setEditing(null);
@@ -66,47 +97,59 @@ export function SkinRetailView() {
     setIsProductOpen(true);
   };
 
+  const handleCustomerSearch = async (query: string) => {
+    setCustomerSearch(query);
+    if (!orgId) return;
+    try {
+      const rows = await skinRetailService.listCustomers(orgId, query);
+      setCustomers(rows);
+    } catch (err) {
+      showToast.error(err, '고객 검색에 실패했습니다.');
+    }
+  };
+
   const saveProduct = async (e: FormEvent) => {
     e.preventDefault();
     if (saving || !orgId || !name.trim()) return;
-    setSaving(true);
-    try {
-      await skinRetailService.saveItem(orgId, {
-        id: editing?.id,
-        name: name.trim(),
-        price,
-        stock: Math.max(0, stock),
-      });
-      setIsProductOpen(false);
-      await reload();
-      showToast(editing ? '상품이 수정되었습니다.' : '상품이 등록되었습니다.', 'success');
-    } catch (err) {
-      showToast.error(err, '상품 저장에 실패했습니다.');
-    } finally {
-      setSaving(false);
-    }
+    await withLock(async () => {
+      try {
+        await skinRetailService.saveItem(orgId, {
+          id: editing?.id,
+          name: name.trim(),
+          price,
+          stock: Math.max(0, stock),
+        });
+        setIsProductOpen(false);
+        await reload();
+        showToast(editing ? '상품이 수정되었습니다.' : '상품이 등록되었습니다.', 'success');
+      } catch (err) {
+        showToast.error(err, '상품 저장에 실패했습니다.');
+      }
+    });
   };
 
   const sell = async (e: FormEvent) => {
     e.preventDefault();
     if (saving || !orgId) return;
-    setSaving(true);
-    try {
-      await skinRetailService.sell({
-        organizationId: orgId,
-        productId: saleProductId,
-        quantity: saleQty,
-        customerId: customerId || null,
-        paymentMethod,
-      });
-      setIsSaleOpen(false);
-      await reload();
-      showToast('판매가 등록되었습니다.', 'success');
-    } catch (err) {
-      showToast(err instanceof Error ? err.message : '판매 등록에 실패했습니다.', 'warning');
-    } finally {
-      setSaving(false);
-    }
+    await withLock(async () => {
+      try {
+        const res = await skinRetailService.sell({
+          organizationId: orgId,
+          productId: saleProductId,
+          quantity: saleQty,
+          customerId: customerId || null,
+          paymentMethod,
+        });
+        setIsSaleOpen(false);
+        await reload();
+        showToast('판매가 등록되었습니다.', 'success');
+        if (res.incomeWarning) {
+          showToast(res.incomeWarning, 'warning');
+        }
+      } catch (err) {
+        showToast(err instanceof Error ? err.message : '판매 등록에 실패했습니다.', 'warning');
+      }
+    });
   };
 
   return (
@@ -115,30 +158,44 @@ export function SkinRetailView() {
         icon={<ShoppingBag className="w-5 h-5" />}
         iconClassName="text-rose-600"
         title="상품"
-        description="화장품 등 판매 상품과 재고를 관리합니다"
+        description="화장품 등 판매 상품과 재고·판매·반품을 관리합니다"
         actions={
-          <div className="flex gap-2">
-            <button
+          <div className="flex flex-wrap gap-2">
+            <Button
               type="button"
+              variant="outline"
+              size="default"
+              leftIcon={<History className="w-4 h-4" />}
+              disabled={!orgId}
+              onClick={() => setIsReturnOpen(true)}
+            >
+              판매/반품
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="default"
               onClick={() => {
                 setSaleProductId(catalog[0]?.id || '');
                 setSaleQty(1);
                 setCustomerId('');
+                setPaymentMethod('card');
                 setIsSaleOpen(true);
               }}
               disabled={loading || catalog.length === 0}
-              className="px-3 py-2.5 min-h-[44px] bg-white border border-rose-200 text-rose-700 text-sm font-bold rounded-xl disabled:opacity-50"
             >
               판매
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
+              variant="primary"
+              size="default"
+              leftIcon={<Plus className="w-4 h-4" />}
               onClick={openCreate}
               disabled={!orgId || loading}
-              className="px-3 py-2.5 min-h-[44px] bg-rose-600 text-white text-sm font-bold rounded-xl disabled:opacity-50"
             >
-              + 상품
-            </button>
+              상품
+            </Button>
           </div>
         }
       />
@@ -146,17 +203,32 @@ export function SkinRetailView() {
       {loading ? (
         <PageListSkeleton rows={3} />
       ) : catalog.length === 0 ? (
-        <EmptyState title="등록된 상품이 없습니다" description="판매할 상품을 먼저 등록해 주세요" />
+        <EmptyState
+          title="등록된 상품이 없습니다"
+          description="판매할 상품을 먼저 등록해 주세요"
+          action={
+            orgId
+              ? {
+                  label: '상품 등록',
+                  onClick: openCreate,
+                  icon: <Plus className="w-4 h-4" />,
+                }
+              : undefined
+          }
+        />
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {catalog.map((item) => (
             <div key={item.id} className="bg-white rounded-2xl border border-slate-200 p-4">
               <p className="font-bold text-slate-900">{item.name}</p>
-              <p className="text-sm text-slate-500 mt-1">
+              <p className="text-sm text-slate-500 mt-1 tabular-nums">
                 {formatCurrency(item.price)} · 재고 {item.stock}
               </p>
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="sm"
+                className="mt-2 text-rose-600 hover:bg-rose-50 px-2"
                 onClick={() => {
                   setEditing(item);
                   setName(item.name);
@@ -164,96 +236,103 @@ export function SkinRetailView() {
                   setStock(item.stock);
                   setIsProductOpen(true);
                 }}
-                className="mt-2 text-xs font-bold text-rose-600 min-h-[44px]"
               >
                 수정
-              </button>
+              </Button>
             </div>
           ))}
         </div>
       )}
 
-      <Modal
+      <FormModal
         isOpen={isProductOpen}
         onClose={() => setIsProductOpen(false)}
         title={editing ? '상품 수정' : '상품 등록'}
+        onSubmit={saveProduct}
+        submitLabel="저장"
+        isSubmitting={saving}
+        submitDisabled={!name.trim()}
+        dirty={productDirty}
+        confirmClose={confirmProductClose}
       >
-        <form onSubmit={saveProduct} className="p-6 space-y-4">
-          <label className="block text-xs font-semibold">
-            상품명 *
-            <input
-              required
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="mt-1 w-full px-3 py-2 text-sm border rounded-xl min-h-[44px]"
-            />
-          </label>
-          <div className="grid grid-cols-2 gap-3">
-            <label className="block text-xs font-semibold">
-              판매가
-              <input
-                type="number"
-                min={0}
-                value={price}
-                onChange={(e) => setPrice(Number(e.target.value) || 0)}
-                className="mt-1 w-full px-3 py-2 text-sm border rounded-xl min-h-[44px]"
-              />
-            </label>
-            <label className="block text-xs font-semibold">
-              재고
-              <input
-                type="number"
-                min={0}
-                value={stock}
-                onChange={(e) => setStock(Number(e.target.value) || 0)}
-                className="mt-1 w-full px-3 py-2 text-sm border rounded-xl min-h-[44px]"
-              />
-            </label>
-          </div>
-          <button
-            type="submit"
-            disabled={saving}
-            className="w-full py-2.5 bg-rose-600 text-white font-bold rounded-xl min-h-[44px] disabled:opacity-50"
-          >
-            저장
-          </button>
-        </form>
-      </Modal>
-
-      <Modal isOpen={isSaleOpen} onClose={() => setIsSaleOpen(false)} title="상품 판매">
-        <form onSubmit={sell} className="p-6 space-y-4">
-          <label className="block text-xs font-semibold">
-            상품 *
-            <select
-              required
-              value={saleProductId}
-              onChange={(e) => setSaleProductId(e.target.value)}
-              className="mt-1 w-full px-3 py-2 text-sm border rounded-xl min-h-[44px]"
-            >
-              <option value="">선택</option>
-              {catalog.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.name} · 재고 {item.stock}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="block text-xs font-semibold">
-            수량
+        <FormField label="상품명" required>
+          <input
+            required
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            className={`${FORM_CONTROL_CLASS} min-h-[44px]`}
+          />
+        </FormField>
+        <div className="grid grid-cols-2 gap-3">
+          <FormField label="판매가">
             <input
               type="number"
-              min={1}
-              value={saleQty}
-              onChange={(e) => setSaleQty(Number(e.target.value) || 1)}
-              className="mt-1 w-full px-3 py-2 text-sm border rounded-xl min-h-[44px]"
+              min={0}
+              value={price}
+              onChange={(e) => setPrice(Number(e.target.value) || 0)}
+              className={`${FORM_CONTROL_CLASS} min-h-[44px] tabular-nums`}
             />
-          </label>
-          <label className="block text-xs font-semibold">
-            고객
-            <select
+          </FormField>
+          <FormField label="재고">
+            <input
+              type="number"
+              min={0}
+              value={stock}
+              onChange={(e) => setStock(Number(e.target.value) || 0)}
+              className={`${FORM_CONTROL_CLASS} min-h-[44px] tabular-nums`}
+            />
+          </FormField>
+        </div>
+      </FormModal>
+
+      <FormModal
+        isOpen={isSaleOpen}
+        onClose={() => setIsSaleOpen(false)}
+        title="상품 판매"
+        onSubmit={sell}
+        submitLabel="판매 등록"
+        isSubmitting={saving}
+        submitDisabled={!saleProductId}
+        dirty={saleDirty}
+        confirmClose={confirmSaleClose}
+      >
+        <FormField label="상품" required>
+          <Select
+            required
+            value={saleProductId}
+            onChange={(e) => setSaleProductId(e.target.value)}
+            aria-label="상품"
+            placeholder="선택"
+          >
+            {catalog.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.name} · 재고 {item.stock}
+              </option>
+            ))}
+          </Select>
+        </FormField>
+
+        <FormField label="수량" required>
+          <input
+            type="number"
+            min={1}
+            value={saleQty}
+            onChange={(e) => setSaleQty(Math.max(1, Number(e.target.value) || 1))}
+            className={`${FORM_CONTROL_CLASS} min-h-[44px] tabular-nums`}
+          />
+        </FormField>
+
+        <div className="space-y-2">
+          <SearchField
+            value={customerSearch}
+            onChange={(q) => void handleCustomerSearch(q)}
+            placeholder="고객 이름·연락처 검색"
+          />
+          <FormField label="고객">
+            <Select
               value={customerId}
               onChange={(e) => setCustomerId(e.target.value)}
-              className="mt-1 w-full px-3 py-2 text-sm border rounded-xl min-h-[44px]"
+              aria-label="고객"
             >
               <option value="">선택 안 함</option>
               {customers.map((c) => (
@@ -262,29 +341,32 @@ export function SkinRetailView() {
                   {c.phone ? ` · ${c.phone}` : ''}
                 </option>
               ))}
-            </select>
-          </label>
-          <label className="block text-xs font-semibold">
-            결제
-            <select
-              value={paymentMethod}
-              onChange={(e) => setPaymentMethod(e.target.value as PaymentMethod)}
-              className="mt-1 w-full px-3 py-2 text-sm border rounded-xl min-h-[44px]"
-            >
-              <option value="card">카드</option>
-              <option value="cash">현금</option>
-              <option value="transfer">계좌이체</option>
-            </select>
-          </label>
-          <button
-            type="submit"
-            disabled={saving}
-            className="w-full py-2.5 bg-rose-600 text-white font-bold rounded-xl min-h-[44px] disabled:opacity-50"
+            </Select>
+          </FormField>
+        </div>
+
+        <FormField label="결제">
+          <Select
+            value={paymentMethod}
+            onChange={(e) => setPaymentMethod(e.target.value as PaymentMethod)}
+            aria-label="결제"
           >
-            판매 등록
-          </button>
-        </form>
-      </Modal>
+            <option value="card">카드</option>
+            <option value="cash">현금</option>
+            <option value="transfer">계좌이체</option>
+          </Select>
+        </FormField>
+      </FormModal>
+
+      {orgId && (
+        <SkinRetailReturnModal
+          isOpen={isReturnOpen}
+          organizationId={orgId}
+          onClose={() => setIsReturnOpen(false)}
+          onReturned={() => void reload()}
+          onToast={(msg, type) => showToast(msg, type)}
+        />
+      )}
     </div>
   );
 }

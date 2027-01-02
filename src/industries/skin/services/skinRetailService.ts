@@ -67,8 +67,8 @@ export const skinRetailService = {
       .sort((a, b) => a.name.localeCompare(b.name, 'ko'));
   },
 
-  async listCustomers(organizationId: string): Promise<CustomerSearchResult[]> {
-    return customerLinkService.searchCustomers(organizationId, '', 50);
+  async listCustomers(organizationId: string, query = ''): Promise<CustomerSearchResult[]> {
+    return customerLinkService.searchCustomers(organizationId, query, 200);
   },
 
   /**
@@ -95,20 +95,25 @@ export const skinRetailService = {
       rows.find((r) => r.productId === product.id && !r.variantId)?.quantity ?? 0;
     const delta = targetStock - current;
 
-    if (delta > 0) {
-      await inventoryService.applyInbound({
-        organizationId,
-        productId: product.id,
-        quantity: delta,
-        reason: input.id ? '재고 수정(증가)' : '최초 입고',
-      });
-    } else if (delta < 0) {
-      await inventoryService.applyAdjustment({
-        organizationId,
-        productId: product.id,
-        quantity: delta,
-        reason: '재고 수정(감소)',
-      });
+    try {
+      if (delta > 0) {
+        await inventoryService.applyInbound({
+          organizationId,
+          productId: product.id,
+          quantity: delta,
+          reason: input.id ? '재고 수정(증가)' : '최초 입고',
+        });
+      } else if (delta < 0) {
+        await inventoryService.applyAdjustment({
+          organizationId,
+          productId: product.id,
+          quantity: delta,
+          reason: '재고 수정(감소)',
+        });
+      }
+    } catch (stockErr) {
+      const detail = stockErr instanceof Error ? stockErr.message : '재고 반영 오류';
+      throw new Error(`상품 정보는 저장되었으나 재고 반영에 실패했습니다: ${detail}`);
     }
 
     return {
@@ -125,8 +130,8 @@ export const skinRetailService = {
     quantity: number;
     customerId?: string | null;
     paymentMethod: PaymentMethod;
-  }): Promise<{ saleId: string; amount: number; productName: string }> {
-    await this.ensureMigrated(input.organizationId);
+  }): Promise<{ saleId: string; amount: number; productName: string; incomeWarning?: string }> {
+    // listItems 내부에서 ensureMigrated 1회만 호출 (중복 DB 조회 방지)
     const items = await this.listItems(input.organizationId);
     const product = items.find((p) => p.id === input.productId);
     if (!product) throw new Error('상품을 선택해 주세요.');
@@ -150,27 +155,34 @@ export const skinRetailService = {
       ],
     });
 
-    let payer: string | undefined;
-    if (input.customerId) {
-      const customer = await customerLinkService.getCustomerById(
-        input.organizationId,
-        input.customerId
-      );
-      payer = customer?.name;
+    let incomeWarning: string | undefined;
+    try {
+      let payer: string | undefined;
+      if (input.customerId) {
+        const customer = await customerLinkService.getCustomerById(
+          input.organizationId,
+          input.customerId
+        );
+        payer = customer?.name;
+      }
+
+      StorageService.saveIncomeEntry({
+        date: todayIsoLocal(),
+        category: 'product',
+        amount,
+        paymentMethod: input.paymentMethod,
+        description: `${product.name} ${qty}개`,
+        payer,
+        sourceType: 'retail',
+        sourceId: sale.id,
+      });
+    } catch (incomeErr) {
+      console.error('[skinRetailService.sell] income sync failed', incomeErr);
+      incomeWarning =
+        '판매와 재고 차감은 완료되었으나 수입 장부 자동 기록에 실패했습니다. 재무 탭에서 확인해 주세요.';
     }
 
-    StorageService.saveIncomeEntry({
-      date: todayIsoLocal(),
-      category: 'product',
-      amount,
-      paymentMethod: input.paymentMethod,
-      description: `${product.name} ${qty}개`,
-      payer,
-      sourceType: 'retail',
-      sourceId: sale.id,
-    });
-
-    return { saleId: sale.id, amount, productName: product.name };
+    return { saleId: sale.id, amount, productName: product.name, incomeWarning };
   },
 
   /**

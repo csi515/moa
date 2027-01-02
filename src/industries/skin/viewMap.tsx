@@ -1,6 +1,7 @@
 import type { NavTab } from '@/context/AppContext';
-import type { FC, ReactNode } from 'react';
+import { lazy, Suspense, type FC, type ReactNode } from 'react';
 import { SettingsHubView } from '@/core/organizations/components/SettingsHubView';
+import { PageListSkeleton } from '@/shared/components/ui';
 import {
   attendanceViewEntry,
   financeViewEntries,
@@ -15,6 +16,28 @@ import { skinPassConfig } from './config/passConfig';
 import { SkinDashboardView } from './components/dashboard/SkinDashboardView';
 import { SkinCustomerHubView, SkinScheduleHubView } from './components/SkinHubs';
 import { SkinRetailView } from './components/retail/SkinRetailView';
+
+const LazyTreatmentChartView = lazy(() =>
+  import('@/capabilities/treatment_chart').then((m) => ({
+    default: m.TreatmentChartManagementView,
+  }))
+);
+const LazyConsultationHubView = lazy(() =>
+  import('@/capabilities/consultation_crm').then((m) => ({
+    default: m.ConsultationHubView,
+  }))
+);
+const LazyPackageSplitBillingView = lazy(() =>
+  import('@/capabilities/package_split_billing').then((m) => ({
+    default: m.PackageSplitBillingManagementView,
+  }))
+);
+
+const renderLazy = (Comp: FC) => (
+  <Suspense fallback={<PageListSkeleton rows={4} />}>
+    <Comp />
+  </Suspense>
+);
 
 const skinSettingsHub = () => (
   <SettingsHubView
@@ -42,7 +65,10 @@ const SKIN_VIEW_MAP: Record<string, () => ReactNode> = {
   calendar: () => <WorkplaceCalendarView />,
   services: scheduleHub,
   members: customerHub,
+  charts: () => renderLazy(LazyTreatmentChartView),
+  consultations: () => renderLazy(LazyConsultationHubView),
   passes: customerHub,
+  'package-billing': () => renderLazy(LazyPackageSplitBillingView),
   instructors: skinSettingsHub,
   retail: () => <SkinRetailView />,
   ...attendanceViewEntry,
@@ -51,6 +77,5 @@ const SKIN_VIEW_MAP: Record<string, () => ReactNode> = {
   notices: skinSettingsHub,
   account: skinSettingsHub,
 };
-
 
 export default SKIN_VIEW_MAP;

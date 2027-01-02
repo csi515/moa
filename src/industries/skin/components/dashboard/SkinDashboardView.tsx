@@ -8,15 +8,20 @@ import { useScheduleService } from '@/core/services/useScheduleService';
 import { isUnassignedCustomerRequest } from '@/industries/skin/bookingRooms';
 import { rosterStorage } from '@/capabilities/roster';
 import { PageHeader, SummaryMetricCard, EmptyState } from '@/shared/components';
+import { Button } from '@/shared/components/ui';
 import { formatKoreanDate } from '@/utils/formatters';
-import { todayIsoLocal, shiftDateIso } from '@/shared/utils/localDate';
+import {
+  formatLocalDateTimeDisplay,
+  shiftDateIso,
+  todayIsoLocal,
+} from '@/shared/utils/localDate';
 import { Calendar, Plus, Sparkles, Users } from 'lucide-react';
 
 const SkinStaffDashboard: React.FC = () => {
   const { setActiveTab } = useApp();
   const labels = useModuleLabels();
   const refreshKey = useStorageRefresh('bookings');
-  const { scopeBookings, scopeMembersForPilates } = useStaffScope();
+  const { scopeBookings, scopeMembers } = useStaffScope();
   const staff = labels.staff.singular;
   const customer = labels.customer.singular;
   const service = labels.service.singular;
@@ -38,11 +43,11 @@ const SkinStaffDashboard: React.FC = () => {
   );
   const members = useMemo(
     () =>
-      scopeMembersForPilates(
+      scopeMembers(
         rosterStorage.getStudents().filter((s) => s.status === 'active'),
         allBookingsRaw
       ),
-    [allBookingsRaw, scopeMembersForPilates, refreshKey]
+    [allBookingsRaw, scopeMembers, refreshKey]
   );
   const confirmedToday = todayBookings.filter(
     (b) => b.status === 'confirmed' || b.status === 'scheduled'
@@ -85,13 +90,15 @@ const SkinStaffDashboard: React.FC = () => {
             <Calendar className="w-4 h-4 text-rose-600" />
             오늘 예약
           </h3>
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="sm"
             onClick={() => setActiveTab('bookings')}
-            className="text-xs font-bold text-rose-600 hover:underline min-h-[44px] px-1"
+            className="text-rose-600 hover:bg-rose-50"
           >
             전체
-          </button>
+          </Button>
         </div>
         {todayBookings.length === 0 ? (
           <EmptyState
@@ -99,14 +106,15 @@ const SkinStaffDashboard: React.FC = () => {
             title="오늘 예약이 없습니다"
             description={`예약 캘린더에서 ${service}을 등록해 보세요.`}
             action={
-              <button
+              <Button
                 type="button"
+                variant="primary"
+                size="default"
                 onClick={() => setActiveTab('bookings')}
-                className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold"
+                leftIcon={<Plus className="w-4 h-4" />}
               >
-                <Plus className="w-4 h-4" />
                 예약 추가
-              </button>
+              </Button>
             }
             className="p-4 border-0 shadow-none bg-slate-50/50 rounded-xl"
           />
@@ -115,7 +123,7 @@ const SkinStaffDashboard: React.FC = () => {
             {todayBookings.map((b) => (
               <div key={b.id} className="px-2.5 py-2 rounded-xl bg-slate-50 border border-slate-100 text-sm">
                 <p className="font-bold text-slate-900">{b.customerName}</p>
-                <p className="text-[11px] text-slate-500">
+                <p className="text-[11px] text-slate-500 tabular-nums">
                   {b.startsAt.slice(11, 16)} · {b.serviceName || service}
                   {isUnassignedCustomerRequest(b) ? ' · 신청' : ''}
                 </p>
@@ -130,7 +138,7 @@ const SkinStaffDashboard: React.FC = () => {
 
 const SkinAdminDashboard: React.FC = () => {
   const scheduleService = useScheduleService();
-  const { setActiveTab } = useApp();
+  const { setActiveTab, setSelectedStudentId } = useApp();
   const labels = useModuleLabels();
   const refreshKey = useStorageRefresh('bookings');
   const customer = labels.customer.singular;
@@ -185,14 +193,19 @@ const SkinAdminDashboard: React.FC = () => {
         description={`${formatKoreanDate(today)} · 오늘의 예약과 운영 현황`}
       />
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2.5">
         <SummaryMetricCard
           label="오늘 예약"
           value={`${todayBookings.length}건`}
           variant="rose"
           onClick={() => setActiveTab('bookings')}
         />
-        <SummaryMetricCard label="오늘 신청" value={`${pendingRequests}건`} variant="rose" />
+        <SummaryMetricCard
+          label="오늘 신청"
+          value={`${pendingRequests}건`}
+          variant="rose"
+          onClick={() => setActiveTab('bookings')}
+        />
         <SummaryMetricCard label="확정/예약" value={`${confirmedToday}건`} variant="emerald" />
         <SummaryMetricCard
           label={`재적 ${customer}`}
@@ -229,8 +242,8 @@ const SkinAdminDashboard: React.FC = () => {
                   <p className="font-bold text-slate-900">{b.customerName}</p>
                   <p className="text-[11px] text-slate-500">{b.serviceName}</p>
                 </div>
-                <span className="text-[11px] font-bold text-rose-700">
-                  {b.startsAt.slice(0, 16).replace('T', ' ')}
+                <span className="text-[11px] font-bold text-rose-700 tabular-nums">
+                  {formatLocalDateTimeDisplay(b.startsAt)}
                 </span>
               </div>
             ))}
@@ -246,11 +259,16 @@ const SkinAdminDashboard: React.FC = () => {
               <button
                 key={item.id}
                 type="button"
-                onClick={() => setActiveTab('members')}
-                className="w-full text-left px-2.5 py-2 rounded-xl bg-rose-50/50 border border-rose-100 text-sm min-h-[44px]"
+                onClick={() => {
+                  setSelectedStudentId(item.id);
+                  setActiveTab('members');
+                }}
+                className="w-full text-left px-2.5 py-2 rounded-xl bg-rose-50/50 border border-rose-100 hover:bg-rose-100/60 transition-colors text-sm min-h-[44px] cursor-pointer"
               >
                 <span className="font-bold text-slate-900">{item.name}</span>
-                <span className="block text-[11px] text-slate-500">권장일 {item.due}</span>
+                <span className="block text-[11px] text-slate-500 tabular-nums">
+                  권장일 {item.due}
+                </span>
               </button>
             ))}
           </div>

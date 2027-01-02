@@ -27,6 +27,13 @@ export type SkinRetailCatalogMigrateResult = {
   alreadySettled: boolean;
 };
 
+/** 이미 이관이 완전히 정착(settled)된 조직 ID 캐시 — 매 조회/판매마다 3회 DB 왕복 방지 */
+const settledOrgCache = new Set<string>();
+
+export function clearSkinRetailMigrateCacheForTest(): void {
+  settledOrgCache.clear();
+}
+
 function readCatalog(settings: AcademySettings): RetailProduct[] {
   return Array.isArray(settings.retailCatalog) ? settings.retailCatalog : [];
 }
@@ -61,9 +68,12 @@ async function syncMigrateProgress(
   }
 ): Promise<void> {
   const migratedAtByOrg = persistLocalMigrateProgress(organizationId, patch);
+  // 교차 테넌트 메타데이터 혼입 방지: 원격 조직 settings에는 현재 organizationId 항목만 기록
+  const currentOrgIds = patch.migratedProductIdsByOrg[organizationId] ?? [];
+  const currentOrgAt = migratedAtByOrg[organizationId];
   const remotePatch: Partial<AcademySettings> = {
-    [MIGRATED_PRODUCT_IDS_BY_ORG]: patch.migratedProductIdsByOrg,
-    [MIGRATE_AT_BY_ORG]: migratedAtByOrg,
+    [MIGRATED_PRODUCT_IDS_BY_ORG]: { [organizationId]: currentOrgIds },
+    ...(currentOrgAt ? { [MIGRATE_AT_BY_ORG]: { [organizationId]: currentOrgAt } } : {}),
   };
   if (patch.migratedAt) {
     remotePatch[MIGRATE_FLAG_LEGACY] = patch.migratedAt;
@@ -103,8 +113,29 @@ export async function migrateSkinRetailCatalogIfNeeded(
     throw new Error('사업장(organizationId)이 없어 Skin 상품 이관을 할 수 없습니다.');
   }
 
+  if (settledOrgCache.has(orgId)) {
+    return {
+      migrated: false,
+      imported: 0,
+      inboundApplied: 0,
+      alreadySettled: true,
+    };
+  }
+
   const settings = StorageService.getSettings();
   const catalog = readCatalog(settings);
+
+  // 레거시 카탈로그가 비어 있으면 추가 DB 왕복 없이 즉시 정착 처리
+  if (catalog.length === 0) {
+    settledOrgCache.add(orgId);
+    return {
+      migrated: false,
+      imported: 0,
+      inboundApplied: 0,
+      alreadySettled: true,
+    };
+  }
+
   let migratedProductIdsByOrg: Record<string, string[]> = {
     ...(settings.skinRetailMigratedProductIdsByOrg || {}),
   };
@@ -198,6 +229,7 @@ export async function migrateSkinRetailCatalogIfNeeded(
         });
       }
     }
+    settledOrgCache.add(orgId);
     return {
       migrated: false,
       imported: 0,
@@ -326,6 +358,7 @@ export async function migrateSkinRetailCatalogIfNeeded(
     });
   }
 
+  settledOrgCache.add(orgId);
   return {
     migrated: true,
     imported,
