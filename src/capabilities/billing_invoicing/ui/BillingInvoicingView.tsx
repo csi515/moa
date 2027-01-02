@@ -24,12 +24,11 @@ import {
 } from 'lucide-react';
 import { showToast } from '@/shared/feedback/uiFeedback';
 import { LocalStorageNoticeBanner, StandardDataTable } from '@/shared/components';
-import { ListLoadingSkeleton, EmptyState, Modal, Button, Input } from '@/shared/components/ui';
+import { ListLoadingSkeleton, EmptyState, Button, Input } from '@/shared/components/ui';
 import { commitOptimistic } from '@/core/feedback/optimisticStatus';
 import { celebrateSuccess, pulseError } from '@/core/feedback/sensoryFeedback';
 import { getTenantStorageKey } from '@/shared/utils/tenantStorage';
 import { todayIsoLocal, yearMonthLocal, shiftDateIso } from '@/shared/utils/localDate';
-import { useDirtyFormGuard } from '@/shared/hooks/useDirtyFormGuard';
 import {
   transitionInvoiceStatus,
   filterMonthlyFees,
@@ -42,8 +41,9 @@ import {
   type InvoiceStatus,
   type TaxInvoice,
   type UnpaidRecord,
-  type AgingRiskLevel,
 } from '../domain/billingInvoicingEngine';
+import { BillingInvoicingAgingTab } from './BillingInvoicingAgingTab';
+import { BillingInvoicingNewModal } from './BillingInvoicingNewModal';
 
 const STORAGE_KEY_INVOICES = 'moa_billing_invoices';
 
@@ -700,133 +700,12 @@ export const BillingInvoicingView: React.FC<BillingInvoicingViewProps> = ({
 
       {/* 탭 2: 거래처별 미수금 에이징 분석 */}
       {activeTab === 'aging' && (
-        <div className="space-y-4">
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-            <div className="p-4 bg-slate-50/70 border-b border-slate-200 flex items-center justify-between">
-              <div>
-                <h3 className="text-xs font-bold text-slate-800">
-                  거래처별 연체 기간 및 리스크 등급 분류 (총 미수 채권:{' '}
-                  <span className="text-rose-600 font-extrabold">
-                    {agingSummary.totalUnpaidAmount.toLocaleString('ko-KR')}원
-                  </span>
-                  )
-                </h3>
-                <p className="text-[11px] text-slate-400 mt-0.5">
-                  기준일: {agingSummary.referenceDate} | 고위험 채권(61일 이상):{' '}
-                  <span className="font-bold text-rose-600">
-                    {agingSummary.highRiskTotal.toLocaleString('ko-KR')}원
-                  </span>
-                </p>
-              </div>
-            </div>
-
-            {agingSummary.memberAgingList.length === 0 ? (
-              <div className="px-4 py-8 text-center text-xs text-slate-400">
-                현재 미수금이 발생한 거래처가 없습니다.
-              </div>
-            ) : (
-              <StandardDataTable
-                data={agingSummary.memberAgingList}
-                keyExtractor={(m) => m.memberOrCompanyId}
-                columns={[
-                  {
-                    key: 'memberOrCompanyName',
-                    header: '거래처명',
-                    className: 'font-bold text-slate-900',
-                    render: (m) => (
-                      <>
-                        {m.memberOrCompanyName}
-                        <span className="text-[11px] text-slate-400 font-normal ml-1">
-                          ({m.unpaidCount}건)
-                        </span>
-                      </>
-                    ),
-                  },
-                  {
-                    key: 'riskLevel',
-                    header: '리스크 등급',
-                    render: (m) => {
-                      const badgeMap: Record<AgingRiskLevel, { bg: string; text: string; label: string }> = {
-                        CRITICAL: { bg: 'bg-rose-100', text: 'text-rose-800', label: '위험 (90일+)' },
-                        WARNING: { bg: 'bg-orange-100', text: 'text-orange-800', label: '경고 (61-90일)' },
-                        WATCH: { bg: 'bg-amber-100', text: 'text-amber-800', label: '주의 (31-60일)' },
-                        NORMAL: { bg: 'bg-blue-100', text: 'text-blue-800', label: '정상 (30일 이내)' },
-                      };
-                      const badge = badgeMap[m.riskLevel];
-                      return (
-                        <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-extrabold ${badge.bg} ${badge.text}`}>
-                          {badge.label}
-                        </span>
-                      );
-                    },
-                  },
-                  {
-                    key: 'totalUnpaidAmount',
-                    header: '총 미수금',
-                    className: 'font-extrabold text-slate-900 tabular-nums',
-                    render: (m) => `${m.totalUnpaidAmount.toLocaleString('ko-KR')}원`,
-                  },
-                  {
-                    key: 'currentAmount',
-                    header: '30일 이내',
-                    className: 'text-slate-600 tabular-nums',
-                    render: (m) => (m.currentAmount > 0 ? `${m.currentAmount.toLocaleString('ko-KR')}원` : '-'),
-                  },
-                  {
-                    key: 'days31To60Amount',
-                    header: '31~60일',
-                    className: 'text-amber-700 font-medium tabular-nums',
-                    render: (m) => (m.days31To60Amount > 0 ? `${m.days31To60Amount.toLocaleString('ko-KR')}원` : '-'),
-                  },
-                  {
-                    key: 'days61To90Amount',
-                    header: '61~90일',
-                    className: 'text-orange-700 font-semibold tabular-nums',
-                    render: (m) => (m.days61To90Amount > 0 ? `${m.days61To90Amount.toLocaleString('ko-KR')}원` : '-'),
-                  },
-                  {
-                    key: 'over90Amount',
-                    header: '90일 초과',
-                    className: 'text-rose-700 font-bold tabular-nums',
-                    render: (m) => (m.over90Amount > 0 ? `${m.over90Amount.toLocaleString('ko-KR')}원` : '-'),
-                  },
-                  {
-                    key: 'maxOverdueDays',
-                    header: '최대 연체일',
-                    className: 'font-mono text-slate-600',
-                    render: (m) => `${m.maxOverdueDays}일 연체`,
-                  },
-                  {
-                    key: 'action',
-                    header: '조치 권고',
-                    align: 'right',
-                    render: (m) => (
-                      <>
-                        {m.riskLevel === 'CRITICAL' && (
-                          <span className="text-[11px] font-bold text-rose-600">법적 조치 착수</span>
-                        )}
-                        {m.riskLevel === 'WARNING' && (
-                          <span className="text-[11px] font-bold text-orange-600">공급 정지 안내</span>
-                        )}
-                        {m.riskLevel === 'WATCH' && (
-                          <span className="text-[11px] font-bold text-amber-600">1차 독촉장 발송</span>
-                        )}
-                        {m.riskLevel === 'NORMAL' && (
-                          <span className="text-[11px] text-slate-400">정상 추이</span>
-                        )}
-                      </>
-                    ),
-                  },
-                ]}
-              />
-            )}
-          </div>
-        </div>
+        <BillingInvoicingAgingTab agingSummary={agingSummary} />
       )}
 
       {/* 신규 청구서 발행 모달 */}
       {isNewInvoiceModalOpen && (
-        <NewInvoiceModal
+        <BillingInvoicingNewModal
           onClose={() => setIsNewInvoiceModalOpen(false)}
           onCreated={(newInv) => {
             if (refineRows) {
@@ -864,142 +743,5 @@ export const BillingInvoicingView: React.FC<BillingInvoicingViewProps> = ({
         />
       )}
     </div>
-  );
-};
-
-interface NewInvoiceModalProps {
-  onClose: () => void;
-  onCreated: (inv: InvoiceRecord) => void;
-}
-
-const NewInvoiceModal: React.FC<NewInvoiceModalProps> = ({ onClose, onCreated }) => {
-  const [memberName, setMemberName] = useState('');
-  const [amount, setAmount] = useState('2000000');
-  const [billingYearMonth, setBillingYearMonth] = useState(yearMonthLocal());
-  const [dueDate, setDueDate] = useState(shiftDateIso(todayIsoLocal(), 14));
-
-  const isDirty = Boolean(memberName.trim());
-  const { confirmDiscard } = useDirtyFormGuard({ isDirty });
-
-  const handleSafeClose = async () => {
-    if (await confirmDiscard()) {
-      onClose();
-    }
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!memberName.trim()) {
-      showToast('거래처명을 입력해주세요.', 'warning');
-      return;
-    }
-
-    const numAmount = Number(amount) || 0;
-    if (numAmount <= 0) {
-      showToast('올바른 청구 금액을 입력해주세요.', 'warning');
-      return;
-    }
-
-    const newInv: InvoiceRecord = {
-      id: `inv-${Date.now().toString().slice(-4)}`,
-      memberId: `cust-${Date.now().toString().slice(-3)}`,
-      memberName: memberName.trim(),
-      amount: numAmount,
-      billingYearMonth,
-      dueDate,
-      status: 'PENDING',
-    };
-
-    onCreated(newInv);
-  };
-
-  return (
-    <Modal
-      isOpen={true}
-      onClose={handleSafeClose}
-      title="신규 정기 청구서 발행"
-      maxWidth="md"
-    >
-      <form onSubmit={handleSubmit} className="p-6 space-y-4">
-        <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1">
-            거래처 / 고객명
-          </label>
-          <Input
-            type="text"
-            inputSize="sm"
-            required
-            value={memberName}
-            onChange={(e) => setMemberName(e.target.value)}
-            placeholder="예: (주)알파인더스트리"
-            className="text-xs rounded-xl"
-          />
-        </div>
-
-        <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1">
-            청구 금액 (원)
-          </label>
-          <Input
-            type="number"
-            inputSize="sm"
-            required
-            step="10000"
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            className="text-xs rounded-xl font-mono"
-          />
-        </div>
-
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              청구년월
-            </label>
-            <Input
-              type="month"
-              inputSize="sm"
-              required
-              value={billingYearMonth}
-              onChange={(e) => setBillingYearMonth(e.target.value)}
-              className="text-xs rounded-xl"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              납부 기한
-            </label>
-            <Input
-              type="date"
-              inputSize="sm"
-              required
-              value={dueDate}
-              onChange={(e) => setDueDate(e.target.value)}
-              className="text-xs rounded-xl"
-            />
-          </div>
-        </div>
-
-        <div className="flex items-center justify-end gap-2 pt-3">
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={handleSafeClose}
-            className="rounded-xl text-xs font-bold text-slate-600"
-          >
-            취소
-          </Button>
-          <Button
-            type="submit"
-            variant="primary"
-            size="sm"
-            className="rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700"
-          >
-            청구서 발행하기
-          </Button>
-        </div>
-      </form>
-    </Modal>
   );
 };

@@ -8,8 +8,12 @@ import React, {
   type ReactNode,
 } from 'react';
 import type { DayOfWeek } from '@/core/staff/workWindow';
-import { Button, Modal, StatusBadge } from '@/shared/components/ui';
 import { DESKTOP_CONTAINERS } from '@/shared/styles/density';
+import {
+  CalendarTimeGridAllDayModal,
+  CalendarTimeGridAllDayRow,
+} from './CalendarTimeGridAllDay';
+import { CalendarTimeGridEventBlock } from './CalendarTimeGridEventBlock';
 import type {
   CalendarEngineMode,
   CalendarEventItem,
@@ -671,63 +675,12 @@ export const CalendarTimeGridView: FC<CalendarTimeGridViewProps> = ({
 
             {/* 종일(All-Day) 배너 행 */}
             {hasAnyAllDay && (
-              <div
-                className="grid border-t border-slate-100 bg-slate-50/50"
-                style={{
-                  gridTemplateColumns: `var(--time-axis-w) repeat(${columns.length}, minmax(0, 1fr))`,
-                }}
-              >
-                <div className="py-1.5 px-0.5 md:px-1 border-r border-slate-200 flex items-center justify-center text-[9px] md:text-[10px] font-bold text-slate-400">
-                  종일
-                </div>
-                {columns.map((col) => {
-                  const allDayList = columnBuckets.get(col.key)?.allDay ?? [];
-                  return (
-                    <div
-                      key={`allday-${col.key}`}
-                      className="p-1 border-r border-slate-100 last:border-r-0 space-y-1 min-h-[30px]"
-                    >
-                      {allDayList.slice(0, 3).map((ev) => {
-                        const { palette, customStyle, accentStyle } = resolveEventColors(ev);
-                        return (
-                          <button
-                            key={ev.id}
-                            type="button"
-                            onClick={() => onEventClick?.(ev)}
-                            style={customStyle}
-                            className={`w-full text-left px-1.5 py-0.5 rounded-md border text-[11px] font-bold truncate flex items-center gap-1 cursor-pointer transition-colors ${palette.bg} ${palette.border} ${palette.text}`}
-                            title={ev.title}
-                          >
-                            <span
-                              className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                                accentStyle ? '' : palette.dot
-                              }`}
-                              style={accentStyle}
-                            />
-                            <span className="truncate">{ev.title}</span>
-                          </button>
-                        );
-                      })}
-                      {allDayList.length > 3 && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setAllDayOverflowCol({
-                              title: col.date
-                                ? `${Number(col.date.slice(5, 7))}월 ${Number(col.date.slice(8, 10))}일${col.subLabel ? ` (${col.subLabel})` : ''} 종일 일정`
-                                : `${col.label} 종일 일정`,
-                              events: allDayList,
-                            })
-                          }
-                          className="w-full text-left px-1.5 py-0.5 rounded text-[10px] font-extrabold text-blue-700 hover:bg-blue-50 transition-colors cursor-pointer"
-                        >
-                          +{allDayList.length - 3}건 더보기
-                        </button>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
+              <CalendarTimeGridAllDayRow
+                columns={columns}
+                getAllDayEvents={(colKey) => columnBuckets.get(colKey)?.allDay ?? []}
+                onEventClick={onEventClick}
+                onOpenOverflow={setAllDayOverflowCol}
+              />
             )}
           </div>
 
@@ -835,106 +788,20 @@ export const CalendarTimeGridView: FC<CalendarTimeGridViewProps> = ({
                   )}
 
                   {/* 이벤트 블록 렌더링 (절대 좌표 + 중첩 분할) */}
-                  {positionedList.map((pos) => {
-                    const ev = pos.event;
-                    const isResizing = resizePreview?.eventId === ev.id;
-                    const displayEndTime = isResizing ? resizePreview.endTime : ev.endTime;
-                    const displayHeightPx = isResizing ? resizePreview.heightPx : pos.heightPx;
-                    const { palette, customStyle, accentStyle, isMuted } = resolveEventColors(ev);
-                    const isCompact = displayHeightPx < 42;
-                    const canDrag = !readOnly && isDesktopLayout && ev.isDraggable !== false;
-                    const canResize = !readOnly && isDesktopLayout && ev.isResizable !== false;
-
-                    return (
-                      <div
-                        key={ev.id}
-                        data-calendar-event="true"
-                        draggable={canDrag}
-                        onDragStart={(e) => handleDragStart(e, ev)}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onEventClick?.(ev);
-                        }}
-                        style={{
-                          top: `${pos.topPx}px`,
-                          height: `${displayHeightPx}px`,
-                          left: `calc(${pos.leftPercent}% + 2px)`,
-                          width: `calc(${pos.widthPercent}% - 4px)`,
-                          ...(renderEventCard ? undefined : customStyle),
-                        }}
-                        className={`absolute z-10 rounded-lg overflow-hidden transition-shadow group ${
-                          canDrag ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'
-                        } ${isResizing ? 'ring-2 ring-blue-500 shadow-md z-30' : 'hover:shadow-md hover:z-20'} ${
-                          renderEventCard
-                            ? ''
-                            : `border ${palette.border} ${palette.bg} ${palette.hoverBg} ${
-                                isMuted ? 'opacity-65' : ''
-                              }`
-                        }`}
-                        title={`${ev.startTime}~${displayEndTime} ${ev.title}`}
-                      >
-                        {renderEventCard ? (
-                          <div className="h-full w-full overflow-hidden">
-                            {renderEventCard(ev, viewType)}
-                          </div>
-                        ) : (
-                          <div className="relative h-full flex">
-                            {/* 좌측 구글 캘린더 컬러 액센트 바 */}
-                            <span
-                              className={`w-1 shrink-0 ${accentStyle ? '' : palette.accentBar}`}
-                              style={accentStyle}
-                            />
-                            <div className={`flex-1 min-w-0 px-0.5 md:px-1.5 flex ${isCompact ? 'py-0.5 flex-row items-center justify-between gap-0.5 md:gap-1' : 'py-0.5 md:py-1 flex-col justify-start'}`}>
-                              <div className="flex items-center justify-between gap-1 leading-tight min-w-0">
-                                <span
-                                  className={`text-[9px] md:text-[11px] font-extrabold truncate ${palette.text}`}
-                                >
-                                  {ev.title}
-                                </span>
-                                {ev.capacity && !isCompact && (
-                                  <span className="text-[9px] font-bold px-1 rounded bg-white/85 text-slate-700 tabular-nums shrink-0">
-                                    {ev.capacity.current}/{ev.capacity.max}
-                                  </span>
-                                )}
-                              </div>
-
-                              {isCompact ? (
-                                <span
-                                  className={`text-[10px] font-mono tabular-nums shrink-0 ${palette.subText}`}
-                                >
-                                  {ev.startTime}
-                                </span>
-                              ) : (
-                                <>
-                                  <span
-                                    className={`text-[10px] font-mono truncate tabular-nums mt-0.5 ${palette.subText}`}
-                                  >
-                                    {ev.startTime} ~ {displayEndTime}
-                                  </span>
-                                  {ev.subtitle && displayHeightPx >= 58 && (
-                                    <span className="text-[10px] text-slate-600 truncate mt-0.5">
-                                      {ev.subtitle}
-                                    </span>
-                                  )}
-                                </>
-                              )}
-                            </div>
-                          </div>
-                        )}
-
-                        {/* 데스크탑 하단 리사이즈 핸들 */}
-                        {canResize && (
-                          <div
-                            onPointerDown={(e) => handleResizePointerDown(e, pos)}
-                            className="absolute bottom-0 left-0 right-0 h-2 cursor-ns-resize opacity-0 group-hover:opacity-100 flex items-center justify-center bg-slate-900/5 hover:bg-blue-500/20 transition-opacity"
-                            title="드래그하여 종료 시간 변경"
-                          >
-                            <span className="w-6 h-0.5 rounded-full bg-slate-400" />
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
+                  {positionedList.map((pos) => (
+                    <CalendarTimeGridEventBlock
+                      key={pos.event.id}
+                      pos={pos}
+                      viewType={viewType}
+                      readOnly={readOnly}
+                      isDesktopLayout={isDesktopLayout}
+                      resizePreview={resizePreview}
+                      onDragStart={handleDragStart}
+                      onResizePointerDown={handleResizePointerDown}
+                      onEventClick={onEventClick}
+                      renderEventCard={renderEventCard}
+                    />
+                  ))}
                 </div>
               );
             })}
@@ -943,60 +810,11 @@ export const CalendarTimeGridView: FC<CalendarTimeGridViewProps> = ({
       </div>
 
       {/* 종일 일정 3건 초과 시 전체 일정 Modal */}
-      <Modal
-        isOpen={Boolean(allDayOverflowCol)}
+      <CalendarTimeGridAllDayModal
+        overflow={allDayOverflowCol}
         onClose={() => setAllDayOverflowCol(null)}
-        title={allDayOverflowCol?.title ?? '종일 일정'}
-        maxWidth="sm"
-        intent="view"
-        footer={
-          <Button type="button" variant="secondary" onClick={() => setAllDayOverflowCol(null)}>
-            닫기
-          </Button>
-        }
-      >
-        <div className="p-4 space-y-2 max-h-[60vh] overflow-y-auto">
-          {(allDayOverflowCol?.events ?? []).map((ev) => {
-            const { palette, customStyle, accentStyle, isMuted } = resolveEventColors(ev);
-            return (
-              <button
-                key={ev.id}
-                type="button"
-                onClick={() => {
-                  setAllDayOverflowCol(null);
-                  onEventClick?.(ev);
-                }}
-                style={customStyle}
-                className={`w-full text-left p-2.5 rounded-xl border flex items-center gap-2.5 cursor-pointer transition-colors min-h-[44px] ${palette.bg} ${palette.hoverBg} ${palette.border} ${
-                  isMuted ? 'opacity-65' : ''
-                }`}
-              >
-                <span
-                  className={`w-1.5 h-8 rounded-full shrink-0 ${
-                    accentStyle ? '' : palette.accentBar
-                  }`}
-                  style={accentStyle}
-                />
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className={`text-sm font-extrabold truncate ${palette.text}`}>
-                      {ev.title}
-                    </span>
-                    {ev.badgeText && (
-                      <StatusBadge status="info" size="sm">
-                        {ev.badgeText}
-                      </StatusBadge>
-                    )}
-                  </div>
-                  {ev.subtitle && (
-                    <p className="text-xs text-slate-600 truncate mt-0.5">{ev.subtitle}</p>
-                  )}
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      </Modal>
+        onEventClick={onEventClick}
+      />
     </div>
   );
 };

@@ -1,7 +1,4 @@
 import { Button } from '@/shared/components/ui/Button';
-import { Input } from '@/shared/components/ui/Input';
-import { Select, Textarea } from '@/shared/components/ui';
-import { CurrencyInput } from '@/shared/components/CurrencyInput';
 import React, { useMemo, useState } from 'react';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { useStorageRefresh } from '@/hooks/useStorageRefresh';
@@ -15,45 +12,37 @@ import type { ConfirmDialogOptions } from '@/shared/feedback/confirmTypes';
 import {
   EmptyState,
   FilterTabs,
-  Modal,
   PageHeader,
   SearchField,
   StatusBadge,
   SummaryMetricCard,
   type FilterTabItem,
 } from '@/shared/components';
-import { formatCurrency, formatPhone } from '@/utils/formatters';
-import { getYouTubeWatchUrl } from '@/utils/youtube';
+import { formatCurrency } from '@/utils/formatters';
 import { todayIsoLocal } from '@/shared/utils/localDate';
 import { useClipboard } from '@/shared/hooks/useClipboard';
 import {
   Award,
   Calendar,
-  CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  Copy,
-  Download,
-  ExternalLink,
   Music2,
   Pencil,
-  Phone,
   Plus,
-  Printer,
   Trash2,
-  UserPlus,
   Users,
   Video,
   Sparkles,
 } from 'lucide-react';
 import { EventQuickBoard } from './EventQuickBoard';
+import { EventParticipantsPanel } from './EventParticipantsPanel';
+import { EventModals } from './EventModals';
 import {
   calculateEventDDay,
   mergeScopedParticipantIds,
   type RecitalQuickEntry,
 } from './eventQuickBoardHelpers';
 import {
-  renderContestSvgAward,
   type ContestEntry,
   type EventContest,
 } from '../domain/eventContestEngine';
@@ -63,7 +52,6 @@ import {
   buildPendingFollowUpNoticeText,
   buildRecruitmentNoticeText,
   buildRehearsalOrderNoticeText,
-  downloadContestSvgAward,
   printContestSvgAwards,
   type EventAchievementExportItem,
   type EventAchievementExportResult,
@@ -728,151 +716,16 @@ export const EventManagementView: React.FC<EventManagementViewProps> = ({
                       />
                     </div>
                   ) : (
-                    <div className="p-5 space-y-5">
-                      <div>
-                        <h4 className="text-sm font-bold text-slate-900 flex items-center gap-2 mb-3">
-                          <Users className="w-4 h-4 text-slate-800" />
-                          참가 학생 ({participants.length}명)
-                        </h4>
-
-                        {participants.length === 0 ? (
-                          <p className="text-xs text-slate-400 py-4 text-center bg-slate-50 rounded-xl">
-                            아직 참가 학생이 없습니다. 아래에서 추가하세요.
-                          </p>
-                        ) : (
-                          <div className="space-y-2">
-                            {participants.map((p) => (
-                              <div
-                                key={p.studentId}
-                                className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl border border-slate-100 bg-slate-50/50"
-                              >
-                                <div>
-                                  <div className="flex items-center gap-2 flex-wrap">
-                                    <span className="font-bold text-sm text-slate-900">{p.studentName}</span>
-                                    {p.level && (
-                                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-500">
-                                        {p.level}
-                                      </span>
-                                    )}
-                                    {p.hasVideo ? (
-                                      <StatusBadge status="success" size="sm">
-                                        <CheckCircle2 className="w-3 h-3" /> 영상 등록
-                                      </StatusBadge>
-                                    ) : (
-                                      <StatusBadge status="danger" size="sm">영상 미등록</StatusBadge>
-                                    )}
-                                  </div>
-                                  {p.parentPhone && (
-                                    <a
-                                      href={`tel:${p.parentPhone}`}
-                                      className="text-[11px] text-slate-800 font-semibold mt-0.5 inline-flex items-center gap-1"
-                                    >
-                                      <Phone className="w-3 h-3" /> {formatPhone(p.parentPhone)}
-                                    </a>
-                                  )}
-                                </div>
-                                <div className="flex items-center gap-2">
-                                  {p.hasVideo && p.videoId && (
-                                    <a
-                                      href={
-                                        getYouTubeWatchUrl(
-                                          eventVideos.find((v) => v.id === p.videoId)?.youtubeUrl || ''
-                                        ) || '#'
-                                      }
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="px-2.5 py-1.5 text-[11px] font-bold bg-white border border-slate-200 rounded-lg text-slate-600 hover:text-slate-800 flex items-center gap-1"
-                                    >
-                                      <ExternalLink className="w-3 h-3" /> 영상
-                                    </a>
-                                  )}
-                                  <Button
-                                    variant="ghost"
-                                    onClick={() => openStudent(p.studentId, 'videos')}
-                                    className="px-2.5 py-1.5 text-[11px] font-bold bg-blue-500 text-white rounded-lg hover:bg-slate-800"
-                                  >
-                                    {p.hasVideo ? '학생 보기' : '영상 등록'}
-                                  </Button>
-                                  <Button
-                                    variant="ghost"
-                                    onClick={() => handleRemoveParticipant(p.studentId, p.studentName)}
-                                    className="min-h-[44px] min-w-[44px] flex items-center justify-center text-slate-400 hover:text-rose-600 rounded-lg"
-                                    aria-label={`${p.studentName} 참가자 제외`}
-                                    title="참가자 제외"
-                                  >
-                                    <Trash2 className="w-4 h-4" />
-                                  </Button>
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="pt-4 border-t border-slate-100">
-                        <h4 className="text-sm font-bold text-slate-900 flex items-center gap-2 mb-3">
-                          <UserPlus className="w-4 h-4 text-emerald-600" />
-                          참가 학생 추가
-                        </h4>
-                        <SearchField
-                          value={participantSearch}
-                          onChange={setParticipantSearch}
-                          placeholder="학생명 검색..."
-                          className="mb-2"
-                        />
-                        <div className="max-h-40 overflow-y-auto space-y-1">
-                          {availableStudents.length === 0 ? (
-                            <p className="text-xs text-slate-400 py-3 text-center">추가 가능한 학생이 없습니다</p>
-                          ) : (
-                            availableStudents.slice(0, 8).map((st) => (
-                              <Button
-                                variant="ghost"
-                                key={st.id}
-                                onClick={() => handleAddParticipant(st.id)}
-                                className="w-full flex items-center justify-between px-3 py-2 text-xs rounded-xl hover:bg-slate-50 border border-transparent hover:border-slate-200"
-                              >
-                                <span className="font-semibold text-slate-800">{st.name}</span>
-                                <Plus className="w-3.5 h-3.5 text-slate-800" />
-                              </Button>
-                            ))
-                          )}
-                        </div>
-                      </div>
-
-                      {eventVideos.length > 0 && (
-                        <div className="pt-4 border-t border-slate-100">
-                          <h4 className="text-sm font-bold text-slate-900 flex items-center gap-2 mb-3">
-                            <Video className="w-4 h-4 text-slate-800" />
-                            등록된 연주 영상 ({eventVideos.length})
-                          </h4>
-                          <div className="space-y-2">
-                            {eventVideos.map((video) => (
-                              <div
-                                key={video.id}
-                                className="flex items-center justify-between p-3 rounded-xl bg-slate-50/50 border border-slate-200 text-xs"
-                              >
-                                <div>
-                                  <p className="font-bold text-slate-900">{video.studentName}</p>
-                                  <p className="text-slate-600 mt-0.5">{video.title}</p>
-                                  {video.songTitle && (
-                                    <p className="text-slate-700 font-semibold mt-0.5">🎵 {video.songTitle}</p>
-                                  )}
-                                </div>
-                                <a
-                                  href={getYouTubeWatchUrl(video.youtubeUrl) || '#'}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="p-2 text-slate-800 hover:bg-white rounded-lg"
-                                  aria-label="영상 열기"
-                                >
-                                  <ExternalLink className="w-4 h-4" />
-                                </a>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                    </div>
+                    <EventParticipantsPanel
+                      participants={participants}
+                      eventVideos={eventVideos}
+                      participantSearch={participantSearch}
+                      onParticipantSearchChange={setParticipantSearch}
+                      availableStudents={availableStudents}
+                      onOpenStudent={openStudent}
+                      onAddParticipant={handleAddParticipant}
+                      onRemoveParticipant={handleRemoveParticipant}
+                    />
                   )}
                 </div>
               </div>
@@ -881,190 +734,32 @@ export const EventManagementView: React.FC<EventManagementViewProps> = ({
         </div>
       </div>
 
-      <Modal
-        isOpen={isFormOpen}
-        onClose={() => setIsFormOpen(false)}
-        title={editingEventId ? '연주회·콩쿠르 수정' : '연주회·콩쿠르 등록'}
-        intent="form"
-      >
-        <form onSubmit={handleSubmitEvent} className="p-6 space-y-4">
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">행사명 *</label>
-            <Input
-              type="text"
-              required
-              value={formTitle}
-              onChange={(e) => setFormTitle(e.target.value)}
-              placeholder="예: 가을 정기 연주회 / 원내 콩쿠르"
-            />
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">일정 *</label>
-              <Input
-                type="date"
-                required
-                value={formDate}
-                onChange={(e) => setFormDate(e.target.value)}
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">유형 *</label>
-              <Select
-                selectSize="sm"
-                value={formType}
-                onChange={(e) => setFormType(e.target.value as 'concert' | 'competition')}
-              >
-                <option value="concert">연주회</option>
-                <option value="competition">콩쿠르</option>
-              </Select>
-            </div>
-          </div>
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              참가비 (원, 무료는 0원)
-            </label>
-            <CurrencyInput value={formFee} onChange={setFormFee} placeholder="0" />
-            <p className="text-[11px] text-slate-400 mt-1">
-              월 청구 부대비용 합산 설정을 켠 경우, 참가 확정 회원 청구서에 자동 반영됩니다.
-            </p>
-          </div>
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">설명</label>
-            <Textarea
-              value={formDescription}
-              onChange={(e) => setFormDescription(e.target.value)}
-              rows={3}
-              placeholder="장소, 프로그램, 준비 사항, 접수 마감일 등"
-            />
-          </div>
-          <Button
-            variant="primary"
-            type="submit"
-            className="w-full min-h-[44px] text-sm font-bold rounded-xl"
-          >
-            {editingEventId ? '수정 저장' : '등록'}
-          </Button>
-        </form>
-      </Modal>
-
-      <Modal
-        isOpen={Boolean(previewAward)}
-        onClose={() => setPreviewAward(null)}
-        title={
-          previewAward
-            ? `상장/참가증 미리보기 · ${previewAward.entry.participantName}`
-            : '상장/참가증 미리보기'
+      <EventModals
+        isFormOpen={isFormOpen}
+        onCloseForm={() => setIsFormOpen(false)}
+        editingEventId={editingEventId}
+        formTitle={formTitle}
+        onFormTitleChange={setFormTitle}
+        formDate={formDate}
+        onFormDateChange={setFormDate}
+        formType={formType}
+        onFormTypeChange={setFormType}
+        formFee={formFee}
+        onFormFeeChange={setFormFee}
+        formDescription={formDescription}
+        onFormDescriptionChange={setFormDescription}
+        onSubmitEvent={handleSubmitEvent}
+        previewAward={previewAward}
+        onClosePreviewAward={() => setPreviewAward(null)}
+        noticeModal={noticeModal}
+        onCloseNoticeModal={() => setNoticeModal(null)}
+        onSwitchNoticeTemplate={handleSwitchNoticeTemplate}
+        onNoticeTextChange={(text) =>
+          setNoticeModal((prev) => (prev ? { ...prev, text } : null))
         }
-        maxWidth="lg"
-      >
-        {previewAward && (
-          <div className="p-5 space-y-3">
-            <div
-              className="max-w-md mx-auto border border-slate-200 rounded-xl overflow-hidden bg-white"
-              dangerouslySetInnerHTML={{
-                __html: renderContestSvgAward(previewAward.contest, previewAward.entry),
-              }}
-            />
-            <div className="flex flex-wrap items-center justify-end gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                leftIcon={<Download className="w-4 h-4" />}
-                onClick={() => {
-                  const ok = downloadContestSvgAward(previewAward.contest, previewAward.entry);
-                  if (ok) {
-                    showToast('SVG 상장 파일이 다운로드되었습니다.', 'success');
-                  } else {
-                    showToast('파일 다운로드를 지원하지 않는 환경입니다.', 'warning');
-                  }
-                }}
-              >
-                SVG 다운로드
-              </Button>
-              <Button
-                type="button"
-                variant="primary"
-                leftIcon={<Printer className="w-4 h-4" />}
-                onClick={() => {
-                  const ok = printContestSvgAwards(previewAward.contest, [previewAward.entry]);
-                  if (!ok) {
-                    showToast('팝업이 차단되어 인쇄 창을 열 수 없습니다.', 'warning');
-                  }
-                }}
-              >
-                인쇄
-              </Button>
-              <Button type="button" variant="secondary" onClick={() => setPreviewAward(null)}>
-                닫기
-              </Button>
-            </div>
-          </div>
-        )}
-      </Modal>
-
-      <Modal
-        isOpen={Boolean(noticeModal)}
-        onClose={() => setNoticeModal(null)}
-        title="안내문 복사 도우미"
-        maxWidth="lg"
-      >
-        {noticeModal && (
-          <div className="p-5 space-y-4">
-            <div className="flex flex-wrap gap-2">
-              {(
-                [
-                  { id: 'recruitment', label: '모집/신청 안내' },
-                  { id: 'rehearsal', label: '리허설·순서 안내' },
-                  { id: 'congrats', label: '마무리·축하 인사' },
-                ] as const
-              ).map((tab) => (
-                <Button
-                  key={tab.id}
-                  type="button"
-                  size="sm"
-                  variant={noticeModal.template === tab.id ? 'primary' : 'outline'}
-                  onClick={() => handleSwitchNoticeTemplate(tab.id)}
-                >
-                  {tab.label}
-                </Button>
-              ))}
-            </div>
-            <p className="text-xs text-slate-500">
-              외부 알림톡 발송 없이 무료로 복사해 카카오톡·문자에 바로 붙여넣을 수 있습니다. 필요에 맞게 문구를 수정하세요.
-            </p>
-            <Textarea
-              value={noticeModal.text}
-              onChange={(e) =>
-                setNoticeModal((prev) => (prev ? { ...prev, text: e.target.value } : null))
-              }
-              rows={11}
-              className="font-sans text-xs leading-relaxed"
-            />
-            <div className="flex items-center justify-end gap-2">
-              <Button type="button" variant="secondary" onClick={() => setNoticeModal(null)}>
-                닫기
-              </Button>
-              <Button
-                type="button"
-                variant="primary"
-                leftIcon={<Copy className="w-4 h-4" />}
-                onClick={() => {
-                  void copyText(noticeModal.text).then((ok) => {
-                    if (ok) {
-                      showToast('안내문이 클립보드에 복사되었습니다.', 'success');
-                    } else {
-                      showToast('안내문 복사에 실패했습니다. 권한을 확인해 주세요.', 'error');
-                    }
-                  });
-                }}
-              >
-                문구 복사
-              </Button>
-            </div>
-          </div>
-        )}
-      </Modal>
+        copyText={copyText}
+        showToast={showToast}
+      />
     </div>
   );
 };

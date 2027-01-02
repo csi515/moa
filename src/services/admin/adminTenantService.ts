@@ -3,342 +3,59 @@ import type { Json } from '@/lib/supabase/database.types';
 import { getIndustryPreset } from '@/app/presets/presetRegistry';
 import { logAdminAuditAction } from './adminAuditLogService';
 import { evictTenantMemoryCache } from '@/core/query/tenantQueryKeys';
+import { calculateAddonBilling, type AddonBillingInfo } from './tenantAddonEngine';
+import type {
+  AdminRegisteredUser,
+  AdminRegisteredUsersResult,
+  AdminTenantAuditItem,
+  AdminTenantDetail,
+  AdminTenantMemberDetail,
+  AdminTenantsFetchResult,
+  AdminTenantSummary,
+  AdminTenantUsageMetric,
+  ApprovePaymentParams,
+  RawAdminOrgRow,
+  RawAdminUserRow,
+  SubscriptionPlan,
+  TenantPaymentLog,
+} from './adminTenantTypes';
 import {
-  calculateAddonBilling,
-  type AddonBillingInfo,
-} from './tenantAddonEngine';
-import { toBusinessDateString } from '@/shared/utils/localDate';
+  asRecord,
+  assertMutationSucceeded,
+  assertTenantWritable,
+  calculateNewExpiryDate,
+  classifyTenantActivityTier,
+  determineSubscriptionStatus,
+  isRpcUnavailableError,
+  isSampleTenantId,
+  mapOrgRowToAdminSummary,
+} from './adminTenantHelpers';
 
-export interface TenantPaymentLog {
-  id: string;
-  amount: number;
-  depositorName: string;
-  extendedMonths: number;
-  previousExpiresAt: string | null;
-  newExpiresAt: string;
-  isTaxInvoiceIssued: boolean;
-  memo?: string;
-  approvedAt: string;
-  approvedByAdminId: string;
-}
+export type {
+  AdminRegisteredUser,
+  AdminRegisteredUsersResult,
+  AdminTenantAuditItem,
+  AdminTenantDetail,
+  AdminTenantMemberDetail,
+  AdminTenantsFetchResult,
+  AdminTenantSummary,
+  AdminTenantUsageMetric,
+  AdminUserMembership,
+  ApprovePaymentParams,
+  SubscriptionPlan,
+  SubscriptionStatus,
+  TenantActivityTier,
+  TenantPaymentLog,
+} from './adminTenantTypes';
 
-export type SubscriptionPlan = 'Basic' | 'Pro' | 'Enterprise' | 'Free Trial';
-export type SubscriptionStatus = 'Active' | 'Overdue' | 'Trial';
-
-export interface AdminTenantSummary {
-  id: string;
-  name: string;
-  industryType: string;
-  industryLabel: string;
-  publicCode: string;
-  isActive: boolean;
-  createdAt: string;
-  updatedAt: string;
-  ownerEmail: string;
-  ownerPhone: string;
-  staffCount: number;
-  customerCount: number;
-  subscriptionPlan: SubscriptionPlan;
-  subscriptionStatus: SubscriptionStatus;
-  subscriptionExpiresAt: string | null;
-  paymentLogs: TenantPaymentLog[];
-  customAddons: string[];
-  addonBilling: AddonBillingInfo;
-  activeCapabilities?: string[];
-  lastSignInAt?: string | null;
-  lastActivityAt?: string | null;
-}
-
-export type TenantActivityTier = 'today' | 'week' | 'quiet' | 'none';
-
-export interface AdminUserMembership {
-  organizationId: string;
-  organizationName: string;
-  industryType: string;
-  industryLabel: string;
-  publicCode: string;
-  role: string;
-  isActive: boolean;
-  orgIsActive: boolean;
-  joinedAt: string;
-}
-
-export interface AdminRegisteredUser {
-  userId: string;
-  email: string;
-  fullName: string;
-  provider: string;
-  emailConfirmedAt: string | null;
-  createdAt: string;
-  lastSignInAt: string | null;
-  memberships: AdminUserMembership[];
-}
-
-export interface AdminRegisteredUsersResult {
-  users: AdminRegisteredUser[];
-  rpcUnavailable: boolean;
-  errorMessage?: string;
-}
-
-export interface AdminTenantMemberDetail {
-  userId: string;
-  email: string;
-  fullName: string;
-  role: string;
-  isActive: boolean;
-  joinedAt: string;
-  lastSignInAt: string | null;
-}
-
-export interface AdminTenantUsageMetric {
-  key: string;
-  label: string;
-  count: number;
-  lastAt: string | null;
-}
-
-export interface AdminTenantAuditItem {
-  id: string;
-  action: string;
-  entityType: string | null;
-  actorUserId: string | null;
-  actorEmail: string;
-  createdAt: string;
-  afterData: Record<string, unknown> | null;
-}
-
-export interface AdminTenantDetail {
-  organizationId: string;
-  members: AdminTenantMemberDetail[];
-  usage: AdminTenantUsageMetric[];
-  recentAuditLogs: AdminTenantAuditItem[];
-  rpcUnavailable?: boolean;
-  errorMessage?: string;
-}
-
-export interface AdminTenantsFetchResult {
-  tenants: AdminTenantSummary[];
-  isFallback: boolean;
-  reason?: 'error' | 'empty';
-  errorMessage?: string;
-}
-
-interface RawAdminOrgRow {
-  id: string;
-  name?: string | null;
-  industry_type?: string | null;
-  slug?: string | null;
-  settings?: unknown;
-  is_active?: boolean | null;
-  public_code?: string | null;
-  active_capabilities?: string[] | null;
-  created_at?: string | null;
-  updated_at?: string | null;
-  staff_count?: number | null;
-  customer_count?: number | null;
-  owner_email_resolved?: string | null;
-  last_sign_in_at?: string | null;
-  last_activity_at?: string | null;
-}
-
-/** 예시(Fallback) 샘플 테넌트 ID 여부를 판별합니다. */
-export function isSampleTenantId(organizationId: string): boolean {
-  return organizationId.startsWith('org_') && organizationId.endsWith('_sample');
-}
-
-function assertTenantWritable(organizationId: string): void {
-  if (isSampleTenantId(organizationId)) {
-    throw new Error('예시(샘플) 테넌트 데이터는 실제 DB에 저장할 수 없습니다.');
-  }
-}
-
-export function isRpcUnavailableError(
-  error: { code?: string; message?: string } | null | undefined
-): boolean {
-  if (!error) return false;
-  const code = (error.code || '').toUpperCase();
-  const msg = (error.message || '').toLowerCase();
-  return (
-    code === 'PGRST202' ||
-    code === '42883' ||
-    msg.includes('could not find the function') ||
-    msg.includes('does not exist')
-  );
-}
-
-/**
- * PostgREST .update() 또는 RPC 반환값에서 오류 및 실제 영향 행 존재 여부를 검증합니다.
- */
-export function assertMutationSucceeded(
-  error: { message?: string; code?: string } | null,
-  affectedRow: unknown,
-  actionLabel: string
-): void {
-  if (error) {
-    throw new Error(
-      `${actionLabel} 실패: ${error.message || error.code || '권한 또는 네트워크 오류'}`
-    );
-  }
-  if (!affectedRow) {
-    throw new Error(
-      `${actionLabel}이(가) DB에 반영되지 않았습니다. (RLS 접근 권한 또는 대상 사업장을 확인해 주세요.)`
-    );
-  }
-}
-
-/**
- * 만료일 연장 계산 순수 함수
- */
-export function calculateNewExpiryDate(
-  currentExpiry: string | null | undefined,
-  extendMonths: number,
-  baseDate: Date = new Date()
-): string {
-  let targetDate: Date;
-
-  if (currentExpiry) {
-    const parsed = new Date(currentExpiry);
-    if (!isNaN(parsed.getTime()) && parsed.getTime() > baseDate.getTime()) {
-      targetDate = new Date(parsed);
-    } else {
-      targetDate = new Date(baseDate);
-    }
-  } else {
-    targetDate = new Date(baseDate);
-  }
-
-  targetDate.setMonth(targetDate.getMonth() + extendMonths);
-  return toBusinessDateString(targetDate);
-}
-
-/**
- * 구독 상태 판별 순수 함수
- */
-export function determineSubscriptionStatus(
-  plan: SubscriptionPlan,
-  expiryDate: string | null | undefined,
-  now: Date = new Date()
-): SubscriptionStatus {
-  if (plan === 'Free Trial') {
-    if (!expiryDate) return 'Trial';
-    const parsed = new Date(expiryDate);
-    if (!isNaN(parsed.getTime()) && parsed.getTime() < now.getTime()) {
-      return 'Overdue';
-    }
-    return 'Trial';
-  }
-
-  if (!expiryDate) return 'Active';
-
-  const parsed = new Date(expiryDate);
-  if (!isNaN(parsed.getTime()) && parsed.getTime() < now.getTime()) {
-    return 'Overdue';
-  }
-
-  return 'Active';
-}
-
-function asRecord(value: unknown): Record<string, unknown> {
-  return value && typeof value === 'object' && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : {};
-}
-
-function mapOrgRowToAdminSummary(
-  org: RawAdminOrgRow,
-  staffCountMap?: Record<string, number>,
-  customerCountMap?: Record<string, number>
-): AdminTenantSummary {
-  const settings = asRecord(org.settings);
-  const industryType = org.industry_type || 'general_academy';
-  const preset = getIndustryPreset(industryType);
-  const plan = ((settings.subscription_plan as SubscriptionPlan | undefined) || 'Pro');
-  const expiresAt = typeof settings.subscription_expires_at === 'string'
-    ? settings.subscription_expires_at
-    : null;
-  const paymentLogs = Array.isArray(settings.payment_logs)
-    ? (settings.payment_logs as TenantPaymentLog[])
-    : [];
-  const customAddons = Array.isArray(settings.custom_addons)
-    ? settings.custom_addons.filter((v): v is string => typeof v === 'string')
-    : [];
-  const rawBilling = settings.addon_billing as AddonBillingInfo | undefined;
-  const addonBilling: AddonBillingInfo = rawBilling || calculateAddonBilling(plan, customAddons);
-
-  const staffFromSettings = typeof settings.staff_count === 'number' ? settings.staff_count : 1;
-  const customerFromSettings = typeof settings.customer_count === 'number' ? settings.customer_count : 0;
-
-  return {
-    id: org.id,
-    name: org.name || '미설정 사업장',
-    industryType,
-    industryLabel: preset?.name || industryType || '일반 사업장',
-    publicCode: org.public_code || org.id.substring(0, 8),
-    isActive: org.is_active !== false,
-    createdAt: org.created_at || new Date().toISOString(),
-    updatedAt: org.updated_at || org.created_at || new Date().toISOString(),
-    ownerEmail:
-      (typeof org.owner_email_resolved === 'string' && org.owner_email_resolved) ||
-      (typeof settings.owner_email === 'string' && settings.owner_email) ||
-      (typeof settings.director_email === 'string' && settings.director_email) ||
-      'owner@tenant.io',
-    ownerPhone:
-      (typeof settings.business_phone === 'string' && settings.business_phone) ||
-      (typeof settings.phone === 'string' && settings.phone) ||
-      '010-0000-0000',
-    staffCount: org.staff_count ?? staffCountMap?.[org.id] ?? staffFromSettings,
-    customerCount: org.customer_count ?? customerCountMap?.[org.id] ?? customerFromSettings,
-    subscriptionPlan: plan,
-    subscriptionStatus: determineSubscriptionStatus(plan, expiresAt),
-    subscriptionExpiresAt: expiresAt,
-    paymentLogs,
-    customAddons,
-    addonBilling,
-    activeCapabilities: Array.isArray(org.active_capabilities) ? org.active_capabilities : undefined,
-    lastSignInAt: org.last_sign_in_at ?? null,
-    lastActivityAt: org.last_activity_at ?? null,
-  };
-}
-
-/**
- * 사업장의 최근 로그인/업무 활동 일시를 기준으로 활성 티어를 판별합니다.
- */
-export function classifyTenantActivityTier(
-  lastActivityAt?: string | null,
-  lastSignInAt?: string | null,
-  now: Date = new Date()
-): TenantActivityTier {
-  const candidates = [lastActivityAt, lastSignInAt]
-    .map((v) => (v ? new Date(v).getTime() : NaN))
-    .filter((t) => !isNaN(t));
-
-  if (candidates.length === 0) return 'none';
-  const latestMs = Math.max(...candidates);
-  const diffDays = (now.getTime() - latestMs) / (1000 * 60 * 60 * 24);
-  if (diffDays <= 1) return 'today';
-  if (diffDays <= 7) return 'week';
-  return 'quiet';
-}
-
-interface RawAdminUserRow {
-  user_id?: string | null;
-  email?: string | null;
-  full_name?: string | null;
-  provider?: string | null;
-  email_confirmed_at?: string | null;
-  created_at?: string | null;
-  last_sign_in_at?: string | null;
-  memberships?: Array<{
-    organization_id?: string | null;
-    organization_name?: string | null;
-    industry_type?: string | null;
-    public_code?: string | null;
-    role?: string | null;
-    is_active?: boolean | null;
-    org_is_active?: boolean | null;
-    joined_at?: string | null;
-  }> | null;
-}
+export {
+  assertMutationSucceeded,
+  calculateNewExpiryDate,
+  classifyTenantActivityTier,
+  determineSubscriptionStatus,
+  isRpcUnavailableError,
+  isSampleTenantId,
+};
 
 /**
  * 전체 회원가입 계정 목록과 각 계정의 소속 사업장·역할·최근 로그인 일시를 조회합니다.
@@ -699,18 +416,6 @@ export async function toggleTenantStatus(
   });
 
   return nextStatus;
-}
-
-export interface ApprovePaymentParams {
-  organizationId: string;
-  orgName: string;
-  adminId: string;
-  amount: number;
-  depositorName: string;
-  extendedMonths: number;
-  isTaxInvoiceIssued: boolean;
-  memo?: string;
-  currentExpiresAt?: string | null;
 }
 
 /**

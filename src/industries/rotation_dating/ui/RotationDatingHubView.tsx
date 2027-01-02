@@ -11,13 +11,10 @@ import {
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { useApp } from '@/context/AppContext';
 import { Button } from '@/shared/components/ui/Button';
-import { Input } from '@/shared/components/ui/Input';
-import { Modal } from '@/shared/components/ui/Modal';
-import { Select } from '@/shared/components/ui/Select';
-import { FormModal } from '@/shared/components/ui/FormModal';
 import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
 import { TabBar } from '@/shared/components/ui/TabBar';
 import { useDirtyFormGuard } from '@/shared/hooks/useDirtyFormGuard';
+import { DatingEntityFormModals } from './DatingEntityFormModals';
 import { userFacingErrorMessage } from '@/shared/errors/userFacingError';
 import { formatRemainingCountdown, todayIsoLocal } from '@/shared/utils/localDate';
 import type { BlacklistRecord } from '@/capabilities/customer_blacklist_guard/domain/blacklistGuardEngine';
@@ -840,124 +837,51 @@ export function RotationDatingHubView() {
         />
       )}
 
-      <FormModal
-        isOpen={eventModalOpen}
-        onClose={() => setEventModalOpen(false)}
-        dirty={Boolean(newEventTitle.trim() || newBankInfo.trim())}
-        confirmClose={eventFormGuard.handleModalConfirmClose}
-        title={editingEventId ? '로테이션 파티 회차 수정' : '새 로테이션 파티 회차 개설'}
-        onSubmit={(e) => {
-          e.preventDefault();
-          void handleSaveEvent();
-        }}
-        submitLabel={editingEventId ? '수정 저장' : '개설'}
+      <DatingEntityFormModals
+        venues={venues}
         isSubmitting={isSubmitting}
-      >
-        <div className="space-y-3">
-          <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">파티 제목</label>
-            <Input value={newEventTitle} onChange={(e) => setNewEventTitle(e.target.value)} placeholder="예: 강남 직장인 와인 로테이션 12기" required />
-          </div>
-          <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">행사 일시</label>
-            <Input type="datetime-local" value={newEventDate} onChange={(e) => setNewEventDate(e.target.value)} />
-          </div>
-          <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">매칭 공개 시각</label>
-            <Input type="datetime-local" value={newRevealAt} onChange={(e) => setNewRevealAt(e.target.value)} />
-          </div>
-          <div className="grid grid-cols-2 gap-2">
-            <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">남성 정원</label>
-              <Input type="number" value={newMaxMale} onChange={(e) => setNewMaxMale(e.target.value)} />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">여성 정원</label>
-              <Input type="number" value={newMaxFemale} onChange={(e) => setNewMaxFemale(e.target.value)} />
-            </div>
-          </div>
-          <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">참가비 (원)</label>
-            <Input type="number" value={newPrice} onChange={(e) => setNewPrice(e.target.value)} />
-          </div>
-          <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">승인 시 안내 계좌</label>
-            <Input value={newBankInfo} onChange={(e) => setNewBankInfo(e.target.value)} placeholder="예: 신한 110-xxx-xxxxxx (주)모아파티" />
-          </div>
-          {venues.length > 0 && (
-            <div className="space-y-1">
-              <label className="text-xs font-medium text-slate-700">제휴 라운지 선택</label>
-              <Select selectSize="sm" value={newVenueId} onChange={(e) => setNewVenueId(e.target.value)}>
-                <option value="">선택 안 함</option>
-                {venues.map((v) => (
-                  <option key={v.id} value={v.id}>{v.name}</option>
-                ))}
-              </Select>
-            </div>
-          )}
-        </div>
-      </FormModal>
-
-      <FormModal
-        isOpen={venueModalOpen}
-        onClose={() => setVenueModalOpen(false)}
-        dirty={Boolean(newVenueName.trim() || newVenueAddress.trim())}
-        confirmClose={venueFormGuard.handleModalConfirmClose}
-        title={editingVenueId ? '제휴 라운지 수정' : '제휴 라운지 등록'}
-        onSubmit={(e) => {
-          e.preventDefault();
-          void handleSaveVenue();
-        }}
-        submitLabel={editingVenueId ? '수정 저장' : '등록'}
-        isSubmitting={isSubmitting}
-      >
-        <div className="space-y-3">
-          <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">라운지명</label>
-            <Input value={newVenueName} onChange={(e) => setNewVenueName(e.target.value)} required />
-          </div>
-          <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">지역</label>
-            <Input value={newVenueRegion} onChange={(e) => setNewVenueRegion(e.target.value)} placeholder="예: 강남역" />
-          </div>
-          <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">상세 주소</label>
-            <Input value={newVenueAddress} onChange={(e) => setNewVenueAddress(e.target.value)} />
-          </div>
-          <div className="grid grid-cols-3 gap-2">
-            <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">수용 인원</label>
-              <Input type="number" value={newVenueCapacity} onChange={(e) => setNewVenueCapacity(e.target.value)} />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">대관료</label>
-              <Input type="number" value={newVenueRentalFee} onChange={(e) => setNewVenueRentalFee(e.target.value)} />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">1인 다과비</label>
-              <Input type="number" value={newVenueSnackCost} onChange={(e) => setNewVenueSnackCost(e.target.value)} />
-            </div>
-          </div>
-        </div>
-      </FormModal>
-
-      <Modal
-        isOpen={Boolean(deleteTarget)}
-        onClose={() => setDeleteTarget(null)}
-        title={deleteTarget?.kind === 'event' ? '회차 삭제 확인' : '제휴 라운지 삭제 확인'}
-      >
-        <div className="space-y-4">
-          <p className="text-sm text-slate-700">
-            <strong>{deleteTarget?.name}</strong> 항목을 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.
-          </p>
-          <div className="flex justify-end gap-2">
-            <Button variant="secondary" onClick={() => setDeleteTarget(null)}>취소</Button>
-            <Button variant="danger" disabled={isSubmitting} onClick={() => void handleConfirmDelete()}>
-              삭제
-            </Button>
-          </div>
-        </div>
-      </Modal>
+        eventModalOpen={eventModalOpen}
+        onCloseEventModal={() => setEventModalOpen(false)}
+        editingEventId={editingEventId}
+        eventConfirmClose={eventFormGuard.handleModalConfirmClose}
+        newEventTitle={newEventTitle}
+        onNewEventTitleChange={setNewEventTitle}
+        newEventDate={newEventDate}
+        onNewEventDateChange={setNewEventDate}
+        newRevealAt={newRevealAt}
+        onNewRevealAtChange={setNewRevealAt}
+        newMaxMale={newMaxMale}
+        onNewMaxMaleChange={setNewMaxMale}
+        newMaxFemale={newMaxFemale}
+        onNewMaxFemaleChange={setNewMaxFemale}
+        newPrice={newPrice}
+        onNewPriceChange={setNewPrice}
+        newBankInfo={newBankInfo}
+        onNewBankInfoChange={setNewBankInfo}
+        newVenueId={newVenueId}
+        onNewVenueIdChange={setNewVenueId}
+        onSaveEvent={handleSaveEvent}
+        venueModalOpen={venueModalOpen}
+        onCloseVenueModal={() => setVenueModalOpen(false)}
+        editingVenueId={editingVenueId}
+        venueConfirmClose={venueFormGuard.handleModalConfirmClose}
+        newVenueName={newVenueName}
+        onNewVenueNameChange={setNewVenueName}
+        newVenueRegion={newVenueRegion}
+        onNewVenueRegionChange={setNewVenueRegion}
+        newVenueAddress={newVenueAddress}
+        onNewVenueAddressChange={setNewVenueAddress}
+        newVenueCapacity={newVenueCapacity}
+        onNewVenueCapacityChange={setNewVenueCapacity}
+        newVenueRentalFee={newVenueRentalFee}
+        onNewVenueRentalFeeChange={setNewVenueRentalFee}
+        newVenueSnackCost={newVenueSnackCost}
+        onNewVenueSnackCostChange={setNewVenueSnackCost}
+        onSaveVenue={handleSaveVenue}
+        deleteTarget={deleteTarget}
+        onCloseDeleteTarget={() => setDeleteTarget(null)}
+        onConfirmDelete={handleConfirmDelete}
+      />
 
       <VerifyDocReviewModal
         key={verifyTarget?.id ?? 'verify-closed'}
