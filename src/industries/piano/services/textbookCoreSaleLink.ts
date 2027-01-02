@@ -1,5 +1,5 @@
-import type { PaymentMethod } from '@/capabilities/billing/finance/billingLedgerTypes';
-import type { SalePaymentMethod } from '@/capabilities/commerce';
+import type { PaymentMethod } from '@/core/types/payment';
+import { toSalePaymentMethod, type SalePaymentMethod } from '@/capabilities/commerce';
 
 /**
  * TextbookSale ↔ Core Sale 연결 헬퍼.
@@ -9,9 +9,7 @@ import type { SalePaymentMethod } from '@/capabilities/commerce';
 export function toCoreSalePaymentMethod(
   method?: PaymentMethod | null
 ): SalePaymentMethod {
-  if (method === 'card' || method === 'cash' || method === 'transfer') return method;
-  if (method === 'local_currency' || method === 'onsite_card') return method;
-  return 'other';
+  return toSalePaymentMethod(method);
 }
 
 /** 연결 키: coreSaleId 우선, 없으면 id가 Core UUID 형태여도 미연결(legacy)로 본다 — 명시 필드만 신뢰 */

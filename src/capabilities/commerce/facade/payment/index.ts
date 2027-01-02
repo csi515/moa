@@ -6,4 +6,5 @@ export type { SalePaymentMethod } from '@/capabilities/commerce/saleLedger/types
 export {
   SALE_PAYMENT_METHODS,
   SALE_PAYMENT_METHOD_LABELS,
+  toSalePaymentMethod,
 } from '@/capabilities/commerce/saleLedger/types';

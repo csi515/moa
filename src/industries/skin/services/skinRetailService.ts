@@ -1,14 +1,17 @@
-import { productService } from '@/capabilities/commerce';
-import { inventoryService } from '@/capabilities/commerce';
+import {
+  inventoryService,
+  productService,
+  toSalePaymentMethod,
+  type SaleReturnWithItems,
+} from '@/capabilities/commerce';
 import { saleService } from '@/capabilities/commerce/saleLedger/saleService';
 import { saleReturnService } from '@/capabilities/commerce/saleLedger/saleReturnService';
-import type { SalePaymentMethod, SaleReturnWithItems } from '@/capabilities/commerce';
 import { customerLinkService } from '@/core/customer/services/customerLinkService';
 import type { CustomerSearchResult } from '@/core/customer/services/customerLinkService';
 import { recordRetailSaleReturnIncomeReversal } from '@/capabilities/billing/finance/billingIncomeLink';
 import { StorageService } from '@/services/storage';
 import { todayIsoLocal } from '@/shared/utils/localDate';
-import type { PaymentMethod } from '@/capabilities/billing/finance/billingLedgerTypes';
+import type { PaymentMethod } from '@/core/types/payment';
 import { migrateSkinRetailCatalogIfNeeded } from './skinRetailCatalogMigrate';
 
 /** Skin 상품 목록 행 (기존 RetailProduct UX와 동일 필드) */
@@ -18,11 +21,6 @@ export type SkinRetailItem = {
   price: number;
   stock: number;
 };
-
-function toSalePaymentMethod(method: PaymentMethod): SalePaymentMethod {
-  if (method === 'card' || method === 'cash' || method === 'transfer') return method;
-  return 'other';
-}
 
 /**
  * Skin 상품·재고·판매 — Core commerce 위임.

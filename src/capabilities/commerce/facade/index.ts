@@ -93,7 +93,11 @@ export {
 } from './return';
 
 export type { SalePaymentMethod } from './payment';
-export { SALE_PAYMENT_METHODS, SALE_PAYMENT_METHOD_LABELS } from './payment';
+export {
+  SALE_PAYMENT_METHODS,
+  SALE_PAYMENT_METHOD_LABELS,
+  toSalePaymentMethod,
+} from './payment';
 
 export { storeCapability } from './storeCapability';
 export type { StoreCapability } from './storeCapability';

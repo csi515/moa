@@ -19,6 +19,7 @@ export {
   SALE_STATUS_LABELS,
   buildProductNameSnapshot,
   computeReturnLineAmount,
+  toSalePaymentMethod,
 } from './types';
 export { saleService } from './saleService';
 export { saleReturnService } from './saleReturnService';

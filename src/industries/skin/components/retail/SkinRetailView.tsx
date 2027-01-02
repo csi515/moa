@@ -15,7 +15,7 @@ import {
 import { useAsyncLock } from '@/shared/hooks';
 import { useDirtyFormGuard } from '@/shared/hooks/useDirtyFormGuard';
 import { formatCurrency } from '@/utils/formatters';
-import type { PaymentMethod } from '@/capabilities/billing/finance/billingLedgerTypes';
+import type { PaymentMethod } from '@/core/types/payment';
 import type { CustomerSearchResult } from '@/core/customer/services/customerLinkService';
 import {
   skinRetailService,

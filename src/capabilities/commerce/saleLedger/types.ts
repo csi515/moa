@@ -3,6 +3,8 @@
  * 포인트 적립·사용·Finance는 Module/loyalty 계층에서 처리.
  */
 
+import type { PaymentMethod } from '@/core/types/payment';
+
 export type SaleStatus = 'completed' | 'cancelled' | 'refunded';
 
 export const SALE_STATUSES: readonly SaleStatus[] = [
@@ -48,6 +50,22 @@ export const SALE_PAYMENT_METHOD_LABELS: Record<SalePaymentMethod, string> = {
   local_currency: '지역화폐',
   onsite_card: '현장카드',
 };
+
+/**
+ * 공통 결제수단(PaymentMethod)을 Core 판매 원장 결제수단(SalePaymentMethod)으로 정규화한다.
+ */
+export function toSalePaymentMethod(method?: PaymentMethod | null): SalePaymentMethod {
+  if (
+    method === 'card' ||
+    method === 'cash' ||
+    method === 'transfer' ||
+    method === 'local_currency' ||
+    method === 'onsite_card'
+  ) {
+    return method;
+  }
+  return 'other';
+}
 
 export interface SalePaymentBreakdown {
   cash?: number;
