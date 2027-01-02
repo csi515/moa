@@ -31,7 +31,11 @@ import { isTabAllowedForCapabilities } from './genericIndustryTabs';
 /**
  * 활성화된 Capability 목록과 업종별 고객 호칭을 기반으로 범용 셸 내비게이션 섹션을 구성합니다.
  */
-export function buildGenericNavSections(enabledCaps: string[], customerWord: string): NavMenuSection[] {
+export function buildGenericNavSections(
+  enabledCaps: string[],
+  customerWord: string,
+  presetId?: string
+): NavMenuSection[] {
   const items: NavMenuItem[] = [
     { tab: 'dashboard', label: '홈', icon: <Home className="w-4 h-4" /> },
     { tab: 'calendar', label: '캘린더', icon: <Calendar className="w-4 h-4" /> },
@@ -182,7 +186,7 @@ export function buildGenericNavSections(enabledCaps: string[], customerWord: str
   if (enabledCaps.includes('meal_survey')) {
     extendedItems.push({ tab: 'meal-survey-manage', label: '식수·급식 조사', icon: <ClipboardList className="w-4 h-4" /> });
   }
-  if (enabledCaps.includes('booking') && enabledCaps.includes('waitlist_queue')) {
+  if (presetId === 'rotation_dating' || presetId === 'rotation-dating') {
     extendedItems.push({ tab: 'rotation-dating', label: '로테이션 파티 허브', icon: <Sparkles className="w-4 h-4" /> });
   }
 

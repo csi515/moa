@@ -22,7 +22,7 @@
 
 | 구분 | 수량 | 해당 프리셋 |
 | :--- | :---: | :--- |
-| **전용 UI 모듈 (`src/industries/`)** | **8** | `piano`(`verified`), `retail`(`verified`), `sauna_jjimjilbang`(`bath/`, `persisted`), `daycare`(`persisted`), `skin_clinic`(`skin/`, `persisted`), `pilates`(`verified`), `gym_fitness`(`gym/`, `persisted`), `rotation_dating`(`configured`) |
+| **전용 UI 모듈 (`src/industries/`)** | **8** | `piano`(`verified`), `retail`(`verified`), `sauna_jjimjilbang`(`bath/`, `persisted`), `daycare`(`persisted`), `skin_clinic`(`skin/`, `persisted`), `pilates`(`verified`), `gym_fitness`(`gym/`, `persisted`), `rotation_dating`(`persisted`) |
 | **`retail` 전용 모듈 공유** | **3** | `apparel_store`(`isolated`), `convenience_store`(`isolated`), `pet_supplies`(`basic_ui`) |
 | **순수 `GenericIndustryShell` (Moa 소상공인)** | **37** | `culture_center`(`verified`) + 교육 8, 피트니스 6, 뷰티 5, 공간/숙박 8, 케어 2, 리테일/서비스 8 (`basic_ui`) |
 | **숨김 JSON 검증용** | **1** | `craft_workshop_data` (`hiddenInMoa: true`, `configured`) |

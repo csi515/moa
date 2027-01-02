@@ -136,6 +136,57 @@ export type CoreTablesA = {
     Update: Partial<Database['core']['Tables']['dating_events']['Insert']>;
     Relationships: [];
   };
+  dating_event_live_states: {
+    Row: {
+      event_id: string;
+      organization_id: string;
+      status: string;
+      current_round: number;
+      round_ends_at: string | null;
+      updated_at: string;
+    };
+    Insert: {
+      event_id: string;
+      organization_id: string;
+      status: string;
+      current_round?: number;
+      round_ends_at?: string | null;
+      updated_at?: string;
+    };
+    Update: Partial<Database['core']['Tables']['dating_event_live_states']['Insert']>;
+    Relationships: [
+      {
+        foreignKeyName: 'dating_event_live_states_event_id_fkey';
+        columns: ['event_id'];
+        referencedRelation: 'dating_events';
+        referencedColumns: ['id'];
+      },
+    ];
+  };
+  dating_doc_purge_logs: {
+    Row: {
+      id: string;
+      organization_id: string;
+      customer_id: string | null;
+      storage_path: string;
+      retention_days: number;
+      purged_reason: string;
+      purged_by: string | null;
+      purged_at: string;
+    };
+    Insert: {
+      id?: string;
+      organization_id: string;
+      customer_id?: string | null;
+      storage_path: string;
+      retention_days?: number;
+      purged_reason?: string;
+      purged_by?: string | null;
+      purged_at?: string;
+    };
+    Update: Partial<Database['core']['Tables']['dating_doc_purge_logs']['Insert']>;
+    Relationships: [];
+  };
   dating_memos: {
     Row: {
       id: string;

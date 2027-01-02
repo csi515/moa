@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Calendar, CheckCircle2, MapPin, Play, RefreshCw, Sparkles, Users, XCircle } from 'lucide-react';
+import { Calendar, CheckCircle2, Clock, FileText, MapPin, Play, RefreshCw, Sparkles, Users, XCircle } from 'lucide-react';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { useApp } from '@/context/AppContext';
 import { Button } from '@/shared/components/ui/Button';
 import { Input } from '@/shared/components/ui/Input';
+import { Select } from '@/shared/components/ui/Select';
 import { FormModal } from '@/shared/components/ui/FormModal';
 import { StatusBadge } from '@/shared/components/ui/StatusBadge';
 import { Money } from '@/shared/components/ui/Money';
@@ -19,14 +20,17 @@ import {
 import {
   createDatingEvent,
   createDatingVenue,
+  createVerifyDocSignedUrl,
   listDatingApplications,
   listDatingEvents,
+  listDatingRotations,
   listDatingVenues,
   processDatingApplication,
   saveDatingRotations,
   updateDatingEventLiveState,
   type DatingApplicationWithCustomer,
   type DatingEventRow,
+  type DatingRotationRow,
   type DatingVenueRow,
 } from '../services/rotationDatingService';
 
@@ -46,6 +50,16 @@ const STATUS_BADGE_MAP: Record<string, { label: string; tone: 'neutral' | 'info'
   finished: { label: '종료', tone: 'neutral' },
 };
 
+function formatCountdown(endsAt: string | null, nowMs: number): string | null {
+  if (!endsAt) return null;
+  const target = new Date(endsAt).getTime();
+  if (!Number.isFinite(target)) return null;
+  const diffSec = Math.max(0, Math.floor((target - nowMs) / 1000));
+  const mm = String(Math.floor(diffSec / 60)).padStart(2, '0');
+  const ss = String(diffSec % 60).padStart(2, '0');
+  return diffSec === 0 ? '종료(00:00)' : `${mm}:${ss}`;
+}
+
 export function RotationDatingHubView() {
   const { currentOrganization } = useOrganization();
   const { showToast } = useApp();
@@ -56,8 +70,11 @@ export function RotationDatingHubView() {
   const [events, setEvents] = useState<DatingEventRow[]>([]);
   const [venues, setVenues] = useState<DatingVenueRow[]>([]);
   const [applications, setApplications] = useState<DatingApplicationWithCustomer[]>([]);
+  const [savedRotations, setSavedRotations] = useState<DatingRotationRow[]>([]);
   const [selectedEventId, setSelectedEventId] = useState<string>('');
   const [schedulePreview, setSchedulePreview] = useState<RotationScheduleResult | null>(null);
+  const [roundDurationMinutes, setRoundDurationMinutes] = useState('15');
+  const [nowMs, setNowMs] = useState(() => Date.now());
   const [busyId, setBusyId] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -101,7 +118,7 @@ export function RotationDatingHubView() {
     } finally {
       setLoading(false);
     }
-  }, [orgId, selectedEventId]);
+  }, [orgId, selectedEventId, showToast]);
 
   useEffect(() => {
     void loadAll();
@@ -111,6 +128,32 @@ export function RotationDatingHubView() {
     () => events.find((e) => e.id === selectedEventId) ?? events[0] ?? null,
     [events, selectedEventId]
   );
+
+  // Persist & reload confirmed rotation schedule across page refreshes
+  useEffect(() => {
+    if (!orgId || !selectedEvent?.id) {
+      setSavedRotations([]);
+      return;
+    }
+    let cancelled = false;
+    void listDatingRotations(orgId, selectedEvent.id)
+      .then((rows) => {
+        if (!cancelled) setSavedRotations(rows);
+      })
+      .catch(() => {
+        if (!cancelled) setSavedRotations([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [orgId, selectedEvent?.id]);
+
+  // 1-second timer tick only while an active round timer exists
+  useEffect(() => {
+    if (!selectedEvent?.round_ends_at || selectedEvent.status !== 'ongoing') return;
+    const timer = setInterval(() => setNowMs(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [selectedEvent?.round_ends_at, selectedEvent?.status]);
 
   const eventApps = useMemo(
     () => (selectedEvent ? applications.filter((a) => a.event_id === selectedEvent.id) : []),
@@ -222,6 +265,15 @@ export function RotationDatingHubView() {
     }
   };
 
+  const handleOpenVerifyDoc = async (docPath: string) => {
+    try {
+      const url = await createVerifyDocSignedUrl(docPath, 120);
+      window.open(url, '_blank', 'noopener,noreferrer');
+    } catch (err) {
+      showToast(userFacingErrorMessage(err, '증빙 서류를 열지 못했습니다.'), 'error');
+    }
+  };
+
   const handleGenerateAndSaveSchedule = async (checkedInOnly: boolean) => {
     if (!orgId || !selectedEvent || isSubmitting) return;
     setIsSubmitting(true);
@@ -244,6 +296,8 @@ export function RotationDatingHubView() {
 
     try {
       await saveDatingRotations(orgId, selectedEvent.id, result.slots);
+      const reloaded = await listDatingRotations(orgId, selectedEvent.id);
+      setSavedRotations(reloaded);
       showToast(`총 ${result.totalRounds}라운드 배정표가 저장되었습니다. (충돌 경고 ${result.conflicts.length}건)`, 'success');
     } catch (err) {
       showToast(userFacingErrorMessage(err, '배정표 저장에 실패했습니다.'), 'error');
@@ -252,19 +306,48 @@ export function RotationDatingHubView() {
     }
   };
 
-  const handleMcTransition = async (patch: Partial<Pick<DatingEventRow, 'status' | 'current_round'>>) => {
+  const handleMcTransition = async (
+    patch: Partial<Pick<DatingEventRow, 'status' | 'current_round' | 'round_ends_at'>>
+  ) => {
     if (!orgId || !selectedEvent || isSubmitting) return;
     setIsSubmitting(true);
     try {
       await updateDatingEventLiveState(orgId, selectedEvent.id, patch);
       setEvents((prev) => prev.map((e) => (e.id === selectedEvent.id ? { ...e, ...patch } : e)));
-      showToast('현장 진행 상태가 참가자 화면에 실시간 반영되었습니다.', 'success');
+      setNowMs(Date.now());
+      showToast('현장 진행 상태가 실시간 반영되었습니다.', 'success');
     } catch (err) {
       showToast(userFacingErrorMessage(err, '상태 전환에 실패했습니다.'), 'error');
     } finally {
       setIsSubmitting(false);
     }
   };
+
+  const startRoundWithTimer = (nextRound: number) => {
+    const minutes = Math.max(1, Number(roundDurationMinutes) || 15);
+    const roundEndsAt = new Date(Date.now() + minutes * 60_000).toISOString();
+    void handleMcTransition({
+      status: 'ongoing',
+      current_round: nextRound,
+      round_ends_at: roundEndsAt,
+    });
+  };
+
+  const countdownLabel = selectedEvent?.status === 'ongoing'
+    ? formatCountdown(selectedEvent.round_ends_at, nowMs)
+    : null;
+
+  const displayedSlots = useMemo(() => {
+    if (schedulePreview) return schedulePreview.slots;
+    return savedRotations.map((r) => ({
+      roundNo: r.round_no,
+      tableNo: r.table_no,
+      maleAppId: r.male_app_id,
+      femaleAppId: r.female_app_id,
+      isBye: r.is_bye,
+      conflictReason: undefined as string | undefined,
+    }));
+  }, [schedulePreview, savedRotations]);
 
   if (loading) {
     return <PageListSkeleton rows={5} />;
@@ -275,7 +358,7 @@ export function RotationDatingHubView() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h1 className="text-xl font-bold text-slate-900">로테이션 소개팅 운영 허브</h1>
-          <p className="text-sm text-slate-500">선신청·성비 심사·로테이션 배정·실시간 MC 콘솔·대관 P&amp;L 정산</p>
+          <p className="text-sm text-slate-500">선신청·성비 심사·로테이션 배정·실시간 MC 콘솔·대관 손익 정산</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Button variant={tab === 'events' ? 'primary' : 'secondary'} onClick={() => setTab('events')}>
@@ -329,7 +412,7 @@ export function RotationDatingHubView() {
 
           {selectedEvent && pnlSummary && (
             <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-2">
-              <div className="text-sm font-semibold text-slate-800">선택 회차 P&amp;L 손익 요약 ({selectedEvent.title})</div>
+              <div className="text-sm font-semibold text-slate-800">선택 회차 손익 요약 ({selectedEvent.title})</div>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
                 <div>총 참가비 매출: <span className="font-bold"><Money amount={pnlSummary.grossRevenue} /></span></div>
                 <div>대관료: <span className="font-semibold"><Money amount={pnlSummary.venueRentalFee} /></span></div>
@@ -355,18 +438,23 @@ export function RotationDatingHubView() {
                 return (
                   <div key={app.id} className="rounded-xl border border-slate-200 bg-white p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
                     <div className="space-y-1">
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <span className="font-semibold text-slate-900">
                           {c?.name ?? '신청자'} ({c?.gender === 'M' ? '남' : '여'}, {c?.birth_year})
                         </span>
                         <StatusBadge status={badge.tone}>{badge.label}</StatusBadge>
-                        {app.seat_code && <span className="text-xs font-mono px-2 py-0.5 bg-slate-100 rounded">{app.seat_code}</span>}
+                        {app.seat_code && <StatusBadge status="neutral" size="sm">{app.seat_code}</StatusBadge>}
                       </div>
                       <div className="text-xs text-slate-500">
                         직업/직장: {c?.job_title ?? '-'} · {c?.company_name ?? '-'} · 연락처: {c?.phone ?? '-'}
                       </div>
                     </div>
                     <div className="flex flex-wrap gap-2">
+                      {c?.verify_doc_url && (
+                        <Button size="sm" variant="outline" onClick={() => void handleOpenVerifyDoc(c.verify_doc_url!)}>
+                          <FileText className="w-4 h-4 mr-1" /> 증빙 서류
+                        </Button>
+                      )}
                       {app.status === 'pending' && (
                         <>
                           <Button size="sm" variant="primary" disabled={busyId === app.id} onClick={() => void handleAppAction(app.id, 'approve')}>
@@ -402,38 +490,61 @@ export function RotationDatingHubView() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <div className="font-semibold text-slate-900">MC 실시간 진행 콘솔 — {selectedEvent.title}</div>
-                <div className="text-xs text-slate-500">현재 상태: {selectedEvent.status} · 현재 라운드: {selectedEvent.current_round}R</div>
+                <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 mt-1">
+                  <span>현재 상태: {STATUS_BADGE_MAP[selectedEvent.status]?.label ?? selectedEvent.status}</span>
+                  <span>·</span>
+                  <span>현재 라운드: {selectedEvent.current_round}R</span>
+                  {countdownLabel && (
+                    <StatusBadge status={countdownLabel.startsWith('종료') ? 'warning' : 'success'} size="sm">
+                      <Clock className="w-3 h-3" /> {countdownLabel}
+                    </StatusBadge>
+                  )}
+                </div>
               </div>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <Select
+                  selectSize="sm"
+                  value={roundDurationMinutes}
+                  onChange={(e) => setRoundDurationMinutes(e.target.value)}
+                  className="w-24"
+                  aria-label="라운드 시간"
+                >
+                  <option value="10">10분</option>
+                  <option value="15">15분</option>
+                  <option value="20">20분</option>
+                  <option value="30">30분</option>
+                </Select>
                 <Button size="sm" variant="secondary" onClick={() => void handleGenerateAndSaveSchedule(false)}>
                   <Sparkles className="w-4 h-4 mr-1" /> 확정 인원 자동 배정
                 </Button>
                 <Button size="sm" variant="secondary" onClick={() => void handleGenerateAndSaveSchedule(true)}>
                   <RefreshCw className="w-4 h-4 mr-1" /> 출석자만 결원 재배정
                 </Button>
-                <Button size="sm" variant="primary" onClick={() => void handleMcTransition({ status: 'ongoing', current_round: Math.max(1, selectedEvent.current_round) })}>
+                <Button size="sm" variant="primary" onClick={() => startRoundWithTimer(Math.max(1, selectedEvent.current_round))}>
                   라운드 시작
                 </Button>
-                <Button size="sm" variant="primary" onClick={() => void handleMcTransition({ status: 'ongoing', current_round: selectedEvent.current_round + 1 })}>
+                <Button size="sm" variant="primary" onClick={() => startRoundWithTimer(selectedEvent.current_round + 1)}>
                   다음 이동 (+1R)
                 </Button>
-                <Button size="sm" variant="secondary" onClick={() => void handleMcTransition({ status: 'voting' })}>
+                <Button size="sm" variant="secondary" onClick={() => void handleMcTransition({ status: 'voting', round_ends_at: null })}>
                   투표 오픈
                 </Button>
-                <Button size="sm" variant="secondary" onClick={() => void handleMcTransition({ status: 'finished' })}>
+                <Button size="sm" variant="secondary" onClick={() => void handleMcTransition({ status: 'finished', round_ends_at: null })}>
                   파티 종료
                 </Button>
               </div>
             </div>
           </div>
 
-          {schedulePreview && (
+          {displayedSlots.length > 0 && (
             <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-2">
               <div className="text-sm font-semibold">
-                배정 결과 미리보기 ({schedulePreview.totalRounds}라운드, 지인 충돌 경고 {schedulePreview.conflicts.length}건)
+                {schedulePreview
+                  ? `배정 결과 (${schedulePreview.totalRounds}라운드, 지인 충돌 경고 ${schedulePreview.conflicts.length}건)`
+                  : `저장된 배정표 (${displayedSlots.length}슬롯)`}
               </div>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs">
-                {schedulePreview.slots.slice(0, 18).map((s, idx) => (
+                {displayedSlots.slice(0, 18).map((s, idx) => (
                   <div key={idx} className={`p-2 rounded border ${s.conflictReason ? 'border-amber-400 bg-amber-50' : 'border-slate-200'}`}>
                     {s.roundNo}R · {s.isBye ? '휴식(Bye)' : `테이블 ${s.tableNo}`}
                     {s.conflictReason && <div className="text-amber-700 font-medium">{s.conflictReason}</div>}
@@ -482,7 +593,7 @@ export function RotationDatingHubView() {
             <Input type="datetime-local" value={newEventDate} onChange={(e) => setNewEventDate(e.target.value)} />
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">매칭 공개 시각 (reveal_at)</label>
+            <label className="block text-xs font-medium text-slate-700 mb-1">매칭 공개 시각</label>
             <Input type="datetime-local" value={newRevealAt} onChange={(e) => setNewRevealAt(e.target.value)} />
           </div>
           <div className="grid grid-cols-2 gap-2">
@@ -506,8 +617,8 @@ export function RotationDatingHubView() {
           {venues.length > 0 && (
             <div className="space-y-1">
               <label className="text-xs font-medium text-slate-700">제휴 라운지 선택</label>
-              <select
-                className="w-full h-10 rounded-lg border border-slate-300 px-3 text-sm"
+              <Select
+                selectSize="sm"
                 value={newVenueId}
                 onChange={(e) => setNewVenueId(e.target.value)}
               >
@@ -515,7 +626,7 @@ export function RotationDatingHubView() {
                 {venues.map((v) => (
                   <option key={v.id} value={v.id}>{v.name}</option>
                 ))}
-              </select>
+              </Select>
             </div>
           )}
         </div>
@@ -561,3 +672,4 @@ export function RotationDatingHubView() {
     </div>
   );
 }
+

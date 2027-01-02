@@ -1123,6 +1123,27 @@ export type CoreFunctions = {
     };
     Returns: Json;
   };
+  list_expired_dating_verify_docs: {
+    Args: {
+      p_organization_id: string;
+      p_retention_days?: number;
+    };
+    Returns: Array<{
+      customer_id: string;
+      customer_name: string;
+      verify_doc_url: string;
+      last_event_date: string | null;
+    }>;
+  };
+  record_dating_verify_doc_purge: {
+    Args: {
+      p_organization_id: string;
+      p_customer_id: string;
+      p_retention_days?: number;
+      p_reason?: string;
+    };
+    Returns: Json;
+  };
   fn_book_event_plan_with_turnaround_atomic: {
     Args: {
       p_organization_id: string;

@@ -55,8 +55,8 @@ export const GenericIndustryShell: FC<{
   }, [preset, activeCapabilities, hiddenCapabilities, currentOrganization?.settings]);
 
   const navSections = useMemo(
-    () => buildGenericNavSections(enabledCaps, customerWord),
-    [enabledCaps, customerWord]
+    () => buildGenericNavSections(enabledCaps, customerWord, preset?.id),
+    [enabledCaps, customerWord, preset?.id]
   );
 
   const filteredSections = useMemo(
