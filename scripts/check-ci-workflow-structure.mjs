@@ -13,7 +13,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..');
 const workflowsDir = join(root, '.github', 'workflows');
 
-export const ALLOWED_WORKFLOW_FILES = ['ci-cd.yml'];
+export const ALLOWED_WORKFLOW_FILES = ['ci-cd.yml', 'daily-dating-purge.yml'];
 const REQUIRED_JOBS = ['quality', 'build-e2e', 'security-db', 'deploy'];
 const BI_SUITE = 'test:business-invariants';
 

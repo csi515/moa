@@ -23,6 +23,7 @@ import { PageHeader } from '@/shared/components';
 import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
 import { StandardDataTable } from '@/shared/components/ui/StandardDataTable';
 import { Button } from '@/shared/components/ui';
+import { DESKTOP_CONTAINERS } from '@/shared/styles/density';
 import { todayIsoLocal } from '@/shared/utils/localDate';
 import type { Teacher } from '@/types/teacher';
 import type { TeacherPayType } from '@/shared/contracts/teacherPayroll';
@@ -507,7 +508,7 @@ export const TeacherManagementView: React.FC = () => {
   }
 
   return (
-    <div className="space-y-5 pb-8">
+    <div className={`${DESKTOP_CONTAINERS.wide} space-y-5 pb-8`}>
       {/* 1. 상단 단일 헤더 (표준 PageHeader) */}
       <PageHeader
         icon={<GraduationCap className="w-5 h-5 text-slate-700" strokeWidth={1.5} />}

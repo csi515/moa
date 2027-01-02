@@ -1267,6 +1267,38 @@ export type CoreFunctions = {
     };
     Returns: Json;
   };
+  is_dating_token_expired: {
+    Args: {
+      p_token_expires_at: string | null;
+      p_event_date: string | null;
+      p_reveal_at: string | null;
+    };
+    Returns: boolean;
+  };
+  list_all_expired_dating_verify_docs_batch: {
+    Args: {
+      p_limit?: number;
+    };
+    Returns: {
+      organization_id: string;
+      customer_id: string;
+      verify_doc_url: string;
+      retention_days: number;
+    }[];
+  };
+  record_dating_verify_doc_purge_service: {
+    Args: {
+      p_organization_id: string;
+      p_customer_id: string;
+      p_retention_days?: number;
+      p_reason?: string;
+    };
+    Returns: Json;
+  };
+  sync_dating_event_live_state: {
+    Args: Record<PropertyKey, never>;
+    Returns: unknown;
+  };
   fn_book_event_plan_with_turnaround_atomic: {
     Args: {
       p_organization_id: string;
