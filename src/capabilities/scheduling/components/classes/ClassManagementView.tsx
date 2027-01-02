@@ -7,7 +7,7 @@ import { useModuleLabels } from '@/core/labels';
 import { useTenantTerms } from '@/core/i18n';
 import { schedulingStorage } from '@/capabilities/scheduling/infrastructure/schedulingStorage';
 import { settingsStorage } from '@/services/storage/settingsStorage';
-import { Button, Input, Modal, PageHeader } from '@/shared/components';
+import { Button, Input, Modal, PageHeader, Select } from '@/shared/components';
 import type { ClassItem } from '@/types/classItem';
 import type { DayOfWeek } from '@/core/staff/workWindow';
 import {
@@ -421,17 +421,16 @@ export const ClassManagementView: React.FC = () => {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1 truncate">담당 {instructorTerm}</label>
-              <select
+              <Select
                 value={formData.teacherId}
                 onChange={(e) => setFormData({ ...formData, teacherId: e.target.value })}
-                className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-slate-900 focus:outline-none"
               >
                 {teachers.map((t) => (
                   <option key={t.id} value={t.id}>
                     {t.name}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1 truncate">{spaceTerm}</label>
@@ -461,17 +460,16 @@ export const ClassManagementView: React.FC = () => {
                   />
                 </div>
               ) : (
-                <select
+                <Select
                   value={formData.room}
                   onChange={(e) => setFormData({ ...formData, room: e.target.value })}
-                  className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-slate-900 focus:outline-none"
                 >
                   {roomNames.map((name) => (
                     <option key={name} value={name}>
                       {name}
                     </option>
                   ))}
-                </select>
+                </Select>
               )}
             </div>
           </div>
@@ -502,10 +500,10 @@ export const ClassManagementView: React.FC = () => {
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">사용 교재</label>
             {textbooks.length > 0 && (
-              <select
+              <Select
                 value={textbooks.some((t) => t.title === formData.textbook) ? formData.textbook : ''}
                 onChange={(e) => setFormData({ ...formData, textbook: e.target.value })}
-                className="w-full mb-2 px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-slate-900 focus:outline-none"
+                className="mb-2"
               >
                 <option value="">카탈로그에서 선택…</option>
                 {textbooks.map((tb) => (
@@ -513,7 +511,7 @@ export const ClassManagementView: React.FC = () => {
                     {tb.title}
                   </option>
                 ))}
-              </select>
+              </Select>
             )}
             <Input
               type="text"

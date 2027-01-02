@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Button, PaginationBar } from '@/shared/components/ui';
+import { Button, PaginationBar, Select } from '@/shared/components/ui';
 import type { AcademyEvent } from '@/core/events';
 import type { PerformanceVideo } from '@/core/lessons/types';
 import { getYouTubeEmbedUrl, getYouTubeThumbnailUrl, getYouTubeWatchUrl } from '@/utils/youtube';
@@ -115,10 +115,11 @@ export const StudentDetailVideosTab: React.FC<StudentDetailVideosTabProps> = ({
             </div>
             <div className="sm:col-span-2">
               <label className="text-[11px] font-semibold text-slate-700 block mb-1">연주회·콩쿠르 일정 (선택)</label>
-              <select
+              <Select
+                selectSize="sm"
                 value={newVideoEventId}
                 onChange={(e) => onVideoEventChange(e.target.value)}
-                className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg"
+                className="bg-white"
               >
                 <option value="">일정 없음 / 직접 입력</option>
                 {recitalEvents.map((ev) => (
@@ -126,7 +127,7 @@ export const StudentDetailVideosTab: React.FC<StudentDetailVideosTabProps> = ({
                     {ev.startDate} · {ev.title} ({ev.type === 'concert' ? '연주회' : '콩쿠르'})
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
             <div>
               <label className="text-[11px] font-semibold text-slate-700 block mb-1">연주일</label>
@@ -139,17 +140,18 @@ export const StudentDetailVideosTab: React.FC<StudentDetailVideosTabProps> = ({
             </div>
             <div>
               <label className="text-[11px] font-semibold text-slate-700 block mb-1">분류</label>
-              <select
+              <Select
+                selectSize="sm"
                 value={newVideoType}
                 onChange={(e) => setNewVideoType(e.target.value as PerformanceVideo['eventType'])}
-                className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg"
+                className="bg-white"
               >
                 <option value="recital">연주회</option>
                 <option value="competition">콩쿠르</option>
                 <option value="lesson">수업</option>
                 <option value="practice">연습</option>
                 <option value="other">기타</option>
-              </select>
+              </Select>
             </div>
             <div className="sm:col-span-2">
               <label className="text-[11px] font-semibold text-slate-700 block mb-1">연주곡</label>

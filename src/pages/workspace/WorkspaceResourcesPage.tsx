@@ -12,6 +12,7 @@ import { showToast } from '@/shared/feedback/uiFeedback';
 import { filterRowsByMemberDepartmentScope } from '@/core/organizations/departmentScope';
 import { useWorkspaceMemberScope } from './useWorkspaceMemberScope';
 import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
+import { Select } from '@/shared/components/ui/Select';
 
 type ResourceTypeRow = {
   id: string;
@@ -244,14 +245,13 @@ export const WorkspaceResourcesPage: React.FC = () => {
                 value={typeName}
                 onChange={(e) => setTypeName(e.target.value)}
               />
-              <select
-                className="min-h-12 w-full rounded-xl border border-slate-200 px-3"
+              <Select
                 value={typeCategory}
                 onChange={(e) => setTypeCategory(e.target.value as 'EQUIPMENT' | 'SPACE')}
               >
                 <option value="SPACE">공간 (SPACE)</option>
                 <option value="EQUIPMENT">장비 (EQUIPMENT)</option>
-              </select>
+              </Select>
               <label className="flex min-h-12 items-center gap-2 text-sm text-slate-500">
                 <input
                   type="checkbox"
@@ -306,8 +306,7 @@ export const WorkspaceResourcesPage: React.FC = () => {
 
       {tab === 'instances' ? (
         <section className="mt-6 mx-auto max-w-3xl space-y-4">
-          <select
-            className="min-h-12 w-full rounded-xl border border-slate-200 px-3"
+          <Select
             value={selectedKind ?? ''}
             onChange={(e) => setSelectedKind(e.target.value || null)}
           >
@@ -317,7 +316,7 @@ export const WorkspaceResourcesPage: React.FC = () => {
                 {t.name}
               </option>
             ))}
-          </select>
+          </Select>
 
           {selectedKind && canManage ? (
             <form onSubmit={(e) => void handleAddInstance(e)} className="flex gap-2">

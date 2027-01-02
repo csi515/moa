@@ -36,6 +36,7 @@ import {
   Modal,
   Button,
   Input,
+  Select,
   StandardDataTable,
   type StandardColumn,
   EmptyState,
@@ -351,21 +352,22 @@ export const LessonRecordsView: React.FC<{ embedded?: boolean }> = ({ embedded =
       )}
 
       <FilterBar>
-        <select
-          value={selectedStudentFilter}
-          onChange={(e) => {
-            setSelectedStudentFilter(e.target.value);
-            setCurrentPage(1);
-          }}
-          className="px-3.5 py-2 min-h-[44px] text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none font-bold"
-        >
-          <option value="ALL">전체 학생</option>
-          {students.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.name} ({s.level})
-            </option>
-          ))}
-        </select>
+        <div className="w-full sm:w-48 shrink-0">
+          <Select
+            value={selectedStudentFilter}
+            onChange={(e) => {
+              setSelectedStudentFilter(e.target.value);
+              setCurrentPage(1);
+            }}
+          >
+            <option value="ALL">전체 학생</option>
+            {students.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name} ({s.level})
+              </option>
+            ))}
+          </Select>
+        </div>
         <SearchField
           value={searchQuery}
           debounceMs={200}
@@ -470,10 +472,10 @@ export const LessonRecordsView: React.FC<{ embedded?: boolean }> = ({ embedded =
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">학생 선택</label>
-                  <select
+                  <Select
+                    selectSize="sm"
                     value={formData.studentId}
                     onChange={(e) => setFormData({ ...formData, studentId: e.target.value })}
-                    className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none font-bold"
                   >
                     {students.map((s) => {
                       const sub = [s.school, formatAgeBadge(s.birthDate)].filter(Boolean).join(' · ');
@@ -483,7 +485,7 @@ export const LessonRecordsView: React.FC<{ embedded?: boolean }> = ({ embedded =
                         </option>
                       );
                     })}
-                  </select>
+                  </Select>
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">수업 일자</label>

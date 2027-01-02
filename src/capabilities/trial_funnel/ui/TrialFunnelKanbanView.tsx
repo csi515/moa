@@ -1,5 +1,5 @@
 import { showToast } from '@/shared/feedback/uiFeedback';
-import { PageListSkeleton, Button, Input, Modal } from '@/shared/components/ui';
+import { PageListSkeleton, Button, Input, Modal, Select } from '@/shared/components/ui';
 import React, { useState } from 'react';
 import { useList, useUpdate, useCreate } from '@refinedev/core';
 import {
@@ -212,17 +212,17 @@ export const TrialFunnelKanbanView: React.FC = () => {
                         >
                           💬 CRM연계
                         </Button>
-                        <select
+                        <Select
+                          selectSize="sm"
                           value={lead.status}
                           onChange={(e) => handleStatusChange(lead.id, e.target.value as TrialLeadStatus)}
-                          className="text-[11px] bg-slate-50 border border-slate-200 rounded px-1.5 py-0.5 text-slate-600 focus:outline-none focus:ring-1 focus:ring-slate-900"
                         >
                           <option value="new_inquiry">단계: 신규 문의</option>
                           <option value="consult_scheduled">단계: 상담/체험 예약</option>
                           <option value="trial_attended">단계: 체험 완료</option>
                           <option value="converted">단계: 정규 전환</option>
                           <option value="dropped">단계: 등록 포기</option>
-                        </select>
+                        </Select>
                       </div>
                     </div>
                   ))
@@ -265,17 +265,16 @@ export const TrialFunnelKanbanView: React.FC = () => {
           </div>
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">유입 경로</label>
-            <select
+            <Select
               value={newSource}
               onChange={(e) => setNewSource(e.target.value as 'instagram' | 'naver' | 'referral' | 'walk_in' | 'other')}
-              className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm"
             >
               <option value="instagram">인스타그램 / SNS</option>
               <option value="naver">네이버 플레이스 / 검색</option>
               <option value="referral">지인 / 친구 추천</option>
               <option value="walk_in">방문 / 현장 문의</option>
               <option value="other">기타</option>
-            </select>
+            </Select>
           </div>
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">희망 과목 / 프로그램</label>

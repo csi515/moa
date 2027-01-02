@@ -4,7 +4,7 @@ import { useCreate, useList, useUpdate } from '@refinedev/core';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { showToast } from '@/shared/feedback/uiFeedback';
 import { normalizeDriverPhoneForTel } from '../domain/shuttleRosterEngine';
-import { Button } from '@/shared/components/ui';
+import { Button, Select } from '@/shared/components/ui';
 
 type RouteRow = {
   id: string;
@@ -237,8 +237,8 @@ export const ShuttleRegisterView: React.FC = () => {
         <div className={`mt-4 space-y-3 ${useShuttle ? '' : 'pointer-events-none opacity-40'}`}>
           <label className="block text-sm">
             이용 노선
-            <select
-              className="mt-1 min-h-11 w-full rounded-lg border px-3"
+            <Select
+              className="mt-1"
               value={routeId}
               onChange={(e) => {
                 setRouteId(e.target.value);
@@ -252,13 +252,13 @@ export const ShuttleRegisterView: React.FC = () => {
                   {route.name} ({route.direction === 'TO_WORK' ? '출근' : '퇴근'})
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
 
           <label className="block text-sm">
             승차 정류장
-            <select
-              className="mt-1 min-h-11 w-full rounded-lg border px-3"
+            <Select
+              className="mt-1"
               value={pickupStopId}
               onChange={(e) => setPickupStopId(e.target.value)}
               disabled={!routeId}
@@ -270,13 +270,13 @@ export const ShuttleRegisterView: React.FC = () => {
                   {formatClock(stop.pickup_time, '승차')}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
 
           <label className="block text-sm">
             하차 정류장
-            <select
-              className="mt-1 min-h-11 w-full rounded-lg border px-3"
+            <Select
+              className="mt-1"
               value={dropoffStopId}
               onChange={(e) => setDropoffStopId(e.target.value)}
               disabled={!routeId}
@@ -288,7 +288,7 @@ export const ShuttleRegisterView: React.FC = () => {
                   {formatClock(stop.dropoff_time, '하차')}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
         </div>
 

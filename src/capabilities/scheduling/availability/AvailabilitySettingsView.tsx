@@ -3,7 +3,7 @@ import { CalendarOff, Clock, Copy, Loader2, Plus, RefreshCw, Trash2 } from 'luci
 import { showToast } from '@/shared/feedback/uiFeedback';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { PageHeader, EmptyState } from '@/shared/components';
-import { Button, Input } from '@/shared/components/ui';
+import { Button, Input, Select } from '@/shared/components/ui';
 import { availabilityCapability } from './availabilityCapability';
 import {
   DAY_OF_WEEK_LABELS,
@@ -531,35 +531,35 @@ export const AvailabilitySettingsView: FC<AvailabilitySettingsViewProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <label className="block space-y-1">
             <span className="text-xs font-semibold text-slate-700">예약 1회당 시간</span>
-            <select
+            <Select
+              selectSize="sm"
               value={slotMinutes}
               onChange={(e) => {
                 const v = Number(e.target.value) as AvailabilitySlotMinutes;
                 setSlotMinutes(v);
                 if (intervalMinutes === slotMinutes) setIntervalMinutes(v);
               }}
-              className="w-full px-2.5 py-1.5 text-xs sm:text-sm font-medium rounded-md border border-slate-200 bg-white text-slate-800 focus:border-slate-400 focus:outline-none"
             >
               {SLOT_OPTIONS.map((m) => (
                 <option key={m} value={m}>
                   {m}분
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
           <label className="block space-y-1">
             <span className="text-xs font-semibold text-slate-700">예약 신청 시작 간격</span>
-            <select
+            <Select
+              selectSize="sm"
               value={intervalMinutes}
               onChange={(e) => setIntervalMinutes(Number(e.target.value) as AvailabilitySlotMinutes)}
-              className="w-full px-2.5 py-1.5 text-xs sm:text-sm font-medium rounded-md border border-slate-200 bg-white text-slate-800 focus:border-slate-400 focus:outline-none"
             >
               {SLOT_OPTIONS.map((m) => (
                 <option key={m} value={m}>
                   {m}분
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
         </div>
       </section>
@@ -579,14 +579,16 @@ export const AvailabilitySettingsView: FC<AvailabilitySettingsViewProps> = ({
             onChange={(e) => setOverrideDate(e.target.value)}
             className="w-auto"
           />
-          <select
-            value={overrideClosed ? 'closed' : 'open'}
-            onChange={(e) => setOverrideClosed(e.target.value === 'closed')}
-            className="px-2.5 py-1.5 text-xs sm:text-sm rounded-md border border-slate-200 bg-white text-slate-800 focus:border-slate-400 focus:outline-none"
-          >
-            <option value="closed">예약 불가 (휴무)</option>
-            <option value="open">임시 운영 (예약 가능)</option>
-          </select>
+          <div className="w-44">
+            <Select
+              selectSize="sm"
+              value={overrideClosed ? 'closed' : 'open'}
+              onChange={(e) => setOverrideClosed(e.target.value === 'closed')}
+            >
+              <option value="closed">예약 불가 (휴무)</option>
+              <option value="open">임시 운영 (예약 가능)</option>
+            </Select>
+          </div>
 
           <Button
             type="button"

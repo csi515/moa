@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Modal } from '@/shared/components/ui/Modal';
+import { Select } from '@/shared/components/ui/Select';
 import type { DepartmentScopeType } from '@/core/organizations/departmentScope';
 import type { DynamicMemberRow, DynamicRoleRow } from '@/core/organizations/services/dynamicRoleService';
 import type { DepartmentMemberRow, OrgNode } from './useOrganizationTree';
@@ -103,8 +104,8 @@ export const OrganizationGovernancePanel: React.FC<Props> = ({
           <h2 className="text-sm font-semibold text-slate-900">부서원 · 직급 · 스코프</h2>
           <label className="block text-sm">
             부서
-            <select
-              className="mt-1 min-h-11 w-full rounded-lg border px-3"
+            <Select
+              className="mt-1"
               value={departmentId}
               onChange={(event) => setDepartmentId(event.target.value)}
             >
@@ -112,12 +113,12 @@ export const OrganizationGovernancePanel: React.FC<Props> = ({
               {nodes.map((node) => (
                 <option key={node.id} value={node.id}>{node.name}</option>
               ))}
-            </select>
+            </Select>
           </label>
           <label className="block text-sm">
             직원
-            <select
-              className="mt-1 min-h-11 w-full rounded-lg border px-3"
+            <Select
+              className="mt-1"
               value={memberId}
               onChange={(event) => setMemberId(event.target.value)}
             >
@@ -125,12 +126,12 @@ export const OrganizationGovernancePanel: React.FC<Props> = ({
               {staffMembers.map((member) => (
                 <option key={member.id} value={member.id}>{memberLabel(member)}</option>
               ))}
-            </select>
+            </Select>
           </label>
           <label className="block text-sm">
             직급 (organization_roles)
-            <select
-              className="mt-1 min-h-12 w-full rounded-lg border px-3"
+            <Select
+              className="mt-1"
               value={customRoleId}
               onChange={(event) => setCustomRoleId(event.target.value)}
             >
@@ -138,12 +139,12 @@ export const OrganizationGovernancePanel: React.FC<Props> = ({
               {roles.map((role) => (
                 <option key={role.id} value={role.id}>{role.name}</option>
               ))}
-            </select>
+            </Select>
           </label>
           <label className="block text-sm">
             <span className="font-medium text-slate-800">{ORG_CHART_COPY.scope}</span>
-            <select
-              className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm focus:border-slate-900 focus:outline-none"
+            <Select
+              className="mt-1"
               value={scopeType}
               onChange={(event) => setScopeType(event.target.value as DepartmentScopeType)}
             >
@@ -152,7 +153,7 @@ export const OrganizationGovernancePanel: React.FC<Props> = ({
                   {SCOPE_LABELS[option].title}
                 </option>
               ))}
-            </select>
+            </Select>
             <p className="mt-1 text-[11px] text-slate-800">
               💡 {SCOPE_LABELS[scopeType].hint}
             </p>
@@ -219,8 +220,8 @@ export const OrganizationGovernancePanel: React.FC<Props> = ({
           <h2 className="text-sm font-semibold text-slate-900">{ORG_CHART_COPY.transferTitle}</h2>
           <label className="block text-sm">
             신임 사업자
-            <select
-              className="mt-1 min-h-11 w-full rounded-lg border px-3"
+            <Select
+              className="mt-1"
               value={transferTarget}
               onChange={(event) => setTransferTarget(event.target.value)}
             >
@@ -228,7 +229,7 @@ export const OrganizationGovernancePanel: React.FC<Props> = ({
               {staffMembers.map((member) => (
                 <option key={member.id} value={member.id}>{memberLabel(member)}</option>
               ))}
-            </select>
+            </Select>
           </label>
           <label className="block text-sm">
             {ORG_CHART_COPY.reason}

@@ -23,7 +23,7 @@ import type {
   UpsertBookableResourceInput,
 } from '../types';
 import { upsertBookableResource } from '../resourceService';
-import { Button, Input, Modal } from '@/shared/components/ui';
+import { Button, Input, Modal, Select } from '@/shared/components/ui';
 
 interface StaffOption {
   id: string;
@@ -427,11 +427,11 @@ export const ResourceMasterSettingsModal: React.FC<ResourceMasterSettingsModalPr
                     <label className="block text-[11px] text-slate-500 mb-1">
                       승인 권한을 가질 사내 직원을 선택하세요
                     </label>
-                    <select
+                    <Select
+                      selectSize="sm"
                       value={approverId}
                       onChange={(e) => setApproverId(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-slate-900 bg-white"
-                      required={requireApproval}
+                      className="bg-white"
                     >
                       <option value="">-- 승인 담당 직원 선택 --</option>
                       {staffList.length > 0 ? (
@@ -447,18 +447,18 @@ export const ResourceMasterSettingsModal: React.FC<ResourceMasterSettingsModalPr
                           <option value="staff_general_affairs">이총무 팀장</option>
                         </>
                       )}
-                    </select>
+                    </Select>
                   </div>
                 ) : (
                   <div>
                     <label className="block text-[11px] text-slate-500 mb-1">
                       승인 권한을 행사할 직급/역할을 선택하세요
                     </label>
-                    <select
+                    <Select
+                      selectSize="sm"
                       value={approverId}
                       onChange={(e) => setApproverId(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-slate-900 bg-white"
-                      required={requireApproval}
+                      className="bg-white"
                     >
                       <option value="">-- 직급/역할 선택 --</option>
                       {ROLE_OPTIONS.map((r) => (
@@ -466,7 +466,7 @@ export const ResourceMasterSettingsModal: React.FC<ResourceMasterSettingsModalPr
                           {r.label}
                         </option>
                       ))}
-                    </select>
+                    </Select>
                   </div>
                 )}
               </div>
@@ -505,16 +505,17 @@ export const ResourceMasterSettingsModal: React.FC<ResourceMasterSettingsModalPr
                 </div>
                 <div>
                   <label className="block text-[11px] text-slate-600 mb-1">유종</label>
-                  <select
+                  <Select
+                    selectSize="sm"
                     value={fuelType}
                     onChange={(e) => setFuelType(e.target.value)}
-                    className="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white"
+                    className="bg-white"
                   >
                     <option value="가솔린">가솔린</option>
                     <option value="디젤">디젤</option>
                     <option value="하이브리드">하이브리드</option>
                     <option value="전기">전기 (EV)</option>
-                  </select>
+                  </Select>
                 </div>
                 <div>
                   <label className="block text-[11px] text-slate-600 mb-1">주차 위치</label>
@@ -642,15 +643,16 @@ export const ResourceMasterSettingsModal: React.FC<ResourceMasterSettingsModalPr
               <div className="grid grid-cols-2 gap-3 text-xs">
                 <div>
                   <label className="block text-[11px] text-slate-600 mb-1">기본 상담 슬롯 시간</label>
-                  <select
+                  <Select
+                    selectSize="sm"
                     value={slotDurationMinutes}
                     onChange={(e) => setSlotDurationMinutes(Number(e.target.value))}
-                    className="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white"
+                    className="bg-white"
                   >
                     <option value={20}>20분 단위</option>
                     <option value={30}>30분 단위 (기본)</option>
                     <option value={60}>60분 단위</option>
-                  </select>
+                  </Select>
                 </div>
                 <div className="flex items-center pt-5">
                   <label className="flex items-center gap-2 cursor-pointer">

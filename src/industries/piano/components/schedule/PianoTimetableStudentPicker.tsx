@@ -7,7 +7,7 @@ import type { Student } from '@/types/customer';
 import type { Teacher } from '@/types/teacher';
 import { useTerminology } from '@/core/terminology';
 import { TIMETABLE_DAYS } from './pianoTimetablePlacement';
-import { Button, Modal } from '@/shared/components/ui';
+import { Button, Modal, Select } from '@/shared/components/ui';
 import { formatBirthDateWithAge, formatAgeBadge } from '@/shared/utils/localDate';
 
 interface PianoTimetableStudentPickerProps {
@@ -362,10 +362,9 @@ export const PianoTimetableStudentPicker: FC<PianoTimetableStudentPickerProps> =
               <label className="block text-[11px] font-bold text-slate-600 mb-1">
                 담당 선생님
               </label>
-              <select
+              <Select
                 value={selectedTeacherId}
                 onChange={(e) => setSelectedTeacherId(e.target.value)}
-                className="w-full px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl min-h-[44px] focus:outline-none focus:ring-2 focus:ring-slate-900 font-medium"
               >
                 <option value="">선생님 미지정</option>
                 {teachers.map((t) => (
@@ -373,17 +372,16 @@ export const PianoTimetableStudentPicker: FC<PianoTimetableStudentPickerProps> =
                     {t.name}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
             <div>
               <label className="block text-[11px] font-bold text-slate-600 mb-1 flex items-center justify-between">
                 <span>강의실 (피아노방)</span>
                 <span className="text-[10px] text-slate-400 font-normal">선택 사항</span>
               </label>
-              <select
+              <Select
                 value={selectedRoom}
                 onChange={(e) => setSelectedRoom(e.target.value)}
-                className="w-full px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl min-h-[44px] focus:outline-none focus:ring-2 focus:ring-slate-900 font-medium"
               >
                 <option value="">강의실 미지정 (선택 안 함)</option>
                 {rooms.map((roomName) => (
@@ -391,7 +389,7 @@ export const PianoTimetableStudentPicker: FC<PianoTimetableStudentPickerProps> =
                     {roomName}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
           </div>
 
