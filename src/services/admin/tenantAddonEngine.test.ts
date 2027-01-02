@@ -12,7 +12,7 @@ import { getIndustryPreset } from '@/app/presets/presetRegistry';
 describe('TenantAddonEngine', () => {
   describe('calculateAddonBilling', () => {
     it('Pro 플랜에 애드온 3개 장착 시 기본료 29,000 + 애드온 60,000 = 총 89,000원을 계산해야 한다', () => {
-      const billing = calculateAddonBilling('Pro', ['approval_workflow', 'resources', 'patent_ip_asset']);
+      const billing = calculateAddonBilling('Pro', ['approval_workflow', 'resources', 'equipment_lifecycle']);
       assert.equal(billing.base_fee, 29000);
       assert.equal(billing.addons_total, 60000);
       assert.equal(billing.total_monthly_fee, 89000);
@@ -38,7 +38,7 @@ describe('TenantAddonEngine', () => {
       const pianoPreset = getIndustryPreset('piano')!;
       const baseCaps = pianoPreset.capabilities as string[];
 
-      const currentAddons = ['patent_ip_asset'];
+      const currentAddons = ['equipment_lifecycle'];
       const available = getAvailableAddonCapabilities('piano', currentAddons);
 
       // 1. 프리셋 기본 기능이 목록에 없어야 함
@@ -49,7 +49,7 @@ describe('TenantAddonEngine', () => {
 
       // 2. 이미 장착된 애드온도 목록에 없어야 함
       assert.equal(
-        available.some((opt) => opt.id === 'patent_ip_asset'),
+        available.some((opt) => opt.id === 'equipment_lifecycle'),
         false,
         '이미 장착된 애드온은 추가 후보에 없어야 합니다.'
       );
@@ -66,7 +66,7 @@ describe('TenantAddonEngine', () => {
     const currentAddons = ['approval_workflow'];
 
     it('미장착된 유효한 Capability는 추가 허용되어야 한다', () => {
-      const res = validateAddonAddition('patent_ip_asset', currentAddons, presetCaps);
+      const res = validateAddonAddition('equipment_lifecycle', currentAddons, presetCaps);
       assert.equal(res.valid, true);
     });
 
@@ -91,12 +91,12 @@ describe('TenantAddonEngine', () => {
 
   describe('validateAddonRemoval', () => {
     it('현재 장착된 애드온은 정상 삭제 허용되어야 한다', () => {
-      const res = validateAddonRemoval('patent_ip_asset', ['patent_ip_asset', 'resources']);
+      const res = validateAddonRemoval('equipment_lifecycle', ['equipment_lifecycle', 'resources']);
       assert.equal(res.valid, true);
     });
 
     it('목록에 없는 애드온 삭제 요청은 거부되어야 한다', () => {
-      const res = validateAddonRemoval('unknown_cap', ['patent_ip_asset']);
+      const res = validateAddonRemoval('unknown_cap', ['equipment_lifecycle']);
       assert.equal(res.valid, false);
       assert.match(res.error || '', /존재하지 않습니다/);
     });
@@ -105,13 +105,13 @@ describe('TenantAddonEngine', () => {
   describe('mergeEffectiveCapabilities', () => {
     it('프리셋 기본 기능과 애드온이 중복 없이 합집합으로 안전하게 병합되어야 한다', () => {
       const preset = ['attendance', 'passes'];
-      const addons = ['passes', 'patent_ip_asset', 'resources'];
+      const addons = ['passes', 'equipment_lifecycle', 'resources'];
       const merged = mergeEffectiveCapabilities(preset, addons);
 
       assert.equal(merged.length, 4);
       assert.ok(merged.includes('attendance'));
       assert.ok(merged.includes('passes'));
-      assert.ok(merged.includes('patent_ip_asset'));
+      assert.ok(merged.includes('equipment_lifecycle'));
       assert.ok(merged.includes('resources'));
     });
   });

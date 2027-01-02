@@ -136,8 +136,9 @@ assert.ok(pubPage.includes('useAsyncLock'));
 assert.ok(pubPage.includes('EmptyState'));
 assert.ok(pubPage.includes('다시 시도'));
 
+const boardSectionsUi = readRel('src/industries/rotation_dating/ui/ParticipantBoardSections.tsx');
 assert.ok(boardUi.includes('useAsyncLock'));
-assert.ok(boardUi.includes('내가 제출한 선택 요약'));
+assert.ok(boardSectionsUi.includes('내가 제출한 선택 요약'));
 
 assert.ok(matchPanel.includes('SummaryMetricCard'));
 assert.ok(matchPanel.includes('EmptyState'));

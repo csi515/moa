@@ -705,8 +705,8 @@ function getFallbackAdminTenants(): AdminTenantSummary[] {
       subscriptionStatus: 'Active',
       subscriptionExpiresAt: '2027-02-28',
       paymentLogs: [],
-      customAddons: ['patent_ip_asset', 'resources'],
-      addonBilling: calculateAddonBilling('Enterprise', ['patent_ip_asset', 'resources']),
+      customAddons: ['equipment_lifecycle', 'resources'],
+      addonBilling: calculateAddonBilling('Enterprise', ['equipment_lifecycle', 'resources']),
     },
     {
       id: 'org_pilates_sample',

@@ -3,7 +3,7 @@ import type { AttendanceRecord } from '@/capabilities/attendance';
 import type { ClassItem } from '@/types/classItem';
 import { getAttendanceBadge } from '@/utils/formatters';
 import { Plus } from 'lucide-react';
-import { Button, Input } from '@/shared/components/ui';
+import { Button, Input, Select } from '@/shared/components/ui';
 
 interface StudentDetailAttendanceTabProps {
   allAttendance: AttendanceRecord[];
@@ -81,17 +81,17 @@ export const StudentDetailAttendanceTab: React.FC<StudentDetailAttendanceTabProp
           </div>
           <div>
             <label className="text-[11px] font-semibold text-slate-700 block mb-1">상태</label>
-            <select
+            <Select
               value={newAttStatus}
               onChange={(e) => setNewAttStatus(e.target.value as AttendanceRecord['status'])}
-              className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg font-bold"
+              className="text-xs font-bold"
             >
               <option value="present">출석</option>
               <option value="absent">결석</option>
               <option value="late">지각</option>
               <option value="early_leave">조퇴</option>
               <option value="make_up">보강</option>
-            </select>
+            </Select>
           </div>
           <div>
             <label className="text-[11px] font-semibold text-slate-700 block mb-1">메모/사유</label>
@@ -117,11 +117,10 @@ export const StudentDetailAttendanceTab: React.FC<StudentDetailAttendanceTabProp
         ) : (
           <div>
             <label className="text-[11px] font-semibold text-slate-700 block mb-1">대상 반</label>
-            <select
+            <Select
               value={newAttClassId}
               onChange={(e) => setNewAttClassId(e.target.value)}
-              required
-              className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg font-bold"
+              className="text-xs font-bold"
             >
               <option value="">반을 선택하세요</option>
               {attendanceClassOptions.map((cls) => (
@@ -129,7 +128,7 @@ export const StudentDetailAttendanceTab: React.FC<StudentDetailAttendanceTabProp
                   {classOptionLabel(cls)}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
         )}
 
@@ -145,6 +144,7 @@ export const StudentDetailAttendanceTab: React.FC<StudentDetailAttendanceTabProp
           <Button
             type="submit"
             size="sm"
+            disabled={attendanceClassOptions.length > 1 && !newAttClassId}
           >
             저장
           </Button>

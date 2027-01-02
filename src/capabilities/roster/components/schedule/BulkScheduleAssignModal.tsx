@@ -16,7 +16,7 @@ import type { DayOfWeek } from '@/core/staff/workWindow';
 import { rosterStorage } from '@/capabilities/roster/infrastructure/rosterStorage';
 import { showToast } from '@/shared/feedback/uiFeedback';
 import { Modal } from '@/shared/components/ui/Modal';
-import { Button, Input } from '@/shared/components/ui';
+import { Button, Input, Select } from '@/shared/components/ui';
 
 export interface AssignableStudent {
   id: string;
@@ -594,19 +594,19 @@ export const BulkScheduleAssignModal: React.FC<BulkScheduleAssignModalProps> = (
                             className="p-2 rounded-xl bg-white border border-slate-200/80 flex items-center justify-between gap-1 shadow-2xs"
                           >
                             <span className="font-black text-xs text-slate-950">{d}요일</span>
-                            <select
+                            <Select
                               value={dayTimes[d] || startTime}
                               onChange={(e) =>
                                 setDayTimes((prev) => ({ ...prev, [d]: e.target.value }))
                               }
-                              className="text-xs font-mono font-bold bg-slate-50 border border-slate-200 rounded-lg p-1 text-slate-800 focus:bg-white"
+                              className="w-auto text-xs font-mono font-bold"
                             >
                               {QUICK_TIME_SLOTS.map((slot) => (
                                 <option key={slot} value={slot}>
                                   {slot}
                                 </option>
                               ))}
-                            </select>
+                            </Select>
                           </div>
                         ))}
                       </div>
@@ -619,17 +619,17 @@ export const BulkScheduleAssignModal: React.FC<BulkScheduleAssignModalProps> = (
               <div className="grid grid-cols-2 gap-3 items-end">
                 <div>
                   <label className="text-xs font-black text-slate-700 mb-1.5 block">수업 길이</label>
-                  <select
+                  <Select
                     value={durationMinutes}
                     onChange={(e) => setDurationMinutes(Number(e.target.value))}
-                    className="w-full text-xs font-semibold border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                    className="text-xs font-semibold"
                   >
                     {DURATION_OPTIONS.map((opt) => (
                       <option key={opt.minutes} value={opt.minutes}>
                         {opt.label}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </div>
                 <div className="p-2 rounded-xl bg-slate-50 border border-slate-200 text-center">
                   <p className="text-[10px] text-slate-400 font-bold">시간표 슬롯</p>

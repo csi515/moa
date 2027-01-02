@@ -14,7 +14,7 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { showToast } from '@/shared/feedback/uiFeedback';
-import { Button, Input, Modal, StandardDataTable, StatusBadge } from '@/shared/components/ui';
+import { Button, Input, Modal, Select, StandardDataTable, StatusBadge } from '@/shared/components/ui';
 import {
   evaluateInspectionSamples,
   type InspectionStandard,
@@ -381,18 +381,17 @@ export const QualityInspectionManagementView: React.FC = () => {
         <form onSubmit={handleRecordSubmit} className="space-y-3.5">
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">검사 규격 선택 *</label>
-                <select
+                <Select
                   value={selectedStdId}
                   onChange={(e) => setSelectedStdId(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold"
-                  required
+                  className="text-xs font-semibold"
                 >
                   {standards.map((std: any) => (
                     <option key={std.id} value={std.id}>
                       [{std.item_name}] {std.inspection_item} (공차: {std.min_threshold} ~ {std.max_threshold} {std.unit})
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
 
               <div>
@@ -505,16 +504,16 @@ export const QualityInspectionManagementView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">공정 단계</label>
-                  <select
+                  <Select
                     value={processStage}
                     onChange={(e) => setProcessStage(e.target.value as InspectionProcessStage)}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold"
+                    className="text-xs font-semibold"
                   >
                     <option value="inbound">수입 검사</option>
                     <option value="in_process">공정 검사</option>
                     <option value="final">최종 검사</option>
                     <option value="outgoing">출하 검사</option>
-                  </select>
+                  </Select>
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">측정 단위</label>

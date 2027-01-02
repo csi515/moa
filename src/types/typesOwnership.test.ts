@@ -59,8 +59,11 @@ assert.match(
   /export type DaycareAgeClass/
 );
 
+const customerTypes = readFileSync(join(here, 'customer.ts'), 'utf8');
 assert.equal(typesBarrelHasStudentLevelUnion(barrel), false);
-assert.match(barrel, /export type StudentLevel = string/);
+assert.equal(typesBarrelHasStudentLevelUnion(customerTypes), false);
+assert.match(barrel, /export \* from '\.\/customer';/);
+assert.match(customerTypes, /export type StudentLevel = string/);
 
 const localNames = typesBarrelLocalDefinitionNames(barrel);
 const unknown = localNames.filter((name) => !TYPES_BARREL_ALLOWED_LOCAL.has(name));

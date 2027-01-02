@@ -48,10 +48,9 @@ import type {
   ProductStatusFilter,
 } from '../../types/product';
 import type { InventoryStockRow } from '../../types/inventory';
-import { ProductFormModal } from './ProductFormModal';
 import { openRetailSettingsPanel } from '../settings/retailSettingsIntent';
-import { ProductBulkImportModal } from './ProductBulkImportModal';
 import { PRODUCT_LIST_COPY as COPY } from './productListCopy';
+import { ProductStockModals } from './ProductStockModals';
 import { getIndustryPreset } from '@/app/presets/presetRegistry';
 import { resolveAllocationPolicy } from '@/core/policies/allocationPolicyService';
 import {
@@ -63,11 +62,6 @@ import {
   clearProductStockFilter,
   peekProductStockFilter,
 } from './productStockIntent';
-import { StockInboundModal } from '../inventory/StockInboundModal';
-import { StockAdjustmentModal } from '../inventory/StockAdjustmentModal';
-import { StockTransferModal } from '../inventory/StockTransferModal';
-import { StocktakeAuditModal } from '../inventory/StocktakeAuditModal';
-import { INVENTORY_LIST_COPY as INV_COPY } from '../inventory/inventoryListCopy';
 
 type CategoryFilter = 'ALL' | 'NONE' | string;
 /** null = 미확정, 'ALL' = 전체 창고 합산 */
@@ -813,98 +807,34 @@ export const ProductListView: FC = () => {
       )}
 
       {canMutate && (
-        <>
-          <ProductFormModal
-            isOpen={formOpen}
-            organizationId={orgId}
-            categories={categories}
-            editing={editing}
-            requireSizeColorVariants={requireSizeColorVariants}
-            onClose={() => setFormOpen(false)}
-            onSaved={() => {
-              showToast(
-                editing ? '상품이 수정되었습니다.' : '상품이 등록되었습니다.',
-                'success'
-              );
-              void load();
-            }}
-            onError={(message) => showToast(message, 'error')}
-          />
-
-          <ProductBulkImportModal
-            isOpen={bulkImportOpen}
-            organizationId={orgId}
-            onClose={() => setBulkImportOpen(false)}
-            onSuccess={() => {
-              showToast('상품 일괄 등록이 완료되었습니다.', 'success');
-              void load();
-            }}
-          />
-
-          <StockInboundModal
-            isOpen={inboundOpen}
-            organizationId={orgId}
-            stockRows={stockRows}
-            initialRow={inboundInitial}
-            stockLocationId={selectedLocationId}
-            onClose={() => setInboundOpen(false)}
-            onCompleted={(quantityAfter) => {
-              showToast(
-                COPY.inboundDoneAt(resolveInboundLocationName(), quantityAfter),
-                'success'
-              );
-              void load();
-            }}
-            onError={(msg) => showToast(msg, 'error')}
-          />
-
-          <StockAdjustmentModal
-            isOpen={adjustOpen}
-            organizationId={orgId}
-            stockRows={stockRows}
-            initialRow={adjustInitial}
-            stockLocationId={selectedLocationId}
-            onClose={() => setAdjustOpen(false)}
-            onCompleted={(delta, quantityAfter) => {
-              showToast(INV_COPY.adjustDone(delta, quantityAfter), 'success');
-              void load();
-            }}
-            onError={(msg) => showToast(msg, 'error')}
-          />
-
-          {transferFromLocationId ? (
-            <StockTransferModal
-              isOpen={transferOpen}
-              organizationId={orgId}
-              stockRows={stockRows}
-              locations={locations}
-              initialRow={transferInitial}
-              fromLocationId={transferFromLocationId}
-              onClose={() => setTransferOpen(false)}
-              onCompleted={() => {
-                showToast(INV_COPY.transferDone, 'success');
-                void load();
-              }}
-              onError={(msg) => showToast(msg, 'error')}
-            />
-          ) : null}
-
-          <StocktakeAuditModal
-            isOpen={stocktakeOpen}
-            organizationId={orgId}
-            stockRows={stockRows}
-            stockLocationId={selectedLocationId}
-            onClose={() => setStocktakeOpen(false)}
-            onCompleted={(adjustedCount) => {
-              showToast(
-                `재고 실사가 완료되었습니다. (${adjustedCount}개 품목 오차 재고 조정 완료)`,
-                'success'
-              );
-              void load();
-            }}
-            onError={(msg) => showToast(msg, 'error')}
-          />
-        </>
+        <ProductStockModals
+          orgId={orgId}
+          categories={categories}
+          locations={locations}
+          stockRows={stockRows}
+          selectedLocationId={selectedLocationId}
+          transferFromLocationId={transferFromLocationId}
+          requireSizeColorVariants={requireSizeColorVariants}
+          formOpen={formOpen}
+          editing={editing}
+          bulkImportOpen={bulkImportOpen}
+          inboundOpen={inboundOpen}
+          inboundInitial={inboundInitial}
+          adjustOpen={adjustOpen}
+          adjustInitial={adjustInitial}
+          transferOpen={transferOpen}
+          transferInitial={transferInitial}
+          stocktakeOpen={stocktakeOpen}
+          inboundLocationName={resolveInboundLocationName()}
+          onCloseForm={() => setFormOpen(false)}
+          onCloseBulkImport={() => setBulkImportOpen(false)}
+          onCloseInbound={() => setInboundOpen(false)}
+          onCloseAdjust={() => setAdjustOpen(false)}
+          onCloseTransfer={() => setTransferOpen(false)}
+          onCloseStocktake={() => setStocktakeOpen(false)}
+          onReload={load}
+          showToast={showToast}
+        />
       )}
     </div>
   );

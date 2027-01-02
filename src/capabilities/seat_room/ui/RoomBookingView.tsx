@@ -1,5 +1,6 @@
 import { Button } from '@/shared/components/ui/Button';
 import { Input } from '@/shared/components/ui/Input';
+import { Select } from '@/shared/components/ui/Select';
 import { useMemo, useRef, useState, useEffect, useCallback, type FC, type FormEvent, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Plus, DoorOpen } from 'lucide-react';
@@ -699,11 +700,9 @@ export const RoomBookingView: FC<RoomBookingViewProps> = ({
       >
         <form onSubmit={handleSubmit} className="space-y-4 p-5 pb-6">
           <FormField label="연습실 (공간)" required>
-            <select
-              className={FORM_CONTROL_CLASS}
+            <Select
               value={roomId}
               onChange={(e) => setRoomId(e.target.value)}
-              required
             >
               <option value="">연습실 선택</option>
               {rooms.map((r) => (
@@ -711,7 +710,7 @@ export const RoomBookingView: FC<RoomBookingViewProps> = ({
                   {r.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </FormField>
 
           <div className="grid grid-cols-2 gap-3">
@@ -755,8 +754,7 @@ export const RoomBookingView: FC<RoomBookingViewProps> = ({
           </FormField>
 
           <FormField label="고객 연결 (선택 사항)">
-            <select
-              className={FORM_CONTROL_CLASS}
+            <Select
               value={studentId}
               onChange={(e) => setStudentId(e.target.value)}
             >
@@ -766,7 +764,7 @@ export const RoomBookingView: FC<RoomBookingViewProps> = ({
                   {s.name} ({s.phone || '연락처 없음'})
                 </option>
               ))}
-            </select>
+            </Select>
           </FormField>
 
           <div className="flex gap-2 pt-2">
@@ -779,7 +777,7 @@ export const RoomBookingView: FC<RoomBookingViewProps> = ({
             </Button>
             <Button variant="ghost"
               type="submit"
-              disabled={saving}
+              disabled={saving || !roomId}
               className="flex-[1.4] min-h-[40px] rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-2xs disabled:opacity-50 cursor-pointer"
             >
               {saving ? '예약 저장 중...' : '예약 등록 완료'}

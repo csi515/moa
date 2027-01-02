@@ -4,7 +4,7 @@ import { useStaffScope } from '@/hooks/useStaffScope';
 import { useIsMdUp } from '@/hooks/useMediaQuery';
 import { useStorageRefresh } from '@/hooks/useStorageRefresh';
 import { schedulingStorage } from '@/capabilities/scheduling/infrastructure/schedulingStorage';
-import { Button, Modal, PageHeader, UnifiedScheduleCalendar, type CalendarEventItem } from '@/shared/components';
+import { Button, Modal, PageHeader, Select, UnifiedScheduleCalendar, type CalendarEventItem } from '@/shared/components';
 import type { ClassItem } from '@/types/classItem';
 import type { DayOfWeek } from '@/core/staff/workWindow';
 import {
@@ -295,10 +295,10 @@ export const WeeklyTimetableView: React.FC<WeeklyTimetableViewProps> = ({
           </div>
 
           {!isScoped && (
-            <select
+            <Select
               value={teacherFilter}
               onChange={(e) => setTeacherFilter(e.target.value)}
-              className="px-3 py-2 min-h-[44px] text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900 font-medium"
+              className="w-auto min-h-[44px] text-xs font-medium"
               aria-label="선생님별 필터"
             >
               <option value="ALL">전체 선생님</option>
@@ -307,13 +307,13 @@ export const WeeklyTimetableView: React.FC<WeeklyTimetableViewProps> = ({
                   {t.name} 선생님
                 </option>
               ))}
-            </select>
+            </Select>
           )}
 
-          <select
+          <Select
             value={roomFilter}
             onChange={(e) => setRoomFilter(e.target.value)}
-            className="px-3 py-2 min-h-[44px] text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900 font-medium"
+            className="w-auto min-h-[44px] text-xs font-medium"
             aria-label="강의실 필터"
           >
             <option value="ALL">전체 강의실</option>
@@ -322,7 +322,7 @@ export const WeeklyTimetableView: React.FC<WeeklyTimetableViewProps> = ({
                 {r}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
 
         <span className="text-xs text-slate-500 font-semibold tabular-nums">

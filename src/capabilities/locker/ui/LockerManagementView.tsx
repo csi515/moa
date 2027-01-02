@@ -10,7 +10,7 @@ import {
   Filter,
 } from 'lucide-react';
 import { EmptyStateHero } from '@/shared/components/ui/EmptyStateHero';
-import { PageListSkeleton, Button, Input, Modal } from '@/shared/components/ui';
+import { PageListSkeleton, Button, Input, Modal, Select } from '@/shared/components/ui';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import {
   fetchLockers,
@@ -262,17 +262,17 @@ export const LockerManagementView: React.FC<LockerManagementViewProps> = ({
         {/* Section Filter */}
         <div className="flex items-center gap-2">
           <Filter className="h-4 w-4 text-slate-400" />
-          <select
+          <Select
             value={selectedSection}
             onChange={(e) => setSelectedSection(e.target.value)}
-            className="min-h-[44px] h-11 rounded-xl border border-slate-200 bg-white px-3.5 text-sm font-semibold text-slate-700 shadow-2xs focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/20"
+            className="w-auto min-h-[44px] h-11 font-semibold shadow-2xs"
           >
             {sections.map((sec) => (
               <option key={sec} value={sec}>
                 {sec === 'ALL' ? '전체 구역' : sec}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
       </div>
 
@@ -480,17 +480,17 @@ export const LockerManagementView: React.FC<LockerManagementViewProps> = ({
               기간 연장
             </div>
             <div className="mt-3 flex items-center gap-2">
-              <select
+              <Select
                 value={extendDays}
                 onChange={(e) => setExtendDays(Number(e.target.value))}
-                className="h-10 flex-1 rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-slate-900"
+                className="h-10 flex-1 text-xs font-bold"
               >
                 <option value={7}>7일 연장</option>
                 <option value={15}>15일 연장</option>
                 <option value={30}>30일 연장</option>
                 <option value={60}>60일 연장</option>
                 <option value={90}>90일 연장</option>
-              </select>
+              </Select>
               <Button
                 type="button"
                 variant="primary"

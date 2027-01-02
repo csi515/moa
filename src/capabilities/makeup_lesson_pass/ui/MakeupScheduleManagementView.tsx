@@ -10,6 +10,7 @@ import {
   FORM_CONTROL_CLASS,
   Modal,
   PageHeader,
+  Select,
   SummaryMetricCard,
   type FilterTabItem,
 } from '@/shared/components';
@@ -446,24 +447,22 @@ export const MakeupScheduleManagementView: React.FC<MakeupScheduleManagementView
                 className={FORM_CONTROL_CLASS}
               />
             ) : (
-              <select
+              <Select
                 value={room}
                 onChange={(e) => setRoom(e.target.value)}
-                className={FORM_CONTROL_CLASS}
               >
                 {rooms.map((r) => (
                   <option key={r} value={r}>
                     {r}
                   </option>
                 ))}
-              </select>
+              </Select>
             )}
           </FormField>
           <FormField label="담당 선생님">
-            <select
+            <Select
               value={teacherId}
               onChange={(e) => setTeacherId(e.target.value)}
-              className={FORM_CONTROL_CLASS}
             >
               <option value="">선택</option>
               {teachers.map((t) => (
@@ -471,7 +470,7 @@ export const MakeupScheduleManagementView: React.FC<MakeupScheduleManagementView
                   {t.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </FormField>
           <Button variant="ghost"
             type="submit"

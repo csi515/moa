@@ -21,12 +21,9 @@ import {
 } from '../settingsTypes';
 import {
   Wallet,
-  Plus,
-  Trash2,
   Ticket,
   Check,
   Tags,
-  RotateCcw,
   Pencil,
 } from 'lucide-react';
 import { getIndustryPlugin } from '@/core/industry/pluginHost';
@@ -49,6 +46,8 @@ import { getConfiguredRooms } from '../utils/academyRooms';
 import { formatCurrency } from '@/utils/formatters';
 
 import { BillingBankAccountModal, type BankInfoState } from './BillingBankAccountModal';
+import { BillingCategoryEditorModal } from './BillingCategoryEditorModal';
+import { BillingPassPackagesModal } from './BillingPassPackagesModal';
 
 function parseBankAccount(rawValue: unknown): BankInfoState {
   const raw = typeof rawValue === 'string' ? rawValue.trim() : '';
@@ -82,101 +81,6 @@ function formatBankAccount(info: BankInfoState): string {
 }
 
 type ActiveBillingModal = 'policy' | 'packages' | 'bank' | 'categories' | null;
-
-interface CategoryEditorPanelProps {
-  title: string;
-  description: string;
-  placeholder: string;
-  categories: FinanceCategoryOption[];
-  draftLabel: string;
-  onDraftLabelChange: (val: string) => void;
-  onAdd: () => void;
-  onUpdate: (value: string, label: string) => void;
-  onRemove: (value: string) => void;
-  onReset: () => void;
-}
-
-const CategoryEditorPanel: FC<CategoryEditorPanelProps> = ({
-  title,
-  description,
-  placeholder,
-  categories,
-  draftLabel,
-  onDraftLabelChange,
-  onAdd,
-  onUpdate,
-  onRemove,
-  onReset,
-}) => (
-  <div className="space-y-3 rounded-xl bg-slate-50/70 p-4">
-    <div className="flex items-center justify-between pb-2 border-b border-slate-200/70">
-      <div>
-        <h4 className="text-xs sm:text-sm font-bold text-slate-900 flex items-center gap-1.5">
-          <span>{title}</span>
-          <span className="text-xs font-normal text-slate-400">({categories.length}개)</span>
-        </h4>
-        <p className="text-[11px] text-slate-500 mt-0.5">{description}</p>
-      </div>
-      <button
-        type="button"
-        onClick={onReset}
-        className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium text-slate-600 hover:text-slate-900 bg-white border border-slate-200 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
-      >
-        <RotateCcw className="w-3 h-3" />
-        <span>기본값 복원</span>
-      </button>
-    </div>
-
-    <div className="flex items-center gap-2">
-      <input
-        type="text"
-        placeholder={placeholder}
-        value={draftLabel}
-        onChange={(e) => onDraftLabelChange(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter') {
-            e.preventDefault();
-            onAdd();
-          }
-        }}
-        className="flex-1 h-9 px-3 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-slate-900"
-      />
-      <Button
-        type="button"
-        variant="primary"
-        size="sm"
-        leftIcon={<Plus className="w-3.5 h-3.5" />}
-        onClick={onAdd}
-      >
-        추가
-      </Button>
-    </div>
-
-    <div className="border border-slate-200 rounded-lg bg-white overflow-hidden divide-y divide-slate-100 max-h-60 overflow-y-auto">
-      {categories.map((cat) => (
-        <div
-          key={cat.value}
-          className="flex items-center gap-2 px-3 py-2 hover:bg-slate-50/70 transition-colors"
-        >
-          <input
-            type="text"
-            value={cat.label}
-            onChange={(e) => onUpdate(cat.value, e.target.value)}
-            className="flex-1 h-8 px-2 text-xs bg-transparent border-0 font-medium text-slate-800 focus:bg-white focus:ring-1 focus:ring-slate-900 rounded"
-          />
-          <button
-            type="button"
-            onClick={() => onRemove(cat.value)}
-            className="p-1 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded transition-colors cursor-pointer"
-            title="카테고리 삭제"
-          >
-            <Trash2 className="w-3.5 h-3.5" />
-          </button>
-        </div>
-      ))}
-    </div>
-  </div>
-);
 
 export const BillingSettingsView: FC = () => {
   const { showToast, triggerRefresh } = useApp();
@@ -762,14 +666,15 @@ export const BillingSettingsView: FC = () => {
       </FormModal>
 
       {/* 모달 2: 회차권 상품 관리 */}
-      <FormModal
+      <BillingPassPackagesModal
         isOpen={activeModal === 'packages'}
-        onClose={() => setActiveModal(null)}
-        title="회차권(이용권) 상품 및 가격 관리"
-        maxWidth="2xl"
         dirty={isModalDirty}
         isSubmitting={isSaving}
-        submitLabel="저장"
+        packages={draftPassPackages}
+        onAdd={handleAddDraftPackage}
+        onUpdate={handleUpdateDraftPackage}
+        onDelete={handleDeleteDraftPackage}
+        onClose={() => setActiveModal(null)}
         onSubmit={() =>
           persistSettings(
             { ...settings, sessionPassPackages: draftPassPackages },
@@ -778,98 +683,7 @@ export const BillingSettingsView: FC = () => {
             '회차권 상품 설정이 저장되었습니다.'
           )
         }
-      >
-        <div className="p-4 sm:p-6 space-y-4">
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-xs text-slate-500">
-              이용권 발급 시 선택할 수 있는 표준 패키지입니다.
-            </p>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              leftIcon={<Plus className="w-3.5 h-3.5" />}
-              onClick={handleAddDraftPackage}
-            >
-              상품 추가
-            </Button>
-          </div>
-
-          <div className="border border-slate-200 rounded-lg overflow-hidden bg-white shadow-2xs">
-            <div className="hidden sm:flex items-center gap-3 px-3.5 py-2 bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500">
-              <div className="flex-1">상품명</div>
-              <div className="w-28 shrink-0">이용 횟수</div>
-              <div className="w-44 shrink-0">판매 금액</div>
-              <div className="w-10 shrink-0 text-center">삭제</div>
-            </div>
-
-            <div className="divide-y divide-slate-100">
-              {draftPassPackages.map((pkg, idx) => (
-                <div
-                  key={pkg.id || idx}
-                  className="flex flex-col sm:flex-row sm:items-center gap-2.5 p-3 hover:bg-slate-50/50 transition-colors"
-                >
-                  <div className="flex-1 min-w-0">
-                    <span className="sm:hidden block text-xs font-semibold text-slate-500 mb-1">
-                      상품명
-                    </span>
-                    <input
-                      type="text"
-                      placeholder="예: 1:1 레슨 4회권"
-                      value={pkg.name}
-                      onChange={(e) =>
-                        handleUpdateDraftPackage(pkg.id, { name: e.target.value })
-                      }
-                      className="w-full h-9 px-3 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-slate-900 font-medium"
-                    />
-                  </div>
-                  <div className="w-full sm:w-28 shrink-0">
-                    <span className="sm:hidden block text-xs font-semibold text-slate-500 mb-1">
-                      이용 횟수
-                    </span>
-                    <div className="relative">
-                      <input
-                        type="number"
-                        min={1}
-                        value={pkg.sessions}
-                        onChange={(e) =>
-                          handleUpdateDraftPackage(pkg.id, {
-                            sessions: Math.max(1, Number(e.target.value) || 1),
-                          })
-                        }
-                        className="w-full h-9 px-3 text-xs bg-white border border-slate-200 rounded-lg pr-7 focus:outline-none focus:border-slate-900 font-bold"
-                      />
-                      <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400 pointer-events-none">
-                        회
-                      </span>
-                    </div>
-                  </div>
-                  <div className="w-full sm:w-44 shrink-0">
-                    <span className="sm:hidden block text-xs font-semibold text-slate-500 mb-1">
-                      판매 금액
-                    </span>
-                    <CurrencyInput
-                      value={pkg.price}
-                      onChange={(val) => handleUpdateDraftPackage(pkg.id, { price: val })}
-                      className="text-xs"
-                    />
-                  </div>
-                  <div className="sm:w-10 shrink-0 flex sm:justify-center justify-end">
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteDraftPackage(pkg.id)}
-                      title="상품 삭제"
-                      className="p-1.5 min-h-[36px] min-w-[36px] flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </FormModal>
+      />
 
       {/* 모달 3: 수납 계좌 수정 */}
       <BillingBankAccountModal
@@ -891,14 +705,33 @@ export const BillingSettingsView: FC = () => {
       />
 
       {/* 모달 4: 학원 장부 카테고리 관리 */}
-      <FormModal
+      <BillingCategoryEditorModal
         isOpen={activeModal === 'categories'}
-        onClose={() => setActiveModal(null)}
-        title="학원 장부 카테고리 관리 (수입 · 지출)"
-        maxWidth="4xl"
         dirty={isModalDirty}
         isSubmitting={isSaving}
-        submitLabel="저장"
+        incomeCategories={draftIncomeCats}
+        expenseCategories={draftExpenseCats}
+        newIncomeLabel={newIncomeLabel}
+        newExpenseLabel={newExpenseLabel}
+        onNewIncomeLabelChange={setNewIncomeLabel}
+        onNewExpenseLabelChange={setNewExpenseLabel}
+        onAddIncome={handleAddDraftIncomeCategory}
+        onUpdateIncome={(value, label) =>
+          setDraftIncomeCats(
+            draftIncomeCats.map((c) => (c.value === value ? { ...c, label } : c))
+          )
+        }
+        onRemoveIncome={handleRemoveDraftIncomeCategory}
+        onResetIncome={handleResetDraftIncomeCategories}
+        onAddExpense={handleAddDraftExpenseCategory}
+        onUpdateExpense={(value, label) =>
+          setDraftExpenseCats(
+            draftExpenseCats.map((c) => (c.value === value ? { ...c, label } : c))
+          )
+        }
+        onRemoveExpense={handleRemoveDraftExpenseCategory}
+        onResetExpense={handleResetDraftExpenseCategories}
+        onClose={() => setActiveModal(null)}
         onSubmit={() =>
           persistSettings(
             settings,
@@ -907,44 +740,7 @@ export const BillingSettingsView: FC = () => {
             '학원 장부 카테고리가 저장되었습니다.'
           )
         }
-      >
-        <div className="p-4 sm:p-6">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <CategoryEditorPanel
-              title="수입 카테고리"
-              description="학원 장부 수입 등록 시 사용할 분류"
-              placeholder="새 수입 카테고리명 입력"
-              categories={draftIncomeCats}
-              draftLabel={newIncomeLabel}
-              onDraftLabelChange={setNewIncomeLabel}
-              onAdd={handleAddDraftIncomeCategory}
-              onUpdate={(value, label) =>
-                setDraftIncomeCats(
-                  draftIncomeCats.map((c) => (c.value === value ? { ...c, label } : c))
-                )
-              }
-              onRemove={handleRemoveDraftIncomeCategory}
-              onReset={handleResetDraftIncomeCategories}
-            />
-            <CategoryEditorPanel
-              title="지출 카테고리"
-              description="운영비·임대료·강사료 등 지출 등록 시 분류"
-              placeholder="새 지출 카테고리명 입력"
-              categories={draftExpenseCats}
-              draftLabel={newExpenseLabel}
-              onDraftLabelChange={setNewExpenseLabel}
-              onAdd={handleAddDraftExpenseCategory}
-              onUpdate={(value, label) =>
-                setDraftExpenseCats(
-                  draftExpenseCats.map((c) => (c.value === value ? { ...c, label } : c))
-                )
-              }
-              onRemove={handleRemoveDraftExpenseCategory}
-              onReset={handleResetDraftExpenseCategories}
-            />
-          </div>
-        </div>
-      </FormModal>
+      />
     </div>
   );
 };

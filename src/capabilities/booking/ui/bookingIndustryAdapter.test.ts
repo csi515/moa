@@ -83,17 +83,19 @@ const here = dirname(fileURLToPath(import.meta.url));
 const srcRoot = join(here, '../../..');
 
 const calendar = readFileSync(join(here, 'BookingCalendarView.tsx'), 'utf8');
+const calendarActions = readFileSync(join(here, 'useBookingCalendarActions.ts'), 'utf8');
+const scopeFilter = readFileSync(join(here, 'BookingScopeFilter.tsx'), 'utf8');
 const services = readFileSync(join(here, 'ServiceManagementView.tsx'), 'utf8');
 const resolver = readFileSync(join(here, 'bookingIndustryAdapter.ts'), 'utf8');
 
-for (const src of [calendar, services, resolver]) {
+for (const src of [calendar, calendarActions, scopeFilter, services, resolver]) {
   assert.doesNotMatch(src, /isSkinClinicIndustry|isPilatesIndustry/);
   assert.doesNotMatch(src, /industry\s*===/);
   assert.doesNotMatch(src, /PILATES_CATEGORY|SKIN_CATEGORY/);
 }
 assert.match(calendar, /resolveBookingUi/);
 assert.match(services, /resolveBookingUi/);
-assert.match(calendar, /notifyOnStatus/);
+assert.match(calendarActions, /notifyOnStatus/);
 assert.match(calendar, /classSlots/);
 assert.match(calendar, /appointmentCards/);
 assert.match(services, /careIntervalLabel/);

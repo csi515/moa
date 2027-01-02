@@ -1,7 +1,7 @@
 import { useEscapeKey } from '@/shared/hooks/useMoaHotkeys';
 
 import { showToast } from '@/shared/feedback/uiFeedback';
-import { Button, Input, Modal } from '@/shared/components/ui';
+import { Button, Input, Modal, Select } from '@/shared/components/ui';
 import React, { useEffect,  useState } from 'react';
 import {
   X,
@@ -186,17 +186,16 @@ export const CourseOpenScheduleModal: React.FC<CourseOpenScheduleModalProps> = (
                 <DoorOpen className="w-3.5 h-3.5 text-slate-800" />
                 배정 강의실 (seat_room 자원) *
               </label>
-              <select
+              <Select
                 value={roomId}
                 onChange={(e) => setRoomId(e.target.value)}
-                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-slate-900 text-slate-900 bg-white"
               >
                 {DEFAULT_ROOMS.map((r) => (
                   <option key={r.id} value={r.id}>
                     {r.name} (최대 {r.maxCapacity}명)
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
 
             <div>
@@ -204,17 +203,16 @@ export const CourseOpenScheduleModal: React.FC<CourseOpenScheduleModalProps> = (
                 <User className="w-3.5 h-3.5 text-slate-800" />
                 담당 강사 지정 *
               </label>
-              <select
+              <Select
                 value={instructorId}
                 onChange={(e) => setInstructorId(e.target.value)}
-                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-slate-900 text-slate-900 bg-white"
               >
                 {DEFAULT_INSTRUCTORS.map((i) => (
                   <option key={i.id} value={i.id}>
                     {i.name} ({i.specialty})
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
           </div>
 

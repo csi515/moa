@@ -22,7 +22,7 @@ import { JoinRequestsPanel } from '@/core/organizations/components/JoinRequestsP
 import { PageHeader } from '@/shared/components';
 import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
 import { StandardDataTable } from '@/shared/components/ui/StandardDataTable';
-import { Button, Input, Select } from '@/shared/components/ui';
+import { Button } from '@/shared/components/ui';
 import { todayIsoLocal } from '@/shared/utils/localDate';
 import type { Teacher } from '@/types/teacher';
 import type { TeacherPayType } from '@/shared/contracts/teacherPayroll';
@@ -33,21 +33,18 @@ import {
   TeacherInviteRoleModal,
   type TeacherFormState,
 } from './TeacherModals';
+import {
+  TeacherEmptyState,
+  TeacherFilterToolbar,
+  type TeacherStatusFilter,
+} from './TeacherToolbarAndEmpty';
 import { EMPTY_STAFF_GRANTS, normalizeStaffGrants, type StaffGrants } from '@/core/staff/staffGrants';
 import { formatCurrency } from '@/utils/formatters';
 import {
   GraduationCap,
-  Search,
   Plus,
   Trash2,
   Edit,
-  Phone,
-  Mail,
-  Calendar,
-  X,
-  UserPlus,
-  Link2,
-  Clock,
   Loader2,
 } from 'lucide-react';
 
@@ -533,116 +530,27 @@ export const TeacherManagementView: React.FC = () => {
       {canManageAccounts && <JoinRequestsPanel />}
 
       {/* 2. 압축된 검색 & 필터 바 (Toolbar) */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white p-2.5 sm:p-3 rounded-lg border border-slate-200 shadow-2xs">
-        {/* 상태 필터 탭 */}
-        <div className="flex items-center gap-1 bg-slate-100/80 p-1 rounded-lg">
-          <button
-            type="button"
-            onClick={() => setStatusFilter('all')}
-            className={`px-3 py-1.5 rounded-md text-xs font-semibold transition min-h-[44px] cursor-pointer ${
-              statusFilter === 'all'
-                ? 'bg-white text-slate-900 shadow-2xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            전체 {counts.all}
-          </button>
-          <button
-            type="button"
-            onClick={() => setStatusFilter('active')}
-            className={`px-3 py-1.5 rounded-md text-xs font-semibold transition min-h-[44px] cursor-pointer ${
-              statusFilter === 'active'
-                ? 'bg-white text-slate-900 shadow-2xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            재직 {counts.active}
-          </button>
-          <button
-            type="button"
-            onClick={() => setStatusFilter('inactive')}
-            className={`px-3 py-1.5 rounded-md text-xs font-semibold transition min-h-[44px] cursor-pointer ${
-              statusFilter === 'inactive'
-                ? 'bg-white text-slate-900 shadow-2xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            휴직 {counts.inactive}
-          </button>
-        </div>
-
-        {/* 검색 인풋 & 결과 요약 */}
-        <div className="flex items-center gap-2.5">
-          <div className="relative w-full sm:w-64">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none z-10" />
-            <Input
-              type="text"
-              placeholder={`${labels.staff.singular} 이름·연락처·전공 검색...`}
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-9 pr-11 text-xs min-h-[44px]"
-            />
-            {searchTerm && (
-              <button
-                type="button"
-                onClick={() => setSearchTerm('')}
-                aria-label="검색어 지우기"
-                className="absolute right-0 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 min-w-[44px] min-h-[44px] flex items-center justify-center cursor-pointer"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            )}
-          </div>
-          <span className="text-xs text-slate-400 shrink-0 hidden md:inline">
-            표시: <strong className="text-slate-700">{filteredTeachers.length}</strong>명
-          </span>
-        </div>
-      </div>
+      <TeacherFilterToolbar
+        staffLabel={labels.staff.singular}
+        statusFilter={statusFilter}
+        searchTerm={searchTerm}
+        counts={counts}
+        filteredCount={filteredTeachers.length}
+        onStatusFilterChange={setStatusFilter}
+        onSearchTermChange={setSearchTerm}
+      />
 
       {/* 3. 본문 렌더링: 빈 화면(Empty State) 또는 데이터 목록 */}
       {filteredTeachers.length === 0 ? (
-        <div className="bg-white rounded-lg border border-slate-200 p-12 text-center shadow-2xs">
-          <div className="w-12 h-12 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-3 text-slate-400">
-            <GraduationCap className="w-6 h-6" />
-          </div>
-          {teachers.length === 0 ? (
-            <>
-              <h3 className="text-base font-bold text-slate-900 mb-1">
-                아직 등록된 {labels.staff.singular}이(가) 없습니다
-              </h3>
-              <p className="text-xs text-slate-500 mb-5 max-w-sm mx-auto">
-                {labels.staff.singular}을(를) 등록하면 수업 배정과 담당 학생 관리, 출결 및 정산 업무를 바로 시작할 수 있습니다.
-              </p>
-              <button
-                type="button"
-                onClick={handleOpenCreate}
-                className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[44px] bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold rounded-lg transition-colors shadow-xs"
-              >
-                <Plus className="w-4 h-4" />
-                첫 {labels.staff.singular} 등록하기
-              </button>
-            </>
-          ) : (
-            <>
-              <h3 className="text-sm font-bold text-slate-900 mb-1">
-                검색 조건과 일치하는 {labels.staff.singular}이(가) 없습니다
-              </h3>
-              <p className="text-xs text-slate-500 mb-3">
-                검색어를 확인하거나 필터 조건을 초기화해 보세요.
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setSearchTerm('');
-                  setStatusFilter('all');
-                }}
-                className="text-xs text-slate-700 hover:text-slate-900 underline font-semibold"
-              >
-                필터 초기화
-              </button>
-            </>
-          )}
-        </div>
+        <TeacherEmptyState
+          staffLabel={labels.staff.singular}
+          hasAnyTeachers={teachers.length > 0}
+          onCreate={handleOpenCreate}
+          onResetFilters={() => {
+            setSearchTerm('');
+            setStatusFilter('all');
+          }}
+        />
       ) : (
         <>
           {/* 데스크탑 테이블 뷰 */}

@@ -184,7 +184,7 @@ console.log('✓ 5. 관리자 활동 감사 로그 검증 완료');
 // 6. 테넌트 유료 애드온 및 월 청구 요금 자동 산출 검증
 {
   // 6-1) Pro 플랜 + 애드온 3개 (기본 29,000 + 60,000 = 89,000원)
-  const billingPro = calculateAddonBilling('Pro', ['approval_workflow', 'resources', 'patent_ip_asset']);
+  const billingPro = calculateAddonBilling('Pro', ['approval_workflow', 'resources', 'equipment_lifecycle']);
   assert.strictEqual(billingPro.base_fee, 29000);
   assert.strictEqual(billingPro.addons_total, 60000);
   assert.strictEqual(billingPro.total_monthly_fee, 89000, 'Pro 플랜 + 3개 애드온 = 월 89,000원');
@@ -196,15 +196,15 @@ console.log('✓ 5. 관리자 활동 감사 로그 검증 완료');
 
   // 6-3) 프리셋 기본 기능 및 애드온 안전 합집합 병합 검증
   const presetCaps = ['attendance', 'passes', 'roster'];
-  const customAddons = ['resources', 'patent_ip_asset'];
+  const customAddons = ['resources', 'equipment_lifecycle'];
   const merged = mergeEffectiveCapabilities(presetCaps, customAddons);
   assert.strictEqual(merged.length, 5);
   assert.ok(merged.includes('attendance'));
   assert.ok(merged.includes('resources'));
-  assert.ok(merged.includes('patent_ip_asset'));
+  assert.ok(merged.includes('equipment_lifecycle'));
 
   // 6-4) 애드온 추가/삭제 유효성 검증
-  const addCheck = validateAddonAddition('patent_ip_asset', ['resources'], presetCaps);
+  const addCheck = validateAddonAddition('equipment_lifecycle', ['resources'], presetCaps);
   assert.strictEqual(addCheck.valid, true);
 
   const duplicateCheck = validateAddonAddition('resources', ['resources'], presetCaps);

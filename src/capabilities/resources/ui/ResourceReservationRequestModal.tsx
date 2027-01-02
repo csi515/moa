@@ -19,7 +19,7 @@ import {
 } from '../reservationService';
 import { useActiveUser } from '@/shared/session/useActiveUser';
 import { createApprovalWithChosenLine } from '@/capabilities/approval_workflow';
-import { Button, Input, Modal } from '@/shared/components/ui';
+import { Button, Input, Modal, Select } from '@/shared/components/ui';
 import { toBusinessDateString } from '@/shared/utils/localDate';
 
 interface ResourceReservationRequestModalProps {
@@ -267,11 +267,10 @@ export const ResourceReservationRequestModal: React.FC<ResourceReservationReques
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <label className="block text-xs font-bold text-slate-700">
                 검토자
-                <select
+                <Select
                   value={reviewerId}
                   onChange={(e) => setReviewerId(e.target.value)}
-                  className="mt-1 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm"
-                  required
+                  className="mt-1 h-11"
                 >
                   <option value="">선택</option>
                   {approvalMembers.map((m) => (
@@ -279,15 +278,14 @@ export const ResourceReservationRequestModal: React.FC<ResourceReservationReques
                       {m.name}
                     </option>
                   ))}
-                </select>
+                </Select>
               </label>
               <label className="block text-xs font-bold text-slate-700">
                 최종 승인자
-                <select
+                <Select
                   value={approverId}
                   onChange={(e) => setApproverId(e.target.value)}
-                  className="mt-1 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm"
-                  required
+                  className="mt-1 h-11"
                 >
                   <option value="">선택</option>
                   {approvalMembers.map((m) => (
@@ -295,7 +293,7 @@ export const ResourceReservationRequestModal: React.FC<ResourceReservationReques
                       {m.name}
                     </option>
                   ))}
-                </select>
+                </Select>
               </label>
               <p className="sm:col-span-2 text-[11px] text-slate-500">
                 결재함에서 승인되면 예약이 확정됩니다. 기본 승인권자 안내: {approverLabel}

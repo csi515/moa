@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useList, useCreate, useUpdate, useGetIdentity } from '@refinedev/core';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
-import { Button, Input, Modal, StandardDataTable, StatusBadge } from '@/shared/components/ui';
+import { Button, Input, Modal, Select, StandardDataTable, StatusBadge } from '@/shared/components/ui';
 import { formatCurrency } from '@/utils/formatters';
 import { todayIsoLocal } from '@/shared/utils/localDate';
 import {
@@ -735,11 +735,11 @@ export const SupplyRestockView: React.FC = () => {
           <div className="space-y-3">
               <label className="block text-xs font-bold text-slate-700">
                 검토자
-                <select
+                <Select
                   aria-label="검토자"
                   value={approvalReviewerId}
                   onChange={(e) => setApprovalReviewerId(e.target.value)}
-                  className="mt-1 h-12 w-full rounded-xl border border-slate-200 px-3 text-sm"
+                  className="mt-1 h-12"
                 >
                   <option value="">검토자 선택</option>
                   {approvalMembers.map((member) => (
@@ -747,15 +747,15 @@ export const SupplyRestockView: React.FC = () => {
                       {member.name}
                     </option>
                   ))}
-                </select>
+                </Select>
               </label>
               <label className="block text-xs font-bold text-slate-700">
                 최종 승인자
-                <select
+                <Select
                   aria-label="최종 승인자"
                   value={approvalApproverId}
                   onChange={(e) => setApprovalApproverId(e.target.value)}
-                  className="mt-1 h-12 w-full rounded-xl border border-slate-200 px-3 text-sm"
+                  className="mt-1 h-12"
                 >
                   <option value="">최종 승인자 선택</option>
                   {approvalMembers.map((member) => (
@@ -763,7 +763,7 @@ export const SupplyRestockView: React.FC = () => {
                       {member.name}
                     </option>
                   ))}
-                </select>
+                </Select>
               </label>
           </div>
         )}
