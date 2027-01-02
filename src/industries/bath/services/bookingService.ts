@@ -5,6 +5,7 @@ import { RESOURCE_RESERVATION_BLOCKING_STATUSES } from '@/capabilities/resources
 import { resourceReservationCapability } from '@/capabilities/resources';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { getBathClient } from '@/lib/supabase/bathClient';
+import type { BathDatabaseSchema } from '@/lib/supabase/schemas/bath.types';
 import { getOrganizationId } from '@/services/adapters';
 import type { BathBooking, BathAvailabilityQuery, BathBookingCreateInput, BathBookingListQuery, BathBookingStatus } from '../types/booking';
 import { STAFF_RESOURCE_KIND } from '../types/booking';
@@ -29,15 +30,17 @@ function requireOrgId(): string {
   return orgId;
 }
 
-async function callBookingRpc(
-  name: 'create_booking' | 'cancel_booking' | 'set_booking_status',
-  args: Record<string, unknown>
+type BathBookingRpcName = 'create_booking' | 'cancel_booking' | 'set_booking_status';
+
+async function callBookingRpc<K extends BathBookingRpcName>(
+  name: K,
+  args: BathDatabaseSchema['Functions'][K]['Args']
 ): Promise<BathBooking> {
   const client = getBathClient();
-  const { data, error } = await client.rpc(name, args as never);
+  const { data, error } = await client.rpc(name, args);
   if (error) throw new Error(mapBathBookingRpcError(error).message);
   if (!data) throw new Error('예약 처리에 실패했습니다.');
-  return rowToBathBooking(data as BathBookingRow);
+  return rowToBathBooking(data as unknown as BathBookingRow);
 }
 
 async function resolveCreateInput(organizationId: string, input: BathBookingCreateInput) {

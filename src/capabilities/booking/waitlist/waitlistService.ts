@@ -2,6 +2,8 @@
  * 공통 대기열. 상태 변경은 RPC. 예약 원장을 만들지 않는다.
  */
 import { getCoreClient } from '@/lib/supabase';
+import type { CoreDatabaseSchema } from '@/lib/supabase/schemas/core.types';
+import type { Json } from '@/lib/supabase/schemas/shared.types';
 import type { WaitlistJoinInput, WaitlistListQuery, WaitlistMutationResult } from './types';
 import { mapWaitlistRpcError } from './waitlistErrors';
 import { rpcPayloadToWaitlistResult, type WaitlistEntryRow } from './waitlistMappers';
@@ -11,20 +13,22 @@ import {
   listWaitlistEntries,
 } from './waitlistRepository';
 
-async function callWaitlistRpc(
-  name:
-    | 'join_waitlist'
-    | 'cancel_waitlist'
-    | 'expire_waitlist'
-    | 'notify_waitlist'
-    | 'claim_waitlist_vacancy',
-  args: Record<string, unknown>
+type WaitlistRpcName =
+  | 'join_waitlist'
+  | 'cancel_waitlist'
+  | 'expire_waitlist'
+  | 'notify_waitlist'
+  | 'claim_waitlist_vacancy';
+
+async function callWaitlistRpc<K extends WaitlistRpcName>(
+  name: K,
+  args: CoreDatabaseSchema['Functions'][K]['Args']
 ): Promise<WaitlistMutationResult> {
   const client = getCoreClient();
-  const { data, error } = await client.rpc(name, args as never);
+  const { data, error } = await client.rpc(name, args);
   if (error) throw new Error(mapWaitlistRpcError(error).message);
   if (!data) throw new Error('대기열 처리에 실패했습니다.');
-  return rpcPayloadToWaitlistResult(data as WaitlistEntryRow);
+  return rpcPayloadToWaitlistResult(data as unknown as WaitlistEntryRow);
 }
 
 export const waitlistService = {
@@ -50,7 +54,7 @@ export const waitlistService = {
       p_requested_time: input.requestedTime ?? null,
       p_booking_id: input.bookingId ?? null,
       p_reservation_id: input.reservationId ?? null,
-      p_metadata: input.metadata ?? {},
+      p_metadata: (input.metadata ?? {}) as Json,
     });
   },
 

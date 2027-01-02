@@ -155,6 +155,12 @@ type OpsTable =
   | 'care_cctv_requests'
   | 'care_pickup_logs';
 
+interface DynamicUpsertClient {
+  from: (table: OpsTable) => {
+    upsert: (row: { id: string }) => PromiseLike<{ error: { message?: string } | null }>;
+  };
+}
+
 async function persistOpsTable(
   table: OpsTable,
   orgId: string,
@@ -164,13 +170,14 @@ async function persistOpsTable(
   isAborted: PersistAbortGuard
 ): Promise<boolean> {
   const client = getCoreClient();
+  const upsertClient = client as unknown as DynamicUpsertClient;
   return persistCachedTable({
     context: `core.${table}`,
     orgId,
     cache,
     storageKey,
     toRows,
-    upsertRow: (row) => client.from(table).upsert(row as never),
+    upsertRow: (row) => upsertClient.from(table).upsert(row),
     deleteRows: async (ids) => {
       const { error } = await client.from(table).delete().eq('organization_id', orgId).in('id', ids);
       return { error };

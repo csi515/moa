@@ -65,7 +65,6 @@ export const SSOT_LEGACY_READ_BASELINE = {
   'src/capabilities/scheduling/calendar/services/publicHolidayService.ts': 1,
   'src/capabilities/table_order_kds/components/KitchenDisplaySystemView.tsx': 1,
   'src/capabilities/task_pipeline/ui/TaskPipelineKanbanView.tsx': 1,
-  'src/capabilities/treatment_chart/ui/TreatmentChartManagementView.tsx': 1,
   'src/industries/daycare/care/dailyClose.ts': 1,
   'src/industries/piano/components/attendance/pianoAttendanceHelpers.ts': 4,
   'src/industries/piano/components/attendance/usePianoDayAttendanceMaps.ts': 2,

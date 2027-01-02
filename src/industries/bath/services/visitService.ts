@@ -4,6 +4,8 @@
  */
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { getBathClient } from '@/lib/supabase/bathClient';
+import type { BathDatabaseSchema } from '@/lib/supabase/schemas/bath.types';
+import type { Json } from '@/lib/supabase/schemas/shared.types';
 import { getOrganizationId } from '@/services/adapters';
 import type {
   BathVisit,
@@ -25,12 +27,14 @@ function requireOrgId(): string {
   return orgId;
 }
 
-async function callVisitRpc(
-  name: 'check_in_visit' | 'check_out_visit' | 'cancel_visit',
-  args: Record<string, unknown>
+type BathVisitRpcName = 'check_in_visit' | 'check_out_visit' | 'cancel_visit';
+
+async function callVisitRpc<K extends BathVisitRpcName>(
+  name: K,
+  args: BathDatabaseSchema['Functions'][K]['Args']
 ): Promise<BathVisitMutationResult> {
   const client = getBathClient();
-  const { data, error } = await client.rpc(name, args as never);
+  const { data, error } = await client.rpc(name, args);
   if (error) {
     const mapped = mapBathVisitRpcError(error);
     throw new Error(mapped.message);
@@ -38,7 +42,7 @@ async function callVisitRpc(
   if (!data) {
     throw new Error('방문 처리에 실패했습니다.');
   }
-  return rpcPayloadToVisitResult(data as BathVisitRpcPayload);
+  return rpcPayloadToVisitResult(data as unknown as BathVisitRpcPayload);
 }
 
 export const bathVisitService = {
@@ -67,7 +71,7 @@ export const bathVisitService = {
       p_locker_id: input.lockerId ?? null,
       p_room_reservation_id: input.roomReservationId ?? null,
       p_memo: input.memo ?? null,
-      p_metadata: input.metadata ?? {},
+      p_metadata: (input.metadata ?? {}) as Json,
     });
   },
 

@@ -205,6 +205,15 @@ async function persistEducationTable<T extends { id: string }>(
   const client = getPianoClient();
   const rows = toRows(items);
 
+  const upsertClient = client as unknown as {
+    from: (t: typeof table) => {
+      upsert: (
+        row: T,
+        options?: { onConflict?: string }
+      ) => PromiseLike<{ error: { message?: string } | null }>;
+    };
+  };
+
   const ok = await upsertThenDiffDelete({
     context: `education.${table}`,
     cachePresent: true,
@@ -216,16 +225,16 @@ async function persistEducationTable<T extends { id: string }>(
         isAborted,
         (row) => {
           if (table === 'student_curriculum_progress') {
-            return client
+            return upsertClient
               .from(table)
-              .upsert(row as never, { onConflict: 'customer_id,curriculum_item_id' });
+              .upsert(row, { onConflict: 'customer_id,curriculum_item_id' });
           }
           if (table === 'learning_reports') {
-            return client
+            return upsertClient
               .from(table)
-              .upsert(row as never, { onConflict: 'customer_id,year_month' });
+              .upsert(row, { onConflict: 'customer_id,year_month' });
           }
-          return client.from(table).upsert(row as never);
+          return upsertClient.from(table).upsert(row);
         },
         logUpsertError(`piano.${table}`)
       ),

@@ -6,6 +6,8 @@ import { resourceReservationCapability } from '@/capabilities/resources';
 import type { ResourceReservation } from '@/capabilities/resources';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { getBathClient } from '@/lib/supabase/bathClient';
+import type { BathDatabaseSchema } from '@/lib/supabase/schemas/bath.types';
+import type { Json } from '@/lib/supabase/schemas/shared.types';
 import { getOrganizationId } from '@/services/adapters';
 import type { BathService, BathServiceListQuery, BathServiceWriteInput } from '../types/service';
 import { mapBathServiceRpcError } from './offeredServiceErrors';
@@ -32,15 +34,22 @@ function assertWrite(input: BathServiceWriteInput): void {
   }
 }
 
-async function callServiceRpc(
-  name: 'upsert_service' | 'set_service_active' | 'delete_service' | 'set_service_resources' | 'set_service_staff',
-  args: Record<string, unknown>
+type BathServiceRpcName =
+  | 'upsert_service'
+  | 'set_service_active'
+  | 'delete_service'
+  | 'set_service_resources'
+  | 'set_service_staff';
+
+async function callServiceRpc<K extends BathServiceRpcName>(
+  name: K,
+  args: BathDatabaseSchema['Functions'][K]['Args']
 ): Promise<BathService | null> {
   const client = getBathClient();
-  const { data, error } = await client.rpc(name, args as never);
+  const { data, error } = await client.rpc(name, args);
   if (error) throw new Error(mapBathServiceRpcError(error).message);
   if (!data) return null;
-  return rowToBathService(data as BathServiceRow);
+  return rowToBathService(data as unknown as BathServiceRow);
 }
 
 function writeArgs(organizationId: string, input: BathServiceWriteInput, id?: string) {
@@ -56,7 +65,7 @@ function writeArgs(organizationId: string, input: BathServiceWriteInput, id?: st
     p_product_id: input.productId ?? null,
     p_active: input.active ?? true,
     p_sort_order: input.sortOrder ?? 0,
-    p_metadata: input.metadata ?? {},
+    p_metadata: (input.metadata ?? {}) as Json,
   };
 }
 

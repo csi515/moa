@@ -77,7 +77,11 @@ async function persistCustomersFromDeviceA(
     localStudents.map((s) => s.id),
     async () => {
       for (const s of localStudents) {
-        await client.from('customers').upsert({ id: s.id, organization_id: orgId, name: s.name } as never);
+        await client
+          .from('customers')
+          .upsert({ id: s.id, organization_id: orgId, name: s.name } as unknown as Parameters<
+            ReturnType<CoreClient['from']>['upsert']
+          >[0]);
       }
       return true;
     },

@@ -101,7 +101,7 @@ export function calculateEventDDay(startDate: string, todayYmd: string): number 
 export function buildContestFromAcademyEvent(
   event: AcademyEvent,
   organizationId?: string | null,
-  venueFallback = '모아 음악학원'
+  venueFallback = '우리 사업장'
 ): EventContest {
   return {
     id: event.id,

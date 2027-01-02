@@ -4,16 +4,22 @@ import {
   saveGenericEntityRecord,
   listGenericEntityRecords,
   deleteGenericEntityRecord,
+  type GenericEntityDbRow,
   type GenericEntityRecord,
+  type GenericEntitySupabaseClient,
 } from './genericEntityStorage';
 
 // 모의 브라우저 localStorage 환경 세팅
 const mockStorage = new Map<string, string>();
-(global as any).window = {
+(globalThis as unknown as { window: { localStorage: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> } }).window = {
   localStorage: {
     getItem: (key: string) => mockStorage.get(key) || null,
-    setItem: (key: string, val: string) => mockStorage.set(key, val),
-    removeItem: (key: string) => mockStorage.delete(key),
+    setItem: (key: string, val: string) => {
+      mockStorage.set(key, val);
+    },
+    removeItem: (key: string) => {
+      mockStorage.delete(key);
+    },
   },
 };
 
@@ -59,10 +65,26 @@ describe('Generic Entity Storage Engine (Step 4)', () => {
     const orgId = 'org-db-456';
     const entityType = 'digital_contract';
 
-    const dbTable: any[] = [];
-    const mockSupabase = {
-      from: (tableName: string) => ({
-        upsert: (payload: any) => ({
+    const dbTable: GenericEntityDbRow[] = [];
+    const makeSelectQuery = (filters: Array<[string, string]> = []) => ({
+      eq: (col: string, val: string) => makeSelectQuery([...filters, [col, val]]),
+      order: async () => ({
+        data: dbTable.filter((r) =>
+          filters.every(([col, val]) => String(r[col as keyof GenericEntityDbRow] ?? '') === val)
+        ),
+        error: null,
+      }),
+    });
+    const makeDeleteQuery = () => {
+      const promise = Promise.resolve({ error: null });
+      return {
+        eq: () => makeDeleteQuery(),
+        then: promise.then.bind(promise),
+      };
+    };
+    const mockSupabase: GenericEntitySupabaseClient = {
+      from: () => ({
+        upsert: (payload: GenericEntityDbRow) => ({
           select: () => ({
             single: async () => {
               dbTable.push(payload);
@@ -70,25 +92,8 @@ describe('Generic Entity Storage Engine (Step 4)', () => {
             },
           }),
         }),
-        select: () => ({
-          eq: (col: string, val: string) => ({
-            eq: (col2: string, val2: string) => ({
-              order: async () => ({
-                data: dbTable.filter(
-                  (r) => r.organization_id === val && r.entity_type === val2
-                ),
-                error: null,
-              }),
-            }),
-          }),
-        }),
-        delete: () => ({
-          eq: () => ({
-            eq: () => ({
-              eq: async () => ({ error: null }),
-            }),
-          }),
-        }),
+        select: () => makeSelectQuery(),
+        delete: () => makeDeleteQuery(),
       }),
     };
 
@@ -111,6 +116,51 @@ describe('Generic Entity Storage Engine (Step 4)', () => {
     assert.equal(dbTable.length, 1);
     assert.equal(dbTable[0].organization_id, orgId);
     assert.equal(dbTable[0].entity_type, entityType);
+  });
+
+  it('Supabase 오류가 발생하면 로컬 폴백으로 숨기지 않고 예외를 전파한다', async () => {
+    const failingSelect = () => ({
+      eq: () => failingSelect(),
+      order: async () => ({ data: null, error: { message: 'RLS denied', code: '42501' } }),
+    });
+    const failingDelete = () => {
+      const promise = Promise.resolve({ error: { message: 'delete denied', code: '42501' } });
+      return {
+        eq: () => failingDelete(),
+        then: promise.then.bind(promise),
+      };
+    };
+    const failingSupabase: GenericEntitySupabaseClient = {
+      from: () => ({
+        upsert: () => ({
+          select: () => ({
+            single: async () => ({ data: null, error: { message: 'insert denied', code: '42501' } }),
+          }),
+        }),
+        select: () => failingSelect(),
+        delete: () => failingDelete(),
+      }),
+    };
+
+    await assert.rejects(
+      () =>
+        saveGenericEntityRecord(
+          { organizationId: 'org-err', entityType: 'treatment_chart', payload: { ok: false } },
+          failingSupabase
+        ),
+      /insert denied/
+    );
+    assert.equal(mockStorage.size, 0, 'DB 저장 실패 시 localStorage에 쓰지 않아야 한다');
+
+    await assert.rejects(
+      () => listGenericEntityRecords('org-err', 'treatment_chart', { supabaseClient: failingSupabase }),
+      /RLS denied/
+    );
+
+    await assert.rejects(
+      () => deleteGenericEntityRecord('org-err', 'treatment_chart', 'rec-1', failingSupabase),
+      /delete denied/
+    );
   });
 
   it('레코드를 삭제할 수 있다', async () => {

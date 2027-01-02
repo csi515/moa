@@ -92,13 +92,18 @@ async function persistDaycareTable<T extends { id: string }>(
   isAborted: PersistAbortGuard
 ): Promise<boolean> {
   const client = getCoreClient();
+  const upsertClient = client as unknown as {
+    from: (t: 'care_journals' | 'medication_requests') => {
+      upsert: (row: T) => PromiseLike<{ error: { message?: string } | null }>;
+    };
+  };
   return persistCachedTable({
     context: `core.${table}`,
     orgId,
     cache,
     storageKey,
     toRows,
-    upsertRow: (row) => client.from(table).upsert(row as never),
+    upsertRow: (row) => upsertClient.from(table).upsert(row),
     deleteRows: async (ids) => {
       const { error } = await client.from(table).delete().eq('organization_id', orgId).in('id', ids);
       return { error };

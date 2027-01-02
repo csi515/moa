@@ -191,7 +191,12 @@ export async function persistPianoTable<T extends { id: string }>(
         .from('events')
         .upsert(row as unknown as Database['core']['Tables']['events']['Insert']);
     }
-    return getPianoClient().from(table).upsert(row as never);
+    const pianoUpsertClient = getPianoClient() as unknown as {
+      from: (t: Exclude<typeof table, 'events'>) => {
+        upsert: (value: T) => PromiseLike<{ error: { message?: string } | null }>;
+      };
+    };
+    return pianoUpsertClient.from(table).upsert(row);
   };
   const deleteRows = async (ids: string[]) => {
     if (table === 'events') {

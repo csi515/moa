@@ -4,6 +4,8 @@
 import { toAuthorizationGrant } from '@/core/authorization/authorizationService';
 import type { AuthorizationGrant } from '@/core/authorization';
 import { getCoreClient, isSupabaseConfigured } from '@/lib/supabase';
+import type { CoreDatabaseSchema } from '@/lib/supabase/schemas/core.types';
+import type { Json } from '@/lib/supabase/schemas/shared.types';
 import { filterAccessibleLocations, pickOrganizationTimezone, resolveLocationTimezone } from './locationAware';
 import { userFacingErrorMessage } from '@/shared/errors/userFacingError';
 import { mapLocationRpcError } from './locationErrors';
@@ -69,9 +71,14 @@ export function clearStoredLocationId(): void {
   localStorage.removeItem(LOCATION_ID_STORAGE_KEY);
 }
 
-async function callLocationRpc(name: 'upsert_location' | 'set_location_active', args: Record<string, unknown>) {
+type LocationRpcName = 'upsert_location' | 'set_location_active';
+
+async function callLocationRpc<K extends LocationRpcName>(
+  name: K,
+  args: CoreDatabaseSchema['Functions'][K]['Args']
+) {
   const client = getCoreClient();
-  const { data, error } = await client.rpc(name, args as never);
+  const { data, error } = await client.rpc(name, args);
   if (error) throw new Error(mapLocationRpcError(error).message);
   if (!data) throw new Error('지점 처리에 실패했습니다.');
   return data;
@@ -138,7 +145,7 @@ export const locationService = {
       p_phone: input.phone ?? null,
       p_timezone: input.timezone ?? null,
       p_id: input.id ?? null,
-      p_metadata: input.metadata ?? {},
+      p_metadata: (input.metadata ?? {}) as Json,
     });
     return rowToLocation(data as LocationRow);
   },

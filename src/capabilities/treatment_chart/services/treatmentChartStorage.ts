@@ -3,13 +3,14 @@ import {
   deleteGenericEntityRecord,
   listGenericEntityRecords,
   saveGenericEntityRecord,
+  type GenericEntitySupabaseClient,
 } from '@/core/storage/genericEntityStorage';
 import type { NormalizedTreatmentEntry } from '../domain/treatmentChartEngine';
 
 const ENTITY_TYPE = 'treatment_chart';
 
-function getClientOrUndefined() {
-  return isSupabaseConfigured() ? getCoreClient() : undefined;
+function getClientOrUndefined(): GenericEntitySupabaseClient | undefined {
+  return isSupabaseConfigured() ? (getCoreClient() as unknown as GenericEntitySupabaseClient) : undefined;
 }
 
 export async function listTreatmentChartEntries(

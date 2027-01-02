@@ -142,10 +142,17 @@ async function run() {
   assert.match(rowMutations, /organization_id/);
   assert.equal(rowMutations.includes('upsertThenDiffDelete'), false);
 
+  type PersistClient = Parameters<typeof persistSchedules>[0];
+
   // 로컬에는 A만(stale). 원격에는 A+B 가 있어도 persist는 A upsert만.
   {
     const { client, upserted, deleted } = createScheduleClient();
-    const ok = await persistSchedules(client as never, orgA, cacheOf([booking('bk-a', 'edited')]), () => false);
+    const ok = await persistSchedules(
+      client as unknown as PersistClient,
+      orgA,
+      cacheOf([booking('bk-a', 'edited')]),
+      () => false
+    );
     assert.equal(ok, true);
     assert.deepEqual(
       upserted.map((r) => r.id),
@@ -159,7 +166,12 @@ async function run() {
   {
     const { client, upserted, deleted } = createScheduleClient();
     markPendingDelete(STORAGE_KEYS.SCHEDULES, 'bk-a');
-    const ok = await persistSchedules(client as never, orgA, cacheOf([]), () => false);
+    const ok = await persistSchedules(
+      client as unknown as PersistClient,
+      orgA,
+      cacheOf([]),
+      () => false
+    );
     assert.equal(ok, true);
     assert.deepEqual(upserted, []);
     assert.equal(deleted.length, 1);
@@ -172,7 +184,12 @@ async function run() {
   {
     setOrganizationId(orgB);
     const { client, upserted, deleted } = createScheduleClient();
-    const ok = await persistSchedules(client as never, orgB, cacheOf([booking('bk-b-org')]), () => false);
+    const ok = await persistSchedules(
+      client as unknown as PersistClient,
+      orgB,
+      cacheOf([booking('bk-b-org')]),
+      () => false
+    );
     assert.equal(ok, true);
     assert.equal(upserted[0].organization_id, orgB);
     assert.deepEqual(deleted, []);

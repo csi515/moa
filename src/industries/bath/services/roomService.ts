@@ -4,6 +4,8 @@
  */
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { getBathClient } from '@/lib/supabase/bathClient';
+import type { BathDatabaseSchema } from '@/lib/supabase/schemas/bath.types';
+import type { Json } from '@/lib/supabase/schemas/shared.types';
 import { resourceReservationCapability } from '@/capabilities/resources';
 import { getOrganizationId } from '@/services/adapters';
 import type { ResourceReservation } from '@/capabilities/resources';
@@ -31,17 +33,19 @@ function assertWrite(input: BathRoomWriteInput): void {
   }
 }
 
-async function callRoomRpc(
-  name: 'upsert_room' | 'set_room_active' | 'delete_room',
-  args: Record<string, unknown>
+type BathRoomRpcName = 'upsert_room' | 'set_room_active' | 'delete_room';
+
+async function callRoomRpc<K extends BathRoomRpcName>(
+  name: K,
+  args: BathDatabaseSchema['Functions'][K]['Args']
 ): Promise<BathRoom | null> {
   const client = getBathClient();
-  const { data, error } = await client.rpc(name, args as never);
+  const { data, error } = await client.rpc(name, args);
   if (error) {
     throw new Error(mapBathRoomRpcError(error).message);
   }
   if (!data) return null;
-  return rowToBathRoom(data as BathRoomRow);
+  return rowToBathRoom(data as unknown as BathRoomRow);
 }
 
 function writeArgs(organizationId: string, input: BathRoomWriteInput, id?: string) {
@@ -60,7 +64,7 @@ function writeArgs(organizationId: string, input: BathRoomWriteInput, id?: strin
     p_base_price: input.basePrice ?? 0,
     p_active: input.active ?? true,
     p_sort_order: input.sortOrder ?? 0,
-    p_metadata: input.metadata ?? {},
+    p_metadata: (input.metadata ?? {}) as Json,
   };
 }
 

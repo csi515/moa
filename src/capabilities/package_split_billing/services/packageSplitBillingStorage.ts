@@ -3,13 +3,14 @@ import {
   deleteGenericEntityRecord,
   listGenericEntityRecords,
   saveGenericEntityRecord,
+  type GenericEntitySupabaseClient,
 } from '@/core/storage/genericEntityStorage';
 import type { SoldPackageContract } from '../domain/packageSplitBillingEngine';
 
 const ENTITY_TYPE = 'package_split_contract';
 
-function getClientOrUndefined() {
-  return isSupabaseConfigured() ? getCoreClient() : undefined;
+function getClientOrUndefined(): GenericEntitySupabaseClient | undefined {
+  return isSupabaseConfigured() ? (getCoreClient() as unknown as GenericEntitySupabaseClient) : undefined;
 }
 
 export async function listPackageSplitContracts(

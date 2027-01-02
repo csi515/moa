@@ -78,17 +78,19 @@ const softLaunchDefaultCaps = [
   'billing',
   'trial_funnel',
 ] as const;
+const activeCapSet = new Set<string>(preset.capabilities);
+const optionalCapSet = new Set<string>(preset.optionalCapabilities ?? []);
 for (const cap of softLaunchDefaultCaps) {
-  assert.ok(preset.capabilities.includes(cap as never), `default cap ${cap}`);
+  assert.ok(activeCapSet.has(cap), `default cap ${cap}`);
 }
 for (const opt of ['curriculum_progress', 'retention_marketing', 'vehicle_shuttle', 'membership_referral_tree'] as const) {
   assert.equal(
-    preset.capabilities.includes(opt as never),
+    activeCapSet.has(opt),
     false,
     `${opt} must be opt-in (not default ON)`
   );
   assert.ok(
-    (preset.optionalCapabilities ?? []).includes(opt as never),
+    optionalCapSet.has(opt),
     `${opt} listed in optionalCapabilities`
   );
 }

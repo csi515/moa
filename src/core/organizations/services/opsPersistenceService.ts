@@ -34,18 +34,34 @@ export async function listOpsRows<T extends object>(
   return rows;
 }
 
+interface OpsWriteClient {
+  from: (table: OpsTableName) => {
+    upsert: (values: Record<string, unknown>) => PromiseLike<{ error: { message: string } | null }>;
+    insert: (values: Record<string, unknown>) => PromiseLike<{ error: { message: string } | null }>;
+    update: (values: Record<string, unknown>) => {
+      eq: (column: string, value: string) => {
+        eq: (column: string, value: string) => PromiseLike<{ error: { message: string } | null }>;
+      };
+    };
+  };
+}
+
+function getOpsWriteClient(): OpsWriteClient {
+  return getCoreClient() as unknown as OpsWriteClient;
+}
+
 export async function upsertOpsRow(
   table: OpsTableName,
   organizationId: string,
   row: Record<string, unknown>,
 ): Promise<void> {
-  const client = getCoreClient();
-  const payload = {
+  const client = getOpsWriteClient();
+  const payload: Record<string, unknown> = {
     ...row,
     organization_id: organizationId,
     updated_at: new Date().toISOString(),
   };
-  const { error } = await client.from(table).upsert(payload as never);
+  const { error } = await client.from(table).upsert(payload);
   if (error) throw new Error(error.message);
 }
 
@@ -54,13 +70,13 @@ export async function insertOpsRow(
   organizationId: string,
   row: Record<string, unknown>,
 ): Promise<string> {
-  const client = getCoreClient();
+  const client = getOpsWriteClient();
   const id = typeof row.id === 'string' ? row.id : crypto.randomUUID();
   const { error } = await client.from(table).insert({
     ...row,
     id,
     organization_id: organizationId,
-  } as never);
+  });
   if (error) throw new Error(error.message);
   return id;
 }
@@ -72,10 +88,10 @@ export async function updateOpsRow(
   organizationId: string,
 ): Promise<void> {
   if (!organizationId) throw new Error('organizationId is required');
-  const client = getCoreClient();
+  const client = getOpsWriteClient();
   const { error } = await client
     .from(table)
-    .update({ ...patch, updated_at: new Date().toISOString() } as never)
+    .update({ ...patch, updated_at: new Date().toISOString() })
     .eq('id', id)
     .eq('organization_id', organizationId);
   if (error) throw new Error(error.message);

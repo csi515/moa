@@ -3,6 +3,8 @@
  * 결제/이용권 차감 없음. 예약·출석 status를 미러하지 않는다.
  */
 import { getCoreClient } from '@/lib/supabase';
+import type { CoreDatabaseSchema } from '@/lib/supabase/schemas/core.types';
+import type { Json } from '@/lib/supabase/schemas/shared.types';
 import type {
   CustomerSession,
   CustomerSessionListQuery,
@@ -18,15 +20,20 @@ import {
   listCustomerSessions,
 } from './sessionRepository';
 
-async function callSessionRpc(
-  name: 'start_customer_session' | 'finish_customer_session' | 'cancel_customer_session',
-  args: Record<string, unknown>
+type CustomerSessionRpcName =
+  | 'start_customer_session'
+  | 'finish_customer_session'
+  | 'cancel_customer_session';
+
+async function callSessionRpc<K extends CustomerSessionRpcName>(
+  name: K,
+  args: CoreDatabaseSchema['Functions'][K]['Args']
 ): Promise<CustomerSessionMutationResult> {
   const client = getCoreClient();
-  const { data, error } = await client.rpc(name, args as never);
+  const { data, error } = await client.rpc(name, args);
   if (error) throw new Error(mapCustomerSessionRpcError(error).message);
   if (!data) throw new Error('세션 처리에 실패했습니다.');
-  return rpcPayloadToSessionResult(data as CustomerSessionRow);
+  return rpcPayloadToSessionResult(data as unknown as CustomerSessionRow);
 }
 
 export const customerSessionService = {
@@ -62,7 +69,7 @@ export const customerSessionService = {
       p_payment_id: input.paymentId ?? null,
       p_resource_id: input.resourceId ?? null,
       p_memo: input.memo ?? null,
-      p_metadata: input.metadata ?? {},
+      p_metadata: (input.metadata ?? {}) as Json,
     });
   },
 

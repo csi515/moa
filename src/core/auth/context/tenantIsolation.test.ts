@@ -8,7 +8,7 @@ assert.notEqual(createTenantQueryKey('org-1', 'attendance')[1], createTenantQuer
 
 let cancelled = false;
 let cleared = false;
-setTenantQueryClient({
+const mockQueryClient = {
   cancelQueries: () => {
     cancelled = true;
   },
@@ -17,7 +17,8 @@ setTenantQueryClient({
   },
   getMutationCache: () => ({ clear: () => undefined }),
   invalidateQueries: () => undefined,
-} as never);
+};
+setTenantQueryClient(mockQueryClient as unknown as NonNullable<Parameters<typeof setTenantQueryClient>[0]>);
 
 await switchOrganization();
 assert.equal(cancelled, true);

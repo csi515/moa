@@ -2,6 +2,8 @@
  * 공통 운영 작업. 상태 변경은 RPC. 업종 객체를 만들지 않는다.
  */
 import { getCoreClient } from '@/lib/supabase';
+import type { CoreDatabaseSchema } from '@/lib/supabase/schemas/core.types';
+import type { Json } from '@/lib/supabase/schemas/shared.types';
 import { mapOpsRpcError } from './errors';
 import {
   rowToChecklistItem,
@@ -41,9 +43,12 @@ type OpsRpcName =
   | 'report_maintenance_issue'
   | 'set_maintenance_issue_status';
 
-async function callOpsRpc(name: OpsRpcName, args: Record<string, unknown>): Promise<RpcPayload> {
+async function callOpsRpc<K extends OpsRpcName>(
+  name: K,
+  args: CoreDatabaseSchema['Functions'][K]['Args']
+): Promise<RpcPayload> {
   const client = getCoreClient();
-  const { data, error } = await client.rpc(name, args as never);
+  const { data, error } = await client.rpc(name, args);
   if (error) throw new Error(mapOpsRpcError(error).message);
   if (!data || typeof data !== 'object') throw new Error('운영 작업 처리에 실패했습니다.');
   return data as RpcPayload;
@@ -89,7 +94,7 @@ export const operationsService = {
       p_id: input.id ?? null,
       p_target_type: input.targetType ?? null,
       p_purpose: input.purpose ?? 'other',
-      p_metadata: input.metadata ?? {},
+      p_metadata: (input.metadata ?? {}) as Json,
     });
     return {
       action: (payload.action as OpsMutationAction) || 'created',
@@ -124,7 +129,7 @@ export const operationsService = {
       p_priority: input.priority ?? 'normal',
       p_due_at: input.dueAt ?? null,
       p_issue_id: input.issueId ?? null,
-      p_metadata: input.metadata ?? {},
+      p_metadata: (input.metadata ?? {}) as Json,
     });
     return { action: (payload.action as OpsMutationAction) || 'created', task: taskFromPayload(payload) };
   },
@@ -180,7 +185,7 @@ export const operationsService = {
       p_target_id: input.targetId,
       p_reported_by: input.reportedBy,
       p_description: input.description,
-      p_metadata: input.metadata ?? {},
+      p_metadata: (input.metadata ?? {}) as Json,
     });
     return {
       action: (payload.action as OpsMutationAction) || 'created',

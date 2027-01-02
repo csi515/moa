@@ -48,9 +48,14 @@ assert.equal(evaluatePassValidity(pass, '2027-03-08').canUse, true, '만료일 �
 assert.equal(evaluatePassValidity(pass, '2027-03-09').reason, 'EXPIRED', '만료일 다음 날 만료');
 
 // 3. 만료 판정 (목록 필터): 만료일 23:59 까지 ACTIVE
-const row = { status: 'ACTIVE', expires_at: '2027-03-08', remaining_count: 0, pass_type: 'PERIOD_BASED' } as const;
-assert.equal(resolveEffectivePassStatus(row as never, new Date(2027, 2, 8, 23, 59)), 'ACTIVE');
-assert.equal(resolveEffectivePassStatus(row as never, new Date(2027, 2, 9, 0, 0, 1)), 'EXPIRED');
+const row: Parameters<typeof resolveEffectivePassStatus>[0] = {
+  status: 'ACTIVE',
+  expires_at: '2027-03-08',
+  remaining_count: 0,
+  pass_type: 'PERIOD_BASED',
+};
+assert.equal(resolveEffectivePassStatus(row, new Date(2027, 2, 8, 23, 59)), 'ACTIVE');
+assert.equal(resolveEffectivePassStatus(row, new Date(2027, 2, 9, 0, 0, 1)), 'EXPIRED');
 
 // 4. 표시 (D-day): 만료일 당일 D-0, 전날 D-1, 다음 날 음수 (KST)
 assert.equal(calculateRemainingDays('2027-03-08', new Date('2027-03-08T23:30:00+09:00')), 0);

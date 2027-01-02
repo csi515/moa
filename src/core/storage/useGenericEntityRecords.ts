@@ -1,11 +1,12 @@
 import { useState, useEffect, useCallback, useRef, useTransition } from 'react';
 import { useOptionalOrganization } from '../organizations/OrganizationProvider';
-import { getCoreClient } from '../../lib/supabase';
+import { getCoreClient, isSupabaseConfigured } from '../../lib/supabase';
 import {
   listGenericEntityRecords,
   saveGenericEntityRecord,
   deleteGenericEntityRecord,
   type GenericEntityRecord,
+  type GenericEntitySupabaseClient,
 } from './genericEntityStorage';
 
 export interface UseGenericEntityRecordsOptions<T> {
@@ -47,7 +48,9 @@ export function useGenericEntityRecords<T extends object>(
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [, startTransition] = useTransition();
 
-  const supabaseClient = getCoreClient();
+  const supabaseClient: GenericEntitySupabaseClient | undefined = isSupabaseConfigured()
+    ? (getCoreClient() as unknown as GenericEntitySupabaseClient)
+    : undefined;
 
   const fetchRecords = useCallback(async () => {
     const defs = defaultRecordsRef.current;
