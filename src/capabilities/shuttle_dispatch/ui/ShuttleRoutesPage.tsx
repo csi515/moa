@@ -3,7 +3,7 @@ import { useCreate, useDelete, useList, useUpdate } from '@refinedev/core';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { showToast } from '@/shared/feedback/uiFeedback';
 import { ShuttleManageGate } from './ShuttleAccessGate';
-import { Button, Input, Modal, StandardDataTable } from '@/shared/components/ui';
+import { Button, Input, Modal, StandardDataTable, Select } from '@/shared/components/ui';
 import {
   validateRouteForm,
   validateStopsSequence,
@@ -554,14 +554,14 @@ export const ShuttleRoutesPage: React.FC = () => {
                 </label>
                 <label className="block">
                   방향
-                  <select
-                    className="mt-1 min-h-11 w-full rounded-lg border px-3"
+                  <Select
+                    className="mt-1 min-h-11"
                     value={routeDraft.direction}
                     onChange={(e) => setRouteDraft({ ...routeDraft, direction: e.target.value as ShuttleDirection })}
                   >
                     <option value="TO_WORK">출근 (TO_WORK)</option>
                     <option value="FROM_WORK">퇴근 (FROM_WORK)</option>
-                  </select>
+                  </Select>
                 </label>
                 <label className="block">
                   출발 시각

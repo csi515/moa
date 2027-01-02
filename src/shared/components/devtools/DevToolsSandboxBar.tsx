@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { useAuth } from '@/core/auth/AuthProvider';
 import type { SandboxRole, SandboxRoleOption, SandboxIndustryOption } from './types';
+import { Select } from '@/shared/components/ui/Select';
 
 export const SANDBOX_ROLES: SandboxRoleOption[] = [
   { role: 'owner', label: '원장/사업주', badgeColor: 'bg-slate-100 text-slate-800 border-slate-200' },
@@ -187,17 +188,18 @@ function DevToolsSandboxBarInner() {
                 고객용어: '{currentIndustryObj.customerTerm}'
               </span>
             </div>
-            <select
+            <Select
               value={currentIndustryObj.code}
               onChange={(e) => handleIndustryChange(e.target.value)}
-              className="w-full bg-slate-800 border border-slate-700 text-slate-200 rounded-lg px-2.5 py-1.5 text-xs focus:ring-1 focus:ring-slate-900 focus:outline-none"
+              selectSize="sm"
+              className="text-xs"
             >
               {SANDBOX_INDUSTRIES.map((ind) => (
                 <option key={ind.code} value={ind.code}>
                   {ind.name} ({ind.code})
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
 
           {/* 네트워크 모의 & 지연 제어 */}

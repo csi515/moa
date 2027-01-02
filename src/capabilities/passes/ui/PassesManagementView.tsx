@@ -14,7 +14,7 @@ import {
   Filter,
 } from 'lucide-react';
 import { EmptyStateHero } from '@/shared/components/ui/EmptyStateHero';
-import { PageListSkeleton, Button, Input, Modal } from '@/shared/components/ui';
+import { PageListSkeleton, Button, Input, Modal, Select } from '@/shared/components/ui';
 import { formatCurrency } from '@/utils/formatters';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { useTenantTerms } from '@/core/i18n';
@@ -531,18 +531,18 @@ export const PassesManagementView: React.FC = () => {
 
         <div className="flex items-center gap-2">
           <Filter className="h-4 w-4 text-slate-400" />
-          <select
+          <Select
             data-testid="filter-select-status"
             value={statusFilter}
             onChange={(e) => handleStatusChange(e.target.value as PassesStatusFilter)}
-            className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 shadow-sm focus:border-slate-900 focus:outline-none"
+            className="h-10 text-xs font-semibold shadow-sm"
           >
             <option value="ALL">전체 상태</option>
             <option value="ACTIVE">이용 가능</option>
             <option value="EXHAUSTED">소진됨</option>
             <option value="EXPIRED">기간 만료</option>
             <option value="PAUSED">일시 정지</option>
-          </select>
+          </Select>
         </div>
       </div>
 

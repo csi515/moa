@@ -17,6 +17,7 @@ import {
   Button,
   FormField,
   Input,
+  Select,
   StatusBadge,
   FORM_CONTROL_CLASS,
   type ResponsiveColumn,
@@ -321,30 +322,28 @@ export const BlacklistGuardListPage: React.FC = () => {
         </div>
         <div className="grid grid-cols-2 gap-3">
           <FormField label="제한 수위" htmlFor="severity" required>
-            <select
+            <Select
               id="severity"
               value={severity}
               onChange={(e) => setSeverity(e.target.value as RestrictionSeverity)}
-              className={FORM_CONTROL_CLASS}
             >
               <option value="PERMANENT_EXPULSION">영구 제명 (입장 금지)</option>
               <option value="TEMPORARY_SUSPENSION">기한부 이용 정지</option>
               <option value="CAUTION_MONITORING">주의 관찰 (경고 팝업)</option>
-            </select>
+            </Select>
           </FormField>
           <FormField label="사유 분류" htmlFor="reason" required>
-            <select
+            <Select
               id="reason"
               value={reason}
               onChange={(e) => setReason(e.target.value as IncidentReason)}
-              className={FORM_CONTROL_CLASS}
             >
               <option value="VIOLENCE_VERBAL">폭언/욕설/폭행</option>
               <option value="PROPERTY_DAMAGE">기물 파손</option>
               <option value="SEXUAL_HARASSMENT">성희롱</option>
               <option value="NON_PAYMENT">상습 미납</option>
               <option value="OTHER">기타 규정 위반</option>
-            </select>
+            </Select>
           </FormField>
         </div>
         {severity === 'TEMPORARY_SUSPENSION' && (

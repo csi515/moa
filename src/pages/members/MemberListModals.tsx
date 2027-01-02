@@ -1,5 +1,5 @@
 import React from 'react';
-import { Button, Input, Modal } from '@/shared/components';
+import { Button, Input, Modal, Select } from '@/shared/components';
 import {
   grantMemberFeaturePermission,
   type DynamicMemberRow,
@@ -84,8 +84,8 @@ export const MemberRoleAssignModal: React.FC<MemberRoleAssignModalProps> = ({
 
         <div>
           <label className="block text-xs font-bold text-slate-700">부여할 직급 선택</label>
-          <select
-            className="mt-1.5 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-900 focus:border-slate-900 focus:outline-none"
+          <Select
+            className="mt-1.5 min-h-11 text-sm font-medium"
             value={selectedRoleId}
             onChange={(e) => onChangeRoleId(e.target.value)}
           >
@@ -95,7 +95,7 @@ export const MemberRoleAssignModal: React.FC<MemberRoleAssignModalProps> = ({
                 {role.name} {role.description ? `(${role.description})` : ''}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
 
         {selectedRole ? (

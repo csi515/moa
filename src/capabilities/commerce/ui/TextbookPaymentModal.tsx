@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import type { TextbookSale } from '@/capabilities/commerce/textbookTypes';
 import { CheckCircle2, ArrowRight } from 'lucide-react';
 import { CurrencyInput } from '@/shared/components/CurrencyInput';
-import { Modal } from '@/shared/components/ui';
+import { Modal, Select } from '@/shared/components/ui';
 import { todayIsoLocal } from '@/shared/utils/localDate';
 import { formatCurrency } from '@/utils/formatters';
 import type { CommerceCatalogToast, CommercePaymentMethod } from './commerceCatalogDeps';
@@ -135,16 +135,16 @@ export const TextbookPaymentModal: React.FC<TextbookPaymentModalProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-slate-700 font-semibold mb-1">결제 방법</label>
-              <select
+              <Select
                 value={paymentMethod}
                 onChange={(e) => setCommercePaymentMethod(e.target.value as CommercePaymentMethod)}
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-900 font-medium focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
+                className="font-medium"
               >
                 <option value="card">신용 / 체크카드</option>
                 <option value="transfer">계좌이체</option>
                 <option value="cash">현금</option>
                 <option value="other">기타 / 간편결제</option>
-              </select>
+              </Select>
             </div>
 
             <div>

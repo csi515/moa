@@ -4,7 +4,7 @@ import {
   assembleIntakeSummaryCard,
   type IntakeSubmission,
 } from '../domain/intakeAssessmentEngine';
-import { PageListSkeleton, Button, Input, StandardDataTable, StatusBadge } from '@/shared/components/ui';
+import { PageListSkeleton, Button, Input, StandardDataTable, StatusBadge, Select } from '@/shared/components/ui';
 
 export const IntakeAssessmentView: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'submissions' | 'new'>('submissions');
@@ -266,22 +266,15 @@ export const IntakeAssessmentView: React.FC = () => {
             <label style={{ display: 'block', fontSize: '14px', fontWeight: 500, color: '#374151', marginBottom: '6px' }}>
               방문 목적
             </label>
-            <select
+            <Select
               value={selectedGoal}
               onChange={(e) => setSelectedGoal(e.target.value)}
-              style={{
-                width: '100%',
-                padding: '8px 12px',
-                borderRadius: '6px',
-                border: '1px solid #D1D5DB',
-                fontSize: '14px',
-              }}
             >
               <option value="체형교정">체형교정 / 자세개선</option>
               <option value="다이어트">다이어트 / 체지방 감량</option>
               <option value="근력증가">근력 증가 / 체력 증진</option>
               <option value="재활">재활 / 통증 완화</option>
-            </select>
+            </Select>
           </div>
 
           <div style={{ marginBottom: '20px', padding: '12px', backgroundColor: '#FEF2F2', borderRadius: '6px' }}>

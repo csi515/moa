@@ -6,7 +6,7 @@ import { X, Tag, Calendar, AlertCircle } from 'lucide-react';
 import { validatePromoDraft, type PromoTargetType } from '../domain/promoEngine';
 import { showToast } from '@/shared/feedback/uiFeedback';
 import { useAsyncLock } from '@/shared/hooks';
-import { Button, Input, Modal } from '@/shared/components/ui';
+import { Button, Input, Modal, Select } from '@/shared/components/ui';
 
 interface PromotionFormModalProps {
   isOpen: boolean;
@@ -133,14 +133,14 @@ export const PromotionFormModal: React.FC<PromotionFormModalProps> = ({
             <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
               할인 대상 유형 <span className="text-red-500">*</span>
             </label>
-            <select
+            <Select
               value={targetType}
               onChange={(e) => setTargetType(e.target.value as PromoTargetType)}
-              className="w-full px-3.5 py-2 text-sm bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900/20 focus:border-slate-900 dark:text-slate-100"
+              className="text-sm dark:bg-slate-950 dark:border-slate-800 dark:text-slate-100"
             >
               <option value="PASS">수강권 / 회원권 (PASS)</option>
               <option value="RETAIL">소매 상품 / 장비 (RETAIL)</option>
-            </select>
+            </Select>
           </div>
           <div>
             <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">

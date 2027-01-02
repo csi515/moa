@@ -17,9 +17,9 @@ import {
   FormField,
   Input,
   StatusBadge,
-  FORM_CONTROL_CLASS,
   type ResponsiveColumn,
   type StatusBadgeTone,
+  Select,
 } from '@/shared/components/ui';
 
 const CLAIM_STATUS_META: Record<
@@ -265,18 +265,17 @@ export const CoatroomListPage: React.FC = () => {
             />
           </FormField>
           <FormField label="보관 품목 분류" htmlFor="baggage-type" required>
-            <select
+            <Select
               id="baggage-type"
               value={baggageType}
               onChange={(e) => setBaggageType(e.target.value as BaggageType)}
-              className={FORM_CONTROL_CLASS}
             >
               <option value="COAT">외투/의류</option>
               <option value="LUGGAGE">캐리어/가방</option>
               <option value="STROLLER">유모차</option>
               <option value="INSTRUMENT">악기/장비</option>
               <option value="OTHER">기타</option>
-            </select>
+            </Select>
           </FormField>
         </div>
         <FormField label="고객명 (선택)" htmlFor="owner-name">

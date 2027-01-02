@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import type { SavedApprovalLine } from '../services/approvalWorkflowService';
-import { Button, Input } from '@/shared/components/ui';
+import { Button, Input, Select } from '@/shared/components/ui';
 
 type Props = {
   lines: SavedApprovalLine[];
@@ -42,11 +42,11 @@ export const ApprovalLinePicker: React.FC<Props> = ({
           현재 결재선 저장
         </Button>
       </div>
-      <select
+      <Select
         aria-label="저장된 결재선"
         value={selectedId}
         onChange={(e) => onSelect(e.target.value)}
-        className="h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm"
+        className="h-11 text-sm"
         disabled={busy}
       >
         <option value="">직접 선택</option>
@@ -55,7 +55,7 @@ export const ApprovalLinePicker: React.FC<Props> = ({
             {line.title} ({line.reviewer.name} → {line.approver.name})
           </option>
         ))}
-      </select>
+      </Select>
       {selectedId && onDelete ? (
         <Button
           type="button"

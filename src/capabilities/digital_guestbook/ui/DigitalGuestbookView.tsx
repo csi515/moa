@@ -2,7 +2,7 @@ import { showToast } from '@/shared/feedback/uiFeedback';
 import React, { useState } from 'react';
 import { useList, useCreate, useUpdate } from '@refinedev/core';
 import { useClipboard } from '@/shared/hooks';
-import { Button, Input, Modal, StatusBadge, StandardDataTable } from '@/shared/components/ui';
+import { Button, Input, Modal, Select, StatusBadge, StandardDataTable } from '@/shared/components/ui';
 import {
   formatPhoneNumber,
   validateGuestbookConsent,
@@ -281,31 +281,29 @@ export const DigitalGuestbookView: React.FC = () => {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1">방문 목적</label>
-              <select
+              <Select
                 value={visitPurpose}
                 onChange={(e) => setVisitPurpose(e.target.value as VisitPurpose)}
-                className="w-full px-2.5 py-2 border border-slate-300 rounded-md text-sm"
               >
                 <option value="consultation">상담 예약 내방</option>
                 <option value="walk_in">현장 즉석 방문(Walk-in)</option>
                 <option value="open_house">입학 설명회/오픈하우스</option>
                 <option value="trial_inquiry">체험 수업 문의</option>
                 <option value="event_guest">행사/연주회 관람</option>
-              </select>
+              </Select>
             </div>
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1">유입 경로</label>
-              <select
+              <Select
                 value={referralSource}
                 onChange={(e) => setReferralSource(e.target.value)}
-                className="w-full px-2.5 py-2 border border-slate-300 rounded-md text-sm"
               >
                 <option value="지인 소개">지인/친구 소개</option>
                 <option value="인스타그램">인스타그램/SNS</option>
                 <option value="네이버 지도">네이버 플레이스/지도</option>
                 <option value="전단지">전단지/현수막</option>
                 <option value="직접 방문">인근 거주 직접 방문</option>
-              </select>
+              </Select>
             </div>
           </div>
 

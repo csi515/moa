@@ -22,7 +22,7 @@ import {
   Layers,
 } from 'lucide-react';
 import { showToast } from '@/shared/feedback/uiFeedback';
-import { Button, Input, Modal } from '@/shared/components/ui';
+import { Button, Input, Modal, Select } from '@/shared/components/ui';
 import { LocalStorageNoticeBanner } from '@/shared/components';
 import { getTenantStorageKey } from '@/shared/utils/tenantStorage';
 import {
@@ -743,17 +743,17 @@ const NewTaskOrderModal: React.FC<NewModalProps> = ({ defaultOrderType, onClose,
 
         <div>
           <label className="block text-xs font-bold text-slate-700 mb-1.5">기본 목표 완료 시간 (SLA)</label>
-          <select
+          <Select
             value={slaHours}
             onChange={(e) => setSlaHours(e.target.value)}
-            className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="text-xs font-semibold"
           >
             <option value="4">4시간 이내 (당일 특급)</option>
             <option value="12">12시간 이내</option>
             <option value="24">24시간 이내 (1일)</option>
             <option value="48">48시간 이내 (2일)</option>
             <option value="72">72시간 이내 (3일)</option>
-          </select>
+          </Select>
         </div>
 
         <div className="flex justify-end gap-2.5 pt-2">

@@ -6,7 +6,7 @@ import { useStaffScope } from '@/hooks/useStaffScope';
 import { useStorageRefresh } from '@/hooks/useStorageRefresh';
 import { careStorage } from './careStorage';
 import { EmptyState, Modal } from '@/shared/components';
-import { FormField, FORM_CONTROL_CLASS } from '@/shared/components/ui';
+import { FormField, FORM_CONTROL_CLASS, Select } from '@/shared/components/ui';
 import { AlertTriangle, Plus, Save, Trash2 } from 'lucide-react';
 import { useModuleLabels } from '@/core/labels';
 import { notifyBookingChange } from '@/capabilities/booking';
@@ -210,10 +210,9 @@ export const CareIncidentView: FC = () => {
       <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title="사고 기록">
         <form onSubmit={handleSave} className="space-y-3">
           <FormField label={labels.customer.singular}>
-            <select
+            <Select
               value={form.studentId}
               onChange={(e) => setForm((prev) => ({ ...prev, studentId: e.target.value }))}
-              className={FORM_CONTROL_CLASS}
               disabled={!!editing}
             >
               {students.map((student) => (
@@ -221,7 +220,7 @@ export const CareIncidentView: FC = () => {
                   {student.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </FormField>
           <FormField label="사고 시각">
             <input

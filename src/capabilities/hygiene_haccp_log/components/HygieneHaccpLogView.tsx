@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useOpsTable } from '@/hooks/useOpsTable';
-import { Button, Input, StatusBadge, StandardDataTable, EmptyState } from '@/shared/components/ui';
+import { Button, Input, StatusBadge, StandardDataTable, EmptyState, Select } from '@/shared/components/ui';
 import {
   TemperatureRecord,
   HealthCertificateRecord,
@@ -288,14 +288,14 @@ export const HygieneHaccpLogView: React.FC = () => {
               📟 주방 태블릿 간편 실측 온도 등록
             </h4>
             <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
-              <select
+              <Select
                 value={selectedUnitType}
                 onChange={e => setSelectedUnitType(e.target.value as 'refrigerator' | 'freezer')}
-                className="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm text-slate-700 font-medium focus:outline-hidden focus:ring-2 focus:ring-blue-500"
+                className="text-xs sm:text-sm font-medium"
               >
                 <option value="refrigerator">냉장고 (기준 0~5℃)</option>
                 <option value="freezer">냉동고 (기준 -18℃ 이하)</option>
-              </select>
+              </Select>
               <div className="flex-1">
                 <Input
                   type="text"

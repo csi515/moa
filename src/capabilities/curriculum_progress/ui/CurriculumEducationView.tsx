@@ -7,6 +7,7 @@ import { PageHeader, FilterBar } from '@/shared/components';
 import { formatCurrency } from '@/utils/formatters';
 import { Button } from '@/shared/components/ui/Button';
 import { Input } from '@/shared/components/ui/Input';
+import { Select } from '@/shared/components/ui/Select';
 
 export type AchievementType = 'exam' | 'competition' | 'certificate' | 'grade' | 'recital' | 'other';
 export type AssignmentStatus = 'draft' | 'assigned' | 'submitted' | 'reviewed';
@@ -177,17 +178,17 @@ export function CurriculumEducationView({ section, deps }: { section: EduSection
         </div>
       ) : (
       <FilterBar>
-      <select
+      <Select
         value={selectedStudentId}
         onChange={(e) => setSelectedStudentId(e.target.value)}
-        className="px-4 py-2 min-h-[44px] text-sm bg-slate-50 border border-slate-200 rounded-xl font-bold focus:bg-white focus:outline-none"
+        className="w-auto min-h-[44px] font-bold"
       >
         {students.map((s) => (
           <option key={s.id} value={s.id}>
             {s.name} ({s.level})
           </option>
         ))}
-      </select>
+      </Select>
       </FilterBar>
       )}
 
@@ -402,14 +403,14 @@ function AchievementsPanel({
     <div className="space-y-4">
       <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
         <h3 className="font-bold text-sm">성취 기록 추가</h3>
-        <select value={type} onChange={(e) => setType(e.target.value as AchievementType)} className="w-full px-3 py-2 text-sm border rounded-xl">
+        <Select value={type} onChange={(e) => setType(e.target.value as AchievementType)}>
           <option value="exam">시험/급수</option>
           <option value="competition">콩쿠르</option>
           <option value="certificate">자격증</option>
           <option value="grade">등급</option>
           <option value="recital">연주회</option>
           <option value="other">기타</option>
-        </select>
+        </Select>
         <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="제목 (예: ABRSM Grade 3 Piano)" className="w-full px-3 py-2 text-sm border rounded-xl" />
         <Input value={result} onChange={(e) => setResult(e.target.value)} placeholder="결과 (예: Distinction, 2등)" className="w-full px-3 py-2 text-sm border rounded-xl" />
         <Input type="date" value={eventDate} onChange={(e) => setEventDate(e.target.value)} className="w-full px-3 py-2 text-sm border rounded-xl" />

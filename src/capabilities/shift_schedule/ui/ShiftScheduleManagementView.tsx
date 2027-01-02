@@ -24,6 +24,7 @@ import {
   Modal,
   StandardDataTable,
   StatusBadge,
+  Select,
 } from '@/shared/components/ui';
 import { formatCurrency } from '@/utils/formatters';
 import { LocalStorageNoticeBanner } from '@/shared/components';
@@ -512,7 +513,7 @@ const NewShiftModal: React.FC<NewShiftModalProps> = ({
       <form onSubmit={handleSubmit} className="space-y-3.5">
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">근무자 선택</label>
-            <select
+            <Select
               value={staffId}
               onChange={(e) => {
                 setStaffId(e.target.value);
@@ -524,12 +525,12 @@ const NewShiftModal: React.FC<NewShiftModalProps> = ({
                     : '박준영 (야간)'
                 );
               }}
-              className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500"
+              className="text-xs"
             >
               <option value="staff-1">이지훈 (오전)</option>
               <option value="staff-2">김민아 (오후)</option>
               <option value="staff-3">박준영 (야간)</option>
-            </select>
+            </Select>
           </div>
 
           <div>

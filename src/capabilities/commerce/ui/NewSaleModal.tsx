@@ -6,7 +6,7 @@ import type { Textbook } from '@/capabilities/commerce/textbookTypes';
 import { ShoppingBag, AlertTriangle, BookOpen, CheckCircle2, Calculator } from 'lucide-react';
 import { CurrencyInput } from '@/shared/components/CurrencyInput';
 import { todayIsoLocal } from '@/shared/utils/localDate';
-import { Modal } from '@/shared/components/ui';
+import { Modal, Select } from '@/shared/components/ui';
 import { formatCurrency } from '@/utils/formatters';
 import type {
   CommerceCatalogToast,
@@ -186,17 +186,17 @@ export const NewSaleModal: React.FC<NewSaleModalProps> = ({
                   />
                 )}
               </div>
-              <select
+              <Select
                 value={selectedStudentId}
                 onChange={(e) => setSelectedStudentId(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-900 font-medium focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                className="bg-white font-medium"
               >
                 {filteredStudents.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.name} ({s.grade || '일반'} / {s.level || '레벨미정'} / 학부모: {s.parentName || '미지정'})
                   </option>
                 ))}
-              </select>
+              </Select>
               {selectedStudent && (
                 <div className="mt-1.5 p-2 bg-slate-50 rounded-lg border border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
                   <span>학부모: {selectedStudent.parentName || '미지정'} ({selectedStudent.parentPhone || '-'})</span>
@@ -260,17 +260,17 @@ export const NewSaleModal: React.FC<NewSaleModalProps> = ({
                   />
                 )}
               </div>
-              <select
+              <Select
                 value={selectedTextbookId}
                 onChange={(e) => setSelectedTextbookId(e.target.value)}
-                className="w-full px-3 py-2.5 min-h-[44px] rounded-xl border border-slate-200 bg-white text-slate-900 font-semibold focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                className="min-h-[44px] bg-white font-semibold"
               >
                 {filteredTextbooks.map((t) => (
                   <option key={t.id} value={t.id}>
                     {t.title} - {t.publisher} (교재비 {formatCurrency(t.salePrice || t.price)} | 재고 {t.stock}권)
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
 
             {selectedTextbook && (

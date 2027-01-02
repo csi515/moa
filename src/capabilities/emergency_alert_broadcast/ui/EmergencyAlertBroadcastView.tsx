@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useList, useCreate, useUpdate } from '@refinedev/core';
 import { useClipboard } from '@/shared/hooks';
-import { Button, Input, Modal, StatusBadge, StandardDataTable } from '@/shared/components/ui';
+import { Button, Input, Modal, Select, StatusBadge, StandardDataTable } from '@/shared/components/ui';
 import {
   calculateAcknowledgmentStats,
   renderEmergencyAlertSvg,
@@ -290,28 +290,26 @@ export const EmergencyAlertBroadcastView: React.FC = () => {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1">유형</label>
-              <select
+              <Select
                 value={emergencyType}
                 onChange={(e) => setEmergencyType(e.target.value as EmergencyType)}
-                className="w-full px-2.5 py-2 border border-slate-300 rounded-md text-sm"
               >
                 <option value="weather">기상 악화 (폭설/태풍/한파)</option>
                 <option value="facility_failure">시설 장애 (단수/정전/누수)</option>
                 <option value="epidemic">감염병·방역</option>
                 <option value="safety_alert">안전 경보</option>
-              </select>
+              </Select>
             </div>
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1">긴급도</label>
-              <select
+              <Select
                 value={severity}
                 onChange={(e) => setSeverity(e.target.value as EmergencySeverity)}
-                className="w-full px-2.5 py-2 border border-slate-300 rounded-md text-sm"
               >
                 <option value="critical">🚨 비상 (Critical)</option>
                 <option value="warning">⚠️ 경고 (Warning)</option>
                 <option value="advisory">📢 일반 안내 (Advisory)</option>
-              </select>
+              </Select>
             </div>
           </div>
 

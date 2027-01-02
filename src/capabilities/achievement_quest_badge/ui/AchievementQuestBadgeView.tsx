@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useList, useCreate, useUpdate } from '@refinedev/core';
 import { useTerminology } from '@/core/terminology';
 import { useClipboard } from '@/shared/hooks';
-import { Button, Input, Modal, StatusBadge, StandardDataTable } from '@/shared/components/ui';
+import { Button, Input, Modal, StatusBadge, StandardDataTable, Select } from '@/shared/components/ui';
 import {
   recordQuestProgress,
   renderAchievementBadgeSvg,
@@ -332,17 +332,17 @@ export const AchievementQuestBadgeView: React.FC = () => {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1">뱃지 티어</label>
-              <select
+              <Select
                 value={badgeTier}
                 onChange={(e) => setBadgeTier(e.target.value as BadgeTier)}
-                className="w-full px-2.5 py-2 border border-slate-300 rounded-md text-sm"
+                className="text-sm"
               >
                 <option value="bronze">브론즈 (동)</option>
                 <option value="silver">실버 (은)</option>
                 <option value="gold">골드 (금)</option>
                 <option value="platinum">플래티넘</option>
                 <option value="diamond">다이아몬드</option>
-              </select>
+              </Select>
             </div>
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1">보상 포인트 (P)</label>

@@ -22,7 +22,7 @@ import {
 } from 'lucide-react';
 import { showToast } from '@/shared/feedback/uiFeedback';
 import { LocalStorageNoticeBanner } from '@/shared/components';
-import { Button, Input, Modal } from '@/shared/components/ui';
+import { Button, Input, Modal, Select } from '@/shared/components/ui';
 import { formatCurrency } from '@/utils/formatters';
 import { useTenantStorage } from '@/shared/storage';
 import { todayIsoLocal, shiftDateIso } from '@/shared/utils/localDate';
@@ -354,10 +354,11 @@ export const DigitalContractManagementView: React.FC = () => {
               onChange={(e) => setSearchQuery(e.target.value)}
               className="flex-1"
             />
-            <select
+            <Select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="text-xs border-0 bg-transparent text-slate-500 font-medium focus:outline-none"
+              selectSize="sm"
+              className="w-auto min-w-[96px] border-0 bg-transparent text-xs text-slate-500 font-medium"
             >
               <option value="ALL">전체</option>
               <option value="DRAFT">작성중</option>
@@ -365,7 +366,7 @@ export const DigitalContractManagementView: React.FC = () => {
               <option value="SIGNED">체결완료</option>
               <option value="ACTIVE">진행중</option>
               <option value="TERMINATED">해지</option>
-            </select>
+            </Select>
           </div>
 
           <div className="space-y-2 max-h-[620px] overflow-y-auto pr-1">
@@ -662,17 +663,17 @@ const NewContractModal: React.FC<NewContractModalProps> = ({ onClose, onCreated 
       <form onSubmit={handleSubmit} className="space-y-3.5">
         <div>
           <label className="block text-xs font-semibold text-slate-700 mb-1">계약서 템플릿</label>
-          <select
+          <Select
             value={templateType}
             onChange={(e) => setTemplateType(e.target.value as ContractTemplateType)}
-            className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500"
+            selectSize="sm"
           >
             <option value="personal_training">1:1 PT 및 레슨 이용계약서</option>
             <option value="membership_pass">시설 정기 회원권 계약서</option>
             <option value="academy_tuition">수강/이용 등록원서</option>
             <option value="instructor_consignment">강사 강의 위탁계약서</option>
             <option value="staff_employment">표준 근로계약서</option>
-          </select>
+          </Select>
         </div>
 
         <div>

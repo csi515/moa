@@ -5,7 +5,7 @@ import { listRoleMembers } from '@/core/organizations/services/dynamicRoleServic
 import { ShuttleManageGate } from './ShuttleAccessGate';
 import { aggregateStopHeadcounts, type ShuttleRegistration, type ShuttleStop } from '../domain/shuttleRosterEngine';
 import { downloadCsv } from '@/shared/utils/csvDownload';
-import { Button, StandardDataTable } from '@/shared/components/ui';
+import { Button, StandardDataTable, Select } from '@/shared/components/ui';
 import './shuttlePrint.css';
 
 type RouteRow = {
@@ -163,15 +163,15 @@ export const ShuttleRosterPage: React.FC = () => {
         <div className="shuttle-no-print space-y-2 rounded-2xl border bg-white p-4">
           <label className="block text-sm">
             노선 선택
-            <select
-              className="mt-1 min-h-11 w-full rounded-lg border px-3 md:max-w-md"
+            <Select
+              className="mt-1 min-h-11 md:max-w-md"
               value={selectedRoute?.id ?? ''}
               onChange={(e) => setRouteId(e.target.value)}
             >
               {routes.map((route) => (
                 <option key={route.id} value={route.id}>{route.name}</option>
               ))}
-            </select>
+            </Select>
           </label>
           <div>
             <p className="text-sm text-slate-600">

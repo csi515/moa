@@ -15,9 +15,9 @@ import {
   FormField,
   Input,
   StatusBadge,
-  FORM_CONTROL_CLASS,
   type ResponsiveColumn,
   type StatusBadgeTone,
+  Select,
 } from '@/shared/components/ui';
 
 const VIP_TIER_OPTIONS: { value: VipConciergeProfile['vipTier']; label: string; tone: StatusBadgeTone }[] = [
@@ -281,7 +281,7 @@ export const VipConciergeListPage: React.FC = () => {
             />
           </FormField>
           <FormField label="VIP 등급" htmlFor="vip-tier" required>
-            <select
+            <Select
               id="vip-tier"
               value={vipTier}
               onChange={(e) => {
@@ -290,14 +290,13 @@ export const VipConciergeListPage: React.FC = () => {
                   setVipTier(v as VipConciergeProfile['vipTier']);
                 }
               }}
-              className={FORM_CONTROL_CLASS}
             >
               {VIP_TIER_OPTIONS.map((o) => (
                 <option key={o.value} value={o.value}>
                   {o.label}
                 </option>
               ))}
-            </select>
+            </Select>
           </FormField>
           <FormField label="알러지 성분 (쉼표 구분)" htmlFor="allergies">
             <Input

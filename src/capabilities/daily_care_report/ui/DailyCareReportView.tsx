@@ -11,7 +11,7 @@ import {
   type MealStatus,
   type PottyStatus,
 } from '../domain/dailyCareReportEngine';
-import { PageListSkeleton, Button, Input } from '@/shared/components/ui';
+import { PageListSkeleton, Button, Input, Select } from '@/shared/components/ui';
 
 export const DailyCareReportView: React.FC = () => {
   const { t } = useTerminology();
@@ -283,44 +283,30 @@ export const DailyCareReportView: React.FC = () => {
               <label style={{ display: 'block', fontSize: '14px', fontWeight: 500, color: '#374151', marginBottom: '6px' }}>
                 식사 상태
               </label>
-              <select
+              <Select
                 value={mealStatus}
                 onChange={(e) => setMealStatus(e.target.value as import("../domain/dailyCareReportEngine").DailyCareLog["mealStatus"])}
-                style={{
-                  width: '100%',
-                  padding: '8px 12px',
-                  borderRadius: '6px',
-                  border: '1px solid #D1D5DB',
-                  fontSize: '14px',
-                }}
               >
                 <option value="all">🥣 완식 (아주 잘 먹음)</option>
                 <option value="half">🥣 절반 먹음</option>
                 <option value="little">🥣 조금 먹음</option>
                 <option value="none">⚠️ 식사 거부</option>
-              </select>
+              </Select>
             </div>
 
             <div>
               <label style={{ display: 'block', fontSize: '14px', fontWeight: 500, color: '#374151', marginBottom: '6px' }}>
                 배변 상태
               </label>
-              <select
+              <Select
                 value={pottyStatus}
                 onChange={(e) => setPottyStatus(e.target.value as import("../domain/dailyCareReportEngine").DailyCareLog["pottyStatus"])}
-                style={{
-                  width: '100%',
-                  padding: '8px 12px',
-                  borderRadius: '6px',
-                  border: '1px solid #D1D5DB',
-                  fontSize: '14px',
-                }}
               >
                 <option value="normal">정상 배변</option>
                 <option value="soft">💧 묽은 변/설사 주의</option>
                 <option value="constipation">🧱 변비</option>
                 <option value="none">⏳ 배변 없음</option>
-              </select>
+              </Select>
             </div>
           </div>
 

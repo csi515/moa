@@ -4,7 +4,7 @@ import { useStorageRefresh } from '@/hooks/useStorageRefresh';
 import { careStorage } from './careStorage';
 import { todayIsoLocal } from '@/shared/utils/localDate';
 import { EmptyState, Modal } from '@/shared/components';
-import { FormField, FORM_CONTROL_CLASS } from '@/shared/components/ui';
+import { FormField, FORM_CONTROL_CLASS, Select } from '@/shared/components/ui';
 import { ClipboardCheck, Plus, Printer, Save } from 'lucide-react';
 import type { SafetyCheckKind, SafetyChecklistItem, SafetyInspectionLog } from './types';
 import { SAFETY_CHECK_KIND_LABEL } from './types';
@@ -143,7 +143,7 @@ export const SafetyInspectionView: FC = () => {
             />
           </FormField>
           <FormField label="종류">
-            <select
+            <Select
               value={form.kind}
               onChange={(e) => {
                 const kind = e.target.value as SafetyCheckKind;
@@ -153,14 +153,13 @@ export const SafetyInspectionView: FC = () => {
                   items: editing?.kind === kind ? prev.items : defaultSafetyItems(kind),
                 }));
               }}
-              className={FORM_CONTROL_CLASS}
             >
               {(Object.keys(SAFETY_CHECK_KIND_LABEL) as SafetyCheckKind[]).map((kind) => (
                 <option key={kind} value={kind}>
                   {SAFETY_CHECK_KIND_LABEL[kind]}
                 </option>
               ))}
-            </select>
+            </Select>
           </FormField>
           <fieldset className="space-y-2">
             <legend className="text-xs font-bold text-slate-700">체크</legend>

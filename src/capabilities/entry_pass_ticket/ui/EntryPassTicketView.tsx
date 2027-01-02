@@ -6,7 +6,7 @@ import {
   type EntryPassTicket,
   type TicketType,
 } from '../domain/entryPassTicketEngine';
-import { PageListSkeleton, Button, Input, StatusBadge, StandardDataTable } from '@/shared/components/ui';
+import { PageListSkeleton, Button, Input, StatusBadge, StandardDataTable, Select } from '@/shared/components/ui';
 
 export const EntryPassTicketView: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'tickets' | 'issue'>('tickets');
@@ -246,22 +246,15 @@ export const EntryPassTicketView: React.FC = () => {
               <label style={{ display: 'block', fontSize: '14px', fontWeight: 500, color: '#374151', marginBottom: '6px' }}>
                 티켓 권종
               </label>
-              <select
+              <Select
                 value={ticketType}
                 onChange={(e) => setTicketType(e.target.value as TicketType)}
-                style={{
-                  width: '100%',
-                  padding: '8px 12px',
-                  borderRadius: '6px',
-                  border: '1px solid #D1D5DB',
-                  fontSize: '14px',
-                }}
               >
                 <option value="standard">일반 입장권</option>
                 <option value="adult">성인권</option>
                 <option value="child">어린이권</option>
                 <option value="allday">종일 자유이용권</option>
-              </select>
+              </Select>
             </div>
 
             <div>

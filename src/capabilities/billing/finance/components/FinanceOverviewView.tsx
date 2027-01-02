@@ -9,7 +9,7 @@ import { buildYearMonthOptions } from '@/capabilities/billing/finance/categories
 import { cn } from '@/shared/lib/utils';
 import { DESKTOP_CONTAINERS } from '@/shared/styles/density';
 import { yearMonthLocal } from '@/shared/utils/localDate';
-import { AlertBanner, Button, FORM_CONTROL_CLASS } from '@/shared/components/ui';
+import { AlertBanner, Button, Select } from '@/shared/components/ui';
 import { triggerRefresh } from '@/shared/feedback/uiFeedback';
 import {
   TrendingUp,
@@ -218,17 +218,16 @@ export const FinanceOverviewView: React.FC<{ embedded?: boolean }> = ({ embedded
             <h4 className="font-bold text-slate-900 text-sm">월별 수입·지출 추이</h4>
             <p className="text-xs text-slate-400 mt-0.5">최근 6개월 손익 동향</p>
           </div>
-          <select
+          <Select
             value={selectedMonth}
             onChange={(e) => setSelectedMonth(e.target.value)}
-            className={FORM_CONTROL_CLASS}
           >
             {monthOptions.map((m) => (
               <option key={m.value} value={m.value}>
                 {m.label}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
 
         {summary.monthlyTrend.some((t) => t.income > 0 || t.expense > 0) ? (

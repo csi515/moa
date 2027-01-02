@@ -3,7 +3,7 @@ import { Wallet } from 'lucide-react';
 import { formatPayrollPeriod, resolveEditableQuantity } from '@/capabilities/billing/finance/teacherPayroll';
 import { usePermissions } from '@/core/auth/usePermissions';
 import { PageHeader } from '@/shared/components';
-import { Button, FORM_CONTROL_CLASS } from '@/shared/components/ui';
+import { Button, Select } from '@/shared/components/ui';
 import { FinanceAccessDenied } from './FinanceAccessDenied';
 import { TeacherPayrollDetailModal } from './TeacherPayrollDetailModal';
 import { TeacherPayrollList } from './TeacherPayrollList';
@@ -92,18 +92,17 @@ export const TeacherPayrollView: React.FC<{ embedded?: boolean }> = ({
             1. 정산 월 선택
           </label>
           <div className="flex flex-wrap items-center gap-2">
-            <select
+            <Select
               id="teacher-payroll-month"
               value={payroll.selectedMonth}
               onChange={(e) => payroll.changeMonth(e.target.value)}
-              className={FORM_CONTROL_CLASS}
             >
               {payroll.monthOptions.map((m) => (
                 <option key={m.value} value={m.value}>
                   {m.label}
                 </option>
               ))}
-            </select>
+            </Select>
             <p className="text-[11px] text-slate-500 font-medium">
               기간 {formatPayrollPeriod(payroll.selectedMonth)}
             </p>

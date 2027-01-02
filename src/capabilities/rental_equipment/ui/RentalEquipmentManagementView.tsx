@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { showToast } from '@/shared/feedback/uiFeedback';
 import { useOpsTable } from '@/hooks/useOpsTable';
-import { Button, Input, Modal, StandardDataTable, StatusBadge } from '@/shared/components/ui';
+import { Button, Input, Modal, StandardDataTable, StatusBadge, Select } from '@/shared/components/ui';
 import {
   transitionRentalStatus,
   type EquipmentItem,
@@ -391,17 +391,17 @@ const RentActionModal: React.FC<{
         </div>
         <div>
           <label className="block text-xs font-bold text-slate-700 mb-1">대여 기간 (일)</label>
-          <select
+          <Select
             value={dueDays}
             onChange={(e) => setDueDays(e.target.value)}
-            className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800"
+            className="text-xs"
           >
             <option value="1">당일 / 1일</option>
             <option value="2">2일</option>
             <option value="3">3일</option>
             <option value="7">1주일 (7일)</option>
             <option value="14">2주일 (14일)</option>
-          </select>
+          </Select>
         </div>
       </div>
     </Modal>

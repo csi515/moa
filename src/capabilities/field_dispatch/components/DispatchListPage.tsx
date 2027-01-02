@@ -20,6 +20,7 @@ import {
   FORM_CONTROL_CLASS,
   type ResponsiveColumn,
   type StatusBadgeTone,
+  Select,
 } from '@/shared/components/ui';
 
 interface DispatchOrderRow {
@@ -200,7 +201,7 @@ export const DispatchListPage: React.FC = () => {
   };
 
   const renderStatusSelect = (order: DispatchOrderRow) => (
-    <select
+    <Select
       value={order.status}
       onChange={(e) => handleStatusChange(order.id, e.target.value as DispatchStatus)}
       className={`${FORM_CONTROL_CLASS} text-xs min-h-11`}
@@ -211,7 +212,7 @@ export const DispatchListPage: React.FC = () => {
           {opt.label}
         </option>
       ))}
-    </select>
+    </Select>
   );
 
   const columns: ResponsiveColumn<DispatchOrderRow>[] = [

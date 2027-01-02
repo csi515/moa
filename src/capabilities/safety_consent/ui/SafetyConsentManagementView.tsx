@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 
 import { showToast } from '@/shared/feedback/uiFeedback';
-import { Button, Input, Modal, StandardDataTable, StatusBadge } from '@/shared/components/ui';
+import { Button, Input, Modal, StandardDataTable, StatusBadge, Select } from '@/shared/components/ui';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { insertOpsRow, listOpsRows } from '@/core/organizations/services/opsPersistenceService';
 import {
@@ -494,17 +494,17 @@ const SafetyConsentSigningModal: React.FC<SigningModalProps> = ({ templates, onC
           {/* 템플릿 선택 */}
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1.5">서약서 양식</label>
-            <select
+            <Select
               value={selectedTemplateId}
               onChange={(e) => setSelectedTemplateId(e.target.value)}
-              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500"
+              className="text-xs font-semibold"
             >
               {templates.map((t) => (
                 <option key={t.id} value={t.id}>
                   {t.title} (v{t.version})
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
 
           {/* 서약자 기본 정보 */}

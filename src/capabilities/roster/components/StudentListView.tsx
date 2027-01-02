@@ -467,17 +467,18 @@ export const StudentListView: React.FC<{ embedded?: boolean }> = ({ embedded = f
             <span className="text-[11px] font-medium text-slate-500 px-0.5">정렬</span>
             <div className="flex items-center gap-1.5 px-2.5 min-h-[36px] bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-700">
               <ArrowUpDown className="w-3.5 h-3.5 text-slate-400 shrink-0" strokeWidth={1.5} />
-              <select
+              <Select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-                className="bg-transparent w-full text-xs focus:outline-none cursor-pointer"
+                selectSize="sm"
+                className="border-0 bg-transparent px-0 min-h-[34px] h-[34px] text-xs cursor-pointer focus:ring-0"
                 aria-label="정렬"
               >
                 <option value="joinDateDesc">등록일 최신순</option>
                 <option value="joinDateAsc">등록일 과거순</option>
                 <option value="name">이름 가나다순</option>
                 <option value="paymentDay">수납일순</option>
-              </select>
+              </Select>
             </div>
           </label>
         </div>

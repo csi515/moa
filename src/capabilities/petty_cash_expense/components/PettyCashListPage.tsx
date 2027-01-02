@@ -16,10 +16,10 @@ import {
   FormField,
   Input,
   StatusBadge,
-  FORM_CONTROL_CLASS,
   Money,
   type ResponsiveColumn,
   type StatusBadgeTone,
+  Select,
 } from '@/shared/components/ui';
 
 const getCategoryLabel = (cat: ExpenseCategory) => {
@@ -288,18 +288,17 @@ export const PettyCashListPage: React.FC = () => {
             />
           </FormField>
           <FormField label="세목 분류" htmlFor="petty-category" required>
-            <select
+            <Select
               id="petty-category"
               value={category}
               onChange={(e) => setCategory(e.target.value as ExpenseCategory)}
-              className={FORM_CONTROL_CLASS}
             >
               <option value="SUPPLIES">사무/비품비</option>
               <option value="SNACKS_BEVERAGE">다과/음료비</option>
               <option value="MAINTENANCE_REPAIR">긴급 수리비</option>
               <option value="DELIVERY_FEE">택배/우편비</option>
               <option value="MISCELLANEOUS">기타 잡비</option>
-            </select>
+            </Select>
           </FormField>
         </div>
         <FormField label="지출 항목명" htmlFor="petty-title" required>

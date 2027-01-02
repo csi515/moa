@@ -30,6 +30,7 @@ import { RolePermissionMatrix } from './RolePermissionMatrix';
 import { OwnershipTransferCard } from './OwnershipTransferCard';
 import { AuthorizationGrantsCard } from '@/core/organizations/components/AuthorizationGrantsCard';
 import { writeAuditLogSafe } from '@/core/audit';
+import { Select } from '@/shared/components/ui/Select';
 
 type RoleRow = DynamicRoleRow;
 type MemberRow = DynamicMemberRow;
@@ -383,8 +384,8 @@ export function DynamicRoleSettingsPage() {
                   <span className="text-sm">
                     {member.role === 'owner' ? '사업주' : memberDisplayName(member)}
                   </span>
-                  <select
-                    className="min-h-11 rounded-lg border px-2 text-sm"
+                  <Select
+                    className="min-h-11 text-sm"
                     aria-label="직급 지정"
                     value={member.organization_role_id ?? ''}
                     disabled={member.role === 'owner'}
@@ -396,7 +397,7 @@ export function DynamicRoleSettingsPage() {
                         {roleOption.name}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </li>
               ))}
             </ul>

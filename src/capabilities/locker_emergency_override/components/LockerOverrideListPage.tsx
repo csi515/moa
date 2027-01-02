@@ -18,6 +18,7 @@ import {
   StatusBadge,
   FORM_CONTROL_CLASS,
   type ResponsiveColumn,
+  Select,
 } from '@/shared/components/ui';
 
 export const LockerOverrideListPage: React.FC = () => {
@@ -238,17 +239,16 @@ export const LockerOverrideListPage: React.FC = () => {
             />
           </FormField>
           <FormField label="개방 사유" htmlFor="locker-reason" required>
-            <select
+            <Select
               id="locker-reason"
               value={reason}
               onChange={(e) => setReason(e.target.value as OverrideReason)}
-              className={FORM_CONTROL_CLASS}
             >
               <option value="PIN_FORGOTTEN">비밀번호 분실</option>
               <option value="KEY_LOST">열쇠 분실</option>
               <option value="EXPIRED_UNCLAIMED">만료 후 미비움</option>
               <option value="SAFETY_HAZARD">안전 위협 긴급점검</option>
-            </select>
+            </Select>
           </FormField>
         </div>
         <div className="grid grid-cols-2 gap-3">

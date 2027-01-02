@@ -7,7 +7,7 @@ import { useStorageRefresh } from '@/hooks/useStorageRefresh';
 import { todayIsoLocal } from '@/shared/utils/localDate';
 import { careStorage } from './careStorage';
 import { PageHeader, EmptyState, Modal } from '@/shared/components';
-import { FormField, FORM_CONTROL_CLASS, FilterTabs } from '@/shared/components/ui';
+import { FormField, FORM_CONTROL_CLASS, FilterTabs, Select } from '@/shared/components/ui';
 import { Pill, Plus, Trash2, Save, CheckCircle2 } from 'lucide-react';
 import type { MedicationRequest, MedicationStatus } from './types';
 import { MEDICATION_STATUS_LABEL } from './types';
@@ -290,11 +290,9 @@ export const MedicationRequestView: FC<{ embedded?: boolean }> = ({ embedded = f
       >
         <form onSubmit={handleSave} className="space-y-4 p-5">
           <FormField label={labels.customer.singular} required>
-            <select
-              required
+            <Select
               value={form.studentId}
               onChange={(e) => setForm({ ...form, studentId: e.target.value })}
-              className={FORM_CONTROL_CLASS}
               disabled={Boolean(editing)}
             >
               {students.map((s) => (
@@ -302,7 +300,7 @@ export const MedicationRequestView: FC<{ embedded?: boolean }> = ({ embedded = f
                   {s.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </FormField>
           <FormField label="약 이름" required>
             <input

@@ -21,7 +21,7 @@ import {
   type PurchaseRequisition,
   type ContractPackage,
 } from '../domain/procurementPipelineEngine';
-import { Button, Input, Modal } from '@/shared/components/ui';
+import { Button, Input, Modal, Select } from '@/shared/components/ui';
 import { formatCurrency } from '@/utils/formatters';
 
 interface PurchaseContractPackageModalProps {
@@ -409,17 +409,17 @@ export const PurchaseContractPackageModal: React.FC<PurchaseContractPackageModal
                   <label className="block text-xs font-bold text-slate-700 mb-1">
                     수의계약 사유 유형 <span className="text-rose-500">*</span>
                   </label>
-                  <select
+                  <Select
                     value={soleSourceReasonType}
                     onChange={(e) => setSoleSourceReasonType(e.target.value as SoleSourceReasonType)}
-                    className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl bg-white focus:outline-hidden focus:ring-1 focus:ring-amber-500"
+                    className="text-xs"
                   >
                     {Object.entries(SOLE_SOURCE_REASON_LABELS).map(([k, label]) => (
                       <option key={k} value={k}>
                         {label}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </div>
               </div>
 

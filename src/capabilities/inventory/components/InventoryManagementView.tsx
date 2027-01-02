@@ -21,7 +21,7 @@ import {
 } from 'lucide-react';
 import { showToast } from '@/shared/feedback/uiFeedback';
 import { LocalStorageNoticeBanner } from '@/shared/components';
-import { Button, Input, StandardDataTable, StatusBadge } from '@/shared/components/ui';
+import { Button, Input, StandardDataTable, StatusBadge, Select } from '@/shared/components/ui';
 import { formatCurrency } from '@/utils/formatters';
 import { useTenantStorage } from '@/shared/storage';
 import { todayIsoLocal, shiftDateIso } from '@/shared/utils/localDate';
@@ -560,18 +560,18 @@ export const InventoryManagementView: React.FC<InventoryManagementViewProps> = (
 
             <div className="flex items-center gap-2 w-full sm:w-auto">
               <Filter className="w-4 h-4 text-slate-400" />
-              <select
+              <Select
                 value={expiryFilter}
                 onChange={(e) => setExpiryFilter(e.target.value)}
                 aria-label="유효기간 필터"
-                className="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="text-xs"
               >
                 <option value="ALL">전체 유효기간 상태</option>
                 <option value="CRITICAL_7_DAYS">7일 이내 임박 (위험)</option>
                 <option value="WARNING_30_DAYS">30일 이내 임박 (경고)</option>
                 <option value="EXPIRED">만료됨 (폐기 대상)</option>
                 <option value="NORMAL">정상</option>
-              </select>
+              </Select>
             </div>
           </div>
 

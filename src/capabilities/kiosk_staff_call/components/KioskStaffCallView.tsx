@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Button } from '@/shared/components/ui';
+import { Button, Select } from '@/shared/components/ui';
 import {
   BellRing,
   VolumeX,
@@ -265,10 +265,10 @@ export function KioskStaffCallView() {
             <h2 className="text-xl font-black text-slate-800 mt-0.5">직원 호출 서비스</h2>
             <div className="mt-3 flex items-center justify-center gap-2">
               <span className="text-xs text-slate-500 font-medium">현재 위치:</span>
-              <select
+              <Select
                 value={mySeat}
                 onChange={(e) => setMySeat(e.target.value)}
-                className="px-3 py-1 bg-slate-100 rounded-xl text-xs font-bold text-slate-800 border-none focus:ring-2 focus:ring-slate-900"
+                className="text-xs font-bold border-none"
               >
                 <option value="룸 1번">룸 1번</option>
                 <option value="룸 2번">룸 2번</option>
@@ -276,7 +276,7 @@ export function KioskStaffCallView() {
                 <option value="타석 7번">타석 7번</option>
                 <option value="자유석 18번">자유석 18번</option>
                 <option value="테이블 5번">테이블 5번</option>
-              </select>
+              </Select>
             </div>
           </div>
 

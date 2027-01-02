@@ -13,7 +13,7 @@ import {
   BookOpen,
 } from 'lucide-react';
 import { showToast } from '@/shared/feedback/uiFeedback';
-import { Button, Input, Modal } from '@/shared/components/ui';
+import { Button, Input, Modal, Select } from '@/shared/components/ui';
 import { yearMonthLocal } from '@/shared/utils/localDate';
 import { generateInstructorConsignmentClauses } from '@/capabilities/digital_contract';
 import { useDirtyFormGuard } from '@/shared/hooks/useDirtyFormGuard';
@@ -294,16 +294,16 @@ export const InstructorContractModal: React.FC<InstructorContractModalProps> = (
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label className="block text-xs font-medium text-slate-700 mb-1">강의 기간</label>
-                  <select
+                  <Select
                     value={totalWeeks}
                     onChange={(e) => setTotalWeeks(Number(e.target.value))}
-                    className="w-full px-2.5 py-2 text-xs border border-slate-300 rounded-lg bg-white"
+                    className="text-xs"
                   >
                     <option value={4}>4주 (1개월 특강)</option>
                     <option value={8}>8주 (2개월 코스)</option>
                     <option value={12}>12주 (3개월 정규 학기)</option>
                     <option value={16}>16주 (4개월 심화)</option>
-                  </select>
+                  </Select>
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-slate-700 mb-1">1인 수강료 (원)</label>

@@ -33,6 +33,7 @@ import {
   createDefaultVenueRules,
   generateBriefingToken,
 } from '@/shared/services/firstBirthdayPlanningService';
+import { Select } from '@/shared/components/ui/Select';
 
 interface FirstBirthdayEventDetailModalProps {
   isOpen: boolean;
@@ -830,7 +831,7 @@ export const FirstBirthdayEventDetailModal: React.FC<FirstBirthdayEventDetailMod
                 </div>
                 <div>
                   <label className="block text-xs text-slate-600 mb-1">정산 처리 상태</label>
-                  <select
+                  <Select
                     disabled={readOnly}
                     value={formState.settlementStatus || 'PENDING_EVENT'}
                     onChange={(e) =>
@@ -839,12 +840,12 @@ export const FirstBirthdayEventDetailModal: React.FC<FirstBirthdayEventDetailMod
                         settlementStatus: e.target.value as CommissionSettlementStatus,
                       })
                     }
-                    className="w-full text-xs font-semibold border rounded px-2 py-1.5 bg-white text-slate-800"
+                    className="text-xs font-semibold"
                   >
                     <option value="PENDING_EVENT">행사 진행 대기 (D-Day 전)</option>
                     <option value="READY_TO_SETTLE">정산 승인 대기</option>
                     <option value="SETTLED">수수료 지급 완료</option>
-                  </select>
+                  </Select>
                 </div>
               </div>
             </div>

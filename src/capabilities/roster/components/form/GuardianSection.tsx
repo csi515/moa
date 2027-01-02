@@ -18,7 +18,7 @@ import { RELATIONSHIP_OPTIONS } from './studentFormTypes';
 import { STUDENT_FORM_FIELD_IDS } from './studentFormValidation';
 import { useModuleLabels } from '@/core/labels';
 import { FORM_CONTROL_ERROR_CLASS } from '@/shared/components/ui/FormField';
-import { Button, Input } from '@/shared/components/ui';
+import { Button, Input, Select } from '@/shared/components/ui';
 import { formatSmartPhoneInput } from './studentSmartInputHelpers';
 
 interface Props {
@@ -232,20 +232,20 @@ export const GuardianSection: React.FC<Props> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-[10px] font-semibold text-slate-600 mb-1">관계</label>
-              <select
+              <Select
                 aria-label="보호자 관계"
                 value={g.relationship}
                 onChange={(e) =>
                   onUpdateGuardian(idx, { relationship: e.target.value as GuardianRelationship })
                 }
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white"
+                className="text-sm"
               >
                 {RELATIONSHIP_OPTIONS.map((r) => (
                   <option key={r} value={r}>
                     {GUARDIAN_RELATIONSHIP_LABELS[r]}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
             <div>
               <label className="block text-[10px] font-semibold text-slate-600 mb-1 flex items-center gap-1">

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FC, type FormEvent } from 'react';
 import { Music2, Sparkles } from 'lucide-react';
-import { FormField, FORM_CONTROL_CLASS, PageListSkeleton } from '@/shared/components/ui';
+import { FormField, FORM_CONTROL_CLASS, PageListSkeleton, Select } from '@/shared/components/ui';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { songProgressService } from './songProgressService';
 import { fireSongCompletionConfetti, shareSongCelebration } from './songProgressEffects';
@@ -184,8 +184,7 @@ export const StudentStampBoard: FC<StudentStampBoardProps> = ({
         >
           <h3 className="text-sm font-black text-slate-900">완곡 신청</h3>
           <FormField label="교재" required>
-            <select
-              className={FORM_CONTROL_CLASS}
+            <Select
               value={bookName}
               onChange={(e) => setBookName(e.target.value)}
             >
@@ -194,7 +193,7 @@ export const StudentStampBoard: FC<StudentStampBoardProps> = ({
                   {b}
                 </option>
               ))}
-            </select>
+            </Select>
           </FormField>
           <FormField label="곡명" required>
             <input

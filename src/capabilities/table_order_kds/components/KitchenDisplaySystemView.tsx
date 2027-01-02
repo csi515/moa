@@ -15,7 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { showToast } from '@/shared/feedback/uiFeedback';
-import { Button, Modal } from '@/shared/components/ui';
+import { Button, Modal, Select } from '@/shared/components/ui';
 import { LocalStorageNoticeBanner } from '@/shared/components';
 import { formatCurrency } from '@/utils/formatters';
 import {
@@ -372,17 +372,17 @@ export function KitchenDisplaySystemView() {
         <div className="space-y-4">
           <div className="space-y-3">
             <label className="text-xs font-bold text-slate-700">발급할 테이블 선택</label>
-            <select
+            <Select
               value={selectedTableForQr}
               onChange={(e) => setSelectedTableForQr(e.target.value)}
-              className="w-full p-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-500"
+              className="text-sm font-semibold"
             >
               {[1, 2, 3, 4, 5, 6, 7, 8].map((num) => (
                 <option key={num} value={`테이블 ${num}`}>
                   테이블 {num}번
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
 
           <div className="p-6 bg-slate-50 rounded-2xl border border-slate-200 text-center space-y-3">

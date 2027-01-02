@@ -17,9 +17,9 @@ import {
   FormField,
   Input,
   StatusBadge,
-  FORM_CONTROL_CLASS,
   type ResponsiveColumn,
   type StatusBadgeTone,
+  Select,
 } from '@/shared/components/ui';
 
 const KEY_STATE_META: Record<AccessKeyRecord['current_state'], { label: string; tone: StatusBadgeTone }> = {
@@ -379,15 +379,14 @@ export const KeyAccessListPage: React.FC = () => {
         </FormField>
         <div className="grid grid-cols-2 gap-3">
           <FormField label="구분" htmlFor="key-type" required>
-            <select
+            <Select
               id="key-type"
               value={keyType}
               onChange={(e) => setKeyType(e.target.value as KeyType)}
-              className={FORM_CONTROL_CLASS}
             >
               <option value="PHYSICAL_KEY">물리 열쇠</option>
               <option value="DIGITAL_DOORLOCK">디지털 도어락 PIN</option>
-            </select>
+            </Select>
           </FormField>
           <FormField label="보관/설치 위치" htmlFor="key-location">
             <Input

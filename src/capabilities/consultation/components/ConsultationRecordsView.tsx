@@ -5,7 +5,7 @@ import { useStaffScope } from '@/hooks/useStaffScope';
 import { getPrimaryGuardian, studentMatchesGuardianQuery } from '@/core/parent/guardianHelpers';
 import { rosterStorage } from '@/capabilities/roster/infrastructure/rosterStorage';
 import { schedulingStorage } from '@/capabilities/scheduling/infrastructure/schedulingStorage';
-import { PageHeader, FilterBar, SearchField, StatusBadge, Button, FormModal, Input } from '@/shared/components';
+import { PageHeader, FilterBar, SearchField, Select, StatusBadge, Button, FormModal, Input } from '@/shared/components';
 import type { Consultation, ConsultationType } from '../types';
 import {
   MessageSquareText,
@@ -265,17 +265,18 @@ export const ConsultationRecordsView: React.FC<{ embedded?: boolean }> = ({
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">회원 선택</label>
-                <select
+                <Select
                   value={formData.studentId}
                   onChange={(e) => setFormData({ ...formData, studentId: e.target.value })}
-                  className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none font-bold text-slate-800"
+                  selectSize="sm"
+                  className="font-bold"
                 >
                   {students.map((s) => (
                     <option key={s.id} value={s.id}>
                       {s.name} ({s.parentName})
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">상담 일자</label>
@@ -292,18 +293,18 @@ export const ConsultationRecordsView: React.FC<{ embedded?: boolean }> = ({
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">상담 유형</label>
-                <select
+                <Select
                   value={formData.type}
                   onChange={(e) =>
                     setFormData({ ...formData, type: e.target.value as ConsultationType })
                   }
-                  className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none text-slate-800"
+                  selectSize="sm"
                 >
                   <option value="parent">학부모 상담</option>
                   <option value="student">회원 상담</option>
                   <option value="career">진로/입시 상담</option>
                   <option value="learning">학습/진도 상담</option>
-                </select>
+                </Select>
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">

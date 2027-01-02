@@ -12,6 +12,7 @@ import { withJosa } from '@/shared/utils/koreanJosa';
 import { useAsyncLock } from '@/shared/hooks';
 import { MessageSquareText, Calendar, User, Save, X, Phone, Tag, UserPlus } from 'lucide-react';
 import { mapConsultationToStudentDraft } from '../utils/consultationStudentMapper';
+import { Select } from '@/shared/components/ui/Select';
 
 export interface ConsultationRecordInitialData {
   id?: string;
@@ -185,17 +186,17 @@ export const ConsultationRecordModal: React.FC<ConsultationRecordModalProps> = (
           </div>
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1.5">상담 유형</label>
-            <select
+            <Select
               disabled={readOnly}
               value={type}
               onChange={(e) => setType(e.target.value as ConsultationType)}
-              className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none min-h-[44px] font-bold"
+              className="text-xs min-h-[44px] font-bold"
             >
               <option value="parent">학부모 상담 (신규/정기)</option>
               <option value="student">고객 상담 (체험/레벨)</option>
               <option value="career">진로/입시/콩쿠르 상담</option>
               <option value="learning">학습/진도/시간표 조율</option>
-            </select>
+            </Select>
           </div>
         </div>
 

@@ -46,6 +46,7 @@ import {
   type LessonDurationPreset,
   type OperatingDayDraft,
 } from './onboarding/onboardingHelpers';
+import { Select } from '@/shared/components/ui/Select';
 
 function initialAddressParts(savedAddress: string): OrganizationAddressValue {
   const existing = savedAddress.trim();
@@ -745,19 +746,19 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">기본 결제일</label>
-                <select
+                <Select
                   value={billingForm.defaultPaymentDay}
                   onChange={(e) =>
                     setBillingForm({ ...billingForm, defaultPaymentDay: Number(e.target.value) })
                   }
-                  className="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl min-h-[44px] font-bold"
+                  className="text-sm min-h-[44px] font-bold"
                 >
                   {[1, 5, 10, 15, 20, 25].map((d) => (
                     <option key={d} value={d}>
                       매월 {d}일
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">

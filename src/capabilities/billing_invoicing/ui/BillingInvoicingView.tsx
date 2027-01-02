@@ -24,7 +24,7 @@ import {
 } from 'lucide-react';
 import { showToast } from '@/shared/feedback/uiFeedback';
 import { LocalStorageNoticeBanner, StandardDataTable } from '@/shared/components';
-import { ListLoadingSkeleton, EmptyState, Button, Input } from '@/shared/components/ui';
+import { ListLoadingSkeleton, EmptyState, Button, Input, Select } from '@/shared/components/ui';
 import { commitOptimistic } from '@/core/feedback/optimisticStatus';
 import { celebrateSuccess, pulseError } from '@/core/feedback/sensoryFeedback';
 import { getTenantStorageKey } from '@/shared/utils/tenantStorage';
@@ -578,18 +578,18 @@ export const BillingInvoicingView: React.FC<BillingInvoicingViewProps> = ({
 
             <div className="flex items-center gap-2 w-full sm:w-auto">
               <Filter className="w-4 h-4 text-slate-400" />
-              <select
+              <Select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
                 aria-label="납부 상태 필터"
-                className="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="text-xs"
               >
                 <option value="ALL">전체 상태</option>
                 <option value="PENDING">대기 중 (PENDING)</option>
                 <option value="PAID">수납 완료 (PAID)</option>
                 <option value="OVERDUE">연체 (OVERDUE)</option>
                 <option value="WAIVED">면제 (WAIVED)</option>
-              </select>
+              </Select>
             </div>
           </div>
 

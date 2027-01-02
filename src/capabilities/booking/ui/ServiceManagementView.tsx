@@ -6,7 +6,7 @@ import { useModuleLabels } from '@/core/labels';
 import { ScheduleService } from '@/core/services/scheduleService';
 import type { ServiceOffering } from '@/core/types/schedule';
 import { EmptyState, Modal, PageHeader } from '@/shared/components';
-import { Button, Input } from '@/shared/components/ui';
+import { Button, Input, Select } from '@/shared/components/ui';
 import { formatCurrency } from '@/utils/formatters';
 import { Calendar, Clock, Dumbbell, Trash2 } from 'lucide-react';
 import { resolveBookingUi } from './bookingIndustryAdapter';
@@ -177,12 +177,12 @@ export const ServiceManagementView: React.FC<{ embedded?: boolean }> = ({ embedd
             </div>
             <div>
               <label className="block text-xs font-semibold mb-1">분류</label>
-              <select value={category} onChange={(e) => setCategory(e.target.value as ServiceOffering['category'])} className="w-full px-3 py-2 text-sm border rounded-xl">
+              <Select value={category} onChange={(e) => setCategory(e.target.value as ServiceOffering['category'])} className="text-sm">
                 <option value="private">{categoryLabel.private}</option>
                 <option value="group">{categoryLabel.group}</option>
                 <option value="reformer">{categoryLabel.reformer}</option>
                 <option value="other">{categoryLabel.other}</option>
-              </select>
+              </Select>
             </div>
           </div>
           <Button type="submit" className={`w-full ${bookingUi.serviceSubmitBtn}`}>저장</Button>

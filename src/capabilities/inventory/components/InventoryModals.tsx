@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { showToast } from '@/shared/feedback/uiFeedback';
-import { Button, Input, Modal } from '@/shared/components/ui';
+import { Button, Input, Modal, Select } from '@/shared/components/ui';
 import { todayIsoLocal, shiftDateIso } from '@/shared/utils/localDate';
 import { useDirtyFormGuard } from '@/shared/hooks/useDirtyFormGuard';
 import {
@@ -159,17 +159,17 @@ export const StockInLotModal: React.FC<StockInLotModalProps> = ({
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
           <label className="block text-xs font-semibold text-slate-700 mb-1">입고 대상 품목</label>
-          <select
+          <Select
             value={selectedItemId}
             onChange={(e) => setSelectedItemId(e.target.value)}
-            className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500"
+            className="text-xs"
           >
             {items.map((it) => (
               <option key={it.id} value={it.id}>
                 {it.name} ({it.sku})
               </option>
             ))}
-          </select>
+          </Select>
         </div>
 
         <div>

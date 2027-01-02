@@ -10,7 +10,7 @@ import {
   Calculator,
   AlertCircle,
 } from 'lucide-react';
-import { Button, Modal, Money, StatusBadge } from '@/shared/components/ui';
+import { Button, Modal, Money, StatusBadge, Select } from '@/shared/components/ui';
 import type { AdminTenantSummary } from '@/services/admin/adminTenantService';
 import {
   calculateAddonBilling,
@@ -251,11 +251,11 @@ export const TenantAddonManagerModal: React.FC<TenantAddonManagerModalProps> = (
             신규 Capability 애드온 추가
           </label>
           <div className="flex flex-col sm:flex-row gap-2">
-            <select
+            <Select
               id="addon-select-capability"
               value={selectedCapToAdd}
               onChange={(e) => setSelectedCapToAdd(e.target.value)}
-              className="flex-1 min-h-[44px] rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-800 focus:border-slate-900 focus:outline-none"
+              className="flex-1 min-h-[44px] text-xs font-medium"
             >
               <option value="">추가할 기능 선택 (총 {availableOptions.length}개 가용)</option>
               {availableOptions.map((opt) => (
@@ -263,7 +263,7 @@ export const TenantAddonManagerModal: React.FC<TenantAddonManagerModalProps> = (
                   {opt.name} ({opt.id}) - {opt.description}
                 </option>
               ))}
-            </select>
+            </Select>
             <Button
               type="button"
               variant="secondary"

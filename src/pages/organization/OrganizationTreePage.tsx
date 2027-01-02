@@ -10,6 +10,7 @@ import { DepartmentTreeView } from './DepartmentTreeView';
 import { useOrganizationTree } from './useOrganizationTree';
 import { ORG_CHART_COPY } from './orgChartCopy';
 import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
+import { Select } from '@/shared/components/ui/Select';
 
 function isOrgChartEnabled(
   industryType: string | null | undefined,
@@ -124,8 +125,8 @@ export const OrganizationTreePage: React.FC = () => {
               </label>
               <label className="block text-sm">
                 상위 부서
-                <select
-                  className="mt-1 min-h-12 w-full rounded-xl border px-3"
+                <Select
+                  className="mt-1 min-h-12"
                   value={parentId}
                   onChange={(event) => setParentId(event.target.value)}
                 >
@@ -133,7 +134,7 @@ export const OrganizationTreePage: React.FC = () => {
                   {sortedNodes.map((node) => (
                     <option key={node.id} value={node.id}>{node.name}</option>
                   ))}
-                </select>
+                </Select>
               </label>
               <button type="submit" className="min-h-12 w-full rounded-xl bg-slate-900 text-sm text-white">
                 {ORG_CHART_COPY.create}

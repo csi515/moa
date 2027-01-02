@@ -40,6 +40,7 @@ import {
 import { PlannerAvailabilityCalendar } from './PlannerAvailabilityCalendar';
 import { PlannerSettlementDashboard } from './PlannerSettlementDashboard';
 import { toBusinessDateString } from '@/shared/utils/localDate';
+import { Select } from '@/shared/components/ui/Select';
 
 interface PlannerVenueDirectoryProps {
   venues: VenueIntroductionProfile[];
@@ -334,17 +335,17 @@ export const PlannerVenueDirectory: React.FC<PlannerVenueDirectoryProps> = ({
               {publicVenues.length > 1 && (
                 <div className="flex items-center gap-2">
                   <span className="text-xs text-slate-500 shrink-0">베뉴 선택:</span>
-                  <select
+                  <Select
                     value={selectedVenueId || ''}
                     onChange={(e) => setSelectedVenueId(e.target.value)}
-                    className="text-xs border rounded-lg px-2.5 py-1.5 bg-white text-slate-800 font-medium"
+                    className="text-xs font-medium"
                   >
                     {publicVenues.map((v) => (
                       <option key={v.venueId} value={v.venueId}>
                         {v.venueName}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </div>
               )}
             </div>

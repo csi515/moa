@@ -17,6 +17,7 @@ import {
   StatusBadge,
   FORM_CONTROL_CLASS,
   type ResponsiveColumn,
+  Select,
 } from '@/shared/components/ui';
 
 const DAY_LABELS = ['일', '월', '화', '수', '목', '금', '토'];
@@ -306,18 +307,17 @@ export const SoundBroadcastListPage: React.FC = () => {
           />
         </FormField>
         <FormField label="방송 유형" htmlFor="broadcast-type">
-          <select
+          <Select
             id="broadcast-type"
             value={broadcastType}
             onChange={(e) => setBroadcastType(e.target.value as BroadcastType)}
-            className={FORM_CONTROL_CLASS}
           >
             {(Object.keys(BROADCAST_TYPE_LABELS) as BroadcastType[]).map((key) => (
               <option key={key} value={key}>
                 {BROADCAST_TYPE_LABELS[key]}
               </option>
             ))}
-          </select>
+          </Select>
         </FormField>
         <div className="grid grid-cols-2 gap-3">
           <FormField label="재생 시각 (HH:mm)" htmlFor="target-time" required>

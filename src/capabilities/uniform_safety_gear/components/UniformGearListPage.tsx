@@ -16,9 +16,9 @@ import {
   FormField,
   Input,
   StatusBadge,
-  FORM_CONTROL_CLASS,
   type ResponsiveColumn,
   type StatusBadgeTone,
+  Select,
 } from '@/shared/components/ui';
 
 type UniformStatus = UniformAssignmentRecord['status'];
@@ -297,18 +297,17 @@ export const UniformGearListPage: React.FC = () => {
         </FormField>
         <div className="grid grid-cols-2 gap-3">
           <FormField label="피복 종류" htmlFor="gear-type" required>
-            <select
+            <Select
               id="gear-type"
               value={gearType}
               onChange={(e) => setGearType(e.target.value as UniformType)}
-              className={FORM_CONTROL_CLASS}
             >
               <option value="POLO_SHIRT">유니폼 폴로티</option>
               <option value="APRON">앞치마</option>
               <option value="CHEF_COAT">조리복/가운</option>
               <option value="SAFETY_SHOES">안전화/조리화</option>
               <option value="NAME_TAG">명찰</option>
-            </select>
+            </Select>
           </FormField>
           <FormField label="사이즈 규격" htmlFor="size-label" required>
             <Input

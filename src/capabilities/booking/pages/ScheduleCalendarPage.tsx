@@ -20,7 +20,7 @@ import {
   FormField,
   FORM_CONTROL_CLASS,
 } from '@/shared/components';
-import { PageListSkeleton, Button, Input } from '@/shared/components/ui';
+import { PageListSkeleton, Button, Input, Select } from '@/shared/components/ui';
 import {
   UnifiedScheduleCalendar,
   type CalendarEventItem,
@@ -286,6 +286,10 @@ export function ScheduleCalendarPage() {
     e.preventDefault();
     if (!newClassName.trim()) {
       showToast('수업명을 입력해주세요.', 'warning');
+      return;
+    }
+    if (!newTeacherId) {
+      showToast('담당 선생님을 선택해주세요.', 'warning');
       return;
     }
 
@@ -699,11 +703,9 @@ export function ScheduleCalendarPage() {
 
           <div className="grid grid-cols-2 gap-3">
             <FormField label="담당 선생님" required>
-              <select
+              <Select
                 value={newTeacherId}
                 onChange={(e) => setNewTeacherId(e.target.value)}
-                className={FORM_CONTROL_CLASS}
-                required
               >
                 <option value="">선택</option>
                 {teachers.map((t) => (
@@ -711,7 +713,7 @@ export function ScheduleCalendarPage() {
                     {t.name}
                   </option>
                 ))}
-              </select>
+              </Select>
             </FormField>
 
             <FormField label="강의실/공간">
@@ -726,17 +728,16 @@ export function ScheduleCalendarPage() {
 
           <div className="grid grid-cols-3 gap-2">
             <FormField label="요일" required>
-              <select
+              <Select
                 value={newDayOfWeek}
                 onChange={(e) => setNewDayOfWeek(e.target.value as DayOfWeek)}
-                className={FORM_CONTROL_CLASS}
               >
                 {(['월', '화', '수', '목', '금', '토'] as DayOfWeek[]).map((d) => (
                   <option key={d} value={d}>
                     {d}요일
                   </option>
                 ))}
-              </select>
+              </Select>
             </FormField>
 
             <FormField label="시작 시간" required>

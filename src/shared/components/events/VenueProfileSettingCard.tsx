@@ -35,6 +35,7 @@ import {
   createSamplePartnerVendors,
   getPartnerVendorCategoryLabel,
 } from '@/shared/services/firstBirthdayPlanningService';
+import { Select } from '@/shared/components/ui/Select';
 
 interface VenueProfileSettingCardProps {
   profile: VenueIntroductionProfile;
@@ -467,7 +468,7 @@ export const VenueProfileSettingCard: React.FC<VenueProfileSettingCardProps> = (
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 <div>
                   <label className="block text-[11px] text-slate-500 mb-0.5">카테고리</label>
-                  <select
+                  <Select
                     value={newVendor.category || 'DOLJABI_TABLE'}
                     onChange={(e) =>
                       setNewVendor({
@@ -475,14 +476,14 @@ export const VenueProfileSettingCard: React.FC<VenueProfileSettingCardProps> = (
                         category: e.target.value as PartnerVendorCategory,
                       })
                     }
-                    className="w-full text-xs border rounded p-1.5 bg-white"
+                    className="text-xs"
                   >
                     <option value="DOLJABI_TABLE">돌상</option>
                     <option value="SNAP_PHOTO">스냅</option>
                     <option value="MC">사회자</option>
                     <option value="ATTIRE">한복/의상</option>
                     <option value="FAVOR_GIFT">답례품/떡</option>
-                  </select>
+                  </Select>
                 </div>
                 <div>
                   <label className="block text-[11px] text-slate-500 mb-0.5">제휴 업체명</label>

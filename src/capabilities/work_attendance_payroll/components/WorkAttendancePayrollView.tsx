@@ -16,6 +16,7 @@ import {
   BankFormatCode,
 } from '../domain/workAttendancePayrollEngine';
 import { useOptionalOrganization } from '@/core/organizations/OrganizationProvider';
+import { Select } from '@/shared/components/ui/Select';
 
 function triggerCsvDownload(filename: string, csvContent: string) {
   const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -426,17 +427,17 @@ export const WorkAttendancePayrollView: React.FC = () => {
 
             {/* 은행 대량이체 및 세무사 제출용 엑셀 다운로드 버튼 그룹 */}
             <div className="flex flex-wrap items-center gap-2">
-              <select
+              <Select
                 value={selectedBank}
                 onChange={(e) => setSelectedBank(e.target.value as BankFormatCode)}
-                className="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm text-slate-700 font-medium focus:outline-hidden focus:ring-2 focus:ring-blue-500"
+                className="text-xs sm:text-sm font-medium"
               >
                 <option value="KB">KB국민은행 대량이체 양식</option>
                 <option value="SHINHAN">신한은행 대량이체 양식</option>
                 <option value="IBK">IBK기업은행 대량이체 양식</option>
                 <option value="NH">NH농협은행 대량이체 양식</option>
                 <option value="STANDARD">표준 계좌이체 양식</option>
-              </select>
+              </Select>
 
               <Button
                 variant="success"

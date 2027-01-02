@@ -1,5 +1,6 @@
 import React from 'react';
 import { Home, MessageSquareText, UserPlus } from 'lucide-react';
+import { Select } from '@/shared/components/ui/Select';
 
 export interface OnboardingConsultationStepProps {
   consultationDays: number[];
@@ -146,17 +147,17 @@ export const OnboardingConsultationStep: React.FC<OnboardingConsultationStepProp
       </div>
       <div>
         <label className="block text-xs font-bold text-slate-700 mb-1">1회 상담 소요 시간</label>
-        <select
+        <Select
           value={consultationSlotMinutes}
           onChange={(e) => setConsultationSlotMinutes(Number(e.target.value))}
-          className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-900 font-medium min-h-[44px]"
+          className="text-sm font-medium min-h-[44px]"
         >
           <option value={15}>15분</option>
           <option value={20}>20분</option>
           <option value={30}>30분 (표준)</option>
           <option value={45}>45분</option>
           <option value={60}>60분 (1시간)</option>
-        </select>
+        </Select>
       </div>
     </div>
 

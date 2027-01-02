@@ -17,6 +17,7 @@ import {
 import { Button } from '@/shared/components/ui/Button';
 import { Input } from '@/shared/components/ui/Input';
 import { formatCurrency } from '@/utils/formatters';
+import { Select } from '@/shared/components/ui/Select';
 
 export interface SettlementLedgerEntry extends SettlementResult {
   id: string;
@@ -185,10 +186,10 @@ export const BabySettlementWidget: React.FC<BabySettlementWidgetProps> = ({
             모임 주기 설정
           </label>
           <div className="flex items-center gap-2">
-            <select
+            <Select
               value={settlementCycle}
               onChange={(e) => setSettlementCycle(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
+              className="text-sm"
             >
               <option value="주 1회 (화요일)">주 1회 (화요일)</option>
               <option value="주 1회 (목요일)">주 1회 (목요일)</option>
@@ -196,7 +197,7 @@ export const BabySettlementWidget: React.FC<BabySettlementWidgetProps> = ({
               <option value="격주 1회">격주 1회</option>
               <option value="월 1회">월 1회</option>
               <option value="비정기 품앗이">비정기 품앗이</option>
-            </select>
+            </Select>
           </div>
         </div>
 

@@ -2,7 +2,7 @@ import { showToast } from '@/shared/feedback/uiFeedback';
 import { Modal } from '@/shared/components/ui/Modal';
 import { Button } from '@/shared/components/ui/Button';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
-import { Input, StandardDataTable, StatusBadge } from '@/shared/components/ui';
+import { Input, StandardDataTable, StatusBadge, Select } from '@/shared/components/ui';
 import { formatNumberWithCommas } from '@/utils/formatters';
 import React, { useState } from 'react';
 import {
@@ -612,15 +612,15 @@ export const VendorApInvoiceView: React.FC = () => {
           <form onSubmit={handleCreateInvoice} className="space-y-3.5 text-xs sm:text-sm text-slate-800">
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">공급처 선택</label>
-              <select
+              <Select
                 value={selectedVendorId}
                 onChange={(e) => setSelectedVendorId(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500"
+                className="text-xs sm:text-sm"
               >
                 {vendors.map((v) => (
                   <option key={v.id} value={v.id}>{v.name} ({v.businessNumber})</option>
                 ))}
-              </select>
+              </Select>
             </div>
 
             <div className="grid grid-cols-2 gap-3">

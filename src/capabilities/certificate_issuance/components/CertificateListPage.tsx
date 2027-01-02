@@ -17,9 +17,9 @@ import {
   FormField,
   Input,
   StatusBadge,
-  FORM_CONTROL_CLASS,
   Money,
   type ResponsiveColumn,
+  Select,
 } from '@/shared/components/ui';
 import { toBusinessDateString } from '@/shared/utils/localDate';
 
@@ -247,17 +247,16 @@ export const CertificateListPage: React.FC = () => {
         maxWidth="md"
       >
         <FormField label="문서 종류 선택" htmlFor="cert-type" required>
-          <select
+          <Select
             id="cert-type"
             value={certType}
             onChange={(e) => setCertType(e.target.value as CertificateType)}
-            className={FORM_CONTROL_CLASS}
           >
             <option value="COURSE_COMPLETION">교육 수료증</option>
             <option value="ENROLLMENT_VERIFICATION">재원/수강 증명서</option>
             <option value="TUITION_RECEIPT">교육비 납입증명서</option>
             <option value="ATTENDANCE_CONFIRMATION">출석 확인서</option>
-          </select>
+          </Select>
         </FormField>
         <FormField label="발급 대상자 성명" htmlFor="recipient-name" required>
           <Input

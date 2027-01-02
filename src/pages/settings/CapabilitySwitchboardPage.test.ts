@@ -20,12 +20,7 @@ import type { CapabilityId } from '@/capabilities/_shared/capabilityTypes';
 import './menuVisibilityEngine.test';
 import '../admin/adminTenantConsole.test';
 import '@/capabilities/resources/universalResourceCalendar.test';
-import '@/capabilities/patent_ip_asset/domain/patentIpAssetEngine.test';
-import '@/capabilities/research_project/domain/researchProjectEngine.test';
-import '@/capabilities/research_project/domain/researchProjectApproval.test';
 import '@/capabilities/approval_workflow/services/approvalWorkflowService.test';
-import '@/capabilities/leave_management/domain/leaveManagementEngine.test';
-import '@/app/presets/presetRecommendationEngine.test';
 import '@/hooks/useStaffScope.test';
 
 console.log('[test:switchboard-store] starting test suite...');

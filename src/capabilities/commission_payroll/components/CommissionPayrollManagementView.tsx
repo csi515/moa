@@ -24,6 +24,7 @@ import {
   Modal,
   StandardDataTable,
   StatusBadge,
+  Select,
 } from '@/shared/components/ui';
 import { todayIsoLocal } from '@/shared/utils/localDate';
 import {
@@ -545,15 +546,15 @@ export const CommissionPayrollManagementView: React.FC = () => {
 
             <div>
               <label className="block text-xs font-medium text-slate-700 mb-1">결제 수단</label>
-              <select
+              <Select
                 value={newPaymentMethod}
                 onChange={(e) => setNewPaymentMethod(e.target.value as PaymentMethod)}
-                className="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+                className="text-sm"
               >
                 <option value="card">신용카드</option>
                 <option value="cash">현금</option>
                 <option value="transfer">계좌이체</option>
-              </select>
+              </Select>
             </div>
           </div>
 

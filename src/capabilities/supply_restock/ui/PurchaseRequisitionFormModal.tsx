@@ -20,7 +20,7 @@ import {
 } from '../domain/procurementPipelineEngine';
 import { todayIsoLocal, shiftDateIso } from '@/shared/utils/localDate';
 import { useDirtyFormGuard } from '@/shared/hooks/useDirtyFormGuard';
-import { Button, Input, Modal } from '@/shared/components/ui';
+import { Button, Input, Modal, Select } from '@/shared/components/ui';
 import { formatCurrency } from '@/utils/formatters';
 
 interface PurchaseRequisitionFormModalProps {
@@ -233,17 +233,17 @@ export const PurchaseRequisitionFormModal: React.FC<PurchaseRequisitionFormModal
               </label>
               <div className="relative">
                 <Building2 className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
-                <select
+                <Select
                   value={department}
                   onChange={(e) => setDepartment(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 text-xs border border-slate-200 rounded-xl bg-white focus:outline-hidden focus:ring-2 focus:ring-amber-500"
+                  className="text-xs"
                 >
                   {DEFAULT_DEPARTMENTS.map((dept) => (
                     <option key={dept} value={dept}>
                       {dept}
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
             </div>
 

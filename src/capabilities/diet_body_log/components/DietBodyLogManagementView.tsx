@@ -19,7 +19,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { showToast } from '@/shared/feedback/uiFeedback';
-import { Button, Input, Modal, StandardDataTable, StatusBadge } from '@/shared/components/ui';
+import { Button, Input, Modal, StandardDataTable, StatusBadge, Select } from '@/shared/components/ui';
 import { LocalStorageNoticeBanner } from '@/shared/components';
 import {
   calculateBmi,
@@ -196,17 +196,17 @@ export function DietBodyLogManagementView() {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <select
+                <Select
                   value={selectedMemberId}
                   onChange={(e) => setSelectedMemberId(e.target.value)}
-                  className="font-bold text-lg text-slate-900 bg-transparent border-b border-dashed border-slate-300 pb-0.5 focus:outline-none focus:border-emerald-500 cursor-pointer"
+                  className="font-bold text-lg border-b border-dashed pb-0.5 cursor-pointer"
                 >
                   {DEFAULT_MEMBERS.map((m) => (
                     <option key={m.id} value={m.id}>
                       {m.name} 회원님 ({m.trainerName})
                     </option>
                   ))}
-                </select>
+                </Select>
                 <StatusBadge status="success" size="sm">
                   신장 {currentMember.heightCm}cm
                 </StatusBadge>

@@ -19,7 +19,7 @@ import { showToast } from '@/shared/feedback/uiFeedback';
 import { fetchShuttleBoardingLogs, upsertShuttleBoardingLog } from '../services/vehicleShuttleService';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { formatLocalDateTimeInput, todayIsoLocal } from '@/shared/utils/localDate';
-import { Button, StatusBadge } from '@/shared/components/ui';
+import { Button, StatusBadge, Select } from '@/shared/components/ui';
 import {
   normalizeRouteStops,
   evaluateUpcomingArrivalNotice,
@@ -202,16 +202,16 @@ export function VehicleShuttleManagementView() {
               <p className="text-xs text-slate-500 mt-0.5">
                 기사용 실시간 승하차 체크, 정류장 도착 3분 전 학부모 자동 안내 및 운행 관제 보드
               </p>
-              <select
+              <Select
                 data-testid="shuttle-route-select"
-                className="mt-2 min-h-11 rounded-lg border border-slate-200 px-2 text-sm"
+                className="mt-2 min-h-11 text-sm"
                 value={selectedRouteId}
                 onChange={(event) => setSelectedRouteId(event.target.value)}
               >
                 {routes.map((route) => (
                   <option key={route.id} value={route.id}>{route.vehicleName}</option>
                 ))}
-              </select>
+              </Select>
             </div>
           </div>
 

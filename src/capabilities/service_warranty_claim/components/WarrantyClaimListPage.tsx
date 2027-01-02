@@ -20,6 +20,7 @@ import {
   FORM_CONTROL_CLASS,
   type ResponsiveColumn,
   type StatusBadgeTone,
+  Select,
 } from '@/shared/components/ui';
 import { toBusinessDateString } from '@/shared/utils/localDate';
 
@@ -320,18 +321,17 @@ export const WarrantyClaimListPage: React.FC = () => {
             />
           </FormField>
           <FormField label="하자 분류" htmlFor="defect-type" required>
-            <select
+            <Select
               id="defect-type"
               value={defectType}
               onChange={(e) => setDefectType(e.target.value as DefectType)}
-              className={FORM_CONTROL_CLASS}
             >
               <option value="PERM_CURL_LOOSE">펌/컬 조기 풀림</option>
               <option value="COLOR_FADING">염색 얼룩/퇴색</option>
               <option value="GEL_NAIL_LIFTING">젤네일 들뜸/탈락</option>
               <option value="PIGMENT_DROPOUT">반영구 색소 탈락</option>
               <option value="CUSTOM_FIT_ISSUE">맞춤 치수 오차</option>
-            </select>
+            </Select>
           </FormField>
         </div>
         <div className="p-3 bg-slate-50 rounded-lg text-xs space-y-1">

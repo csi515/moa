@@ -19,7 +19,7 @@ import { createTenantQueryKey } from '@/core/query/tenantQueryKeys';
 import { resolveLoyaltyStampTemplate } from '../domain/loyaltyStampTemplate';
 import { useTerminology } from '@/core/terminology';
 import { showToast } from '@/shared/feedback/uiFeedback';
-import { Button, EmptyState, Input, StatusBadge } from '@/shared/components/ui';
+import { Button, EmptyState, Input, StatusBadge, Select } from '@/shared/components/ui';
 import { formatCurrency } from '@/utils/formatters';
 import { useList } from '@refinedev/core';
 import {
@@ -380,17 +380,17 @@ export const LoyaltyStampView: React.FC = () => {
             onChange={(e) => setSearchTerm(e.target.value)}
             className="w-36 sm:w-44"
           />
-          <select
+          <Select
             value={selectedCustomerId}
             onChange={(e) => setSelectedCustomerId(e.target.value)}
-            className="px-3 py-1.5 text-xs font-bold rounded-xl border border-slate-200 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500/20"
+            className="text-xs font-bold"
           >
             {filteredCustomers.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
       </div>
 

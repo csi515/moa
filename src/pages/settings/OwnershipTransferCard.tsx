@@ -17,6 +17,7 @@ import {
 } from '@/core/organizations/services/dynamicRoleService';
 import { transferOrganizationOwnership } from '@/core/organizations/services/organizationService';
 import { Modal } from '@/shared/components/ui/Modal';
+import { Select } from '@/shared/components/ui/Select';
 
 const CONFIRM_TEXT = '소유권 이전 확인';
 
@@ -157,11 +158,11 @@ export function OwnershipTransferCard(): React.JSX.Element {
               <label className="block text-xs font-semibold text-slate-700">
                 신임 대표자(후임 CEO) 선택 <span className="text-rose-500">*</span>
               </label>
-              <select
+              <Select
                 value={selectedMemberId}
                 onChange={(e) => setSelectedMemberId(e.target.value)}
                 disabled={loadingMembers || submitting}
-                className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-rose-500 focus:outline-none focus:ring-1 focus:ring-rose-500 disabled:bg-slate-100"
+                className="mt-1 block text-sm disabled:bg-slate-100"
               >
                 <option value="">-- 신임 대표자를 선택하세요 --</option>
                 {candidateMembers.map((m) => (
@@ -169,7 +170,7 @@ export function OwnershipTransferCard(): React.JSX.Element {
                     {m.name || m.user_id.slice(0, 8)} ({m.email || '이메일 없음'} | 사번: {m.user_id.slice(0, 6)})
                   </option>
                 ))}
-              </select>
+              </Select>
               {candidateMembers.length === 0 && !loadingMembers && (
                 <p className="mt-1 text-xs text-slate-400">이전 가능한 활성 직원이 없습니다. 먼저 사원을 초대하세요.</p>
               )}

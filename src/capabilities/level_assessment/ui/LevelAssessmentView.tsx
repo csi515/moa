@@ -7,7 +7,7 @@ import {
   generateCertificateSvg,
   type RubricItem,
 } from '../domain/levelAssessmentEngine';
-import { PageListSkeleton, Button, Input, Modal, StatusBadge } from '@/shared/components/ui';
+import { PageListSkeleton, Button, Input, Modal, StatusBadge, Select } from '@/shared/components/ui';
 
 interface AssessmentRow {
   id: string;
@@ -176,10 +176,10 @@ export const LevelAssessmentView: React.FC = () => {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">심사 과목/종목</label>
-              <select
+              <Select
                 value={program}
                 onChange={(e) => setProgram(e.target.value)}
-                className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm"
+                className="text-sm"
               >
                 <option value="태권도">태권도</option>
                 <option value="피아노/음악">피아노/음악</option>
@@ -187,7 +187,7 @@ export const LevelAssessmentView: React.FC = () => {
                 <option value="수영">수영</option>
                 <option value="미술">미술</option>
                 <option value="어학/영어">어학/영어</option>
-              </select>
+              </Select>
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">심사 일자</label>

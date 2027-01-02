@@ -6,7 +6,7 @@ import {
   SHUTTLE_DIRECTION_OPTIONS,
 } from '@/capabilities/transport/types';
 import { FormField, FORM_CONTROL_CLASS, FORM_CONTROL_ERROR_CLASS } from '@/shared/components/ui/FormField';
-import { Button, Input } from '@/shared/components/ui';
+import { Button, Input, Select } from '@/shared/components/ui';
 import { STUDENT_FORM_FIELD_IDS } from './studentFormValidation';
 import { useModuleLabels } from '@/core/labels';
 
@@ -156,21 +156,20 @@ export const StudentPickupSection: React.FC<StudentPickupSectionProps> = ({
                 </FormField>
 
                 <FormField label="이용 구분">
-                  <select
+                  <Select
                     value={item.shuttleDirection}
                     onChange={(e) =>
                       updateAddress(item.id, {
                         shuttleDirection: e.target.value as ShuttleDirection,
                       })
                     }
-                    className={FORM_CONTROL_CLASS}
                   >
                     {SHUTTLE_DIRECTION_OPTIONS.map((opt) => (
                       <option key={opt.value} value={opt.value}>
                         {opt.label}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </FormField>
               </div>
 

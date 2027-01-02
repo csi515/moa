@@ -5,7 +5,7 @@ import {
   assembleSubstituteBroadcastMessage,
   type SubstituteRequest,
 } from '../domain/substituteDispatchEngine';
-import { PageListSkeleton, Button, Input, StatusBadge } from '@/shared/components/ui';
+import { PageListSkeleton, Button, Input, StatusBadge, Select } from '@/shared/components/ui';
 import { formatCurrency } from '@/utils/formatters';
 
 export const SubstituteDispatchView: React.FC = () => {
@@ -281,24 +281,17 @@ export const SubstituteDispatchView: React.FC = () => {
               <label style={{ display: 'block', fontSize: '14px', fontWeight: 500, color: '#374151', marginBottom: '6px' }}>
                 결강 사유
               </label>
-              <select
+              <Select
                 value={reason}
                 onChange={(e) =>
                   setReason(e.target.value as 'illness' | 'family_event' | 'vacation' | 'personal')
                 }
-                style={{
-                  width: '100%',
-                  padding: '8px 12px',
-                  borderRadius: '6px',
-                  border: '1px solid #D1D5DB',
-                  fontSize: '14px',
-                }}
               >
                 <option value="illness">병가 / 건강상 이유</option>
                 <option value="family_event">경조사</option>
                 <option value="vacation">사전 휴가</option>
                 <option value="personal">개인 사정</option>
-              </select>
+              </Select>
             </div>
 
             <div>

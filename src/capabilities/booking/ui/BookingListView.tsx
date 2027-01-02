@@ -4,7 +4,7 @@ import { BOOKING_STATUS_LABEL } from '@/core/schedules/bookingStatusLabel';
 import { confirmBookingDeposit } from '../domain/confirmBookingDeposit';
 import type { Booking, BookingStatus, ServiceOffering, SlotRecruitment } from '@/core/types/schedule';
 import { showToast } from '@/shared/feedback/uiFeedback';
-import { Button, EmptyState, Input } from '@/shared/components';
+import { Button, EmptyState, Input, Select } from '@/shared/components';
 import { CapacitySlotList } from './CapacitySlotList';
 
 export interface SlotCapacitySummary {
@@ -223,10 +223,10 @@ export const BookingListView: React.FC<BookingListViewProps> = ({
                   )}
                   {b.requestedBy === 'customer' && b.status === 'scheduled' && (
                     <div className="flex flex-wrap gap-2 w-full">
-                      <select
+                      <Select
                         value={b.staffId || ''}
                         onChange={(e) => onAssignCustomerRequest(b, { staffId: e.target.value })}
-                        className="px-2 py-1 text-xs border border-slate-200 rounded-lg min-h-[44px] flex-1 min-w-[8rem]"
+                        className="text-xs min-h-[44px] flex-1 min-w-[8rem]"
                         aria-label="희망 관리사"
                       >
                         <option value="">관리사 미지정</option>
@@ -238,11 +238,11 @@ export const BookingListView: React.FC<BookingListViewProps> = ({
                             {t.name}
                           </option>
                         ))}
-                      </select>
-                      <select
+                      </Select>
+                      <Select
                         value={b.roomId || ''}
                         onChange={(e) => onAssignCustomerRequest(b, { roomId: e.target.value })}
-                        className="px-2 py-1 text-xs border border-slate-200 rounded-lg min-h-[44px] flex-1 min-w-[8rem]"
+                        className="text-xs min-h-[44px] flex-1 min-w-[8rem]"
                         aria-label="관리실"
                       >
                         <option value="">관리실 미지정</option>
@@ -251,7 +251,7 @@ export const BookingListView: React.FC<BookingListViewProps> = ({
                             {room.name}
                           </option>
                         ))}
-                      </select>
+                      </Select>
                     </div>
                   )}
                   <Button

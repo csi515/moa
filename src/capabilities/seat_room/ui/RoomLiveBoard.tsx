@@ -1,6 +1,6 @@
 import { Button } from '@/shared/components/ui/Button';
 import { Input } from '@/shared/components/ui/Input';
-import { EmptyState, StatusBadge } from '@/shared/components';
+import { EmptyState, StatusBadge, Select } from '@/shared/components';
 import { useState, useEffect, useMemo, type FC, type FormEvent, type ReactNode } from 'react';
 import {
   DoorOpen,
@@ -478,10 +478,9 @@ export const RoomLiveBoard: FC<RoomLiveBoardProps> = ({
 
           {/* 대상 원생/이용자 선택 */}
           <FormField label="이용자 선택">
-            <select
+            <Select
               value={selectedStudentId}
               onChange={(e) => setSelectedStudentId(e.target.value)}
-              className={FORM_CONTROL_CLASS}
             >
               <option value="">(자유 이용 / 이름 미지정)</option>
               {students.map((st) => (
@@ -489,7 +488,7 @@ export const RoomLiveBoard: FC<RoomLiveBoardProps> = ({
                   {st.name} {st.phone ? `(${st.phone.slice(-4)})` : ''}
                 </option>
               ))}
-            </select>
+            </Select>
           </FormField>
 
           {/* 이용 시간 칩 (30/40/50/60분) */}

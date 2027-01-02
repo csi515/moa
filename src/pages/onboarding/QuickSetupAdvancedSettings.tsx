@@ -23,6 +23,7 @@ import type {
   PresetRoomConfig,
 } from '@/app/presets/presetQuestionEngine';
 import { formatCapabilityLabel } from './quickSetupConstants';
+import { Select } from '@/shared/components/ui/Select';
 
 export interface QuickSetupAdvancedSettingsProps {
   selectedIndustry: string;
@@ -410,7 +411,7 @@ export const QuickSetupAdvancedSettings: React.FC<QuickSetupAdvancedSettingsProp
         </div>
         <div>
           <span className="text-[11px] text-slate-400 block mb-1">시간 간격 (슬롯)</span>
-          <select
+          <Select
             value={operatingHours.slot_minutes}
             onChange={(e) =>
               setOperatingHours((prev) => ({
@@ -418,13 +419,13 @@ export const QuickSetupAdvancedSettings: React.FC<QuickSetupAdvancedSettingsProp
                 slot_minutes: Number(e.target.value) || 30,
               }))
             }
-            className="w-full h-11 px-3 rounded-xl border border-slate-200 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-slate-900"
+            className="text-xs font-semibold"
           >
             <option value={30}>30분 단위</option>
             <option value={50}>50분 단위</option>
             <option value={60}>60분 (1시간) 단위</option>
             <option value={90}>90분 단위</option>
-          </select>
+          </Select>
         </div>
       </div>
     </div>

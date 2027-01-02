@@ -8,6 +8,7 @@ import {
   type MakeupToken,
 } from '../domain/makeupLessonEngine';
 import { issueAndSaveMakeupToken } from '../infrastructure/makeupLessonStorage';
+import { Select } from '@/shared/components/ui/Select';
 
 export interface IssueMakeupTokenModalProps {
   isOpen: boolean;
@@ -142,16 +143,16 @@ export const IssueMakeupTokenModal: React.FC<IssueMakeupTokenModalProps> = ({
               보강권 유효기간 (기한 경과 시 자동 소멸)
             </label>
             <div className="flex items-center gap-2">
-              <select
+              <Select
                 id="makeup-validity-select"
                 value={validityDays}
                 onChange={(e) => setValidityDays(Number(e.target.value))}
-                className="flex-1 py-2 px-3 text-xs font-medium border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-slate-900"
+                className="flex-1 text-xs font-medium"
               >
                 <option value={14}>14일 (2주 이내 보강)</option>
                 <option value={30}>30일 (권장: 1개월 이내 보강)</option>
                 <option value={60}>60일 (2개월 이내 보강)</option>
-              </select>
+              </Select>
             </div>
             <p className="text-[11px] text-slate-400">
               * 무기한 보강으로 인한 시간표 누적 정원 초과를 방지합니다.

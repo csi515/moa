@@ -7,7 +7,7 @@ import {
   type MakeupToken,
   type MakeupSlot,
 } from '../domain/makeupLessonEngine';
-import { PageListSkeleton, Button, Input, StandardDataTable, StatusBadge } from '@/shared/components/ui';
+import { PageListSkeleton, Button, Input, StandardDataTable, StatusBadge, Select } from '@/shared/components/ui';
 
 export const MakeupLessonPassView: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'tokens' | 'slots' | 'issue'>('tokens');
@@ -316,23 +316,16 @@ export const MakeupLessonPassView: React.FC = () => {
             <label style={{ display: 'block', fontSize: '14px', fontWeight: 500, color: '#374151', marginBottom: '6px' }}>
               발생 사유
             </label>
-            <select
+            <Select
               value={originReason}
               onChange={(e) =>
                 setOriginReason(e.target.value as 'absence' | 'advance_request' | 'instructor_cancel')
               }
-              style={{
-                width: '100%',
-                padding: '8px 12px',
-                borderRadius: '6px',
-                border: '1px solid #D1D5DB',
-                fontSize: '14px',
-              }}
             >
               <option value="absence">일반 결석</option>
               <option value="advance_request">사전 신청(경조사/여행)</option>
               <option value="instructor_cancel">강사 휴강에 따른 보강</option>
-            </select>
+            </Select>
           </div>
 
           <Button

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, type FC } from 'react';
 import { Wrench, CheckCircle2, AlertTriangle, X, Clock, Calendar, Sparkles } from 'lucide-react';
 import { Modal } from '@/shared/components/ui/Modal';
-import { Button } from '@/shared/components/ui';
+import { Button, Select } from '@/shared/components/ui';
 import { todayIsoLocal } from '@/shared/utils/localDate';
 import {
   type RoomTuningRecord,
@@ -154,15 +154,15 @@ export const PianoRoomTuningModal: FC<PianoRoomTuningModalProps> = ({
             <label className="block text-xs font-semibold text-slate-700 mb-1">
               조율 권장 주기
             </label>
-            <select
+            <Select
               value={currentRecord.tuningCycleMonths}
               onChange={(e) => setCurrentRecord({ ...currentRecord, tuningCycleMonths: Number(e.target.value) })}
-              className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl min-h-[44px] font-semibold"
+              className="text-xs min-h-[44px] font-semibold"
             >
               <option value={3}>3개월 (연주회/콩쿠르 집중실)</option>
               <option value={6}>6개월 (일반 학원 표준)</option>
               <option value={12}>12개월 (1년 1회)</option>
-            </select>
+            </Select>
           </div>
         </div>
 

@@ -3,7 +3,7 @@ import type { ApprovalMemberOption, SavedApprovalLine } from '../services/approv
 import { readRejectionHistory } from '../domain/approvalLine';
 import { ApprovalLinePicker } from './ApprovalLinePicker';
 import { useAsyncLock } from '@/shared/hooks';
-import { Button, Input, Modal } from '@/shared/components/ui';
+import { Button, Input, Modal, Select } from '@/shared/components/ui';
 
 type Props = {
   open: boolean;
@@ -155,14 +155,13 @@ export const ApprovalDraftModal: React.FC<Props> = ({
 
           <label className="block text-xs font-semibold text-slate-700">
             검토자 *
-            <select
-              required
+            <Select
               value={reviewerId}
               onChange={(e) => {
                 setSelectedLineId('');
                 setReviewerId(e.target.value);
               }}
-              className="mt-1 h-12 w-full rounded-lg border border-slate-200 px-3 text-sm"
+              className="mt-1 h-12"
               aria-label="검토자"
             >
               <option value="">검토자 선택</option>
@@ -171,18 +170,17 @@ export const ApprovalDraftModal: React.FC<Props> = ({
                   {member.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
           <label className="block text-xs font-semibold text-slate-700">
             최종 승인자 *
-            <select
-              required
+            <Select
               value={approverId}
               onChange={(e) => {
                 setSelectedLineId('');
                 setApproverId(e.target.value);
               }}
-              className="mt-1 h-12 w-full rounded-lg border border-slate-200 px-3 text-sm"
+              className="mt-1 h-12"
               aria-label="최종 승인자"
             >
               <option value="">최종 승인자 선택</option>
@@ -191,7 +189,7 @@ export const ApprovalDraftModal: React.FC<Props> = ({
                   {member.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
           <div className="flex gap-2 pt-2">
             <Button
@@ -205,7 +203,7 @@ export const ApprovalDraftModal: React.FC<Props> = ({
             </Button>
             <Button
               type="submit"
-              disabled={busy || isLocked}
+              disabled={busy || isLocked || !reviewerId || !approverId}
               className="h-12 flex-1"
             >
               {mode === 'resubmit' ? '다시 상신' : '상신'}
