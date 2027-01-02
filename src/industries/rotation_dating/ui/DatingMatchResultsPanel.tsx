@@ -1,10 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Check, Clock, Copy, HeartHandshake, RefreshCw } from 'lucide-react';
+import { Check, Clock, Copy, HeartHandshake, RefreshCw, Ticket } from 'lucide-react';
 import { Button } from '@/shared/components/ui/Button';
+import { EmptyState } from '@/shared/components/ui/EmptyState';
 import { StatusBadge } from '@/shared/components/ui/StatusBadge';
+import { SummaryMetricCard } from '@/shared/components/ui/SummaryMetricCard';
 import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
+import { useAsyncLock } from '@/shared/hooks/useAsyncLock';
 import { useClipboard } from '@/shared/hooks/useClipboard';
 import { userFacingErrorMessage } from '@/shared/errors/userFacingError';
+import {
+  formatLocalDateTimeDisplay,
+  formatRemainingCountdown,
+} from '@/shared/utils/localDate';
 import {
   listDatingMatchResultsAdmin,
   type DatingApplicationWithCustomer,
@@ -12,6 +19,7 @@ import {
   type DatingMatchResultsAdmin,
   type DatingVenueRow,
 } from '../services/rotationDatingService';
+import { issueDatingRejoinPass } from '../services/rotationDatingFinanceService';
 import { buildDatingNoticeText } from '../domain/datingNoticeTemplates';
 
 interface DatingMatchResultsPanelProps {
@@ -22,16 +30,11 @@ interface DatingMatchResultsPanelProps {
   onToast: (message: string, type: 'success' | 'error' | 'warning' | 'info') => void;
 }
 
-function formatRevealRemaining(revealAt: string, nowMs: number): string {
-  const target = new Date(revealAt).getTime();
-  if (!Number.isFinite(target)) return '-';
-  const diffSec = Math.max(0, Math.floor((target - nowMs) / 1000));
-  if (diffSec === 0) return '공개 시각 도달';
-  const hh = Math.floor(diffSec / 3600);
-  const mm = Math.floor((diffSec % 3600) / 60);
-  const ss = diffSec % 60;
-  return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
-}
+const formatRevealRemaining = (revealAt: string, nowMs: number): string =>
+  formatRemainingCountdown(revealAt, nowMs, {
+    zeroLabel: '공개 시각 도달',
+    alwaysShowHours: true,
+  }) ?? '-';
 
 export function DatingMatchResultsPanel({
   organizationId,
@@ -42,7 +45,10 @@ export function DatingMatchResultsPanel({
 }: DatingMatchResultsPanelProps) {
   const [data, setData] = useState<DatingMatchResultsAdmin | null>(null);
   const [loading, setLoading] = useState(true);
+  const [issuingAppId, setIssuingAppId] = useState<string | null>(null);
+  const [issuedMap, setIssuedMap] = useState<Record<string, boolean>>({});
   const [nowMs, setNowMs] = useState(() => Date.now());
+  const { runWithLock: runPassLock } = useAsyncLock();
   const { copied, copy } = useClipboard({
     onSuccess: () => onToast('안내문이 클립보드에 복사되었습니다.', 'success'),
     onError: () => onToast('복사에 실패했습니다. 직접 선택해 복사해 주세요.', 'error'),
@@ -98,9 +104,34 @@ export function DatingMatchResultsPanel({
       eventTitle: event.title,
       eventDate: event.event_date,
       participantName,
-      couponLabel: '재참가 10,000원 할인권',
+      couponLabel: '재참가 10,000원 할인권 (유효기간 90일)',
     });
     void copy(text);
+  };
+
+  const handleIssueRejoinPass = async (app: DatingApplicationWithCustomer) => {
+    await runPassLock(async () => {
+      setIssuingAppId(app.id);
+      try {
+        const res = await issueDatingRejoinPass({
+          organizationId,
+          applicationId: app.id,
+          passName: '로테이션 파티 재참가 1만원 할인권',
+          validityDays: 90,
+        });
+        setIssuedMap((prev) => ({ ...prev, [app.id]: true }));
+        onToast(
+          res.alreadyIssued
+            ? `${app.customer?.name ?? '참가자'}님께 이미 발급된 할인권이 있습니다.`
+            : `${app.customer?.name ?? '참가자'}님께 재참가 할인권이 발급되었습니다. (만료: ${res.expiresAt ?? '90일'})`,
+          res.alreadyIssued ? 'info' : 'success'
+        );
+      } catch (err) {
+        onToast(userFacingErrorMessage(err, '할인권 발급에 실패했습니다.'), 'error');
+      } finally {
+        setIssuingAppId(null);
+      }
+    });
   };
 
   return (
@@ -119,7 +150,7 @@ export function DatingMatchResultsPanel({
               )}
             </div>
             <div className="text-xs text-slate-500">
-              공개 예정 시각: {event.reveal_at.slice(0, 16).replace('T', ' ')}
+              공개 예정 시각: {formatLocalDateTimeDisplay(event.reveal_at)}
             </div>
           </div>
           <Button size="sm" variant="secondary" onClick={() => void load()} disabled={loading}>
@@ -128,27 +159,12 @@ export function DatingMatchResultsPanel({
         </div>
 
         {data && (
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-3 pt-1 text-sm">
-            <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-              <div className="text-xs text-slate-500">총 투표 수</div>
-              <div className="text-lg font-bold tabular-nums text-slate-900">{data.total_votes}건</div>
-            </div>
-            <div className="rounded-lg border border-rose-200 bg-rose-50 p-3">
-              <div className="text-xs text-rose-700">상호 매칭</div>
-              <div className="text-lg font-bold tabular-nums text-rose-700">{data.mutual_match_count}커플</div>
-            </div>
-            <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-              <div className="text-xs text-slate-500">1지망 표</div>
-              <div className="text-lg font-bold tabular-nums text-slate-900">{data.rank_stats.rank_1}</div>
-            </div>
-            <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-              <div className="text-xs text-slate-500">2지망 표</div>
-              <div className="text-lg font-bold tabular-nums text-slate-900">{data.rank_stats.rank_2}</div>
-            </div>
-            <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-              <div className="text-xs text-slate-500">3지망 표</div>
-              <div className="text-lg font-bold tabular-nums text-slate-900">{data.rank_stats.rank_3}</div>
-            </div>
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-3 pt-1">
+            <SummaryMetricCard label="총 투표 수" value={`${data.total_votes}건`} />
+            <SummaryMetricCard label="상호 매칭" value={`${data.mutual_match_count}커플`} variant="rose" />
+            <SummaryMetricCard label="1지망 표" value={data.rank_stats.rank_1} />
+            <SummaryMetricCard label="2지망 표" value={data.rank_stats.rank_2} />
+            <SummaryMetricCard label="3지망 표" value={data.rank_stats.rank_3} />
           </div>
         )}
       </div>
@@ -158,9 +174,11 @@ export function DatingMatchResultsPanel({
         {loading ? (
           <PageListSkeleton rows={3} />
         ) : !data || data.matches.length === 0 ? (
-          <div className="text-sm text-slate-500 py-6 text-center rounded-lg border border-dashed border-slate-300">
-            아직 성사된 상호 매칭이 없습니다.
-          </div>
+          <EmptyState
+            icon={<HeartHandshake className="w-7 h-7" />}
+            title="아직 성사된 상호 매칭이 없습니다"
+            description="투표가 완료되면 쌍방 매칭 결과가 여기에 집계됩니다."
+          />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {data.matches.map((m) => (
@@ -187,21 +205,38 @@ export function DatingMatchResultsPanel({
       </div>
 
       {unmatchedApps.length > 0 && (
-        <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-2">
+        <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
           <div className="text-sm font-semibold text-slate-900">
-            미매칭 확정·출석 참가자 ({unmatchedApps.length}명) — 재참가 혜택 안내
+            미매칭 확정·출석 참가자 ({unmatchedApps.length}명) — 할인권 1클릭 발급 및 안내문 복사
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="space-y-2">
             {unmatchedApps.map((app) => (
-              <Button
+              <div
                 key={app.id}
-                size="sm"
-                variant="secondary"
-                onClick={() => handleCopyUnmatchedNotice(app.customer?.name ?? '참가자')}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2"
               >
-                <Copy className="w-3.5 h-3.5 mr-1" />
-                {app.seat_code ? `[${app.seat_code}] ` : ''}{app.customer?.name ?? '참가자'}
-              </Button>
+                <span className="text-sm font-medium text-slate-800">
+                  {app.seat_code ? `[${app.seat_code}] ` : ''}{app.customer?.name ?? '참가자'}
+                </span>
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    size="sm"
+                    variant={issuedMap[app.id] ? 'secondary' : 'primary'}
+                    disabled={issuingAppId === app.id}
+                    onClick={() => void handleIssueRejoinPass(app)}
+                  >
+                    <Ticket className="w-3.5 h-3.5 mr-1" />
+                    {issuedMap[app.id] ? '발급 완료' : '할인권 발급'}
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => handleCopyUnmatchedNotice(app.customer?.name ?? '참가자')}
+                  >
+                    <Copy className="w-3.5 h-3.5 mr-1" /> 안내문 복사
+                  </Button>
+                </div>
+              </div>
             ))}
           </div>
         </div>

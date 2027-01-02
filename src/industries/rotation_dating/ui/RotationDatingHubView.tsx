@@ -1,23 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  Ban,
   Calendar,
-  CheckCircle2,
-  Clock,
-  Copy,
-  Edit3,
-  FileText,
   HeartHandshake,
   MapPin,
   Play,
   QrCode,
-  RefreshCw,
   Settings,
-  ShieldAlert,
-  Sparkles,
-  Trash2,
   Users,
-  XCircle,
 } from 'lucide-react';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { useApp } from '@/context/AppContext';
@@ -26,15 +15,12 @@ import { Input } from '@/shared/components/ui/Input';
 import { Modal } from '@/shared/components/ui/Modal';
 import { Select } from '@/shared/components/ui/Select';
 import { FormModal } from '@/shared/components/ui/FormModal';
-import { StatusBadge } from '@/shared/components/ui/StatusBadge';
-import { Money } from '@/shared/components/ui/Money';
 import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
+import { TabBar } from '@/shared/components/ui/TabBar';
+import { useDirtyFormGuard } from '@/shared/hooks/useDirtyFormGuard';
 import { userFacingErrorMessage } from '@/shared/errors/userFacingError';
-import { todayIsoLocal } from '@/shared/utils/localDate';
-import {
-  evaluateAccessAttempt,
-  type BlacklistRecord,
-} from '@/capabilities/customer_blacklist_guard/domain/blacklistGuardEngine';
+import { formatRemainingCountdown, todayIsoLocal } from '@/shared/utils/localDate';
+import type { BlacklistRecord } from '@/capabilities/customer_blacklist_guard/domain/blacklistGuardEngine';
 import {
   calculateEventProfitLoss,
   generateRotationSchedule,
@@ -57,6 +43,7 @@ import {
   markDatingNoShowOrBlacklist,
   processDatingApplication,
   purgeExpiredDatingVerifyDoc,
+  rotateDatingApplicationToken,
   saveDatingRotations,
   setDatingCustomerVerification,
   updateDatingEvent,
@@ -71,14 +58,13 @@ import {
   type DatingWaitlistCandidate,
   type ExpiredVerifyDocRow,
 } from '../services/rotationDatingService';
-import {
-  FEE_PAYMENT_STATE_META,
-  resolveFeePaymentState,
-} from '@/shared/billing/feePaymentState';
 import { confirmDatingApplicationWithFinance } from '../services/rotationDatingFinanceService';
 import { broadcastDatingLiveState } from '../services/publicDatingService';
+import { DatingEventsTab } from './DatingEventsTab';
+import { DatingApplicationsTab } from './DatingApplicationsTab';
+import { DatingMcConsoleTab } from './DatingMcConsoleTab';
+import { DatingVenuesTab } from './DatingVenuesTab';
 import { DatingShareQrModal } from './DatingShareQrModal';
-import { DatingFinanceAndNpsPanel } from './DatingFinanceAndNpsPanel';
 import { ConfirmWithFinanceModal } from './ConfirmWithFinanceModal';
 import { DatingMatchResultsPanel } from './DatingMatchResultsPanel';
 import {
@@ -91,29 +77,8 @@ import {
 
 type HubTab = 'events' | 'applications' | 'mc' | 'matches' | 'venues';
 
-const STATUS_BADGE_MAP: Record<string, { label: string; tone: 'neutral' | 'info' | 'warning' | 'success' | 'danger' }> = {
-  pending: { label: '서류 심사중', tone: 'warning' },
-  approved: { label: '승인(입금대기)', tone: 'info' },
-  waitlist: { label: '성비 대기열', tone: 'neutral' },
-  confirmed: { label: '입금·좌석확정', tone: 'success' },
-  checked_in: { label: '현장 출석', tone: 'success' },
-  rejected: { label: '반려', tone: 'danger' },
-  cancelled: { label: '취소', tone: 'danger' },
-  recruiting: { label: '모집 중', tone: 'info' },
-  ongoing: { label: '진행 중', tone: 'success' },
-  voting: { label: '투표 진행', tone: 'warning' },
-  finished: { label: '종료', tone: 'neutral' },
-};
-
-function formatCountdown(endsAt: string | null, nowMs: number): string | null {
-  if (!endsAt) return null;
-  const target = new Date(endsAt).getTime();
-  if (!Number.isFinite(target)) return null;
-  const diffSec = Math.max(0, Math.floor((target - nowMs) / 1000));
-  const mm = String(Math.floor(diffSec / 60)).padStart(2, '0');
-  const ss = String(diffSec % 60).padStart(2, '0');
-  return diffSec === 0 ? '종료(00:00)' : `${mm}:${ss}`;
-}
+const formatCountdown = (endsAt: string | null, nowMs: number) =>
+  formatRemainingCountdown(endsAt, nowMs, { zeroLabel: '종료(00:00)' });
 
 export function RotationDatingHubView() {
   const { currentOrganization } = useOrganization();
@@ -140,14 +105,12 @@ export function RotationDatingHubView() {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Event / Venue modals
   const [eventModalOpen, setEventModalOpen] = useState(false);
   const [editingEventId, setEditingEventId] = useState<string | null>(null);
   const [venueModalOpen, setVenueModalOpen] = useState(false);
   const [editingVenueId, setEditingVenueId] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<{ kind: 'event' | 'venue'; id: string; name: string } | null>(null);
 
-  // Phase B application & settings modals
   const [settingsModalOpen, setSettingsModalOpen] = useState(false);
   const [verifyTarget, setVerifyTarget] = useState<DatingApplicationWithCustomer | null>(null);
   const [cancelTarget, setCancelTarget] = useState<DatingApplicationWithCustomer | null>(null);
@@ -173,6 +136,13 @@ export function RotationDatingHubView() {
   const [newVenueCapacity, setNewVenueCapacity] = useState('24');
   const [newVenueRentalFee, setNewVenueRentalFee] = useState('300000');
   const [newVenueSnackCost, setNewVenueSnackCost] = useState('12000');
+
+  const eventFormGuard = useDirtyFormGuard({
+    isDirty: eventModalOpen && Boolean(newEventTitle.trim() || newBankInfo.trim()),
+  });
+  const venueFormGuard = useDirtyFormGuard({
+    isDirty: venueModalOpen && Boolean(newVenueName.trim() || newVenueAddress.trim()),
+  });
 
   const loadAll = useCallback(async () => {
     if (!orgId) return;
@@ -241,7 +211,6 @@ export function RotationDatingHubView() {
     [venues, selectedEvent]
   );
 
-  // Build blacklist records from org customers for shared blacklistGuardEngine evaluation
   const blacklistRecords = useMemo<BlacklistRecord[]>(() => {
     if (!orgId) return [];
     const seen = new Set<string>();
@@ -443,7 +412,7 @@ export function RotationDatingHubView() {
           res.status === 'waitlist'
             ? '성별 정원이 가득 차 대기열로 전환되었습니다.'
             : res.seat_code
-              ? `확정 완료 (좌석: ${res.seat_code})`
+              ? `처리 완료 (좌석: ${res.seat_code})`
               : '처리되었습니다.',
           'success'
         );
@@ -628,24 +597,43 @@ export function RotationDatingHubView() {
     if (!orgId || expiredDocs.length === 0 || isSubmitting) return;
     setIsSubmitting(true);
     let purgedCount = 0;
-    let failCount = 0;
+    const failedItems: ExpiredVerifyDocRow[] = [];
     try {
       for (const item of expiredDocs) {
         try {
           await purgeExpiredDatingVerifyDoc(orgId, item.customer_id, item.verify_doc_url, retentionDays);
           purgedCount += 1;
         } catch {
-          failCount += 1;
+          failedItems.push(item);
         }
       }
-      setExpiredDocs([]);
+      setExpiredDocs(failedItems);
       await loadAll();
       showToast(
-        failCount > 0
-          ? `일괄 파기 완료: 성공 ${purgedCount}건 / 실패 ${failCount}건`
+        failedItems.length > 0
+          ? `일괄 파기 완료: 성공 ${purgedCount}건 / 실패 ${failedItems.length}건 (실패 대상은 목록에 유지됨)`
           : `만료 서류 ${purgedCount}건이 일괄 파기되었습니다.`,
-        failCount > 0 ? 'warning' : 'success'
+        failedItems.length > 0 ? 'warning' : 'success'
       );
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleRotateToken = async (appId: string) => {
+    if (!orgId || isSubmitting) return;
+    setIsSubmitting(true);
+    try {
+      const rotated = await rotateDatingApplicationToken(orgId, appId);
+      setApplications((prev) =>
+        prev.map((a) => (a.id === appId ? { ...a, access_token: rotated.access_token } : a))
+      );
+      setNoticeTarget((prev) =>
+        prev && prev.id === appId ? { ...prev, access_token: rotated.access_token } : prev
+      );
+      showToast('전용 참여 링크가 재발급되었습니다. 기존 링크는 즉시 무효화됩니다.', 'success');
+    } catch (err) {
+      showToast(userFacingErrorMessage(err, '참여 링크 재발급에 실패했습니다.'), 'error');
     } finally {
       setIsSubmitting(false);
     }
@@ -740,342 +728,97 @@ export function RotationDatingHubView() {
 
   return (
     <div className="max-w-6xl mx-auto space-y-6 p-4 md:p-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold text-slate-900">로테이션 소개팅 운영 허브</h1>
-          <p className="text-sm text-slate-500">
-            선신청·서류 심사·자동 충돌회피 배정·QR 체크인·실시간 MC 콘솔·매칭 집계
-          </p>
+      <div className="space-y-3 no-print">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h1 className="text-xl font-bold text-slate-900">로테이션 소개팅 운영 허브</h1>
+            <p className="text-sm text-slate-500">
+              선신청·서류 심사·자동 충돌회피 배정·QR 체크인·실시간 MC 콘솔·매칭 집계
+            </p>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <Button variant="outline" size="sm" onClick={() => setShareModalOpen(true)} aria-label="공개 신청 링크 및 QR">
+              <QrCode className="w-4 h-4 mr-1" /> 공개 링크
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => setSettingsModalOpen(true)} aria-label="운영 정책 설정">
+              <Settings className="w-4 h-4 mr-1" /> 정책
+            </Button>
+          </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button variant={tab === 'events' ? 'primary' : 'secondary'} onClick={() => setTab('events')}>
-            <Calendar className="w-4 h-4 mr-1.5" /> 회차 · 정산
-          </Button>
-          <Button variant={tab === 'applications' ? 'primary' : 'secondary'} onClick={() => setTab('applications')}>
-            <Users className="w-4 h-4 mr-1.5" /> 심사 큐 ({eventApps.length})
-          </Button>
-          <Button variant={tab === 'mc' ? 'primary' : 'secondary'} onClick={() => setTab('mc')}>
-            <Play className="w-4 h-4 mr-1.5" /> 배정 · MC
-          </Button>
-          <Button variant={tab === 'matches' ? 'primary' : 'secondary'} onClick={() => setTab('matches')}>
-            <HeartHandshake className="w-4 h-4 mr-1.5" /> 매칭 결과
-          </Button>
-          <Button variant={tab === 'venues' ? 'primary' : 'secondary'} onClick={() => setTab('venues')}>
-            <MapPin className="w-4 h-4 mr-1.5" /> 제휴 라운지
-          </Button>
-          <Button variant="outline" onClick={() => setShareModalOpen(true)} aria-label="공개 신청 링크 및 QR">
-            <QrCode className="w-4 h-4 mr-1" /> 공개 링크
-          </Button>
-          <Button variant="outline" onClick={() => setSettingsModalOpen(true)} aria-label="운영 정책 설정">
-            <Settings className="w-4 h-4 mr-1" /> 정책
-          </Button>
-        </div>
+        <TabBar<HubTab>
+          ariaLabel="로테이션 소개팅 운영 탭"
+          activeId={tab}
+          onChange={setTab}
+          className="rounded-xl border border-slate-200 px-2"
+          items={[
+            { id: 'events', label: '회차 · 정산', icon: <Calendar className="w-3.5 h-3.5" /> },
+            {
+              id: 'applications',
+              label: '심사 큐',
+              icon: <Users className="w-3.5 h-3.5" />,
+              badge: (
+                <span className="text-[11px] tabular-nums opacity-80">({eventApps.length})</span>
+              ),
+            },
+            { id: 'mc', label: '배정 · MC', icon: <Play className="w-3.5 h-3.5" /> },
+            { id: 'matches', label: '매칭 결과', icon: <HeartHandshake className="w-3.5 h-3.5" /> },
+            { id: 'venues', label: '제휴 라운지', icon: <MapPin className="w-3.5 h-3.5" /> },
+          ]}
+        />
       </div>
 
-      {tab === 'events' && (
-        <div className="space-y-4">
-          <div className="flex justify-end">
-            <Button variant="primary" onClick={openCreateEventModal}>새 회차 개설</Button>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {events.map((ev) => {
-              const badge = STATUS_BADGE_MAP[ev.status] ?? { label: ev.status, tone: 'neutral' as const };
-              const isSelected = selectedEvent?.id === ev.id;
-              return (
-                <div
-                  key={ev.id}
-                  className={`rounded-xl border p-4 bg-white space-y-2 ${isSelected ? 'border-slate-900 ring-1 ring-slate-900' : 'border-slate-200'}`}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-semibold text-slate-900">{ev.title}</span>
-                    <StatusBadge status={badge.tone}>{badge.label}</StatusBadge>
-                  </div>
-                  <div className="text-xs text-slate-500">
-                    일시: {ev.event_date.slice(0, 16).replace('T', ' ')} · 정원 남 {ev.max_male} / 여 {ev.max_female}
-                  </div>
-                  <div className="flex items-center justify-between pt-2 gap-2">
-                    <span className="text-sm font-medium text-slate-700">
-                      참가비 <Money amount={ev.price} />
-                    </span>
-                    <div className="flex items-center gap-1.5">
-                      <Button variant="outline" size="sm" onClick={() => openEditEventModal(ev)} aria-label="회차 수정">
-                        <Edit3 className="w-3.5 h-3.5" />
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setDeleteTarget({ kind: 'event', id: ev.id, name: ev.title })}
-                        aria-label="회차 삭제"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </Button>
-                      <Button variant="secondary" size="sm" onClick={() => setSelectedEventId(ev.id)}>
-                        {isSelected ? '선택됨' : '선택'}
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          {orgId && selectedEvent && pnlSummary && (
-            <DatingFinanceAndNpsPanel
-              organizationId={orgId}
-              event={selectedEvent}
-              venue={selectedVenue}
-              applications={eventApps}
-              estimatedPnl={pnlSummary}
-              onRefresh={loadAll}
-              onToast={showToast}
-            />
-          )}
-        </div>
+      {tab === 'events' && orgId && (
+        <DatingEventsTab
+          orgId={orgId}
+          events={events}
+          selectedEvent={selectedEvent}
+          selectedVenue={selectedVenue}
+          eventApps={eventApps}
+          pnlSummary={pnlSummary}
+          onSelectEvent={setSelectedEventId}
+          onCreateEvent={openCreateEventModal}
+          onEditEvent={openEditEventModal}
+          onDeleteEvent={(ev) => setDeleteTarget({ kind: 'event', id: ev.id, name: ev.title })}
+          onRefresh={loadAll}
+          onToast={showToast}
+        />
       )}
 
       {tab === 'applications' && (
-        <div className="space-y-3">
-          {eventApps.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">
-              선택된 회차의 참가 신청 내역이 없습니다.
-            </div>
-          ) : (
-            <div className="space-y-2">
-              {eventApps.map((app) => {
-                const badge = STATUS_BADGE_MAP[app.status] ?? { label: app.status, tone: 'neutral' as const };
-                const c = app.customer;
-                const accessCheck = c ? evaluateAccessAttempt(blacklistRecords, c.phone) : { isBlocked: false };
-                const feeState = resolveFeePaymentState({
-                  ledgerPaid: Boolean(app.ledger_income_id),
-                  feePaidManual: app.fee_paid_manual,
-                });
-                const feeMeta = FEE_PAYMENT_STATE_META[feeState];
-                return (
-                  <div
-                    key={app.id}
-                    className="rounded-xl border border-slate-200 bg-white p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3"
-                  >
-                    <div className="space-y-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-semibold text-slate-900">
-                          {c?.name ?? '신청자'} ({c?.gender === 'M' ? '남' : '여'}, {c?.birth_year})
-                        </span>
-                        <StatusBadge status={badge.tone}>{badge.label}</StatusBadge>
-                        {app.seat_code && <StatusBadge status="neutral" size="sm">{app.seat_code}</StatusBadge>}
-                        {(app.status === 'confirmed' || app.status === 'checked_in') && (
-                          <StatusBadge status={feeMeta.status} size="sm">{feeMeta.label}</StatusBadge>
-                        )}
-                        {app.voucher_deducted_at && (
-                          <StatusBadge status="info" size="sm">할인권 차감</StatusBadge>
-                        )}
-                        {c && c.noshow_count > 0 && (
-                          <StatusBadge status="warning" size="sm">
-                            노쇼 {c.noshow_count}/{orgSettings.noshowThreshold}
-                          </StatusBadge>
-                        )}
-                        {(c?.is_blacklisted || accessCheck.isBlocked) && (
-                          <StatusBadge status="danger" size="sm">
-                            <ShieldAlert className="w-3 h-3" /> 차단됨
-                          </StatusBadge>
-                        )}
-                      </div>
-                      <div className="text-xs text-slate-500">
-                        직업/직장: {c?.job_title ?? '-'} · {c?.company_name ?? '-'} · 연락처: {c?.phone ?? '-'}
-                        {c?.verify_note ? ` · 심사 메모: ${c.verify_note}` : ''}
-                      </div>
-                    </div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {c && (
-                        <Button size="sm" variant="outline" onClick={() => setVerifyTarget(app)}>
-                          <FileText className="w-3.5 h-3.5 mr-1" /> 서류 심사
-                        </Button>
-                      )}
-                      <Button size="sm" variant="outline" onClick={() => setNoticeTarget(app)}>
-                        <Copy className="w-3.5 h-3.5 mr-1" /> 안내문
-                      </Button>
-                      {app.status === 'pending' && (
-                        <>
-                          <Button
-                            size="sm"
-                            variant="primary"
-                            disabled={busyId === app.id}
-                            onClick={() => void handleAppAction(app.id, 'approve')}
-                          >
-                            <CheckCircle2 className="w-3.5 h-3.5 mr-1" /> 승인
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="danger"
-                            disabled={busyId === app.id}
-                            onClick={() => void handleAppAction(app.id, 'reject')}
-                          >
-                            <XCircle className="w-3.5 h-3.5 mr-1" /> 반려
-                          </Button>
-                        </>
-                      )}
-                      {(app.status === 'approved' || app.status === 'waitlist') && (
-                        <Button
-                          size="sm"
-                          variant="primary"
-                          disabled={busyId === app.id}
-                          onClick={() => setConfirmTarget(app)}
-                        >
-                          입금·확정
-                        </Button>
-                      )}
-                      {(app.status === 'confirmed' || app.status === 'checked_in') && !app.ledger_income_id && (
-                        <Button size="sm" variant="outline" onClick={() => setConfirmTarget(app)}>
-                          원장 기록
-                        </Button>
-                      )}
-                      {(app.status === 'confirmed' || app.status === 'checked_in') && (
-                        <Button size="sm" variant="secondary" onClick={() => setQrTarget(app)}>
-                          <QrCode className="w-3.5 h-3.5 mr-1" /> QR 체크인
-                        </Button>
-                      )}
-                      {c && app.status !== 'cancelled' && app.status !== 'rejected' && (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          disabled={busyId === c.id}
-                          onClick={() => void handleNoShowOrBlacklist(c.id, 'noshow')}
-                        >
-                          노쇼 +1
-                        </Button>
-                      )}
-                      {c && (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          disabled={busyId === c.id}
-                          onClick={() =>
-                            void handleNoShowOrBlacklist(c.id, c.is_blacklisted ? 'unblacklist' : 'blacklist')
-                          }
-                        >
-                          <Ban className="w-3.5 h-3.5 mr-1" />
-                          {c.is_blacklisted ? '차단 해제' : '차단'}
-                        </Button>
-                      )}
-                      {app.status !== 'cancelled' && app.status !== 'rejected' && (
-                        <Button
-                          size="sm"
-                          variant="danger"
-                          onClick={() => {
-                            setWaitlistCandidate(null);
-                            setCancelTarget(app);
-                          }}
-                        >
-                          취소
-                        </Button>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
+        <DatingApplicationsTab
+          eventApps={eventApps}
+          blacklistRecords={blacklistRecords}
+          orgSettings={orgSettings}
+          busyId={busyId}
+          onAppAction={handleAppAction}
+          onNoShowOrBlacklist={handleNoShowOrBlacklist}
+          onOpenVerify={setVerifyTarget}
+          onOpenNotice={setNoticeTarget}
+          onOpenConfirm={setConfirmTarget}
+          onOpenQr={setQrTarget}
+          onOpenCancel={(app) => {
+            setWaitlistCandidate(null);
+            setCancelTarget(app);
+          }}
+          onToast={showToast}
+        />
       )}
 
       {tab === 'mc' && selectedEvent && (
-        <div className="space-y-4">
-          <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <div className="font-semibold text-slate-900">MC 실시간 진행 콘솔 — {selectedEvent.title}</div>
-                <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 mt-1">
-                  <span>현재 상태: {STATUS_BADGE_MAP[selectedEvent.status]?.label ?? selectedEvent.status}</span>
-                  <span>·</span>
-                  <span>현재 라운드: {selectedEvent.current_round}R</span>
-                  {countdownLabel && (
-                    <StatusBadge status={countdownLabel.startsWith('종료') ? 'warning' : 'success'} size="sm">
-                      <Clock className="w-3 h-3" /> {countdownLabel}
-                    </StatusBadge>
-                  )}
-                </div>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <Select
-                  selectSize="sm"
-                  value={requestedRoundsInput}
-                  onChange={(e) => setRequestedRoundsInput(e.target.value)}
-                  className="w-28"
-                  aria-label="배정 라운드 수"
-                >
-                  <option value="all">전체 라운드</option>
-                  <option value="3">3라운드</option>
-                  <option value="4">4라운드</option>
-                  <option value="5">5라운드</option>
-                  <option value="6">6라운드</option>
-                  <option value="8">8라운드</option>
-                </Select>
-                <Select
-                  selectSize="sm"
-                  value={roundDurationMinutes}
-                  onChange={(e) => setRoundDurationMinutes(e.target.value)}
-                  className="w-24"
-                  aria-label="라운드 시간"
-                >
-                  <option value="10">10분</option>
-                  <option value="15">15분</option>
-                  <option value="20">20분</option>
-                  <option value="30">30분</option>
-                </Select>
-                <Button size="sm" variant="secondary" onClick={() => void handleGenerateAndSaveSchedule(false)}>
-                  <Sparkles className="w-4 h-4 mr-1" /> 확정 인원 배정
-                </Button>
-                <Button size="sm" variant="secondary" onClick={() => void handleGenerateAndSaveSchedule(true)}>
-                  <RefreshCw className="w-4 h-4 mr-1" /> 출석자 재배정
-                </Button>
-                <Button size="sm" variant="primary" onClick={() => startRoundWithTimer(Math.max(1, selectedEvent.current_round))}>
-                  라운드 시작
-                </Button>
-                <Button size="sm" variant="primary" onClick={() => startRoundWithTimer(selectedEvent.current_round + 1)}>
-                  다음 (+1R)
-                </Button>
-                <Button size="sm" variant="secondary" onClick={() => void handleMcTransition({ status: 'voting', round_ends_at: null })}>
-                  투표 오픈
-                </Button>
-                <Button size="sm" variant="secondary" onClick={() => void handleMcTransition({ status: 'finished', round_ends_at: null })}>
-                  파티 종료
-                </Button>
-              </div>
-            </div>
-          </div>
-
-          {displayedSlots.length > 0 && (
-            <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-2">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-semibold">
-                <span>
-                  {schedulePreview
-                    ? `배정 결과 (${schedulePreview.totalRounds}라운드 · 잔여 충돌 ${schedulePreview.conflicts.length}건)`
-                    : `저장된 배정표 (${displayedSlots.length}슬롯)`}
-                </span>
-                {schedulePreview && (
-                  <div className="flex flex-wrap gap-2">
-                    <StatusBadge status="success" size="sm">
-                      충돌 회피 {schedulePreview.conflictStats.avoidedConflictCount}건
-                    </StatusBadge>
-                    <StatusBadge status={schedulePreview.conflictStats.avoidanceRate >= 0.9 ? 'info' : 'warning'} size="sm">
-                      쾌적률 {Math.round(schedulePreview.conflictStats.avoidanceRate * 100)}%
-                    </StatusBadge>
-                  </div>
-                )}
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs">
-                {displayedSlots.slice(0, 18).map((s, idx) => (
-                  <div
-                    key={idx}
-                    className={`p-2 rounded border ${s.conflictReason ? 'border-amber-400 bg-amber-50' : 'border-slate-200'}`}
-                  >
-                    {s.roundNo}R · {s.isBye ? '휴식(Bye)' : `테이블 ${s.tableNo}`}
-                    {s.conflictReason && <div className="text-amber-700 font-medium">{s.conflictReason}</div>}
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
+        <DatingMcConsoleTab
+          selectedEvent={selectedEvent}
+          eventApps={eventApps}
+          displayedSlots={displayedSlots}
+          schedulePreview={schedulePreview}
+          requestedRoundsInput={requestedRoundsInput}
+          roundDurationMinutes={roundDurationMinutes}
+          countdownLabel={countdownLabel}
+          onRequestedRoundsChange={setRequestedRoundsInput}
+          onRoundDurationChange={setRoundDurationMinutes}
+          onGenerateSchedule={handleGenerateAndSaveSchedule}
+          onStartRound={startRoundWithTimer}
+          onMcTransition={handleMcTransition}
+        />
       )}
 
       {tab === 'matches' && orgId && selectedEvent && (
@@ -1089,44 +832,19 @@ export function RotationDatingHubView() {
       )}
 
       {tab === 'venues' && (
-        <div className="space-y-4">
-          <div className="flex justify-end">
-            <Button variant="primary" onClick={openCreateVenueModal}>제휴 라운지 추가</Button>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {venues.map((v) => (
-              <div key={v.id} className="rounded-xl border border-slate-200 bg-white p-4 space-y-1">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="font-semibold text-slate-900">
-                    {v.name} ({v.region ?? '지역 미지정'})
-                  </div>
-                  <div className="flex gap-1.5">
-                    <Button size="sm" variant="outline" onClick={() => openEditVenueModal(v)} aria-label="라운지 수정">
-                      <Edit3 className="w-3.5 h-3.5" />
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => setDeleteTarget({ kind: 'venue', id: v.id, name: v.name })}
-                      aria-label="라운지 삭제"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </Button>
-                  </div>
-                </div>
-                <div className="text-xs text-slate-500">{v.address ?? '-'} · 수용 {v.capacity}명</div>
-                <div className="text-xs text-slate-700 pt-1">
-                  대관료 <Money amount={v.rental_fee} /> · 1인 다과 <Money amount={v.snack_cost_per_person} />
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
+        <DatingVenuesTab
+          venues={venues}
+          onCreateVenue={openCreateVenueModal}
+          onEditVenue={openEditVenueModal}
+          onDeleteVenue={(v) => setDeleteTarget({ kind: 'venue', id: v.id, name: v.name })}
+        />
       )}
 
       <FormModal
         isOpen={eventModalOpen}
         onClose={() => setEventModalOpen(false)}
+        dirty={Boolean(newEventTitle.trim() || newBankInfo.trim())}
+        confirmClose={eventFormGuard.handleModalConfirmClose}
         title={editingEventId ? '로테이션 파티 회차 수정' : '새 로테이션 파티 회차 개설'}
         onSubmit={(e) => {
           e.preventDefault();
@@ -1138,12 +856,7 @@ export function RotationDatingHubView() {
         <div className="space-y-3">
           <div>
             <label className="block text-xs font-medium text-slate-700 mb-1">파티 제목</label>
-            <Input
-              value={newEventTitle}
-              onChange={(e) => setNewEventTitle(e.target.value)}
-              placeholder="예: 강남 직장인 와인 로테이션 12기"
-              required
-            />
+            <Input value={newEventTitle} onChange={(e) => setNewEventTitle(e.target.value)} placeholder="예: 강남 직장인 와인 로테이션 12기" required />
           </div>
           <div>
             <label className="block text-xs font-medium text-slate-700 mb-1">행사 일시</label>
@@ -1169,11 +882,7 @@ export function RotationDatingHubView() {
           </div>
           <div>
             <label className="block text-xs font-medium text-slate-700 mb-1">승인 시 안내 계좌</label>
-            <Input
-              value={newBankInfo}
-              onChange={(e) => setNewBankInfo(e.target.value)}
-              placeholder="예: 신한 110-xxx-xxxxxx (주)모아파티"
-            />
+            <Input value={newBankInfo} onChange={(e) => setNewBankInfo(e.target.value)} placeholder="예: 신한 110-xxx-xxxxxx (주)모아파티" />
           </div>
           {venues.length > 0 && (
             <div className="space-y-1">
@@ -1192,6 +901,8 @@ export function RotationDatingHubView() {
       <FormModal
         isOpen={venueModalOpen}
         onClose={() => setVenueModalOpen(false)}
+        dirty={Boolean(newVenueName.trim() || newVenueAddress.trim())}
+        confirmClose={venueFormGuard.handleModalConfirmClose}
         title={editingVenueId ? '제휴 라운지 수정' : '제휴 라운지 등록'}
         onSubmit={(e) => {
           e.preventDefault();
@@ -1293,6 +1004,9 @@ export function RotationDatingHubView() {
         app={noticeTarget}
         event={selectedEvent}
         venue={selectedVenue}
+        publicCode={currentOrganization?.public_code}
+        isRotatingToken={isSubmitting}
+        onRotateToken={handleRotateToken}
         onClose={() => setNoticeTarget(null)}
         onToast={showToast}
       />

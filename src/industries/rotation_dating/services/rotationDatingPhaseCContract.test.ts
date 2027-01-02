@@ -47,8 +47,10 @@ assert.ok(finSvc.includes('readPointsPolicySettings'));
 assert.ok(finSvc.includes('calculateNpsSummary'));
 
 const hub = readRel('src/industries/rotation_dating/ui/RotationDatingHubView.tsx');
-assert.ok(hub.includes('resolveFeePaymentState'));
-assert.ok(hub.includes('DatingFinanceAndNpsPanel'));
+const appsTab = readRel('src/industries/rotation_dating/ui/DatingApplicationsTab.tsx');
+const eventsTab = readRel('src/industries/rotation_dating/ui/DatingEventsTab.tsx');
+assert.ok(hub.includes('resolveFeePaymentState') || appsTab.includes('resolveFeePaymentState'));
+assert.ok(hub.includes('DatingFinanceAndNpsPanel') || eventsTab.includes('DatingFinanceAndNpsPanel'));
 assert.ok(hub.includes('ConfirmWithFinanceModal'));
 
 console.log('rotationDatingPhaseCContract.test.ts: ok');

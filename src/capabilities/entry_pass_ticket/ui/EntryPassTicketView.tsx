@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { todayIsoLocal } from '@/shared/utils/localDate';
 import { useList, useCreate } from '@refinedev/core';
 import {
-  renderEntryPassSvgTicket,
+  renderEntryPassSvgDataUri,
   type EntryPassTicket,
   type TicketType,
 } from '../domain/entryPassTicketEngine';
@@ -102,9 +102,10 @@ export const EntryPassTicketView: React.FC = () => {
               ✕
             </Button>
           </div>
-          <div
-            style={{ maxWidth: '400px', margin: '0 auto' }}
-            dangerouslySetInnerHTML={{ __html: renderEntryPassSvgTicket(previewTicket) }}
+          <img
+            src={renderEntryPassSvgDataUri(previewTicket)}
+            alt="모바일 입장 패스 QR 티켓"
+            style={{ display: 'block', width: '100%', maxWidth: '400px', margin: '0 auto' }}
           />
         </div>
       )}

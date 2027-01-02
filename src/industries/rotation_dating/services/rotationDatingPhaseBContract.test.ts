@@ -51,10 +51,11 @@ for (const fn of [
 
 // 4. Shared capability reuse in UI
 const hub = readRel('src/industries/rotation_dating/ui/RotationDatingHubView.tsx');
-assert.ok(hub.includes('evaluateAccessAttempt'));
+const appsTab = readRel('src/industries/rotation_dating/ui/DatingApplicationsTab.tsx');
+assert.ok(hub.includes('evaluateAccessAttempt') || appsTab.includes('evaluateAccessAttempt'));
 assert.ok(hub.includes('DatingMatchResultsPanel'));
 const modals = readRel('src/industries/rotation_dating/ui/DatingApplicationModals.tsx');
-assert.ok(modals.includes('renderEntryPassSvgTicket'));
+assert.ok(modals.includes('renderEntryPassSvgDataUri'));
 assert.ok(modals.includes('processTicketScan'));
 assert.ok(modals.includes('useClipboard'));
 assert.ok(!modals.includes('dangerouslySetInnerHTML'), 'Use safe SVG data URI instead of dangerouslySetInnerHTML');

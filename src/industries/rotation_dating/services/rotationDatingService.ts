@@ -544,3 +544,23 @@ export async function purgeExpiredDatingVerifyDoc(
   });
   if (rpcError) throw rpcError;
 }
+
+export async function rotateDatingApplicationToken(
+  organizationId: string,
+  applicationId: string
+): Promise<{ access_token: string; access_token_expires_at: string | null }> {
+  const { data, error } = await getCoreClient().rpc('rotate_dating_application_token', {
+    p_organization_id: organizationId,
+    p_application_id: applicationId,
+  });
+  if (error) throw error;
+  const obj = asRecord(data);
+  if (!obj.success || typeof obj.access_token !== 'string') {
+    throw new Error('전용 참여 링크 재발급에 실패했습니다.');
+  }
+  return {
+    access_token: obj.access_token,
+    access_token_expires_at:
+      typeof obj.access_token_expires_at === 'string' ? obj.access_token_expires_at : null,
+  };
+}

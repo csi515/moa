@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Check, Copy, ExternalLink, QrCode, Trash2 } from 'lucide-react';
+import { Check, Copy, ExternalLink, QrCode, RefreshCw, Trash2 } from 'lucide-react';
 import { Modal } from '@/shared/components/ui/Modal';
 import { FormModal } from '@/shared/components/ui/FormModal';
 import { Button } from '@/shared/components/ui/Button';
@@ -8,10 +8,11 @@ import { Select } from '@/shared/components/ui/Select';
 import { Textarea } from '@/shared/components/ui/Textarea';
 import { StatusBadge } from '@/shared/components/ui/StatusBadge';
 import { useClipboard } from '@/shared/hooks/useClipboard';
+import { formatIsoDateLocal, formatLocalDateTimeDisplay } from '@/shared/utils/localDate';
 import {
   issueEntryPassTicket,
   processTicketScan,
-  renderEntryPassSvgTicket,
+  renderEntryPassSvgDataUri,
 } from '@/capabilities/entry_pass_ticket/domain/entryPassTicketEngine';
 import {
   buildDatingNoticeText,
@@ -136,7 +137,7 @@ export function CancelAndWaitlistModal(props: {
                 {waitlistCandidate.customer_name} ({waitlistCandidate.gender === 'M' ? '남' : '여'})
               </div>
               <div className="text-xs text-slate-500">
-                대기 등록: {waitlistCandidate.created_at.slice(0, 16).replace('T', ' ')}
+                대기 등록: {formatLocalDateTimeDisplay(waitlistCandidate.created_at)}
               </div>
             </div>
             <Button
@@ -208,6 +209,10 @@ export function EntryPassQrModal(props: {
   const ticket = useMemo(() => {
     if (!app || !event) return null;
     const seatDigits = Number((app.seat_code ?? '').replace(/[^0-9]/g, '')) || 1;
+    const eventDateObj = new Date(event.event_date);
+    const localValidDate = Number.isNaN(eventDateObj.getTime())
+      ? event.event_date.slice(0, 10)
+      : formatIsoDateLocal(eventDateObj);
     const base = issueEntryPassTicket({
       id: app.id,
       organizationId: app.organization_id,
@@ -215,7 +220,7 @@ export function EntryPassQrModal(props: {
       customerName: `${app.customer?.name ?? '참가자'}${app.seat_code ? ` (${app.seat_code})` : ''}`,
       customerPhone: app.customer?.phone,
       ticketType: 'standard',
-      validDate: event.event_date.slice(0, 10),
+      validDate: localValidDate,
       price: Number(event.price ?? 0),
     });
     if (app.status === 'checked_in') {
@@ -226,12 +231,12 @@ export function EntryPassQrModal(props: {
 
   const svgDataUrl = useMemo(() => {
     if (!ticket) return '';
-    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(renderEntryPassSvgTicket(ticket))}`;
+    return renderEntryPassSvgDataUri(ticket);
   }, [ticket]);
 
   const scanPreview = useMemo(() => {
     if (!ticket || !event) return null;
-    return processTicketScan(ticket, event.event_date.slice(0, 10), 'check_in');
+    return processTicketScan(ticket, ticket.validDate, 'check_in');
   }, [ticket, event]);
 
   if (!app || !event || !ticket) return null;
@@ -277,10 +282,13 @@ export function DatingNoticeCopyModal(props: {
   app: DatingApplicationWithCustomer | null;
   event: DatingEventRow | null;
   venue: DatingVenueRow | null;
+  publicCode?: string | null;
+  isRotatingToken?: boolean;
+  onRotateToken?: (appId: string) => Promise<void>;
   onClose: () => void;
   onToast: (message: string, type: 'success' | 'error' | 'warning' | 'info') => void;
 }) {
-  const { isOpen, app, event, venue, onClose, onToast } = props;
+  const { isOpen, app, event, venue, publicCode, isRotatingToken = false, onRotateToken, onClose, onToast } = props;
   const defaultTemplate: DatingNoticeTemplateId =
     app?.status === 'confirmed' || app?.status === 'checked_in' ? 'confirmed_seat' : 'approved_payment';
   const [templateId, setTemplateId] = useState<DatingNoticeTemplateId>(defaultTemplate);
@@ -290,6 +298,13 @@ export function DatingNoticeCopyModal(props: {
   });
 
   if (!app || !event) return null;
+
+  const cleanCode = (publicCode || '').trim().toUpperCase();
+  const origin = typeof window !== 'undefined' ? window.location.origin : '';
+  const participantUrl =
+    cleanCode && app.access_token
+      ? `${origin}/c/${cleanCode}/dating?token=${encodeURIComponent(app.access_token)}`
+      : null;
 
   const rendered = buildDatingNoticeText(templateId, {
     venueName: venue?.name ?? '모아 파티',
@@ -301,6 +316,7 @@ export function DatingNoticeCopyModal(props: {
     bankInfo: event.bank_info,
     seatCode: app.seat_code,
     revealAt: event.reveal_at,
+    participantUrl,
   });
 
   return (
@@ -318,12 +334,28 @@ export function DatingNoticeCopyModal(props: {
           </Select>
         </div>
         <Textarea rows={9} value={rendered} readOnly />
-        <div className="flex justify-end gap-2">
-          <Button variant="secondary" onClick={onClose}>닫기</Button>
-          <Button variant="primary" onClick={() => void copy(rendered)}>
-            {copied ? <Check className="w-4 h-4 mr-1" /> : <Copy className="w-4 h-4 mr-1" />}
-            {copied ? '복사됨' : '클립보드 복사'}
-          </Button>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            {onRotateToken && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={isRotatingToken}
+                onClick={() => void onRotateToken(app.id)}
+              >
+                <RefreshCw className="w-3.5 h-3.5 mr-1" />
+                {isRotatingToken ? '재발급 중...' : '링크 재발급(기존 무효화)'}
+              </Button>
+            )}
+          </div>
+          <div className="flex gap-2">
+            <Button variant="secondary" onClick={onClose}>닫기</Button>
+            <Button variant="primary" onClick={() => void copy(rendered)}>
+              {copied ? <Check className="w-4 h-4 mr-1" /> : <Copy className="w-4 h-4 mr-1" />}
+              {copied ? '복사됨' : '클립보드 복사'}
+            </Button>
+          </div>
         </div>
       </div>
     </Modal>

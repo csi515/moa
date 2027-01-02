@@ -1239,6 +1239,33 @@ export type CoreFunctions = {
     };
     Returns: Json;
   };
+  submit_dating_nps_response: {
+    Args: {
+      p_access_token: string;
+      p_nps_score: number;
+      p_mc_rating?: number | null;
+      p_venue_rating?: number | null;
+      p_matching_rating?: number | null;
+      p_feedback_text?: string | null;
+    };
+    Returns: Json;
+  };
+  issue_dating_rejoin_pass: {
+    Args: {
+      p_organization_id: string;
+      p_application_id: string;
+      p_pass_name?: string;
+      p_validity_days?: number;
+    };
+    Returns: Json;
+  };
+  rotate_dating_application_token: {
+    Args: {
+      p_organization_id: string;
+      p_application_id: string;
+    };
+    Returns: Json;
+  };
   fn_book_event_plan_with_turnaround_atomic: {
     Args: {
       p_organization_id: string;

@@ -1,5 +1,11 @@
 import { getCoreClient, supabase } from '@/lib/supabase/client';
 import type { Json } from '@/lib/supabase/database.types';
+import {
+  buildAcceptAttribute,
+  DEFAULT_DOCUMENT_MAX_BYTES,
+  DOCUMENT_UPLOAD_ALLOWED_MIMES,
+  validateUploadFile,
+} from '@/shared/storage/uploadValidation';
 
 export interface PublicDatingEventItem {
   id: string;
@@ -52,27 +58,16 @@ export interface DatingParticipantVote {
   message: string | null;
 }
 
-export const DATING_VERIFY_DOC_MAX_BYTES = 10 * 1024 * 1024;
-export const DATING_VERIFY_DOC_ALLOWED_MIMES = [
-  'image/jpeg',
-  'image/png',
-  'image/webp',
-  'application/pdf',
-] as const;
-export const DATING_VERIFY_DOC_ACCEPT = DATING_VERIFY_DOC_ALLOWED_MIMES.join(',');
+export const DATING_VERIFY_DOC_MAX_BYTES = DEFAULT_DOCUMENT_MAX_BYTES;
+export const DATING_VERIFY_DOC_ALLOWED_MIMES = DOCUMENT_UPLOAD_ALLOWED_MIMES;
+export const DATING_VERIFY_DOC_ACCEPT = buildAcceptAttribute(DATING_VERIFY_DOC_ALLOWED_MIMES);
 
 export function validateDatingVerifyDocFile(file: { type: string; size: number }): string | null {
-  const mime = (file.type || '').trim().toLowerCase();
-  if (!DATING_VERIFY_DOC_ALLOWED_MIMES.includes(mime as (typeof DATING_VERIFY_DOC_ALLOWED_MIMES)[number])) {
-    return 'JPG, PNG, WebP 이미지 또는 PDF 파일만 업로드할 수 있습니다.';
-  }
-  if (!Number.isFinite(file.size) || file.size <= 0) {
-    return '빈 파일은 업로드할 수 없습니다.';
-  }
-  if (file.size > DATING_VERIFY_DOC_MAX_BYTES) {
-    return '파일 크기는 최대 10MB까지 업로드할 수 있습니다.';
-  }
-  return null;
+  return validateUploadFile(file, {
+    allowedMimes: DATING_VERIFY_DOC_ALLOWED_MIMES,
+    maxBytes: DATING_VERIFY_DOC_MAX_BYTES,
+    unsupportedMimeMessage: 'JPG, PNG, WebP 이미지 또는 PDF 파일만 업로드할 수 있습니다.',
+  });
 }
 
 export interface DatingParticipantBoard {
@@ -85,6 +80,7 @@ export interface DatingParticipantBoard {
     has_verify_doc: boolean;
     verify_status: string;
     verify_note: string | null;
+    has_submitted_nps: boolean;
   };
   event: {
     id: string;
@@ -95,6 +91,7 @@ export interface DatingParticipantBoard {
     round_ends_at: string | null;
     reveal_at: string;
     price: number;
+    nps_campaign_id: string | null;
     bank_info: string | null;
     venue_name: string | null;
     venue_address: string | null;
@@ -163,16 +160,18 @@ export async function broadcastDatingLiveState(
   }
 }
 
-export async function fetchPublicDatingEvents(
+export async function fetchPublicDatingEventsWithPolicy(
   organizationId: string
-): Promise<PublicDatingEventItem[]> {
+): Promise<{ events: PublicDatingEventItem[]; docRetentionDays: number }> {
   const { data, error } = await getCoreClient().rpc('get_public_dating_events', {
     p_organization_id: organizationId,
   });
   if (error) throw error;
   const obj = asRecord(data);
+  const rawDays = Number(obj.doc_retention_days ?? 30);
+  const docRetentionDays = Number.isFinite(rawDays) ? Math.min(365, Math.max(7, Math.round(rawDays))) : 30;
   const raw = Array.isArray(obj.events) ? obj.events : [];
-  return raw
+  const events = raw
     .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === 'object'))
     .map((e) => ({
       id: String(e.id ?? ''),
@@ -189,6 +188,14 @@ export async function fetchPublicDatingEvents(
       venue_name: typeof e.venue_name === 'string' ? e.venue_name : null,
       venue_region: typeof e.venue_region === 'string' ? e.venue_region : null,
     }));
+  return { events, docRetentionDays };
+}
+
+export async function fetchPublicDatingEvents(
+  organizationId: string
+): Promise<PublicDatingEventItem[]> {
+  const res = await fetchPublicDatingEventsWithPolicy(organizationId);
+  return res.events;
 }
 
 export async function submitPublicDatingApplication(
@@ -276,6 +283,7 @@ export async function fetchDatingParticipantBoard(
         has_verify_doc: Boolean(app.has_verify_doc),
         verify_status: typeof app.verify_status === 'string' ? app.verify_status : 'pending',
         verify_note: typeof app.verify_note === 'string' ? app.verify_note : null,
+        has_submitted_nps: Boolean(app.has_submitted_nps),
       },
       event: {
         id: String(ev.id ?? ''),
@@ -286,6 +294,7 @@ export async function fetchDatingParticipantBoard(
         round_ends_at: typeof ev.round_ends_at === 'string' ? ev.round_ends_at : null,
         reveal_at: String(ev.reveal_at ?? ''),
         price: Number(ev.price ?? 0),
+        nps_campaign_id: typeof ev.nps_campaign_id === 'string' ? ev.nps_campaign_id : null,
         bank_info: typeof ev.bank_info === 'string' ? ev.bank_info : null,
         venue_name: typeof ev.venue_name === 'string' ? ev.venue_name : null,
         venue_address: typeof ev.venue_address === 'string' ? ev.venue_address : null,
@@ -454,4 +463,30 @@ export async function uploadDatingVerifyDoc(
     throw new Error('증빙 서류 검증 저장에 실패했습니다. 다시 시도해 주세요.');
   }
 }
+
+export async function submitDatingNpsResponse(params: {
+  accessToken: string;
+  npsScore: number;
+  mcRating?: number | null;
+  venueRating?: number | null;
+  matchingRating?: number | null;
+  feedbackText?: string;
+}): Promise<{ success: boolean; sentiment?: string; error?: string }> {
+  const { data, error } = await getCoreClient().rpc('submit_dating_nps_response', {
+    p_access_token: params.accessToken.trim(),
+    p_nps_score: params.npsScore,
+    p_mc_rating: params.mcRating ?? null,
+    p_venue_rating: params.venueRating ?? null,
+    p_matching_rating: params.matchingRating ?? null,
+    p_feedback_text: params.feedbackText?.trim() || null,
+  });
+  if (error) throw error;
+  const obj = asRecord(data);
+  return {
+    success: Boolean(obj.success),
+    sentiment: typeof obj.sentiment === 'string' ? obj.sentiment : undefined,
+    error: typeof obj.error === 'string' ? obj.error : undefined,
+  };
+}
+
 

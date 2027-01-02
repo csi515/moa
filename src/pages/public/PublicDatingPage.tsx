@@ -10,10 +10,14 @@ import { StatusBadge } from '@/shared/components/ui/StatusBadge';
 import { Money } from '@/shared/components/ui/Money';
 import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
 import { AlertBanner } from '@/shared/components/ui/AlertBanner';
+import { EmptyState } from '@/shared/components/ui/EmptyState';
+import { useAsyncLock } from '@/shared/hooks/useAsyncLock';
 import { userFacingErrorMessage } from '@/shared/errors/userFacingError';
+import { formatLocalDateTimeDisplay } from '@/shared/utils/localDate';
+import { normalizeToE164 } from '@/shared/utils/phoneValidation';
 import {
   DATING_VERIFY_DOC_ACCEPT,
-  fetchPublicDatingEvents,
+  fetchPublicDatingEventsWithPolicy,
   submitPublicDatingApplication,
   uploadDatingVerifyDoc,
   validateDatingVerifyDocFile,
@@ -28,11 +32,12 @@ export function PublicDatingPage() {
 
   const [org, setOrg] = useState<PublicOrgInfo | null>(null);
   const [events, setEvents] = useState<PublicDatingEventItem[]>([]);
+  const [docRetentionDays, setDocRetentionDays] = useState<number>(30);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [selectedEventId, setSelectedEventId] = useState('');
-  const [submitting, setSubmitting] = useState(false);
+  const { isLocked: submitting, runWithLock } = useAsyncLock();
 
   const [name, setName] = useState('');
   const [gender, setGender] = useState<'M' | 'F'>('M');
@@ -62,8 +67,9 @@ export function PublicDatingPage() {
         return;
       }
       setOrg(found);
-      const evRows = await fetchPublicDatingEvents(found.id);
+      const { events: evRows, docRetentionDays: retention } = await fetchPublicDatingEventsWithPolicy(found.id);
       setEvents(evRows);
+      setDocRetentionDays(retention);
       const firstRecruiting = evRows.find((e) => e.status === 'recruiting');
       if (firstRecruiting) setSelectedEventId(firstRecruiting.id);
     } catch (err) {
@@ -79,7 +85,7 @@ export function PublicDatingPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!org || !selectedEventId || submitting) return;
+    if (!org || !selectedEventId) return;
     if (!agreedPrivacy) {
       setSubmitError('개인정보 및 증빙 자료 보존·자동 파기 정책에 동의해 주세요.');
       return;
@@ -89,6 +95,11 @@ export function PublicDatingPage() {
       setSubmitError('출생연도를 올바르게 입력해 주세요 (1950~2010).');
       return;
     }
+    const phoneNorm = normalizeToE164(phone);
+    if (!phoneNorm.isValid) {
+      setSubmitError('올바른 휴대폰 번호를 입력해 주세요 (예: 010-1234-5678).');
+      return;
+    }
     if (verifyFile) {
       const fileErr = validateDatingVerifyDocFile(verifyFile);
       if (fileErr) {
@@ -96,51 +107,50 @@ export function PublicDatingPage() {
         return;
       }
     }
-    setSubmitting(true);
-    setSubmitError(null);
-    try {
-      const keywords = blockedKeywords
-        .split(',')
-        .map((k) => k.trim())
-        .filter(Boolean);
-      const res = await submitPublicDatingApplication({
-        organizationId: org.id,
-        eventId: selectedEventId,
-        name,
-        gender,
-        birthYear: year,
-        phone,
-        contactId,
-        jobTitle,
-        companyName,
-        blockedKeywords: keywords,
-      });
-      if (!res.success || !res.access_token) {
-        setSubmitError(
-          res.error === 'ALREADY_APPLIED'
-            ? '이미 해당 회차에 신청하셨습니다.'
-            : res.error === 'BLACKLISTED_CUSTOMER'
-              ? '참가 제한 대상자로 신청이 불가합니다. 운영자에게 문의해 주세요.'
-              : res.error === 'EVENT_NOT_RECRUITING'
-                ? '현재 신청 모집 중인 회차가 아닙니다.'
-                : '신청 접수에 실패했습니다. 입력 내용을 확인해 주세요.'
-        );
-        return;
-      }
-      if (verifyFile) {
-        try {
-          await uploadDatingVerifyDoc(res.access_token, verifyFile);
-        } catch {
-          setSearchParams({ token: res.access_token, uploadError: '1' });
+    await runWithLock(async () => {
+      setSubmitError(null);
+      try {
+        const keywords = blockedKeywords
+          .split(',')
+          .map((k) => k.trim())
+          .filter(Boolean);
+        const res = await submitPublicDatingApplication({
+          organizationId: org.id,
+          eventId: selectedEventId,
+          name,
+          gender,
+          birthYear: year,
+          phone: phoneNorm.nationalDigits,
+          contactId,
+          jobTitle,
+          companyName,
+          blockedKeywords: keywords,
+        });
+        if (!res.success || !res.access_token) {
+          setSubmitError(
+            res.error === 'ALREADY_APPLIED'
+              ? '이미 해당 회차에 신청하셨습니다.'
+              : res.error === 'BLACKLISTED_CUSTOMER'
+                ? '참가 제한 대상자로 신청이 불가합니다. 운영자에게 문의해 주세요.'
+                : res.error === 'EVENT_NOT_RECRUITING'
+                  ? '현재 신청 모집 중인 회차가 아닙니다.'
+                  : '신청 접수에 실패했습니다. 입력 내용을 확인해 주세요.'
+          );
           return;
         }
+        if (verifyFile) {
+          try {
+            await uploadDatingVerifyDoc(res.access_token, verifyFile);
+          } catch {
+            setSearchParams({ token: res.access_token, uploadError: '1' });
+            return;
+          }
+        }
+        setSearchParams({ token: res.access_token });
+      } catch (err) {
+        setSubmitError(userFacingErrorMessage(err, '신청 제출 중 오류가 발생했습니다.'));
       }
-      setSearchParams({ token: res.access_token });
-    } catch (err) {
-      setSubmitError(userFacingErrorMessage(err, '신청 제출 중 오류가 발생했습니다.'));
-    } finally {
-      setSubmitting(false);
-    }
+    });
   };
 
   if (loading) {
@@ -153,10 +163,13 @@ export function PublicDatingPage() {
 
   if (errorMsg || !org) {
     return (
-      <div className="min-h-screen bg-slate-50 p-4 py-12 max-w-lg mx-auto">
+      <div className="min-h-screen bg-slate-50 p-4 py-12 max-w-lg mx-auto space-y-4">
         <AlertBanner variant="error" title="페이지를 열 수 없습니다">
           {errorMsg ?? '오류'}
         </AlertBanner>
+        <Button className="w-full min-h-[44px]" variant="secondary" onClick={() => void loadOrgAndEvents()}>
+          다시 시도
+        </Button>
       </div>
     );
   }
@@ -189,9 +202,11 @@ export function PublicDatingPage() {
         </header>
 
         {recruitingEvents.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
-            현재 모집 중인 회차가 없습니다. 다음 회차 오픈을 기다려 주세요.
-          </div>
+          <EmptyState
+            icon={<Calendar className="w-8 h-8" />}
+            title="현재 모집 중인 회차가 없습니다"
+            description="다음 회차 오픈을 기다려 주세요."
+          />
         ) : (
           <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
             <div className="space-y-2">
@@ -218,7 +233,7 @@ export function PublicDatingPage() {
                     <div className="text-xs text-slate-500 flex flex-wrap items-center gap-x-3 gap-y-1">
                       <span className="inline-flex items-center gap-1">
                         <Calendar className="w-3.5 h-3.5" />
-                        {ev.event_date.slice(0, 16).replace('T', ' ')}
+                        {formatLocalDateTimeDisplay(ev.event_date)}
                       </span>
                       {ev.venue_region && (
                         <span className="inline-flex items-center gap-1">
@@ -353,7 +368,7 @@ export function PublicDatingPage() {
                   className="mt-0.5 h-5 w-5 accent-slate-900 shrink-0"
                 />
                 <span>
-                  개인정보 수집·이용 및 본인 확인 서류의 <strong>행사 종료 후 자동 파기 정책(기본 30일)</strong>에 동의합니다.
+                  개인정보 수집·이용 및 본인 확인 서류의 <strong>행사 종료 후 자동 파기 정책(보존 기간 {docRetentionDays}일)</strong>에 동의합니다.
                 </span>
               </label>
             </div>

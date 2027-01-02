@@ -46,13 +46,14 @@ assert.ok(pubPage.includes('가리고 올려주세요'));
 
 // 5. Safe direct upload Edge Function contract (no anon bucket write, strict MIME/size/path guards)
 const fnCode = readRel('supabase/functions/dating-verify-doc-upload-url/index.ts');
+const sharedFileVal = readRel('supabase/functions/_shared/fileValidation.ts');
 assert.ok(fnCode.includes('createSignedUploadUrl'));
 assert.ok(fnCode.includes('SAFE_PATH_RE'));
 assert.ok(fnCode.includes('UPLOAD_ALLOWED_STATUSES'));
 assert.ok(fnCode.includes('MAX_FILE_BYTES'));
 assert.ok(fnCode.includes('UPLOAD_OBJECT_NOT_FOUND'));
-assert.ok(fnCode.includes('image/webp'));
-assert.ok(fnCode.includes('application/pdf'));
+assert.ok(sharedFileVal.includes('image/webp'));
+assert.ok(sharedFileVal.includes('application/pdf'));
 
 const statusSql = readRel('supabase/migrations/20270102031413_dating_phase_d_board_verify_status.sql');
 assert.ok(statusSql.includes("'has_verify_doc', v_customer.verify_doc_url IS NOT NULL"));

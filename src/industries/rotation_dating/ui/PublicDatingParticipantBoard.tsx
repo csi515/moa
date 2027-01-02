@@ -7,20 +7,33 @@ import {
   Heart,
   HeartHandshake,
   MapPin,
+  MessageSquareHeart,
   NotebookPen,
+  QrCode,
   RefreshCw,
   Upload,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase/client';
+import {
+  issueEntryPassTicket,
+  renderEntryPassSvgDataUri,
+} from '@/capabilities/entry_pass_ticket/domain/entryPassTicketEngine';
 import { Button } from '@/shared/components/ui/Button';
+import { Input } from '@/shared/components/ui/Input';
 import { Select } from '@/shared/components/ui/Select';
 import { Textarea } from '@/shared/components/ui/Textarea';
 import { StatusBadge } from '@/shared/components/ui/StatusBadge';
 import { Money } from '@/shared/components/ui/Money';
 import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
 import { AlertBanner } from '@/shared/components/ui/AlertBanner';
+import { useAsyncLock } from '@/shared/hooks/useAsyncLock';
 import { useClipboard } from '@/shared/hooks/useClipboard';
 import { userFacingErrorMessage } from '@/shared/errors/userFacingError';
+import {
+  formatIsoDateLocal,
+  formatLocalDateTimeDisplay,
+  formatRemainingCountdown,
+} from '@/shared/utils/localDate';
 import {
   DATING_VERIFY_DOC_ACCEPT,
   fetchDatingLiveStatePublic,
@@ -28,6 +41,7 @@ import {
   fetchDatingParticipantBoard,
   getDatingLiveChannelName,
   saveDatingParticipantMemo,
+  submitDatingNpsResponse,
   submitDatingParticipantVotes,
   uploadDatingVerifyDoc,
   validateDatingVerifyDocFile,
@@ -53,19 +67,8 @@ const APP_STATUS_LABEL: Record<string, { label: string; status: 'neutral' | 'inf
   cancelled: { label: '취소됨', status: 'danger' },
 };
 
-function formatCountdown(targetIso: string | null, nowMs: number): string | null {
-  if (!targetIso) return null;
-  const target = new Date(targetIso).getTime();
-  if (!Number.isFinite(target)) return null;
-  const diffSec = Math.max(0, Math.floor((target - nowMs) / 1000));
-  if (diffSec === 0) return '00:00';
-  const hh = Math.floor(diffSec / 3600);
-  const mm = Math.floor((diffSec % 3600) / 60);
-  const ss = diffSec % 60;
-  return hh > 0
-    ? `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`
-    : `${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
-}
+const formatCountdown = (targetIso: string | null, nowMs: number) =>
+  formatRemainingCountdown(targetIso, nowMs);
 
 export function PublicDatingParticipantBoard({
   accessToken,
@@ -86,19 +89,31 @@ export function PublicDatingParticipantBoard({
   const [board, setBoard] = useState<DatingParticipantBoard | null>(null);
   const [matches, setMatches] = useState<DatingMatchResultsPublic | null>(null);
   const [nowMs, setNowMs] = useState(() => Date.now());
-  const [saving, setSaving] = useState(false);
+  const { isLocked: saving, runWithLock: runSaveLock } = useAsyncLock();
   const [pendingVerifyFile, setPendingVerifyFile] = useState<File | null>(null);
-  const [uploadingDoc, setUploadingDoc] = useState(false);
+  const { isLocked: uploadingDoc, runWithLock: runUploadLock } = useAsyncLock();
+  const [showQrPass, setShowQrPass] = useState(true);
 
   // Memo form state
   const [memoTargetId, setMemoTargetId] = useState('');
   const [memoRating, setMemoRating] = useState('5');
   const [memoNote, setMemoNote] = useState('');
 
-  // 1~3 choice voting state
+  // 1~3 choice voting state + optional match message per rank
   const [voteRank1, setVoteRank1] = useState('');
   const [voteRank2, setVoteRank2] = useState('');
   const [voteRank3, setVoteRank3] = useState('');
+  const [voteMsg1, setVoteMsg1] = useState('');
+  const [voteMsg2, setVoteMsg2] = useState('');
+  const [voteMsg3, setVoteMsg3] = useState('');
+
+  // 10-second NPS survey state
+  const [npsScore, setNpsScore] = useState<number>(9);
+  const [mcRating, setMcRating] = useState('5');
+  const [venueRating, setVenueRating] = useState('5');
+  const [matchingRating, setMatchingRating] = useState('5');
+  const [npsFeedback, setNpsFeedback] = useState('');
+  const [submittingNps, setSubmittingNps] = useState(false);
 
   const { copied, copy } = useClipboard({
     onSuccess: () => setFeedback({ text: '클립보드에 복사되었습니다.', tone: 'success' }),
@@ -113,7 +128,11 @@ export function PublicDatingParticipantBoard({
         fetchDatingMatchResultsPublic(accessToken),
       ]);
       if (!bRes.success || !bRes.board) {
-        setErrorMsg('유효하지 않거나 만료된 참가 링크입니다.');
+        setErrorMsg(
+          bRes.error === 'TOKEN_EXPIRED'
+            ? '보존 기간이 지나 만료된 참가 링크입니다. 운영자에게 문의해 주세요.'
+            : '유효하지 않거나 만료된 참가 링크입니다.'
+        );
         setBoard(null);
         return;
       }
@@ -121,29 +140,43 @@ export function PublicDatingParticipantBoard({
       if (mRes.success && mRes.data) {
         setMatches(mRes.data);
       }
+      if (bRes.board.application.status === 'checked_in') {
+        setShowQrPass(false);
+      }
 
       const defaultPartner = bRes.board.current_assignment?.partner_app_id;
-      if (defaultPartner && !memoTargetId) {
-        setMemoTargetId(defaultPartner);
+      if (defaultPartner) {
+        setMemoTargetId((prev) => prev || defaultPartner);
       }
 
       const existingVotes = bRes.board.my_votes;
-      const r1 = existingVotes.find((v) => v.rank === 1)?.target_app_id ?? '';
-      const r2 = existingVotes.find((v) => v.rank === 2)?.target_app_id ?? '';
-      const r3 = existingVotes.find((v) => v.rank === 3)?.target_app_id ?? '';
-      setVoteRank1(r1);
-      setVoteRank2(r2);
-      setVoteRank3(r3);
+      const v1 = existingVotes.find((v) => v.rank === 1);
+      const v2 = existingVotes.find((v) => v.rank === 2);
+      const v3 = existingVotes.find((v) => v.rank === 3);
+      setVoteRank1(v1?.target_app_id ?? '');
+      setVoteRank2(v2?.target_app_id ?? '');
+      setVoteRank3(v3?.target_app_id ?? '');
+      setVoteMsg1(v1?.message ?? '');
+      setVoteMsg2(v2?.message ?? '');
+      setVoteMsg3(v3?.message ?? '');
     } catch (err) {
       setErrorMsg(userFacingErrorMessage(err, '참가 정보를 불러오지 못했습니다.'));
     } finally {
       setLoading(false);
     }
-  }, [accessToken, memoTargetId]);
+  }, [accessToken]);
 
   useEffect(() => {
     void loadBoard();
   }, [loadBoard]);
+
+  // Auto-load existing memo when switching target or refreshing memos
+  useEffect(() => {
+    if (!memoTargetId || !board) return;
+    const existing = board.memos.find((m) => m.target_app_id === memoTargetId);
+    setMemoRating(existing?.rating ? String(existing.rating) : '5');
+    setMemoNote(existing?.note ?? '');
+  }, [memoTargetId, board?.memos]);
 
   // Subscribe to Realtime broadcast channel for instant round/timer transitions
   // + lightweight 30s RPC polling fallback from the minimal live state projection
@@ -214,34 +247,57 @@ export function PublicDatingParticipantBoard({
     [matches, nowMs]
   );
 
+  const qrTicketDataUri = useMemo(() => {
+    if (!board) return null;
+    const st = board.application.status;
+    if (st !== 'confirmed' && st !== 'checked_in') return null;
+    const seqDigits = Number((board.application.seat_code ?? '').replace(/\D+/g, '')) || 1;
+    const eventDateObj = new Date(board.event.event_date);
+    const localValidDate = Number.isNaN(eventDateObj.getTime())
+      ? board.event.event_date.slice(0, 10)
+      : formatIsoDateLocal(eventDateObj);
+    const ticket = issueEntryPassTicket({
+      id: board.application.id,
+      organizationId: board.event.id,
+      sequence: seqDigits,
+      customerName: board.application.name
+        ? `${board.application.name}${board.application.seat_code ? ` (${board.application.seat_code})` : ''}`
+        : board.application.seat_code ?? '참가자',
+      ticketType: 'standard',
+      validDate: localValidDate,
+      price: board.event.price,
+    });
+    return {
+      ticketNumber: ticket.ticketNumber,
+      src: renderEntryPassSvgDataUri(ticket),
+    };
+  }, [board]);
+
   const currentUrl = typeof window !== 'undefined' ? window.location.href : '';
 
   const handleSaveMemo = async () => {
-    if (!memoTargetId || saving) return;
-    setSaving(true);
-    try {
-      const ok = await saveDatingParticipantMemo(accessToken, memoTargetId, Number(memoRating) || null, memoNote);
-      if (ok) {
-        setFeedback({ text: '개인 메모가 저장되었습니다. (본인만 열람 가능)', tone: 'success' });
-        setMemoNote('');
-        await loadBoard();
-      } else {
-        setFeedback({ text: '메모 저장에 실패했습니다.', tone: 'error' });
+    if (!memoTargetId) return;
+    await runSaveLock(async () => {
+      try {
+        const ok = await saveDatingParticipantMemo(accessToken, memoTargetId, Number(memoRating) || null, memoNote);
+        if (ok) {
+          setFeedback({ text: '개인 메모가 저장되었습니다. (본인만 열람 가능)', tone: 'success' });
+          await loadBoard();
+        } else {
+          setFeedback({ text: '메모 저장에 실패했습니다.', tone: 'error' });
+        }
+      } catch (err) {
+        setFeedback({ text: userFacingErrorMessage(err, '메모 저장 중 오류가 발생했습니다.'), tone: 'error' });
       }
-    } catch (err) {
-      setFeedback({ text: userFacingErrorMessage(err, '메모 저장 중 오류가 발생했습니다.'), tone: 'error' });
-    } finally {
-      setSaving(false);
-    }
+    });
   };
 
   const handleSubmitVotes = async () => {
-    if (saving) return;
     const picks = [
-      voteRank1 ? { target_app_id: voteRank1, rank: 1 } : null,
-      voteRank2 ? { target_app_id: voteRank2, rank: 2 } : null,
-      voteRank3 ? { target_app_id: voteRank3, rank: 3 } : null,
-    ].filter((v): v is { target_app_id: string; rank: number } => Boolean(v));
+      voteRank1 ? { target_app_id: voteRank1, rank: 1, message: voteMsg1 } : null,
+      voteRank2 ? { target_app_id: voteRank2, rank: 2, message: voteMsg2 } : null,
+      voteRank3 ? { target_app_id: voteRank3, rank: 3, message: voteMsg3 } : null,
+    ].filter((v): v is { target_app_id: string; rank: number; message: string } => Boolean(v));
 
     const uniqueTargets = new Set(picks.map((p) => p.target_app_id));
     if (uniqueTargets.size !== picks.length) {
@@ -249,48 +305,84 @@ export function PublicDatingParticipantBoard({
       return;
     }
 
-    setSaving(true);
+    await runSaveLock(async () => {
+      try {
+        const res = await submitDatingParticipantVotes(accessToken, picks);
+        if (!res.success) {
+          setFeedback({
+            text:
+              res.error === 'VOTING_CLOSED'
+                ? '아직 투표 시간이 아니거나 종료되었습니다.'
+                : res.error === 'TOKEN_EXPIRED'
+                  ? '만료된 참가 링크입니다. 운영자에게 링크 재발급을 요청해 주세요.'
+                  : res.error === 'DUPLICATE_SELECTION'
+                    ? '1~3지망에 중복된 대상 또는 순위가 있습니다.'
+                    : res.error === 'NOT_CONFIRMED'
+                      ? '확정된 참가자만 투표할 수 있습니다.'
+                      : '투표 제출에 실패했습니다. 기존 선택은 그대로 유지됩니다.',
+            tone: 'error',
+          });
+          return;
+        }
+        setFeedback({ text: '지망 투표가 정상 제출되었습니다! 공개 시각을 기다려 주세요.', tone: 'success' });
+        await loadBoard();
+      } catch (err) {
+        setFeedback({ text: userFacingErrorMessage(err, '투표 제출 중 오류가 발생했습니다.'), tone: 'error' });
+      }
+    });
+  };
+
+  const handleSubmitNps = async () => {
+    if (submittingNps) return;
+    setSubmittingNps(true);
     try {
-      const res = await submitDatingParticipantVotes(accessToken, picks);
+      const res = await submitDatingNpsResponse({
+        accessToken,
+        npsScore,
+        mcRating: Number(mcRating) || null,
+        venueRating: Number(venueRating) || null,
+        matchingRating: Number(matchingRating) || null,
+        feedbackText: npsFeedback,
+      });
       if (!res.success) {
         setFeedback({
           text:
-            res.error === 'VOTING_CLOSED'
-              ? '아직 투표 시간이 아니거나 종료되었습니다.'
-              : res.error === 'NOT_CONFIRMED'
-                ? '확정된 참가자만 투표할 수 있습니다.'
-                : '투표 제출에 실패했습니다.',
+            res.error === 'ALREADY_SUBMITTED'
+              ? '이미 만족도 설문을 제출해 주셨습니다.'
+              : res.error === 'EVENT_NOT_FINISHED'
+                ? '투표 또는 종료 단계에서만 설문 참여가 가능합니다.'
+                : '설문 제출에 실패했습니다. 잠시 후 다시 시도해 주세요.',
           tone: 'error',
         });
         return;
       }
-      setFeedback({ text: '지망 투표가 정상 제출되었습니다! 공개 시각을 기다려 주세요.', tone: 'success' });
+      setFeedback({ text: '소중한 후기 감사합니다! 다음 회차 운영에 반영하겠습니다.', tone: 'success' });
+      setNpsFeedback('');
       await loadBoard();
     } catch (err) {
-      setFeedback({ text: userFacingErrorMessage(err, '투표 제출 중 오류가 발생했습니다.'), tone: 'error' });
+      setFeedback({ text: userFacingErrorMessage(err, '설문 제출 중 오류가 발생했습니다.'), tone: 'error' });
     } finally {
-      setSaving(false);
+      setSubmittingNps(false);
     }
   };
 
   const handleUploadVerifyDoc = async () => {
-    if (!pendingVerifyFile || uploadingDoc) return;
+    if (!pendingVerifyFile) return;
     const validationErr = validateDatingVerifyDocFile(pendingVerifyFile);
     if (validationErr) {
       setFeedback({ text: validationErr, tone: 'error' });
       return;
     }
-    setUploadingDoc(true);
-    try {
-      await uploadDatingVerifyDoc(accessToken, pendingVerifyFile);
-      setPendingVerifyFile(null);
-      setFeedback({ text: '증빙 서류가 안전하게 제출되었습니다. 운영자 심사를 기다려 주세요.', tone: 'success' });
-      await loadBoard();
-    } catch (err) {
-      setFeedback({ text: userFacingErrorMessage(err, '서류 업로드에 실패했습니다. 다시 시도해 주세요.'), tone: 'error' });
-    } finally {
-      setUploadingDoc(false);
-    }
+    await runUploadLock(async () => {
+      try {
+        await uploadDatingVerifyDoc(accessToken, pendingVerifyFile);
+        setPendingVerifyFile(null);
+        setFeedback({ text: '증빙 서류가 안전하게 제출되었습니다. 운영자 심사를 기다려 주세요.', tone: 'success' });
+        await loadBoard();
+      } catch (err) {
+        setFeedback({ text: userFacingErrorMessage(err, '서류 업로드에 실패했습니다. 다시 시도해 주세요.'), tone: 'error' });
+      }
+    });
   };
 
   if (loading) {
@@ -329,7 +421,7 @@ export function PublicDatingParticipantBoard({
             <p className="text-xs font-medium text-slate-500">{orgName}</p>
             <h1 className="text-lg font-bold text-slate-900">{board.event.title}</h1>
             <p className="text-xs text-slate-500 mt-0.5">
-              일시: {board.event.event_date.slice(0, 16).replace('T', ' ')}
+              일시: {formatLocalDateTimeDisplay(board.event.event_date)}
             </p>
           </div>
           <StatusBadge status={stMeta.status}>{stMeta.label}</StatusBadge>
@@ -471,6 +563,37 @@ export function PublicDatingParticipantBoard({
         </div>
       )}
 
+      {qrTicketDataUri && (
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+              <QrCode className="w-4 h-4 text-slate-700" />
+              <span>내 입장 QR 티켓</span>
+            </div>
+            <Button
+              size="sm"
+              variant="outline"
+              className="min-h-[44px]"
+              onClick={() => setShowQrPass((prev) => !prev)}
+            >
+              {showQrPass ? '접기' : '티켓 보기'}
+            </Button>
+          </div>
+          {showQrPass && (
+            <div className="flex flex-col items-center gap-2 pt-1">
+              <img
+                src={qrTicketDataUri.src}
+                alt="내 입장 QR 티켓"
+                className="w-full max-w-[260px] rounded-xl border border-slate-200"
+              />
+              <p className="text-[11px] text-slate-500 text-center tabular-nums">
+                입장 시 운영자 데스크에 좌석 코드({board.application.seat_code ?? '배정 대기'}) 또는 티켓 번호({qrTicketDataUri.ticketNumber})를 제시해 주세요.
+              </p>
+            </div>
+          )}
+        </div>
+      )}
+
       {isConfirmed && board.current_assignment && (
         <div className="rounded-2xl border border-slate-200 bg-white p-4 space-y-2">
           <div className="text-sm font-semibold text-slate-900">현재 라운드 테이블 배정</div>
@@ -532,15 +655,23 @@ export function PublicDatingParticipantBoard({
             메모 저장
           </Button>
           {board.memos.length > 0 && (
-            <div className="space-y-1.5 pt-1 border-t border-slate-100">
+            <div className="space-y-1.5 pt-2 border-t border-slate-100">
               {board.memos.map((m) => {
                 const cand = board.candidates.find((c) => c.app_id === m.target_app_id);
+                const isSelected = memoTargetId === m.target_app_id;
                 return (
-                  <div key={m.target_app_id} className="text-xs text-slate-600 flex justify-between gap-2">
-                    <span className="font-semibold text-slate-800">{cand?.seat_code ?? '상대'}</span>
+                  <button
+                    key={m.target_app_id}
+                    type="button"
+                    onClick={() => setMemoTargetId(m.target_app_id)}
+                    className={`w-full text-left text-xs px-2.5 py-2 rounded-lg min-h-[44px] flex items-center justify-between gap-2 transition-colors ${
+                      isSelected ? 'bg-slate-100 text-slate-900' : 'text-slate-600 hover:bg-slate-50'
+                    }`}
+                  >
+                    <span className="font-semibold text-slate-800 shrink-0">{cand?.seat_code ?? '상대'}</span>
                     <span className="flex-1 truncate">{m.note ?? '-'}</span>
-                    <span className="tabular-nums text-amber-600">{m.rating ? `${m.rating}점` : ''}</span>
-                  </div>
+                    <span className="tabular-nums text-amber-600 shrink-0">{m.rating ? `${m.rating}점` : ''}</span>
+                  </button>
                 );
               })}
             </div>
@@ -555,16 +686,17 @@ export function PublicDatingParticipantBoard({
             <span>1~3지망 최종 선택 투표</span>
           </div>
           {[
-            { label: '1지망', value: voteRank1, setter: setVoteRank1 },
-            { label: '2지망', value: voteRank2, setter: setVoteRank2 },
-            { label: '3지망', value: voteRank3, setter: setVoteRank3 },
+            { label: '1지망', value: voteRank1, setter: setVoteRank1, msg: voteMsg1, setMsg: setVoteMsg1 },
+            { label: '2지망', value: voteRank2, setter: setVoteRank2, msg: voteMsg2, setMsg: setVoteMsg2 },
+            { label: '3지망', value: voteRank3, setter: setVoteRank3, msg: voteMsg3, setMsg: setVoteMsg3 },
           ].map((slot) => (
-            <div key={slot.label} className="space-y-1">
+            <div key={slot.label} className="space-y-1.5">
               <label className="text-xs font-medium text-slate-700">{slot.label}</label>
               <Select
                 className="min-h-[44px]"
                 value={slot.value}
                 onChange={(e) => slot.setter(e.target.value)}
+                aria-label={`${slot.label} 선택`}
               >
                 <option value="">선택 안 함</option>
                 {board.candidates.map((c) => (
@@ -573,11 +705,55 @@ export function PublicDatingParticipantBoard({
                   </option>
                 ))}
               </Select>
+              {slot.value && (
+                <Input
+                  className="min-h-[44px]"
+                  maxLength={120}
+                  value={slot.msg}
+                  onChange={(e) => slot.setMsg(e.target.value)}
+                  placeholder={`${slot.label} 매칭 성사 시 상대에게 전할 한마디 (선택)`}
+                  aria-label={`${slot.label} 메시지`}
+                />
+              )}
             </div>
           ))}
           <Button className="w-full min-h-[44px]" variant="primary" disabled={saving} onClick={() => void handleSubmitVotes()}>
             선택 제출하기
           </Button>
+        </div>
+      )}
+
+      {!canVote && board.my_votes.length > 0 && (
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+              <Heart className="w-4 h-4 text-rose-500" />
+              <span>내가 제출한 선택 요약</span>
+            </div>
+            <StatusBadge status="neutral" size="sm">투표 마감</StatusBadge>
+          </div>
+          <div className="space-y-1.5">
+            {board.my_votes.map((v) => {
+              const cand = board.candidates.find((c) => c.app_id === v.target_app_id);
+              return (
+                <div
+                  key={`${v.rank}-${v.target_app_id}`}
+                  className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-700 space-y-0.5"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-semibold text-slate-900">{v.rank}지망</span>
+                    <span>
+                      {cand?.seat_code ?? '상대'}
+                      {cand?.job_title ? ` · ${cand.job_title}` : ''}
+                    </span>
+                  </div>
+                  {v.message && (
+                    <p className="text-slate-500">내 한마디: “{v.message}”</p>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         </div>
       )}
 
@@ -596,7 +772,7 @@ export function PublicDatingParticipantBoard({
           {!matches.revealed ? (
             <p className="text-xs text-slate-500">
               매칭 결과와 상호 매칭 상대의 연락처는 공개 시각(
-              {matches.reveal_at.slice(0, 16).replace('T', ' ')}) 이후에만 확인됩니다.
+              {formatLocalDateTimeDisplay(matches.reveal_at)}) 이후에만 확인됩니다.
             </p>
           ) : matches.matches.length === 0 ? (
             <p className="text-sm text-slate-600 py-2">
@@ -612,6 +788,11 @@ export function PublicDatingParticipantBoard({
                     </span>
                     <span className="text-xs text-slate-600">{m.job_title ?? ''}</span>
                   </div>
+                  {m.message && (
+                    <p className="text-xs text-slate-700 bg-white/80 border border-rose-100 rounded-lg px-2.5 py-2">
+                      “{m.message}”
+                    </p>
+                  )}
                   {m.contact_id && (
                     <div className="flex items-center justify-between gap-2 pt-1">
                       <span className="text-xs font-mono text-rose-800">{m.contact_id}</span>
@@ -622,6 +803,95 @@ export function PublicDatingParticipantBoard({
                   )}
                 </div>
               ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {isConfirmed && (board.event.status === 'finished' || board.event.status === 'voting') && board.event.nps_campaign_id && (
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+              <MessageSquareHeart className="w-4 h-4 text-slate-700" />
+              <span>10초 만족도 설문 (NPS)</span>
+            </div>
+            {board.application.has_submitted_nps && (
+              <StatusBadge status="success" size="sm">제출 완료</StatusBadge>
+            )}
+          </div>
+
+          {board.application.has_submitted_nps ? (
+            <p className="text-xs text-slate-600">
+              소중한 응답이 정상 접수되었습니다. 참여해 주셔서 감사합니다!
+            </p>
+          ) : (
+            <div className="space-y-3">
+              <div className="space-y-1.5">
+                <p className="text-xs font-medium text-slate-700">
+                  지인에게 이번 모임을 추천하실 의향은 몇 점인가요? (0~10점)
+                </p>
+                <div className="grid grid-cols-6 gap-1.5">
+                  {Array.from({ length: 11 }, (_, idx) => {
+                    const selected = npsScore === idx;
+                    return (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => setNpsScore(idx)}
+                        className={`min-h-[44px] rounded-lg border text-sm font-semibold tabular-nums transition-colors ${
+                          selected
+                            ? 'bg-slate-900 text-white border-slate-900'
+                            : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                        }`}
+                      >
+                        {idx}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-3 gap-2">
+                <div>
+                  <label className="block text-[11px] font-medium text-slate-600 mb-1">진행/MC</label>
+                  <Select className="min-h-[44px]" value={mcRating} onChange={(e) => setMcRating(e.target.value)} aria-label="진행/MC 평점">
+                    {[5, 4, 3, 2, 1].map((n) => (
+                      <option key={n} value={String(n)}>{n}점</option>
+                    ))}
+                  </Select>
+                </div>
+                <div>
+                  <label className="block text-[11px] font-medium text-slate-600 mb-1">장소/분위기</label>
+                  <Select className="min-h-[44px]" value={venueRating} onChange={(e) => setVenueRating(e.target.value)} aria-label="장소/분위기 평점">
+                    {[5, 4, 3, 2, 1].map((n) => (
+                      <option key={n} value={String(n)}>{n}점</option>
+                    ))}
+                  </Select>
+                </div>
+                <div>
+                  <label className="block text-[11px] font-medium text-slate-600 mb-1">매칭 구성</label>
+                  <Select className="min-h-[44px]" value={matchingRating} onChange={(e) => setMatchingRating(e.target.value)} aria-label="매칭 구성 평점">
+                    {[5, 4, 3, 2, 1].map((n) => (
+                      <option key={n} value={String(n)}>{n}점</option>
+                    ))}
+                  </Select>
+                </div>
+              </div>
+
+              <Textarea
+                rows={2}
+                value={npsFeedback}
+                onChange={(e) => setNpsFeedback(e.target.value)}
+                placeholder="좋았던 점이나 개선이 필요한 부분을 자유롭게 남겨주세요 (선택)"
+              />
+              <Button
+                className="w-full min-h-[44px]"
+                variant="primary"
+                disabled={submittingNps}
+                onClick={() => void handleSubmitNps()}
+              >
+                {submittingNps ? '제출 중...' : '만족도 설문 제출하기'}
+              </Button>
             </div>
           )}
         </div>

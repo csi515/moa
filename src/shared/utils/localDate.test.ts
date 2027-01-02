@@ -15,8 +15,10 @@ import {
   formatBirthDateWithAge,
   formatIsoDateLocal,
   lastDayOfYearMonth,
+  formatLocalDateTimeDisplay,
   formatLocalDateTimeInput,
   formatKoreanDateLocal,
+  formatRemainingCountdown,
   instantFromBusinessLocal,
   resolveIanaTimezone,
   startOfLocalDay,
@@ -167,6 +169,22 @@ function run() {
   };
   walk(srcRoot);
   assert.deepEqual(offenders, [], `UTC date slice found (use toBusinessDateString / formatLocalDateTimeInput): ${offenders.join(', ')}`);
+
+  // datetime 표시 포맷 및 카운트다운 검증
+  assert.equal(formatLocalDateTimeDisplay('2026-09-24T07:05:00'), '2026-09-24 07:05');
+  assert.equal(formatLocalDateTimeDisplay(''), '-');
+  assert.equal(formatLocalDateTimeDisplay(null, '미정'), '미정');
+  const utcDt = new Date('2026-09-23T22:05:00.000Z');
+  assert.equal(
+    formatLocalDateTimeDisplay('2026-09-23T22:05:00.000Z'),
+    `${localYmd(utcDt)} ${String(utcDt.getHours()).padStart(2, '0')}:${String(utcDt.getMinutes()).padStart(2, '0')}`
+  );
+  const baseMs = new Date('2026-09-24T10:00:00Z').getTime();
+  assert.equal(formatRemainingCountdown('2026-09-24T10:05:09Z', baseMs), '05:09');
+  assert.equal(formatRemainingCountdown('2026-09-24T11:05:09Z', baseMs), '01:05:09');
+  assert.equal(formatRemainingCountdown('2026-09-24T10:05:09Z', baseMs, { alwaysShowHours: true }), '00:05:09');
+  assert.equal(formatRemainingCountdown('2026-09-24T09:59:59Z', baseMs, { zeroLabel: '종료(00:00)' }), '종료(00:00)');
+  assert.equal(formatRemainingCountdown(null, baseMs), null);
 
   console.log('localDate.test.ts: ok');
 }

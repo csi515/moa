@@ -267,3 +267,31 @@ export async function updateOrgPointsPolicy(
     earnRatePercent: Number(obj.earnRatePercent ?? next.earnRatePercent),
   };
 }
+
+export async function issueDatingRejoinPass(params: {
+  organizationId: string;
+  applicationId: string;
+  passName?: string;
+  validityDays?: number;
+}): Promise<{
+  success: boolean;
+  passId: string;
+  alreadyIssued: boolean;
+  expiresAt?: string;
+}> {
+  const { data, error } = await getCoreClient().rpc('issue_dating_rejoin_pass', {
+    p_organization_id: params.organizationId,
+    p_application_id: params.applicationId,
+    p_pass_name: params.passName ?? '로테이션 파티 재참가 할인권',
+    p_validity_days: params.validityDays ?? 90,
+  });
+  if (error) throw error;
+  const obj = asRecord(data);
+  return {
+    success: Boolean(obj.success),
+    passId: String(obj.pass_id ?? ''),
+    alreadyIssued: Boolean(obj.already_issued),
+    expiresAt: typeof obj.expires_at === 'string' ? obj.expires_at : undefined,
+  };
+}
+

@@ -283,3 +283,57 @@ export function lastDayOfYearMonth(yearMonth: string): number {
   if (month < 1 || month > 12) return 28;
   return new Date(year, month, 0).getDate();
 }
+
+/**
+ * ISO/timestamptz 문자열을 브라우저 로컬 시각 `YYYY-MM-DD HH:mm` 형식으로 변환한다.
+ * 타임존 오프셋(`Z` 또는 `+HH:mm`)이 없는 로컬 벽시계 문자열은 그대로 `YYYY-MM-DD HH:mm`으로 정규화한다.
+ */
+export function formatLocalDateTimeDisplay(
+  isoDateTime?: string | null,
+  fallback = '-'
+): string {
+  if (!isoDateTime || !isoDateTime.trim()) return fallback;
+  const raw = isoDateTime.trim();
+  const hasOffset = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(raw);
+  if (!hasOffset) {
+    const m = /^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2})/.exec(raw);
+    if (m) return `${m[1]} ${m[2]}`;
+  }
+  const parsed = new Date(raw);
+  if (Number.isNaN(parsed.getTime())) {
+    return raw.slice(0, 16).replace('T', ' ');
+  }
+  const ymd = formatIsoDateLocal(parsed);
+  const hh = String(parsed.getHours()).padStart(2, '0');
+  const mm = String(parsed.getMinutes()).padStart(2, '0');
+  return `${ymd} ${hh}:${mm}`;
+}
+
+export interface CountdownFormatOptions {
+  /** 0초 도달 시 표시할 문자열 (기본 `'00:00'`) */
+  zeroLabel?: string;
+  /** 1시간 미만일 때도 항상 `HH:mm:ss`로 표시할지 여부 */
+  alwaysShowHours?: boolean;
+}
+
+/**
+ * 목표 시각까지의 남은 시간을 `HH:mm:ss` 또는 `mm:ss` 카운트다운 문자열로 포맷한다.
+ */
+export function formatRemainingCountdown(
+  targetIso: string | null | undefined,
+  nowMs: number,
+  options?: CountdownFormatOptions
+): string | null {
+  if (!targetIso) return null;
+  const target = new Date(targetIso).getTime();
+  if (!Number.isFinite(target)) return null;
+  const diffSec = Math.max(0, Math.floor((target - nowMs) / 1000));
+  if (diffSec === 0) return options?.zeroLabel ?? '00:00';
+  const hh = Math.floor(diffSec / 3600);
+  const mm = Math.floor((diffSec % 3600) / 60);
+  const ss = diffSec % 60;
+  if (hh > 0 || options?.alwaysShowHours) {
+    return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
+  }
+  return `${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
+}

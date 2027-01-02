@@ -222,3 +222,10 @@ export function renderEntryPassSvgTicket(ticket: EntryPassTicket): string {
 </svg>
   `.trim();
 }
+
+/**
+ * 4. XSS 방어를 위해 <img> src 로 안전하게 바인딩하는 SVG Data URI 변환 헬퍼
+ */
+export function renderEntryPassSvgDataUri(ticket: EntryPassTicket): string {
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(renderEntryPassSvgTicket(ticket))}`;
+}

@@ -77,5 +77,9 @@ export {
   type StepProgressBarProps,
   type StepProgressItem,
 } from './StepProgressBar';
+export {
+  PublicQrShareModal,
+  type PublicQrShareModalProps,
+} from './PublicQrShareModal';
 
 

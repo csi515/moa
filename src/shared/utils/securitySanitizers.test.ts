@@ -80,7 +80,7 @@ function main() {
   );
   assert.match(
     cronSrc,
-    /!expected\s*\|\|\s*req\.headers\.get\('x-cron-secret'\)\s*!==\s*expected/,
+    /!expected\s*\|\|\s*req\.headers\.get\(['"]x-cron-secret['"]\)\s*!==\s*expected/,
     'daily-lifecycle-batch는 시크릿 미설정 시 Fail-Closed여야 함'
   );
 
