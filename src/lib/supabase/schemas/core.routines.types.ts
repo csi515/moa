@@ -1187,6 +1187,58 @@ export type CoreFunctions = {
     };
     Returns: Json;
   };
+  confirm_dating_application_with_finance: {
+    Args: {
+      p_organization_id: string;
+      p_application_id: string;
+      p_pass_id?: string | null;
+      p_discount_amount?: number;
+      p_record_ledger?: boolean;
+      p_payment_method?: string;
+      p_fee_paid_manual?: boolean;
+    };
+    Returns: Json;
+  };
+  record_dating_event_expense: {
+    Args: {
+      p_organization_id: string;
+      p_event_id: string;
+      p_kind: string;
+      p_amount: number;
+      p_description: string;
+      p_payment_method?: string;
+    };
+    Returns: Json;
+  };
+  close_dating_event_pnl_atomic: {
+    Args: {
+      p_organization_id: string;
+      p_event_id: string;
+    };
+    Returns: Json;
+  };
+  ensure_dating_event_nps_campaign: {
+    Args: {
+      p_organization_id: string;
+      p_event_id: string;
+    };
+    Returns: Json;
+  };
+  update_org_points_policy_settings: {
+    Args: {
+      p_organization_id: string;
+      p_enabled: boolean;
+      p_earn_enabled: boolean;
+      p_earn_rate_percent: number;
+    };
+    Returns: Json;
+  };
+  get_dating_event_live_state_public: {
+    Args: {
+      p_access_token: string;
+    };
+    Returns: Json;
+  };
   fn_book_event_plan_with_turnaround_atomic: {
     Args: {
       p_organization_id: string;

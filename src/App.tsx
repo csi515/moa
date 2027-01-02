@@ -126,6 +126,7 @@ const PassesListPage = lazy(() => import("./pages/passes/list").then((m) => ({ d
 const LockersGridPage = lazy(() => import("./pages/lockers/grid").then((m) => ({ default: m.LockersGridPage })));
 const PublicStoreLandingPage = lazy(() => import("./pages/public/PublicStoreLandingPage").then((m) => ({ default: m.PublicStoreLandingPage })));
 const PublicOrgLandingPage = lazy(() => import("./pages/public/PublicOrgLandingPage").then((m) => ({ default: m.PublicOrgLandingPage })));
+const PublicDatingPage = lazy(() => import("./pages/public/PublicDatingPage").then((m) => ({ default: m.PublicDatingPage })));
 const WeeklyTimetableView = lazy(() => import("@/capabilities/scheduling").then((m) => ({ default: m.WeeklyTimetableView })));
 const TuitionManagementView = lazy(() => import("@/capabilities/billing").then((m) => ({ default: m.TuitionManagementView })));
 const SuperAdminTenantsPage = lazy(() => import("./pages/admin/SuperAdminTenantsPage").then((m) => ({ default: m.SuperAdminTenantsPage })));
@@ -437,6 +438,7 @@ const RefineApp: React.FC = () => {
         ) : null}
         <Route path="/c/:code" element={<PublicOrgLandingPage />} />
         <Route path="/c/:code/consultation" element={<PublicOrgLandingPage mode="consultation" />} />
+        <Route path="/c/:code/dating" element={<PublicDatingPage />} />
         <Route path="/p/:slug" element={<PublicStoreLandingPage />} />
         <Route path="/invite/accept" element={<AcceptInviteLandingPage />} />
         <Route path="/invite/staff/:token" element={<AcceptStaffInvitePage />} />

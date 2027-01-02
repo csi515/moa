@@ -24,6 +24,11 @@ export interface DatingApplicationWithCustomer {
   cancel_reason: string | null;
   cancelled_at: string | null;
   refund_status: 'none' | 'pending' | 'refunded' | 'forfeited';
+  fee_paid_manual: boolean;
+  discount_amount: number;
+  voucher_id: string | null;
+  voucher_deducted_at: string | null;
+  ledger_income_id: string | null;
   created_at: string;
   customer: {
     id: string;
@@ -153,7 +158,16 @@ export async function createDatingEvent(
   organizationId: string,
   payload: Omit<
     DatingEventRow,
-    'id' | 'organization_id' | 'status' | 'current_round' | 'round_ends_at' | 'created_at' | 'updated_at'
+    | 'id'
+    | 'organization_id'
+    | 'status'
+    | 'current_round'
+    | 'round_ends_at'
+    | 'pnl_closed_at'
+    | 'pnl_snapshot'
+    | 'nps_campaign_id'
+    | 'created_at'
+    | 'updated_at'
   >
 ): Promise<DatingEventRow> {
   const { data, error } = await getCoreClient()
@@ -246,7 +260,7 @@ export async function listDatingApplications(
   let appQuery = client
     .from('dating_applications')
     .select(
-      'id, organization_id, event_id, customer_id, status, seat_code, access_token, cancel_reason, cancelled_at, refund_status, created_at'
+      'id, organization_id, event_id, customer_id, status, seat_code, access_token, cancel_reason, cancelled_at, refund_status, fee_paid_manual, discount_amount, voucher_id, voucher_deducted_at, ledger_income_id, created_at'
     )
     .eq('organization_id', organizationId)
     .order('created_at', { ascending: false });
@@ -284,6 +298,11 @@ export async function listDatingApplications(
       cancel_reason: a.cancel_reason,
       cancelled_at: a.cancelled_at,
       refund_status: refund,
+      fee_paid_manual: Boolean(a.fee_paid_manual),
+      discount_amount: Number(a.discount_amount ?? 0),
+      voucher_id: a.voucher_id,
+      voucher_deducted_at: a.voucher_deducted_at,
+      ledger_income_id: a.ledger_income_id,
       created_at: a.created_at,
       customer: c
         ? {

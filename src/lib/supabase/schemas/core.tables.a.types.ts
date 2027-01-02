@@ -18,6 +18,10 @@ export type CoreTablesA = {
       cancel_reason: string | null;
       cancelled_at: string | null;
       refund_status: string;
+      fee_paid_manual: boolean;
+      discount_amount: number;
+      voucher_deducted_at: string | null;
+      ledger_income_id: string | null;
       created_at: string;
       updated_at: string;
     };
@@ -36,6 +40,10 @@ export type CoreTablesA = {
       cancel_reason?: string | null;
       cancelled_at?: string | null;
       refund_status?: string;
+      fee_paid_manual?: boolean;
+      discount_amount?: number;
+      voucher_deducted_at?: string | null;
+      ledger_income_id?: string | null;
       created_at?: string;
       updated_at?: string;
     };
@@ -122,6 +130,9 @@ export type CoreTablesA = {
       current_round: number;
       round_ends_at: string | null;
       reveal_at: string;
+      pnl_closed_at: string | null;
+      pnl_snapshot: Json | null;
+      nps_campaign_id: string | null;
       created_at: string;
       updated_at: string;
     };
@@ -140,6 +151,9 @@ export type CoreTablesA = {
       current_round?: number;
       round_ends_at?: string | null;
       reveal_at: string;
+      pnl_closed_at?: string | null;
+      pnl_snapshot?: Json | null;
+      nps_campaign_id?: string | null;
       created_at?: string;
       updated_at?: string;
     };

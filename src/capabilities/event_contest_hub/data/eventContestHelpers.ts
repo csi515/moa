@@ -3,6 +3,10 @@
  */
 import type { Json } from '@/lib/supabase/database.types';
 import {
+  resolveFeePaymentState,
+  type FeePaymentState,
+} from '@/shared/billing/feePaymentState';
+import {
   STORAGE_KEY_RECITAL_BOARD_PREFIX,
   loadRecitalStoredMap,
   type RecitalQuickEntry,
@@ -17,7 +21,7 @@ export type EventContestEntryDbStatus =
   | 'performed'
   | 'absent';
 
-export type EventFeePaymentState = 'ledger_paid' | 'manual_paid' | 'unpaid';
+export type EventFeePaymentState = FeePaymentState;
 
 export interface PersistedEventContest {
   id: string;
@@ -95,9 +99,7 @@ export function resolveEventFeePaymentState(params: {
   ledgerPaid: boolean;
   feePaidManual: boolean;
 }): EventFeePaymentState {
-  if (params.ledgerPaid) return 'ledger_paid';
-  if (params.feePaidManual) return 'manual_paid';
-  return 'unpaid';
+  return resolveFeePaymentState(params);
 }
 
 /** 로컬 스토리지 레거시 보드 데이터를 이관 후보 배열로 추출 (자동 삭제하지 않음) */

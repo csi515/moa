@@ -71,6 +71,15 @@ import {
   type DatingWaitlistCandidate,
   type ExpiredVerifyDocRow,
 } from '../services/rotationDatingService';
+import {
+  FEE_PAYMENT_STATE_META,
+  resolveFeePaymentState,
+} from '@/shared/billing/feePaymentState';
+import { confirmDatingApplicationWithFinance } from '../services/rotationDatingFinanceService';
+import { broadcastDatingLiveState } from '../services/publicDatingService';
+import { DatingShareQrModal } from './DatingShareQrModal';
+import { DatingFinanceAndNpsPanel } from './DatingFinanceAndNpsPanel';
+import { ConfirmWithFinanceModal } from './ConfirmWithFinanceModal';
 import { DatingMatchResultsPanel } from './DatingMatchResultsPanel';
 import {
   CancelAndWaitlistModal,
@@ -145,6 +154,8 @@ export function RotationDatingHubView() {
   const [waitlistCandidate, setWaitlistCandidate] = useState<DatingWaitlistCandidate | null>(null);
   const [qrTarget, setQrTarget] = useState<DatingApplicationWithCustomer | null>(null);
   const [noticeTarget, setNoticeTarget] = useState<DatingApplicationWithCustomer | null>(null);
+  const [confirmTarget, setConfirmTarget] = useState<DatingApplicationWithCustomer | null>(null);
+  const [shareModalOpen, setShareModalOpen] = useState(false);
 
   const defaultDate = todayIsoLocal();
   const [newEventTitle, setNewEventTitle] = useState('');
@@ -446,6 +457,52 @@ export function RotationDatingHubView() {
     }
   };
 
+  const handleConfirmWithFinance = async (payload: {
+    applicationId: string;
+    passId: string | null;
+    discountAmount: number;
+    recordLedger: boolean;
+    paymentMethod: 'transfer' | 'card' | 'cash' | 'online';
+  }) => {
+    if (!orgId || isSubmitting) return;
+    setIsSubmitting(true);
+    try {
+      const res = await confirmDatingApplicationWithFinance({
+        organizationId: orgId,
+        applicationId: payload.applicationId,
+        passId: payload.passId,
+        discountAmount: payload.discountAmount,
+        recordLedger: payload.recordLedger,
+        paymentMethod: payload.paymentMethod,
+        feePaidManual: true,
+      });
+      if (!res.success) {
+        const msg =
+          res.error === 'VOUCHER_ALREADY_DEDUCTED'
+            ? '이미 할인권이 차감된 신청입니다. (중복 차감 차단)'
+            : res.error === 'VOUCHER_UNAVAILABLE'
+              ? '선택한 할인권/이용권의 잔여 횟수가 부족합니다.'
+              : res.error === 'CUSTOMER_BLACKLISTED'
+                ? '블랙리스트 차단 대상자는 확정할 수 없습니다.'
+                : res.error ?? '확정 처리에 실패했습니다.';
+        showToast(msg, 'error');
+        return;
+      }
+      setConfirmTarget(null);
+      showToast(
+        res.status === 'waitlist'
+          ? '성별 정원이 가득 차 대기열로 전환되었습니다. (할인권 미차감)'
+          : `확정 완료${res.seat_code ? ` (좌석: ${res.seat_code})` : ''}${res.ledger_income_id ? ' · 원장 기록됨' : ''}`,
+        'success'
+      );
+      await loadAll();
+    } catch (err) {
+      showToast(userFacingErrorMessage(err, '입금·확정 처리에 실패했습니다.'), 'error');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   const handleOpenVerifyDoc = async (docPath: string) => {
     try {
       const url = await createVerifyDocSignedUrl(docPath, 120);
@@ -641,6 +698,7 @@ export function RotationDatingHubView() {
     setIsSubmitting(true);
     try {
       await updateDatingEventLiveState(orgId, selectedEvent.id, patch);
+      void broadcastDatingLiveState(selectedEvent.id, patch);
       setEvents((prev) => prev.map((e) => (e.id === selectedEvent.id ? { ...e, ...patch } : e)));
       setNowMs(Date.now());
       showToast('현장 진행 상태가 실시간 반영되었습니다.', 'success');
@@ -705,6 +763,9 @@ export function RotationDatingHubView() {
           <Button variant={tab === 'venues' ? 'primary' : 'secondary'} onClick={() => setTab('venues')}>
             <MapPin className="w-4 h-4 mr-1.5" /> 제휴 라운지
           </Button>
+          <Button variant="outline" onClick={() => setShareModalOpen(true)} aria-label="공개 신청 링크 및 QR">
+            <QrCode className="w-4 h-4 mr-1" /> 공개 링크
+          </Button>
           <Button variant="outline" onClick={() => setSettingsModalOpen(true)} aria-label="운영 정책 설정">
             <Settings className="w-4 h-4 mr-1" /> 정책
           </Button>
@@ -758,16 +819,16 @@ export function RotationDatingHubView() {
             })}
           </div>
 
-          {selectedEvent && pnlSummary && (
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-2">
-              <div className="text-sm font-semibold text-slate-800">선택 회차 손익 요약 ({selectedEvent.title})</div>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
-                <div>총 참가비 매출: <span className="font-bold"><Money amount={pnlSummary.grossRevenue} /></span></div>
-                <div>대관료: <span className="font-semibold"><Money amount={pnlSummary.venueRentalFee} /></span></div>
-                <div>다과비 합계: <span className="font-semibold"><Money amount={pnlSummary.snackTotalCost} /></span></div>
-                <div>예상 순수익: <span className="font-bold text-emerald-700"><Money amount={pnlSummary.netProfit} /></span></div>
-              </div>
-            </div>
+          {orgId && selectedEvent && pnlSummary && (
+            <DatingFinanceAndNpsPanel
+              organizationId={orgId}
+              event={selectedEvent}
+              venue={selectedVenue}
+              applications={eventApps}
+              estimatedPnl={pnlSummary}
+              onRefresh={loadAll}
+              onToast={showToast}
+            />
           )}
         </div>
       )}
@@ -784,6 +845,11 @@ export function RotationDatingHubView() {
                 const badge = STATUS_BADGE_MAP[app.status] ?? { label: app.status, tone: 'neutral' as const };
                 const c = app.customer;
                 const accessCheck = c ? evaluateAccessAttempt(blacklistRecords, c.phone) : { isBlocked: false };
+                const feeState = resolveFeePaymentState({
+                  ledgerPaid: Boolean(app.ledger_income_id),
+                  feePaidManual: app.fee_paid_manual,
+                });
+                const feeMeta = FEE_PAYMENT_STATE_META[feeState];
                 return (
                   <div
                     key={app.id}
@@ -796,6 +862,12 @@ export function RotationDatingHubView() {
                         </span>
                         <StatusBadge status={badge.tone}>{badge.label}</StatusBadge>
                         {app.seat_code && <StatusBadge status="neutral" size="sm">{app.seat_code}</StatusBadge>}
+                        {(app.status === 'confirmed' || app.status === 'checked_in') && (
+                          <StatusBadge status={feeMeta.status} size="sm">{feeMeta.label}</StatusBadge>
+                        )}
+                        {app.voucher_deducted_at && (
+                          <StatusBadge status="info" size="sm">할인권 차감</StatusBadge>
+                        )}
                         {c && c.noshow_count > 0 && (
                           <StatusBadge status="warning" size="sm">
                             노쇼 {c.noshow_count}/{orgSettings.noshowThreshold}
@@ -846,9 +918,14 @@ export function RotationDatingHubView() {
                           size="sm"
                           variant="primary"
                           disabled={busyId === app.id}
-                          onClick={() => void handleAppAction(app.id, 'confirm')}
+                          onClick={() => setConfirmTarget(app)}
                         >
                           입금·확정
+                        </Button>
+                      )}
+                      {(app.status === 'confirmed' || app.status === 'checked_in') && !app.ledger_income_id && (
+                        <Button size="sm" variant="outline" onClick={() => setConfirmTarget(app)}>
+                          원장 기록
                         </Button>
                       )}
                       {(app.status === 'confirmed' || app.status === 'checked_in') && (
@@ -1230,6 +1307,27 @@ export function RotationDatingHubView() {
         onCheckExpiredDocs={handleCheckExpiredDocs}
         onRunPurgeBatch={handleRunPurgeBatch}
         isSubmitting={isSubmitting}
+      />
+
+      {orgId && (
+        <ConfirmWithFinanceModal
+          key={confirmTarget?.id ?? 'confirm-closed'}
+          isOpen={Boolean(confirmTarget)}
+          organizationId={orgId}
+          app={confirmTarget}
+          event={selectedEvent}
+          onClose={() => setConfirmTarget(null)}
+          onConfirm={handleConfirmWithFinance}
+          isSubmitting={isSubmitting}
+        />
+      )}
+
+      <DatingShareQrModal
+        isOpen={shareModalOpen}
+        organizationName={currentOrganization?.name ?? '로테이션 소개팅'}
+        publicCode={currentOrganization?.public_code}
+        onClose={() => setShareModalOpen(false)}
+        onToast={showToast}
       />
     </div>
   );
